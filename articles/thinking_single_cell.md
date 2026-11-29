@@ -42,11 +42,11 @@ str(single_cell_test_data)
 #>   ..$ cell_id    : chr [1:1000] "cell_0001" "cell_0002" "cell_0003" "cell_0004" ...
 #>   ..$ cell_grp   : chr [1:1000] "cell_type_1" "cell_type_2" "cell_type_3" "cell_type_1" ...
 #>   ..$ batch_index: num [1:1000] 1 1 1 1 1 1 1 1 1 1 ...
-#>   ..- attr(*, ".internal.selfref")=<pointer: 0x5eef44267e20> 
+#>   ..- attr(*, ".internal.selfref")=<pointer: 0x5c67fb511e20> 
 #>  $ var   :Classes 'data.table' and 'data.frame': 100 obs. of  2 variables:
 #>   ..$ gene_id   : chr [1:100] "gene_001" "gene_002" "gene_003" "gene_004" ...
 #>   ..$ ensembl_id: chr [1:100] "ens_001" "ens_002" "ens_003" "ens_004" ...
-#>   ..- attr(*, ".internal.selfref")=<pointer: 0x5eef44267e20>
+#>   ..- attr(*, ".internal.selfref")=<pointer: 0x5c67fb511e20>
 ```
 
 We have a count matrix with pseudo raw counts, an obs table and a var
@@ -441,14 +441,14 @@ sc_object <- find_neighbours_sc(sc_object, .verbose = FALSE)
 get_sc_cache_status(sc_object)
 #>    modality       artefact   name stamped  stale reason               id
 #>      <char>         <char> <char>  <lgcl> <lgcl> <char>           <char>
-#> 1:      rna            pca   <NA>    TRUE  FALSE   <NA> c0fe9a05f0fe1fa3
-#> 2:      rna            knn   <NA>    TRUE  FALSE   <NA> 0b053c182b995b0e
-#> 3:      rna connectivities   <NA>    TRUE  FALSE   <NA> 8e0eb0d2c3d16d08
+#> 1:      rna            pca   <NA>    TRUE  FALSE   <NA> 80a626b167d45846
+#> 2:      rna            knn   <NA>    TRUE  FALSE   <NA> b0260c331bfe3d75
+#> 3:      rna connectivities   <NA>    TRUE  FALSE   <NA> a9a401f20722c265
 #>                from
 #>              <list>
 #> 1:                 
-#> 2: c0fe9a05f0fe1fa3
-#> 3: 0b053c182b995b0e
+#> 2: 80a626b167d45846
+#> 3: b0260c331bfe3d75
 ```
 
 The `from` column is what makes this more than a cell counter. The kNN
@@ -468,14 +468,14 @@ get_sc_cache_status(sc_object)
 #> 3:      rna connectivities   <NA>    TRUE   TRUE
 #>                                                         reason               id
 #>                                                         <char>           <char>
-#> 1:                                                        <NA> 3eb7eabe54a04559
-#> 2: the artefact it was derived from was re-computed or removed 0b053c182b995b0e
-#> 3:                             its upstream `rna:knn` is stale 8e0eb0d2c3d16d08
+#> 1:                                                        <NA> 599687a7e5bada73
+#> 2: the artefact it was derived from was re-computed or removed b0260c331bfe3d75
+#> 3:                             its upstream `rna:knn` is stale a9a401f20722c265
 #>                from
 #>              <list>
 #> 1:                 
-#> 2: c0fe9a05f0fe1fa3
-#> 3: 0b053c182b995b0e
+#> 2: 80a626b167d45846
+#> 3: b0260c331bfe3d75
 ```
 
 The PCA is fine. The kNN is stale because the PCA it points at no longer
@@ -523,14 +523,14 @@ sc_object <- find_neighbours_sc(sc_object, .verbose = FALSE)
 get_sc_cache_status(sc_object)
 #>    modality       artefact   name stamped  stale reason               id
 #>      <char>         <char> <char>  <lgcl> <lgcl> <char>           <char>
-#> 1:      rna            pca   <NA>    TRUE  FALSE   <NA> 3eb7eabe54a04559
-#> 2:      rna            knn   <NA>    TRUE  FALSE   <NA> aec4ec2c622a8358
-#> 3:      rna connectivities   <NA>    TRUE  FALSE   <NA> d33c823a7158f41c
+#> 1:      rna            pca   <NA>    TRUE  FALSE   <NA> 599687a7e5bada73
+#> 2:      rna            knn   <NA>    TRUE  FALSE   <NA> 38f8ea53b375e035
+#> 3:      rna connectivities   <NA>    TRUE  FALSE   <NA> 09749aed91c6f26b
 #>                from
 #>              <list>
 #> 1:                 
-#> 2: 3eb7eabe54a04559
-#> 3: aec4ec2c622a8358
+#> 2: 599687a7e5bada73
+#> 3: 38f8ea53b375e035
 ```
 
 [`set_cells_to_keep()`](https://gregorlueg.github.io/bixverse/reference/set_cells_to_keep.md)
@@ -630,8 +630,8 @@ microbenchmark::microbenchmark(
 )
 #> Unit: milliseconds
 #>               expr      min       lq     mean   median       uq      max neval
-#>    the_correct_way 1.111795 1.127739 1.257187 1.142485 1.244403 2.093296    10
-#>  the_incorrect_way 2.216539 2.240925 2.980072 2.272998 2.310870 8.679829    10
+#>    the_correct_way 1.139288 1.151265 1.292984 1.176913 1.316240 1.879755    10
+#>  the_incorrect_way 2.188011 2.192828 2.386485 2.217539 2.252486 3.716965    10
 ```
 
 The difference seems marginal here, but it WILL bite you if you do this

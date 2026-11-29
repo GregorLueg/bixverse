@@ -198,7 +198,7 @@ tree
 #>   Genes: 348 used, 10791 dropped
 #>   Loglikelihood: -504754.9
 #>   Layout: equal_angle
-#>   Seconds: sanity 39.4 | ingest 0.0 | bonsai 42.1 | layout 0.0 | total 81.6
+#>   Seconds: sanity 39.7 | ingest 0.0 | bonsai 43.3 | layout 0.0 | total 83.1
 ```
 
 Where did the time go? Every stage is timed, and `total` is the whole
@@ -212,11 +212,11 @@ few hundred that survive.
 tree$timings
 #>     stage      seconds
 #>    <char>        <num>
-#> 1: sanity 39.426721793
-#> 2: ingest  0.009980501
-#> 3: bonsai 42.125306551
-#> 4: layout  0.000153862
-#> 5:  total 81.575483561
+#> 1: sanity 39.738742461
+#> 2: ingest  0.010793886
+#> 3: bonsai 43.327241220
+#> 4: layout  0.000133187
+#> 5:  total 83.091164112
 ```
 
 The search reports its steps too: the loglikelihood after each and what
@@ -230,13 +230,13 @@ behind.
 tree$steps
 #>           step    loglik     seconds
 #>         <char>     <num>       <num>
-#> 1: 1-2 linkage -760924.3  0.17245068
-#> 2:  3 polytomy -760924.3  0.01119031
-#> 3:    4 branch -518298.5  0.83589808
-#> 4:       5 spr -505044.2 37.53186772
-#> 5:       6 nni -505041.8  1.43101899
-#> 6:    7 branch -504756.6  0.98783840
-#> 7:  8 collapse -504754.9  1.14706732
+#> 1: 1-2 linkage -760924.3  0.17285811
+#> 2:  3 polytomy -760924.3  0.01110815
+#> 3:    4 branch -518298.5  0.85467069
+#> 4:       5 spr -505044.2 38.68126091
+#> 5:       6 nni -505041.8  1.41919093
+#> 6:    7 branch -504756.6  1.01738605
+#> 7:  8 collapse -504754.9  1.16352037
 ```
 
 ### Which genes made it?
@@ -377,7 +377,7 @@ tree_mc
 #>   Genes: 2223 used, 8916 dropped
 #>   Loglikelihood: -146741.1
 #>   Layout: equal_angle
-#>   Seconds: sanity 12.1 | ingest 0.0 | bonsai 3.9 | layout 0.0 | total 16.0
+#>   Seconds: sanity 12.1 | ingest 0.0 | bonsai 4.0 | layout 0.0 | total 16.1
 ```
 
 The same PBMCs as 100 metacells: a few seconds instead of the minutes

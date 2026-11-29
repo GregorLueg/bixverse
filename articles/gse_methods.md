@@ -210,7 +210,7 @@ rs_results_example <- gse_hypergeometric_list(
   gene_set_list = gene_sets
 )
 tictoc::toc()
-#> 1.37 sec elapsed
+#> 1.523 sec elapsed
 ```
 
 ## Gene Ontology-aware enrichment: the elimination method
@@ -335,7 +335,7 @@ rs_results_example <- gse_go_elim_method_list(
   target_gene_list = go_target_gene_sets
 )
 tictoc::toc()
-#> 1.582 sec elapsed
+#> 1.688 sec elapsed
 ```
 
 ## Alternative: post-hoc simplification of GO results
@@ -555,8 +555,8 @@ microbenchmark::microbenchmark(
 )
 #> Unit: seconds
 #>   expr      min       lq     mean   median       uq      max neval
-#>  fgsea 2.457649 2.591454 2.760231 2.813243 2.848484 3.090322     5
-#>   rust 1.824788 1.825399 1.840155 1.832189 1.851345 1.867055     5
+#>  fgsea 2.490133 2.653432 2.815965 2.878698 2.926909 3.130652     5
+#>   rust 1.821714 1.831998 1.840862 1.844087 1.849078 1.857434     5
 ```
 
 ## blitzGSEA
@@ -683,10 +683,10 @@ microbenchmark::microbenchmark(
   times = 5L
 )
 #> Unit: milliseconds
-#>        expr        min         lq       mean    median         uq        max
-#>       fgsea 1789.17824 1824.71604 1824.28968 1826.5506 1837.46202 1843.54153
-#>  blitz_cold  427.55845  428.42343  439.65954  434.8490  445.02332  462.44348
-#>  blitz_warm   10.12423   10.45092   11.00699   10.4816   10.84869   13.12953
+#>        expr        min         lq       mean     median         uq        max
+#>       fgsea 1795.08848 1830.30767 1835.01291 1833.35558 1844.28346 1872.02937
+#>  blitz_cold  427.68040  431.69131  436.01024  433.71114  440.54731  446.42102
+#>  blitz_warm   10.81687   11.04139   11.97667   11.15174   13.18605   13.68731
 #>  neval
 #>      5
 #>      5

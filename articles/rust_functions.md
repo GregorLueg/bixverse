@@ -150,9 +150,9 @@ microbenchmark::microbenchmark(
   times = 10L
 )
 #> Unit: milliseconds
-#>  expr        min         lq       mean    median         uq       max neval
-#>     r 110.031310 110.129136 110.354116 110.29647 110.452717 111.16280    10
-#>  rust   2.743614   2.771826   3.600472   3.67507   4.191308   4.41399    10
+#>  expr        min         lq       mean     median       uq        max neval
+#>     r 110.021647 110.160433 110.345412 110.176531 110.2477 111.856655    10
+#>  rust   2.865293   3.063247   3.799504   3.894608   4.1991   4.886388    10
 ```
 
 #### Spearman’s correlation
@@ -179,9 +179,9 @@ microbenchmark::microbenchmark(
   times = 10L
 )
 #> Unit: milliseconds
-#>  expr        min         lq       mean     median         uq        max neval
-#>     r 135.096778 136.514829 137.905242 138.546487 139.173305 139.736934    10
-#>  rust   4.199831   4.881545   5.023703   5.029326   5.115835   6.499484    10
+#>  expr        min         lq      mean     median        uq        max neval
+#>     r 135.852576 137.334631 139.08752 139.830253 140.63044 141.068782    10
+#>  rust   4.271026   4.974678   5.18712   5.166382   5.31334   6.902984    10
 ```
 
 #### Covariance
@@ -208,9 +208,9 @@ microbenchmark::microbenchmark(
   times = 10L
 )
 #> Unit: milliseconds
-#>  expr        min         lq       mean    median         uq        max neval
-#>     r 109.784222 109.832164 109.865821 109.84001 109.867337 110.103347    10
-#>  rust   1.729474   1.822843   1.864386   1.86126   1.937945   1.987308    10
+#>  expr        min         lq       mean     median         uq        max neval
+#>     r 109.771917 109.805948 109.902365 109.853744 110.014626 110.125631    10
+#>  rust   1.804673   1.856089   1.972945   1.938937   2.056166   2.296892    10
 ```
 
 #### Covariance to correlation
@@ -238,8 +238,8 @@ microbenchmark::microbenchmark(
 )
 #> Unit: microseconds
 #>  expr      min       lq      mean   median       uq      max neval
-#>     r 1778.197 1787.531 2083.1887 1808.812 1822.903 4527.398    10
-#>  rust  207.909  220.789  605.1238  236.597  268.409 3776.441    10
+#>     r 1773.787 1812.705 2111.1909 1840.061 1891.532 4543.209    10
+#>  rust  208.519  216.981  657.8283  271.207  385.531 4010.200    10
 ```
 
 #### Correlations between two matrices
@@ -284,9 +284,9 @@ microbenchmark::microbenchmark(
   times = 10L
 )
 #> Unit: milliseconds
-#>  expr       min         lq       mean     median         uq        max neval
-#>     r 180.94765 181.077626 181.137108 181.082588 181.279746 181.372625    10
-#>  rust   2.97001   3.056008   3.227348   3.181741   3.273272   3.935368    10
+#>  expr        min         lq      mean     median         uq        max neval
+#>     r 181.087685 181.175235 181.22782 181.214698 181.293721 181.443553    10
+#>  rust   3.015897   3.134022   3.33059   3.270885   3.386025   4.065702    10
 ```
 
 ### Distance metrics
@@ -328,9 +328,9 @@ microbenchmark::microbenchmark(
   times = 10L
 )
 #> Unit: milliseconds
-#>  expr       min        lq      mean    median       uq       max neval
-#>     r 82.446143 82.552101 82.736633 82.571685 82.86888 83.578669    10
-#>  rust  1.799238  1.815572  1.890168  1.890529  1.95503  2.009611    10
+#>  expr       min        lq      mean    median        uq      max neval
+#>     r 82.851724 82.982308 83.487491 83.307885 83.906687 84.63653    10
+#>  rust  1.832585  1.859134  1.972262  1.942242  2.099099  2.15374    10
 ```
 
 #### Manhattan distance
@@ -365,9 +365,9 @@ microbenchmark::microbenchmark(
   times = 10L
 )
 #> Unit: milliseconds
-#>  expr       min        lq      mean    median        uq       max neval
-#>     r 73.740455 73.955095 74.034302 74.011344 74.071848 74.421249    10
-#>  rust  4.879412  4.924549  5.118144  5.037683  5.290765  5.603841    10
+#>  expr       min       lq      mean    median        uq       max neval
+#>     r 74.154072 74.20438 74.719975 74.701393 75.080554 75.689166    10
+#>  rust  3.872185  4.04390  4.174699  4.119371  4.296383  4.606343    10
 ```
 
 #### Canberra distance
@@ -403,8 +403,8 @@ microbenchmark::microbenchmark(
 )
 #> Unit: milliseconds
 #>  expr       min        lq      mean    median        uq       max neval
-#>     r 110.86916 111.17974 111.64728 111.27110 111.57319 113.99811    10
-#>  rust  11.02146  11.06175  11.21033  11.19129  11.27857  11.62513    10
+#>     r 110.21642 110.35819 111.96016 111.22386 111.70635 120.41496    10
+#>  rust  11.17542  11.30007  11.43805  11.35442  11.41792  12.20576    10
 ```
 
 ### Mutual information
@@ -463,9 +463,9 @@ microbenchmark::microbenchmark(
   times = 10L
 )
 #> Unit: milliseconds
-#>      expr      min       lq      mean    median        uq       max neval
-#>  infotheo 74.19109 74.80354 75.250287 75.199142 75.720292 76.734782    10
-#>      rust  1.92805  2.04925  2.156806  2.101943  2.170391  2.666078    10
+#>      expr       min        lq      mean    median        uq       max neval
+#>  infotheo 74.939225 75.120875 75.831275 75.518358 76.106394 77.557573    10
+#>      rust  1.914306  1.951431  2.172635  2.114802  2.324473  2.660961    10
 ```
 
 **Equal frequency:**
@@ -508,8 +508,8 @@ microbenchmark::microbenchmark(
 )
 #> Unit: milliseconds
 #>      expr       min        lq      mean    median        uq       max neval
-#>  infotheo 91.409173 92.383904 93.446272 92.930773 93.967220 96.790308    10
-#>      rust  2.683565  2.698597  2.860279  2.811445  2.848209  3.659527    10
+#>  infotheo 91.818126 92.934599 93.956366 93.501794 93.981419 99.696965    10
+#>      rust  2.705127  2.731446  2.822078  2.851053  2.879365  2.904222    10
 ```
 
 ### Set similarities
@@ -551,12 +551,13 @@ r_results <- purrr::map(
   },
   .progress = TRUE
 )
-#>  ■■■■■                             13% |  ETA: 18s
-#>  ■■■■■■■■■■                        29% |  ETA: 14s
-#>  ■■■■■■■■■■■■■■                    44% |  ETA: 11s
-#>  ■■■■■■■■■■■■■■■■■■■               60% |  ETA:  8s
-#>  ■■■■■■■■■■■■■■■■■■■■■■■           74% |  ETA:  5s
-#>  ■■■■■■■■■■■■■■■■■■■■■■■■■■■■      90% |  ETA:  2s
+#>  ■■■■                              10% |  ETA: 20s
+#>  ■■■■■■■■■                         25% |  ETA: 16s
+#>  ■■■■■■■■■■■■■                     40% |  ETA: 13s
+#>  ■■■■■■■■■■■■■■■■■                 54% |  ETA: 10s
+#>  ■■■■■■■■■■■■■■■■■■■■■             68% |  ETA:  7s
+#>  ■■■■■■■■■■■■■■■■■■■■■■■■■■        82% |  ETA:  4s
+#>  ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■    97% |  ETA:  1s
 
 similarity_matrix <- matrix(
   data = unlist(r_results),
@@ -566,7 +567,7 @@ similarity_matrix <- matrix(
 )
 
 tictoc::toc()
-#> 19.718 sec elapsed
+#> 20.997 sec elapsed
 ```
 
 Parallelising via [furrr](https://furrr.futureverse.org) gives a
@@ -594,7 +595,7 @@ similarity_matrix <- matrix(
 )
 
 tictoc::toc()
-#> 9.377 sec elapsed
+#> 9.54 sec elapsed
 
 future::plan(strategy = future::sequential())
 ```
@@ -627,7 +628,7 @@ similarity_matrix <- matrix(
 )
 
 tictoc::toc()
-#> 9.489 sec elapsed
+#> 9.814 sec elapsed
 
 mirai::daemons(0)
 ```

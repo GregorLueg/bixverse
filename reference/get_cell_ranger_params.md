@@ -60,9 +60,9 @@ write_cellranger_output(
 )
 str(get_cell_ranger_params(dir, has_hdr = TRUE))
 #> List of 5
-#>  $ path_mtx     : chr "/tmp/RtmprOB7mB/cellranger53081089ed84/matrix.mtx"
-#>  $ path_obs     : chr "/tmp/RtmprOB7mB/cellranger53081089ed84/barcodes.tsv"
-#>  $ path_var     : chr "/tmp/RtmprOB7mB/cellranger53081089ed84/features.tsv"
+#>  $ path_mtx     : chr "/tmp/Rtmpl3UMoQ/cellranger51e470e59e0f/matrix.mtx"
+#>  $ path_obs     : chr "/tmp/Rtmpl3UMoQ/cellranger51e470e59e0f/barcodes.tsv"
+#>  $ path_var     : chr "/tmp/Rtmpl3UMoQ/cellranger51e470e59e0f/features.tsv"
 #>  $ cells_as_rows: logi FALSE
 #>  $ has_hdr      : logi TRUE
 

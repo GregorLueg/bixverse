@@ -47,14 +47,14 @@ sc <- demo_single_cells()
 get_sc_cache_status(sc)
 #>    modality       artefact   name stamped  stale reason               id
 #>      <char>         <char> <char>  <lgcl> <lgcl> <char>           <char>
-#> 1:      rna            pca   <NA>    TRUE  FALSE   <NA> 7b2f14ebd33d7ee5
-#> 2:      rna            knn   <NA>    TRUE  FALSE   <NA> 9872f62d4b219894
-#> 3:      rna connectivities   <NA>    TRUE  FALSE   <NA> 697acea73625d79e
+#> 1:      rna            pca   <NA>    TRUE  FALSE   <NA> ffe39a4423b03e99
+#> 2:      rna            knn   <NA>    TRUE  FALSE   <NA> 783b9e9f81b8626c
+#> 3:      rna connectivities   <NA>    TRUE  FALSE   <NA> f6be4a6f0bd3c823
 #>                from
 #>              <list>
 #> 1:                 
-#> 2: 7b2f14ebd33d7ee5
-#> 3: 9872f62d4b219894
+#> 2: ffe39a4423b03e99
+#> 3: 783b9e9f81b8626c
 
 unlink(sc@dir_data, recursive = TRUE, force = TRUE)
 ```

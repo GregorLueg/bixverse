@@ -249,18 +249,18 @@ when the graph under it moves.
 get_sc_cache_status(sc_object)
 #>    modality       artefact   name stamped  stale reason               id
 #>      <char>         <char> <char>  <lgcl> <lgcl> <char>           <char>
-#> 1:      rna            pca   <NA>    TRUE  FALSE   <NA> 765bd2492343f726
-#> 2:      rna      embedding   umap    TRUE  FALSE   <NA> a22ef158af3f3544
-#> 3:      rna            knn   <NA>    TRUE  FALSE   <NA> 54c51eb8aa9a6508
-#> 4:      rna connectivities   <NA>    TRUE  FALSE   <NA> 7b31cbf727e37603
-#> 5:      rna          magic   <NA>    TRUE  FALSE   <NA> 013fc8f66a1dc7e6
+#> 1:      rna            pca   <NA>    TRUE  FALSE   <NA> dfbde415daf63218
+#> 2:      rna      embedding   umap    TRUE  FALSE   <NA> 8b688f58945ae92e
+#> 3:      rna            knn   <NA>    TRUE  FALSE   <NA> 48ad926be1c6ab66
+#> 4:      rna connectivities   <NA>    TRUE  FALSE   <NA> 904f56027793075b
+#> 5:      rna          magic   <NA>    TRUE  FALSE   <NA> a0b84d62b4d72543
 #>                                 from
 #>                               <list>
 #> 1:                                  
-#> 2: 765bd2492343f726,54c51eb8aa9a6508
-#> 3:                  765bd2492343f726
-#> 4:                  54c51eb8aa9a6508
-#> 5:                  54c51eb8aa9a6508
+#> 2: dfbde415daf63218,48ad926be1c6ab66
+#> 3:                  dfbde415daf63218
+#> 4:                  48ad926be1c6ab66
+#> 5:                  48ad926be1c6ab66
 ```
 
 ## PAGA

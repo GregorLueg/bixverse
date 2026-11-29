@@ -551,9 +551,9 @@ microbenchmark::microbenchmark(
   times = 5L
 )
 #> Unit: milliseconds
-#>      expr        min         lq      mean     median        uq       max neval
-#>     limma 1415.91285 1421.79293 1428.6557 1425.48873 1432.6920 1447.3919     5
-#>  bixverse   95.49148   99.13845  103.1507   99.41645  109.3563  112.3506     5
+#>      expr        min        lq      mean    median        uq       max neval
+#>     limma 1407.64191 1433.7073 1446.7876 1448.9227 1453.2056 1490.4605     5
+#>  bixverse   97.66694  100.8137  108.2097  102.0351  102.8644  137.6685     5
 ```
 
 And the edgeR quasi-likelihood chain, same counts and design as
@@ -580,8 +580,8 @@ microbenchmark::microbenchmark(
 )
 #> Unit: milliseconds
 #>      expr      min       lq     mean   median       uq      max neval
-#>     edgeR 666.9075 691.3074 694.5104 693.9098 695.8548 724.5725     5
-#>  bixverse 175.7980 176.0555 192.1381 193.6127 194.1223 221.1018     5
+#>     edgeR 678.4808 703.5629 708.3074 707.0631 714.6674 737.7629     5
+#>  bixverse 176.5424 176.6142 182.6867 177.5739 178.7840 203.9190     5
 ```
 
 Both land a few times faster on the Rust side, on eight samples. Mileage

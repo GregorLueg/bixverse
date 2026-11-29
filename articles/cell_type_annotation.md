@@ -1071,7 +1071,7 @@ ggplot(conf_dt, aes(x = predicted_sc_type, y = sc_type_confidence)) +
   theme_minimal() +
   theme(axis.text.x = element_text(angle = 30, hjust = 1)) +
   ylim(0, 1.025)
-#> Warning: Removed 111 rows containing missing values or values outside the scale range
+#> Warning: Removed 106 rows containing missing values or values outside the scale range
 #> (`geom_point()`).
 ```
 
