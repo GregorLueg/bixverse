@@ -356,6 +356,25 @@ if (
   }
 }
 
+# The same `libz-sys` build dependency compiles zlib for an msvc host too, and
+# cc-rs falls back to `CC` for every triple. On the arm64 jobs that is R's
+# Rtools clang, which finds no headers for `--target=aarch64-pc-windows-msvc`.
+# An empty `CC_<host>` wins over `CC` but names no tool, so cc-rs goes back to
+# finding `cl.exe` and its environment through the registry. The x86_64 jobs
+# get away with gcc there, so they are left alone.
+if (
+  is_windows &&
+    is_cross_abi &&
+    grepl("gnullvm", Sys.getenv("CARGO_BUILD_TARGET"), fixed = TRUE)
+) {
+  .linker_exports <- paste0(
+    .linker_exports,
+    "CC_",
+    gsub("-", "_", rustc_host, fixed = TRUE),
+    "= "
+  )
+}
+
 # if windows we replace in the Makevars.win.in
 mv_fp <- ifelse(
   is_windows,
