@@ -19,7 +19,7 @@ author:
 This vignette demonstrates the gene set scoring, spatial autocorrelation, and
 gene regulatory network (GRN) inference methods available in `bixverse`. It
 picks up where the
-[PBMC vignette](https://gregorlueg.github.io/bixverse/articles/single_cell_pbmc.html)
+[PBMC vignette](https://gregorlueg.github.io/bixverse/articles/pbmc_single_cell.html)
 left off: QC, normalisation, PCA, nearest neighbours, clustering and UMAP
 are all assumed to be done already. If you have not read the
 [design choices](https://gregorlueg.github.io/bixverse/articles/design_single_cell.html)

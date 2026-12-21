@@ -151,7 +151,7 @@ wang_weights <- setNames(0.8, "parent_of")
 
 wang_similarity <- calculate_wang_sim_mat(
   parent_child_dt = hpo_data,
-  weight = wang_weights
+  weights = wang_weights
 )
 
 wang_similarity[1:5, 1:5]
@@ -168,7 +168,7 @@ wang_weights <- setNames(0.8, "parent_of")
 wang_similarity_subset <- calculate_wang_sim(
   terms = random_term_sample,
   parent_child_dt = hpo_data,
-  weight = wang_weights
+  weights = wang_weights
 )
 
 head(wang_similarity_subset)

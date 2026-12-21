@@ -510,7 +510,7 @@ embedding_plot_sc(
   )
 ```
 
-Got a GPU? `harmony_v2_gpu_sc()` in
+Got a GPU? `harmony_gpu_sc()` in
 [bixverse.gpu](https://gregorlueg.github.io/bixverse.gpu/articles/gpu_single_cell.html)
 runs the same v2 algorithm and stores the result as `"harmony_gpu"`. It takes
 a single batch column only.

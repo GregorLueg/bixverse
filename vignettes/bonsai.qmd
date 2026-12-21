@@ -29,8 +29,8 @@ only the measurement. Those come from
 [Sanity (Breda, et al., Nat. Biotechnol., 2021)](https://www.nature.com/articles/s41587-021-00875-x), which turns raw UMI counts into posterior log fold changes with error
 bars, gene by gene. `bonsai_sc()` runs both: counts from disk, Sanity, Bonsai,
 layout. Both are Rust ports under the hood,
-[`sanity-sc-rs`](https://github.com/GregorLueg/sanity-sc-rs) and
-[`bonsai-rs`](https://github.com/GregorLueg/bonsai-rs).
+[`sanity-sc-rs`](https://github.com/bixverse/sanity-sc-rs) and
+[`bonsai-rs`](https://github.com/bixverse/bonsai-rs).
 
 We use the PBMC3k data here. If you have not worked through the
 [PBMC vignette](https://gregorlueg.github.io/bixverse/articles/pbmc_single_cell.html),

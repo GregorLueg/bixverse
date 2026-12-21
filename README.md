@@ -62,7 +62,7 @@ on a `SingleCells`, on a `SingleCellsSubset`, or once per group via
 Full walk-through: [scaling to millions of cells](https://gregorlueg.github.io/bixverse/articles/single_cell_big_data.html).
 What changed in each release: [the changelog](https://gregorlueg.github.io/bixverse/news/index.html).
 How it compares to other frameworks? 
-[Check the benchmarks](https://github.com/GregorLueg/single-cell-benchmark/blob/main/docs/results.md)
+[Check the benchmarks](https://github.com/bixverse/single-cell-benchmark/blob/main/docs/results.md)
 
 ## What's in it
 
@@ -92,14 +92,14 @@ How it compares to other frameworks?
   wgpu backends, so it works on (theoretically) any GPU. If you do single cell
   stuff, have a look. Some of the implementations in there make everything
   substantially faster.
-- [manifoldsR](https://github.com/GregorLueg/manifoldsR) for manifold learning:
+- [manifoldsR](https://github.com/bixverse/manifoldsR) for manifold learning:
   UMAP, tSNE, diffusion maps, and a cool clustering method called
   [EVoC](https://github.com/TutteInstitute/evoc). Every 2D visualisation in the
   single cell suite goes through it.
-- [genewalkR](https://github.com/GregorLueg/genewalkR) is the graph-heavy one.
+- [genewalkR](https://github.com/bixverse/genewalkR) is the graph-heavy one.
   Ships a database of gene to gene interaction and regulatory networks. Useful
   across a lot of computational biology workflows.
-- [bixverse for Python](https://gregorlueg.github.io/bixverse-rs/): the single
+- [bixverse for Python](https://bixverse.github.io/bixverse-rs/): the single
   cell suite now has a full Python wrapper over the same Rust core
   (`uv pip install bixverse`). Not a fan of R? You are covered.
 
@@ -135,8 +135,8 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 install.packages("rextendr")
 ```
 
-3. Install bixverse. Keep the r-universe repo in the list: `manifoldsR` and
-`bixverse.plots` live there, not on CRAN.
+3. Install bixverse. Keep the r-universe repo in the list: `bixverse.plots`
+lives there, not on CRAN.
 
 ```r
 options(repos = c("https://gregorlueg.r-universe.dev", getOption("repos")))
@@ -189,14 +189,14 @@ you when the installed skill is older than the package.
 
 **Implemented**
 
-- [x] Wire up [edge-rs](https://github.com/GregorLueg/edge-rs) to have 
+- [x] Wire up [edge-rs](https://github.com/bixverse/edge-rs) to have 
   [NEBULA](https://www.nature.com/articles/s42003-021-02146-6) directly 
   integrated into the single cell framework. (Done in `"0.4.11"`).
 - [x] Read and save h5ad and AnnData Zarr for easier interoperability with
   Python. (Solved thanks to [scx-core](https://crates.io/crates/scx-core))
 - [x] Easy interoperability that chunks of data can be read in for neural
   network training in the corresponding deep learning frameworks, see 
-  [Python bindings](https://gregorlueg.github.io/bixverse-rs/).
+  [Python bindings](https://bixverse.github.io/bixverse-rs/).
 
 ### Cross integration
 

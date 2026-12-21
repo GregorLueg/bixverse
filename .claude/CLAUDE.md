@@ -60,7 +60,7 @@ devtools::install()
 ```
 
 The Rust dependency is `bixverse-r`, the R bindings crate from the
-[bixverse-rs](https://github.com/GregorLueg/bixverse-rs) workspace. While a
+[bixverse-rs](https://github.com/bixverse/bixverse-rs) workspace. While a
 feature is in flight it is developed against a `[patch.crates-io]` block in
 `src/rust/Cargo.toml` rather than a released crates.io version. Patching
 `bixverse-r` alone is enough: it pulls `bixverse-rs` and the other workspace
@@ -69,7 +69,7 @@ crates from the same source through its workspace path dependencies.
 ```toml
 # a branch on the remote, once the work is pushed
 [patch.crates-io]
-bixverse-r = { git = "https://github.com/GregorLueg/bixverse-rs", branch = "some-branch" }
+bixverse-r = { git = "https://github.com/bixverse/bixverse-rs", branch = "some-branch" }
 
 # or a sibling checkout, for work that is not pushed yet (path from src/rust in
 # the main checkout; a worktree sits deeper)

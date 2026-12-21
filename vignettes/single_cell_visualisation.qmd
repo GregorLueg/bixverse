@@ -342,7 +342,7 @@ head(dt)
 # Other 2D embeddings
 
 UMAP is not the only game in town. All the 2D embeddings come from
-[manifoldsR](https://github.com/GregorLueg/manifoldsR) and land in the same
+[manifoldsR](https://github.com/bixverse/manifoldsR) and land in the same
 object, so `embedding_plot_sc()` works on every one of them.
 
 ## Density-preserving embeddings

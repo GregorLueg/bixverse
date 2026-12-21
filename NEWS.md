@@ -403,7 +403,7 @@ different, hence, major release.
   counts into the cell-based binary in batches instead of materialising the
   filtered matrix first. `stream_h5ad()` is now an alias for
   `load_h5ad(h5ad_streaming = TRUE)`.
-* More 2D embeddings from [manifoldsR](https://github.com/GregorLueg/manifoldsR)
+* More 2D embeddings from [manifoldsR](https://github.com/bixverse/manifoldsR)
   0.3.5: `densmap_sc()` and `densne_sc()` for the density-preserving versions
   of UMAP and t-SNE ([Narayan et al.](https://doi.org/10.1038/s41587-020-00801-7)),
   and `forceatlas2_sc()` for ForceAtlas2 layouts of either the kNN or the sNN
@@ -861,7 +861,7 @@ suite. See below for more details.
   - Large number of convenience functions.
 * Sister package started with [plotting functions](https://github.com/GregorLueg/bixverse.plots).
 * Package with very fast 2D embedding methods also ready as a sister package –
-  check out [manifoldsR](https://github.com/GregorLueg/manifoldsR).
+  check out [manifoldsR](https://github.com/bixverse/manifoldsR).
 
 # bixverse 0.0.2.3
 
