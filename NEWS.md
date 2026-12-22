@@ -1,3 +1,57 @@
+# bixverse 0.11.0
+
+## Features
+
+* `bixverse-r` 0.15.2 under the hood. `manifoldsR` now comes from CRAN.
+* MiloDE: `get_miloR_abundances_sc(order = "second")`, `filter_nhoods()` and
+  `de_nhoods_sc()` test expression within each neighbourhood.
+* `group_nhoods()` groups the differentially abundant neighbourhoods,
+  `find_nhood_group_markers_sc()` and `test_nhood_group_dge_sc()` test
+  expression between and within the groups.
+* `test_proportions_sc()`: edgeR's quasi-binomial test for cell type
+  proportions.
+* `params_edger_ql()` takes a fold change threshold via `lfc` and `upshot`.
+* `ucell_sc()` for UCell scores, `smooth_scores_sc()` to smooth any score over
+  the kNN graph. `aucell_sc()` takes signed gene sets.
+* scSLIDE sample trajectories with `run_scslide_sc()`,
+  `scslide_landmark_counts_sc()` and `sample_diffusion_map()`. New vignette.
+* `infer_cnv_sc()`: copy number inference from expression, after numbat. New
+  vignette.
+* `knn_method = "pipnn"` for the kNN searches and the 2D embeddings.
+* The Wilcoxon markers take `tie_correct` and return the group means.
+* `save_h5ad()` and `save_zarr()` write extra `layers`.
+* `save_meta_cells()` and `load_meta_cells()`, `infer_empty_droplets()` and
+  `get_wnn_weights()`.
+* `step_harmony_sc()` and `step_harmony_v1_sc()` take `embd_to_use`,
+  `upgrade_sc_store()` takes `target_size`.
+
+## Breaking changes
+
+* `save_h5ad()` and `save_zarr()` put the normalised counts in `X` and the raw
+  ones in `layers["counts"]`. `assay = "raw"` gives the previous file.
+* `ef_budget` in the kNN parameters is now `epsilon`, with a different meaning.
+* `mc_counts_to_list()` loses `assay`.
+* `miloR` objects from earlier versions need rebuilding for the new functions.
+* Several `rs_*` functions change their signature.
+* Results that move at the same seed:
+  * Leiden, which defaults to coloured local moving. `local_moving = "queue"`
+    gives the previous partitions.
+  * k-means and IVF with up to 200 centroids. HNSW can differ too.
+  * NN-Descent queries against another data set: BBKNN, Symphony, fastMNN and
+    the Seurat anchors.
+  * SCENIC importances, PCA and NMF on meta cells. NMF k sweeps.
+  * The scDblFinder cxds scores, kBET with two batches and Hotspot's Bernoulli
+    model.
+  * Bonsai start trees above 4,096 cells.
+* P-values of the Wilcoxon test, Hotspot, differential correlation, MANOVA and
+  ANOVA differ in the far tail.
+
+## Fixes
+
+* NMF errors for a rank above `min(m, n)`.
+* scDblFinder no longer hangs on cells without counts in the selected genes.
+* `Hotspot` no longer panics when every cell has the same library size.
+
 # bixverse 0.10.0
 
 ## Features
