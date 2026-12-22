@@ -23,7 +23,7 @@ and LSI, clusters and differential accessibility, then gene activity and
 labels transferred from an RNA reference.
 
 The fragments are the ATAC half of the 10x PBMC 3k multiome used in the
-[multiome vignette](https://gregorlueg.github.io/bixverse/articles/atac_multiome.html).
+[multiome vignette](https://bixverse.github.io/bixverse/articles/atac_multiome.html).
 That has a use here: its RNA half is a reference built from the very same
 nuclei, so we can check the transferred labels against the RNA clusters of
 each cell, which a real ATAC-only data set cannot offer.

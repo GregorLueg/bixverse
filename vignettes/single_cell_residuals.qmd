@@ -364,7 +364,7 @@ ranking, which is the only reason to do the union in the first place.
 One thing this is not: batch correction. Per-sample models remove the
 sample-level depth differences, not the batch effect. If the batches still don't
 mix, you want
-[the batch correction vignette](https://gregorlueg.github.io/bixverse/articles/single_cell_batch_corrections.html).
+[the batch correction vignette](https://bixverse.github.io/bixverse/articles/single_cell_batch_corrections.html).
 
 ## Covariates
 

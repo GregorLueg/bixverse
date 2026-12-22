@@ -89,7 +89,7 @@ sc_object
 
 The data ships pre-filtered, so there is no QC step here. On your own data you
 would run `run_cell_qc()` and `set_cells_to_keep()` first, as in the
-[PBMC vignette](https://gregorlueg.github.io/bixverse/articles/pbmc_single_cell.html).
+[PBMC vignette](https://bixverse.github.io/bixverse/articles/pbmc_single_cell.html).
 
 ## Feature selection, PCA and neighbours
 

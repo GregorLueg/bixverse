@@ -18,9 +18,9 @@ author:
 
 This vignette walks through a standard single cell analysis on the PBMC3k data
 set using `bixverse`. If you have not read the
-[design choices](https://gregorlueg.github.io/bixverse/articles/design_single_cell.html)
+[design choices](https://bixverse.github.io/bixverse/articles/design_single_cell.html)
 and the
-[introductory vignette](https://gregorlueg.github.io/bixverse/articles/thinking_single_cell.html),
+[introductory vignette](https://bixverse.github.io/bixverse/articles/thinking_single_cell.html),
 please do so first; this vignette assumes familiarity with how the
 `SingleCells` class, on-disk storage and cells-to-keep logic work.
 
@@ -237,7 +237,7 @@ of clustering: k-means first (default `sqrt(N)` centroids), then Louvain or
 Leiden on a graph over the centroids, across a set of resolutions. The centroid
 graph options, seed stability statistics and how the result compares against
 the full graph clustering are covered in the
-[clustering and annotation vignette](https://gregorlueg.github.io/bixverse/articles/cell_type_annotation.html).
+[clustering and annotation vignette](https://bixverse.github.io/bixverse/articles/cell_type_annotation.html).
 
 ```{r}
 #| label: fast clustering

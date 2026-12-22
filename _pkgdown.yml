@@ -1,4 +1,4 @@
-url: https://gregorlueg.github.io/bixverse/
+url: https://bixverse.github.io/bixverse/
 
 template:
   bootstrap: 5
@@ -121,7 +121,7 @@ navbar:
           href: articles/design_single_cell.html
     github:
       icon: fab fa-github
-      href: https://github.com/GregorLueg/bixverse
+      href: https://github.com/bixverse/bixverse
       aria-label: GitHub
 
 articles:

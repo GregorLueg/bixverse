@@ -27,9 +27,9 @@ ATAC lives next to the RNA in a `SingleCellsMultiModal`: a second store under
 `atac/` with peaks as features, log-CPM as the norm until `run_tfidf_sc()`
 switches it to TF-IDF. Its cells are the RNA cells, in the same order, so the
 RNA cell filter applies to both. Read the
-[multi-modal vignette](https://gregorlueg.github.io/bixverse/articles/multi_modal_single_cells.html)
+[multi-modal vignette](https://bixverse.github.io/bixverse/articles/multi_modal_single_cells.html)
 first if you have not. ATAC without RNA has
-[its own vignette](https://gregorlueg.github.io/bixverse/articles/atac_only.html).
+[its own vignette](https://bixverse.github.io/bixverse/articles/atac_only.html).
 
 The numerics are ports, checked against the originals on test data: Signac
 for the counting, QC, TF-IDF, LSI and gene activity, MACS3 for the peak

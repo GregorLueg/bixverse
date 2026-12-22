@@ -34,7 +34,7 @@ runs end-to-end without any downloads. It covers:
 - archiving the counts for cold storage (`archive_sc_exp`)
 
 If you have not seen the `SingleCells` class before, read the
-[design choices](https://gregorlueg.github.io/bixverse/articles/design_single_cell.html)
+[design choices](https://bixverse.github.io/bixverse/articles/design_single_cell.html)
 vignette first.
 
 ```{r}

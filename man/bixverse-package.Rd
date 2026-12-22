@@ -26,7 +26,9 @@ both tiers. See \code{\link[=get_sc_cache_status]{get_sc_cache_status()}}.}
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://gregorlueg.github.io/bixverse}
+  \item \url{https://bixverse.github.io/bixverse/}
+  \item \url{https://github.com/bixverse/bixverse}
+  \item Report bugs at \url{https://github.com/bixverse/bixverse/issues}
 }
 
 }

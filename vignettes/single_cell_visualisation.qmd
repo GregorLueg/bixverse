@@ -32,7 +32,7 @@ library(magrittr)
 
 We run the standard analysis using the same PBMC3k data set. For more details on 
 the data analysis itself, please refer to the 
-[introductory vignette](https://gregorlueg.github.io/bixverse/articles/thinking_single_cell.html). 
+[introductory vignette](https://bixverse.github.io/bixverse/articles/thinking_single_cell.html). 
 This vignette assumes familiarity with how the `SingleCells` class, on-disk 
 storage and cells-to-keep logic work.
 

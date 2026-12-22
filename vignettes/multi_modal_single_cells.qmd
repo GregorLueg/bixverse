@@ -23,12 +23,12 @@ Rust, only round-trip to R when the user actually needs to look at something —
 still applies. The bit that changes is that there is now a second modality
 hanging off the main class: Antibody-Derived Tags (ADT). ATAC hangs off the
 same class; it has
-[its own vignette](https://gregorlueg.github.io/bixverse/articles/atac_multiome.html).
+[its own vignette](https://bixverse.github.io/bixverse/articles/atac_multiome.html).
 
 Before going further, please read the
-[design choices](https://gregorlueg.github.io/bixverse/articles/design_single_cell.html)
+[design choices](https://bixverse.github.io/bixverse/articles/design_single_cell.html)
 and the
-[introductory vignette](https://gregorlueg.github.io/bixverse/articles/thinking_single_cell.html)
+[introductory vignette](https://bixverse.github.io/bixverse/articles/thinking_single_cell.html)
 if you have not already. This vignette assumes you are comfortable with the
 `SingleCells` class, the on-disk count storage, and the cells-to-keep logic.
 

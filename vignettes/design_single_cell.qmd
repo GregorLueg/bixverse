@@ -451,7 +451,7 @@ selecting subgroups of cells. In a standard workflow you might:
   None of which means you get to stop thinking about on-disk state. It only
   means you find out before the biology is wrong rather than after. The worked
   example lives in the
-  [thinking about single cells](https://gregorlueg.github.io/bixverse/articles/thinking_single_cell.html)
+  [thinking about single cells](https://bixverse.github.io/bixverse/articles/thinking_single_cell.html)
   vignette.
 
 - The "ecosystem" (quotation marks because at the moment it is just this R 
@@ -479,7 +479,7 @@ multi-modal CITE-seq with WNN graphs, and Symphony reference mapping. The
 plotting helpers moved out into
 [bixverse.plots](https://github.com/GregorLueg/bixverse.plots) rather than
 bloating the parent package further. The
-[reference index](https://gregorlueg.github.io/bixverse/reference/index.html)
+[reference index](https://bixverse.github.io/bixverse/reference/index.html)
 is the honest list.
 
 What is still ahead:

@@ -32,7 +32,7 @@ install.packages("rextendr")
 
 ```r
 options(repos = c("https://gregorlueg.r-universe.dev", getOption("repos")))
-devtools::install_github("https://github.com/GregorLueg/bixverse")
+devtools::install_github("https://github.com/bixverse/bixverse")
 ```
 
 The first source install compiles the whole Rust dependency tree and takes a

@@ -476,7 +476,7 @@ different, hence, major release.
   of UMAP and t-SNE ([Narayan et al.](https://doi.org/10.1038/s41587-020-00801-7)),
   and `forceatlas2_sc()` for ForceAtlas2 layouts of either the kNN or the sNN
   graph. See the updated
-  [plotting vignette](https://gregorlueg.github.io/bixverse/articles/single_cell_visualisation.html).
+  [plotting vignette](https://bixverse.github.io/bixverse/articles/single_cell_visualisation.html).
 * `tsne_sc()` and `densne_sc()` take `approx_type = "fft_3k"`, the
   three-kernel FFT optimiser (Unix only, like `"fft"`).
 
@@ -533,7 +533,7 @@ different, hence, major release.
 ## Features
 
 * Cellsweep implementation from [Caskey et al.](https://www.biorxiv.org/content/10.64898/2026.03.04.709349v1),
-  see [vignette](https://gregorlueg.github.io/bixverse/articles/cell_sweep.html).
+  see [vignette](https://bixverse.github.io/bixverse/articles/cell_sweep.html).
 * Wired in new single cell batch correction metrics (cell-type specific LISI
   and ASW).
 * Also wired in from [edge-rs](https://crates.io/crates/edge-rs) the limma-voom 
@@ -541,7 +541,7 @@ different, hence, major release.
 * Sweep over the Rust/rextendr documentation
 * Wired in scTransform v2 from 
   [Choudhary](https://pmc.ncbi.nlm.nih.gov/articles/PMC8764781/) and the
-  [vignette](https://gregorlueg.github.io/bixverse/articles/single_cell_residuals.html).
+  [vignette](https://bixverse.github.io/bixverse/articles/single_cell_residuals.html).
 
 ## Fixes
 

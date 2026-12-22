@@ -19,7 +19,7 @@ author:
 This vignette runs two flavours of ligand-receptor analysis on the PBMC3k data
 set. It assumes you know your way around the `SingleCells` class and the basic
 processing pipeline. If not, have a look at the
-[PBMC processing vignette](https://gregorlueg.github.io/bixverse/articles/pbmc_single_cell.html)
+[PBMC processing vignette](https://bixverse.github.io/bixverse/articles/pbmc_single_cell.html)
 first.
 
 The two approaches answer different questions:

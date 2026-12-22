@@ -41,9 +41,9 @@ Three stages, and it is worth knowing the shape before you run it:
    genes by non-negative least squares.
 
 If you have not read the
-[design choices](https://gregorlueg.github.io/bixverse/articles/design_single_cell.html)
+[design choices](https://bixverse.github.io/bixverse/articles/design_single_cell.html)
 and the
-[introductory vignette](https://gregorlueg.github.io/bixverse/articles/thinking_single_cell.html),
+[introductory vignette](https://bixverse.github.io/bixverse/articles/thinking_single_cell.html),
 please do so first; this one assumes you know how `SingleCells`, subsets and
 on-disk storage work.
 
