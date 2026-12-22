@@ -15,7 +15,8 @@ umap_sc(
   k = 15L,
   min_dist = 0.5,
   spread = 1,
-  knn_method = c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf", "exhaustive"),
+  knn_method = c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf", "pipnn",
+    "exhaustive"),
   nn_params = manifoldsR::params_nn(),
   umap_params = manifoldsR::params_umap(),
   seed = 42L,
@@ -51,7 +52,7 @@ to \code{0.5}.}
 \item{spread}{Numeric. Effective scale of embedded points. Defaults to \code{1.0}.}
 
 \item{knn_method}{String. Approximate nearest neighbour algorithm. One of
-\code{c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf", "exhaustive")}. Defaults to \code{"kmknn"}. Only used when neighbours are
+\code{c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf", "pipnn", "exhaustive")}. Defaults to \code{"kmknn"}. Only used when neighbours are
 computed from the embedding.}
 
 \item{nn_params}{Named list. See \code{\link[manifoldsR:params_nn]{manifoldsR::params_nn()}}.}

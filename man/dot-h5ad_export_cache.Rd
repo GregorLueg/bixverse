@@ -14,7 +14,7 @@
 \value{
 A list with \code{obsm} and \code{varm} (named lists of double matrices),
 \code{obsp} (named list of CSR matrices as \code{indptr}, \code{indices}, \code{data}) and
-\code{uns_json} (string).
+\code{uns} (list).
 }
 \description{
 PCA factors go to \code{obsm/X_pca} and the loadings to

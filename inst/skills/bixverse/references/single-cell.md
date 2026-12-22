@@ -560,8 +560,9 @@ Push labels back up with `merge_subset_obs()`.
 and needs the `qs2` package). `merge_sc_experiments()` combines objects.
 `save_h5ad(obj, h5_path)` writes a whole `SingleCells` object to a
 spec-compliant h5ad for ScanPy: kept cells only, counts streamed, obs/var plus
-the cached PCA, embeddings and neighbour graph (`assay = "norm"` puts the
-normalised counts in `X`). `varm/PCs` sits on the genes the PCA ran on, even if
+the cached PCA, embeddings and neighbour graph. `X` holds the normalised counts
+and `layers["counts"]` the raw ones; `assay = "raw"` puts the raw counts in `X`,
+`layers` picks other layers. `varm/PCs` sits on the genes the PCA ran on, even if
 the HVGs changed since, and is only written alongside `X_pca`. `save_zarr()`
 writes the same as an AnnData Zarr store; both take `genes` for a subset.
 `write_h5ad_sc()`, `write_h5ad_sc_dense()`,

@@ -116,6 +116,38 @@ expect_equal(
   info = "WNN over RNA and the ATAC LSI"
 )
 
+## pseudobulk differential accessibility ---------------------------------------
+
+pb_cells <- split(ATAC_BARCODES[1:480], rep(sprintf("s%i", 1:6), each = 80L))
+pb_design <- cbind(intercept = 1, group = rep(0:1, 3))
+pb_atac <- pseudobulk_dge_sc(
+  mm,
+  cell_list = pb_cells,
+  design = pb_design,
+  modality = "atac",
+  edger_params = params_edger_ql(filter = FALSE),
+  .verbose = FALSE
+)
+
+peak_counts <- as.matrix(
+  mm[,, assay = "raw", return_format = "cell", modality = "atac"]
+)
+pb_ref <- run_edger_ql(
+  counts = vapply(
+    pb_cells,
+    \(x) colSums(peak_counts[x, ]),
+    numeric(ncol(peak_counts))
+  ),
+  design = pb_design,
+  edger_params = params_edger_ql(filter = FALSE)
+)
+expect_equal(
+  pb_atac[order(feature_id), .(log_fc, p_value)],
+  pb_ref[order(feature_id), .(log_fc, p_value)],
+  tolerance = 1e-8,
+  info = "ATAC pseudobulk equals edgeR on the summed peak counts"
+)
+
 ## errors ----------------------------------------------------------------------
 
 bare <- atac_mm_experiment(peaks = FALSE)

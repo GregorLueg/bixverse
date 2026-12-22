@@ -64,6 +64,20 @@ expect_true(
   info = "rust empty droplets: umi cutoff calls no real barcode empty"
 )
 
+expect_equal(
+  current = infer_empty_droplets(
+    lib_size,
+    params_sc_empty_droplets(method = "umi_cutoff", umi_cutoff = 500L)
+  ),
+  target = umi_call,
+  info = "infer_empty_droplets: same call as the Rust function"
+)
+
+expect_error(
+  current = infer_empty_droplets(lib_size, params_sc_empty_droplets()),
+  info = "infer_empty_droplets: there is no mask to read from library sizes"
+)
+
 expected_call <- bixverse:::rs_sc_infer_empty_droplets(
   lib_size = lib_size,
   empty_params = unclass(

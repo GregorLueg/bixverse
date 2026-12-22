@@ -1372,6 +1372,34 @@ for (ct in c("cell_type_1", "cell_type_2", "cell_type_3")) {
   )
 }
 
+## persistence -----------------------------------------------------------------
+
+for (ext in c("rds", "qs2")) {
+  if (ext == "qs2" && !requireNamespace("qs2", quietly = TRUE)) {
+    next
+  }
+  mc_path <- file.path(test_temp_dir, paste0("meta_cells.", ext))
+  save_meta_cells(mc_object, mc_path)
+  mc_reloaded <- load_meta_cells(mc_path)
+
+  expect_equal(
+    current = as.matrix(mc_reloaded[,, assay = "norm"]),
+    target = as.matrix(mc_object[,, assay = "norm"]),
+    info = sprintf("mc persistence (%s) - the counts survive", ext)
+  )
+
+  expect_equal(
+    current = rs_graph_to_csr(get_connectivities(mc_reloaded)$ptr),
+    target = rs_graph_to_csr(get_connectivities(mc_object)$ptr),
+    info = sprintf("mc persistence (%s) - the graph is usable again", ext)
+  )
+}
+
+expect_error(
+  current = save_meta_cells(mc_object, file.path(test_temp_dir, "mc.txt")),
+  info = "mc persistence - only qs2 and rds"
+)
+
 # clean up ---------------------------------------------------------------------
 
 sc_test_cleanup(test_temp_dir)

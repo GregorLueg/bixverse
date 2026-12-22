@@ -6,8 +6,8 @@ use std::path::Path;
 
 use bixverse_r::prelude::*;
 use bixverse_r::single_cell::sc_export::ad_export::{
-    save_store, AdFormat, AdParts, Column, ColumnData, CsMatI, DenseMatrix, Embeddings, LevelType,
-    ObsTable, UnsTable, VarTable, Varm,
+    save_store_with, AdFormat, AdParts, Column, ColumnData, CountLayer, CsMatI, DenseMatrix,
+    Embeddings, LevelType, ObsTable, SaveParams, UnsTable, VarTable, Varm,
 };
 
 /// gzip level of the numeric h5ad datasets, the one the rhdf5 writers used.
@@ -239,6 +239,9 @@ fn zarr_format() -> Result<AdFormat> {
 /// @param zarr Boolean. Write an AnnData Zarr store instead of an h5ad file.
 /// @param gene_indices Optional integer vector. The genes to write
 /// (0-indexed!), in output order. `NULL` writes every gene.
+/// @param layer_names Character vector. Names of the extra layers.
+/// @param layer_norm Boolean vector. Whether each layer holds the normalised
+/// instead of the raw counts.
 ///
 /// @returns Invisible `NULL`.
 ///
@@ -263,7 +266,17 @@ fn rs_save_h5ad(
     chunk_size: usize,
     zarr: bool,
     gene_indices: Nullable<Vec<i32>>,
+    layer_names: Vec<String>,
+    layer_norm: Logicals,
 ) -> Result<()> {
+    check_len("layer_norm", layer_norm.len(), layer_names.len())?;
+    let count_layer = |norm: bool| {
+        if norm {
+            CountLayer::Norm
+        } else {
+            CountLayer::Raw
+        }
+    };
     let cell_indices = cell_indices.r_int_convert();
     let gene_indices = gene_indices.into_option().map(|g| g.r_int_convert());
     let n_obs = cell_indices.len();
@@ -303,15 +316,21 @@ fn rs_save_h5ad(
     };
 
     let reader = ParallelSparseReader::new(f_path_cells).to_extendr()?;
-    save_store(
+    save_store_with(
         &reader,
         Path::new(h5_path),
         format,
-        &cell_indices,
-        gene_indices.as_deref(),
-        norm,
+        &SaveParams {
+            cells: &cell_indices,
+            genes: gene_indices.as_deref(),
+            x: count_layer(norm),
+            layers: layer_names
+                .into_iter()
+                .zip(layer_norm.iter().map(|n| count_layer(n.is_true())))
+                .collect(),
+            chunk_size: chunk_size.max(1),
+        },
         parts,
-        chunk_size.max(1),
     )
     .to_extendr()
 }

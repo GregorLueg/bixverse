@@ -446,6 +446,7 @@ reference:
       - get_adt_feature_info
       - get_adt_names
       - get_adt_sample_info
+      - get_wnn_weights
       - params_sc_dsb
       - read_multi_tenx_h5_adt
       - read_tenx_h5_adt
@@ -467,6 +468,8 @@ reference:
       - generate_seacells_sc
       - generate_metacells2_sc
       - merge_meta_cells
+      - save_meta_cells
+      - load_meta_cells
       - nebula_mc
       - params_sc_supercell
       - params_sc_bt_metacells
@@ -541,6 +544,7 @@ reference:
       - params_sc_magic
       - params_sc_cellsweep
       - params_sc_empty_droplets
+      - infer_empty_droplets
       - params_norm_doublets_defaults
       - params_boost
       - params_sc_hvg

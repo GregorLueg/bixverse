@@ -697,6 +697,7 @@ step_clusters_sc <- function(
 step_harmony_sc <- function(
   batch_column,
   additional_batch_columns = NULL,
+  embd_to_use = "pca",
   modality = c("rna", "adt", "atac"),
   harmony_params = params_sc_harmony_v2(),
   seed = 42L,
@@ -708,6 +709,7 @@ step_harmony_sc <- function(
     list(
       batch_column = batch_column,
       additional_batch_columns = additional_batch_columns,
+      embd_to_use = embd_to_use,
       modality = modality,
       harmony_params = harmony_params,
       seed = seed,
@@ -734,6 +736,7 @@ step_harmony_sc <- function(
 step_harmony_v1_sc <- function(
   batch_column,
   additional_batch_columns = NULL,
+  embd_to_use = "pca",
   modality = c("rna", "adt", "atac"),
   harmony_params = params_sc_harmony(),
   seed = 42L,
@@ -745,6 +748,7 @@ step_harmony_v1_sc <- function(
     list(
       batch_column = batch_column,
       additional_batch_columns = additional_batch_columns,
+      embd_to_use = embd_to_use,
       modality = modality,
       harmony_params = harmony_params,
       seed = seed,

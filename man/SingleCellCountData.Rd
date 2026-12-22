@@ -384,6 +384,7 @@ Convert both binaries to the v5 file format in place
 \describe{
 \item{\code{codec}}{(\code{character})\cr One of \code{"lz4"}, \code{"zstd"} or \code{"none"}.}
 \item{\code{keep_backup}}{(\code{logical})\cr Keep the original files as \verb{<path>.v<n>.bak}, \code{n} their version.}
+\item{\code{target_size}}{(\code{numeric})\cr Optional. The log-CPM target the store was normalised to, for a store whose header lacks it.}
 \item{\code{verbose}}{(\code{logical})\cr Controls verbosity of the function. }
 }}
 \subsection{description}{

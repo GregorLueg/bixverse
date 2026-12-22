@@ -4321,13 +4321,16 @@ rs_cnv_sc <- function(f_path, cells_to_keep, gene_indices, chrom, start, end, re
 #' @param zarr Boolean. Write an AnnData Zarr store instead of an h5ad file.
 #' @param gene_indices Optional integer vector. The genes to write
 #' (0-indexed!), in output order. `NULL` writes every gene.
+#' @param layer_names Character vector. Names of the extra layers.
+#' @param layer_norm Boolean vector. Whether each layer holds the normalised
+#' instead of the raw counts.
 #'
 #' @returns Invisible `NULL`.
 #'
 #' @export
 #'
 #' @keywords internal
-rs_save_h5ad <- function(f_path_cells, h5_path, cell_indices, norm, obs_index, obs, var_index, var, obsm, varm, obsp, uns_json, chunk_size, zarr, gene_indices) .Call(wrap__rs_save_h5ad, f_path_cells, h5_path, cell_indices, norm, obs_index, obs, var_index, var, obsm, varm, obsp, uns_json, chunk_size, zarr, gene_indices)
+rs_save_h5ad <- function(f_path_cells, h5_path, cell_indices, norm, obs_index, obs, var_index, var, obsm, varm, obsp, uns_json, chunk_size, zarr, gene_indices, layer_names, layer_norm) .Call(wrap__rs_save_h5ad, f_path_cells, h5_path, cell_indices, norm, obs_index, obs, var_index, var, obsm, varm, obsp, uns_json, chunk_size, zarr, gene_indices, layer_names, layer_norm)
 
 #' Scrublet Rust interface
 #'
@@ -9072,6 +9075,7 @@ rs_tenx_frame_to_parquet <- function(h5_path, version, frame, keep, out_path) .C
 #'\describe{
 #'\item{`codec`}{(`character`)\cr One of `"lz4"`, `"zstd"` or `"none"`.}
 #'\item{`keep_backup`}{(`logical`)\cr Keep the original files as `<path>.v<n>.bak`, `n` their version.}
+#'\item{`target_size`}{(`numeric`)\cr Optional. The log-CPM target the store was normalised to, for a store whose header lacks it.}
 #'\item{`verbose`}{(`logical`)\cr Controls verbosity of the function. }
 #'}}
 #' \subsection{description}{
@@ -9201,7 +9205,7 @@ SingleCellCountData$restore_archive <- function(f_path_archive, max_mem_gb, verb
 
 SingleCellCountData$get_file_versions <- function() .Call(wrap__SingleCellCountData__get_file_versions, self)
 
-SingleCellCountData$upgrade_to_v5 <- function(codec, keep_backup, verbose) .Call(wrap__SingleCellCountData__upgrade_to_v5, self, codec, keep_backup, verbose)
+SingleCellCountData$upgrade_to_v5 <- function(codec, keep_backup, target_size, verbose) .Call(wrap__SingleCellCountData__upgrade_to_v5, self, codec, keep_backup, target_size, verbose)
 
 SingleCellCountData$get_genes_by_indices <- function(indices, assay) .Call(wrap__SingleCellCountData__get_genes_by_indices, self, indices, assay)
 

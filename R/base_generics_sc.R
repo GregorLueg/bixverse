@@ -2192,6 +2192,10 @@ archive_sc_exp <- S7::new_generic(
 #' `n` being their version.
 #' They are as large as the original store, delete them yourself once you are
 #' happy with the result.
+#' @param target_size Optional numeric. The log-CPM target the store was
+#' normalised to, for files old enough to not record it. The normalised counts
+#' are then recomputed on the fly instead of being stored. Errors if the store
+#' records another target.
 #' @param .verbose Boolean. Controls verbosity of the function.
 #'
 #' @returns The object, invisibly.
@@ -2211,6 +2215,7 @@ upgrade_sc_store <- S7::new_generic(
     object,
     codec = c("lz4", "zstd", "none"),
     keep_backup = TRUE,
+    target_size = NULL,
     .verbose = TRUE
   ) {
     S7::S7_dispatch()
