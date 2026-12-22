@@ -286,7 +286,7 @@ functions. `set_connectivities()` still takes an igraph. `to_bytes()` /
 
 ### 2D embeddings
 
-All go through manifoldsR (0.7.0 or later). `umap_sc()`, `densmap_sc()` and
+All go through manifoldsR (0.8.0 or later). `umap_sc()`, `densmap_sc()` and
 `forceatlas2_sc()` reuse the cached kNN by default, and its width wins over `k`
 (they warn if the two disagree). `umap_sc()` takes
 `umap_params = manifoldsR::params_umap(optimiser = ...)`: `"adam_parallel"`,
