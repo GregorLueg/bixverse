@@ -4065,3 +4065,294 @@ spec_sc_seurat_transfer <- param_spec(
     )
   )
 )
+
+# sample trajectories ----------------------------------------------------------
+
+spec_scslide <- param_spec(
+  name = "scslide",
+  title = "Wrapper function for the scSLIDE parameters",
+  description = paste(
+    "Parameters of [bixverse::run_scslide_sc()]. The defaults follow Seurat's",
+    "`PrepareSampleObject()`, bar `n_comp`, which takes the 20 of its",
+    "vignette."
+  ),
+  references = "Jiang, et al., Cell, 2026.",
+  checker = "ScSlide",
+  label = "scSLIDE params",
+  hint = paste(
+    "The counts must be integers >= 1 (n_landmarks, cor_min_cells, sigma_k",
+    "and leverage_n_sketch >= 2); cor_top_prop and leverage_eps must be in",
+    "(0, 1); cor_min_pct in [0, 1]; scale_max > 0; modality_weights two",
+    "non-negative numbers."
+  ),
+  extra_ctor = quote({
+    if (wnn_k > knn_range) {
+      stop("`wnn_k` cannot exceed `knn_range`.")
+    }
+    if (k_count > min(wnn_k, n_landmarks)) {
+      stop("`k_count` cannot exceed `wnn_k` or `n_landmarks`.")
+    }
+  }),
+  extra_check = quote({
+    if (x[["wnn_k"]] > x[["knn_range"]]) {
+      return("`wnn_k` in scSLIDE params exceeds `knn_range`.")
+    }
+    if (x[["k_count"]] > min(x[["wnn_k"]], x[["n_landmarks"]])) {
+      return("`k_count` in scSLIDE params exceeds `wnn_k` or `n_landmarks`.")
+    }
+  }),
+  fields = list(
+    n_cells_per_donor = p_int(
+      1000L,
+      range = "[1,)",
+      doc = "Training sketch, cells drawn uniformly per sample."
+    ),
+    n_landmarks = p_int(
+      2000L,
+      range = "[2,)",
+      doc = "Landmark cells drawn from the sketch by leverage score."
+    ),
+    n_comp = p_int(20L, range = "[1,)", doc = "PLS components."),
+    add_cor_genes = p_lgl(
+      TRUE,
+      doc = paste(
+        "Add the genes most correlated with the phenotype per cell type to",
+        "the HVGs (Seurat's `QuickCorTest()`)."
+      )
+    ),
+    cor_top_prop = p_dbl(
+      0.01,
+      range = "(0,1)",
+      doc = paste(
+        "Share of the eligible genes kept per cell type and phenotype",
+        "column."
+      )
+    ),
+    cor_min_pct = p_dbl(
+      0.1,
+      range = "[0,1]",
+      doc = paste(
+        "A gene is eligible in a cell type when it is non-zero in this share",
+        "of its cells."
+      )
+    ),
+    cor_min_cells = p_int(
+      100L,
+      range = "[2,)",
+      doc = "Cell types with fewer training cells are skipped."
+    ),
+    scale_max = p_dbl(
+      10,
+      range = "(0,)",
+      doc = paste(
+        "Upper clip of the z-scores, in the PLS fit and in the projection of",
+        "every cell."
+      )
+    ),
+    n_folds = p_int(
+      1L,
+      range = "[1,)",
+      doc = paste(
+        "Sample folds for cross-fitting the PLS. `1L` fits once on all",
+        "samples, as the reference does. Above 1 every sample is embedded by",
+        "a model, gene selection included, that never saw it."
+      )
+    ),
+    wnn_k = p_int(
+      20L,
+      range = "[1,)",
+      doc = paste(
+        "Landmark neighbours the WNN keeps per cell. At most `knn_range`."
+      )
+    ),
+    knn_range = p_int(
+      200L,
+      range = "[1,)",
+      doc = "Landmark candidates per cell and modality."
+    ),
+    sigma_k = p_int(
+      20L,
+      range = "[2,)",
+      doc = "Self kNN size, self included, for the WNN bandwidths."
+    ),
+    modality_weights = p_dbl(
+      c(0.5, 0.5),
+      range = "[0,)",
+      len = 2L,
+      doc = "Fixed weights of the cell embedding and the PLS."
+    ),
+    k_count = p_int(
+      5L,
+      range = "[1,)",
+      doc = paste(
+        "Landmarks each cell is counted against. At most `wnn_k` and",
+        "`n_landmarks`."
+      )
+    ),
+    leverage_n_sketch = p_int(
+      5000L,
+      range = "[2,)",
+      doc = "CountSketch rows of the leverage scores."
+    ),
+    leverage_eps = p_dbl(
+      0.5,
+      range = "(0,1)",
+      doc = "Johnson-Lindenstrauss distortion of the leverage scores."
+    ),
+    knn = p_merge(
+      "knn_defaults",
+      doc = paste(
+        "Optional overrides for the two self kNN searches. See",
+        "[bixverse::params_knn_defaults()] for available parameters. `k` and",
+        "`ann_dist` are ignored: `sigma_k` sets the former and the distance is",
+        "Euclidean on the L2-normalised embeddings."
+      )
+    )
+  )
+)
+
+spec_sample_dm <- param_spec(
+  name = "sample_dm",
+  title = "Wrapper function for the sample diffusion map parameters",
+  description = "Parameters of [bixverse::sample_diffusion_map()].",
+  references = "Coifman and Lafon, Appl Comput Harmon Anal, 2006.",
+  checker = "SampleDm",
+  label = "sample diffusion map params",
+  hint = paste(
+    "n_dcs, k and t must be integers >= 1; alpha_norm must be in [0, 1];",
+    "scale_max must be > 0."
+  ),
+  fields = list(
+    n_dcs = p_int(
+      10L,
+      range = "[1,)",
+      doc = paste(
+        "Diffusion components. Must stay below the number of samples minus",
+        "one."
+      )
+    ),
+    k = p_int(
+      10L,
+      range = "[1,)",
+      doc = paste(
+        "Neighbours per sample in the kernel, the last of which sets the",
+        "adaptive bandwidth. Must stay below the number of samples."
+      )
+    ),
+    t = p_int(
+      1L,
+      range = "[1,)",
+      doc = "Diffusion time. The components are scaled by `lambda^t`."
+    ),
+    alpha_norm = p_dbl(
+      1,
+      range = "[0,1]",
+      doc = "Density normalisation exponent, 1 for Laplace-Beltrami."
+    ),
+    scale_max = p_dbl(
+      10,
+      range = "(0,)",
+      doc = "Upper clip of the per-landmark z-scores (Seurat's `scale.max`)."
+    )
+  )
+)
+
+# copy number inference --------------------------------------------------------
+
+spec_sc_cnv <- param_spec(
+  name = "sc_cnv",
+  title = "Wrapper function for the copy number inference parameters",
+  description = paste(
+    "Parameters of [bixverse::infer_cnv_sc()]. The defaults are numbat's",
+    "(`run_numbat()`), plus the binning of the smoothed signal."
+  ),
+  references = "Gao, et al., Nat Biotechnol, 2023.",
+  checker = "ScCnv",
+  label = "CNV params",
+  hint = paste(
+    "window, bin_size, init_k and block_cells must be integers >= 1;",
+    "min_cells and min_genes integers >= 0; cap and logphi_min must be > 0;",
+    "t must be in (0, 1); min_overlap and p_multi in [0, 1]; max_entropy",
+    "must be >= 0."
+  ),
+  fields = list(
+    exclude = p_choice(
+      "hg38",
+      c("hg38", "hg19", "none"),
+      doc = paste(
+        "Genome build whose MHC, IG and TR loci are left out, or `\"none\"`",
+        "to keep them."
+      )
+    ),
+    window = p_int(
+      101L,
+      range = "[1,)",
+      doc = "Running-mean window of the smoothed signal, in genes."
+    ),
+    cap = p_dbl(
+      3,
+      range = "(0,)",
+      doc = "Symmetric cap on the per-gene log-ratio before smoothing."
+    ),
+    bin_size = p_int(
+      100L,
+      range = "[1,)",
+      doc = "Kept genes per bin of the smoothed signal."
+    ),
+    init_k = p_int(
+      3L,
+      range = "[1,)",
+      doc = "Leaf clusters cut from the cell hierarchy."
+    ),
+    min_cells = p_int(
+      50L,
+      range = "[0,)",
+      doc = "A pseudobulk needs more than this many cells."
+    ),
+    t = p_dbl(
+      1e-5,
+      range = "(0,1)",
+      doc = "HMM transition probability between copy number states."
+    ),
+    logphi_min = p_dbl(
+      0.25,
+      range = "(0,)",
+      doc = "`log2` fold change of a single-copy event."
+    ),
+    min_genes = p_int(
+      10L,
+      range = "[0,)",
+      doc = "Segments up to this many genes are smoothed away."
+    ),
+    min_llr = p_dbl(
+      5,
+      doc = "Segments with a lower log-likelihood ratio count as neutral."
+    ),
+    min_overlap = p_dbl(
+      0.45,
+      range = "[0,1]",
+      doc = "Overlap fraction that links two segments in the consensus."
+    ),
+    max_entropy = p_dbl(
+      0.5,
+      range = "[0,)",
+      doc = paste(
+        "Segments with a higher mean entropy of the posterior are not",
+        "confident."
+      )
+    ),
+    p_multi = p_dbl(
+      0.9999,
+      range = "[0,1]",
+      doc = "Probability threshold of the multi-state test."
+    ),
+    block_cells = p_int(
+      8192L,
+      range = "[1,)",
+      doc = paste(
+        "Cells read from the store per block. Bounds the counts held in",
+        "memory at once."
+      )
+    )
+  )
+)

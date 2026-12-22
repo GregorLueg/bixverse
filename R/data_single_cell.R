@@ -1611,3 +1611,35 @@ download_thymus_ageing <- function(quiet = FALSE) {
 
   dest_file
 }
+
+#' Download the COVID-19 PBMC data of the scSLIDE vignette
+#'
+#' @description
+#' The 104k cell PBMC subset of Ahern, et al. that the scSLIDE authors use: raw
+#' counts of 40 donors, ten healthy and ten each with mild, severe and critical
+#' COVID-19, with donor-level metadata (disease, age, sex, time since symptom
+#' onset). Load it with [bixverse::load_h5ad()].
+#'
+#' @param quiet Boolean. If the download shall be quiet.
+#'
+#' @returns String. The path to the h5ad file.
+#'
+#' @export
+#'
+#' @references Ahern, et al., Cell, 2022; Jiang, et al., Cell, 2026
+#'
+#' @examples
+#' \dontrun{
+#' # pulls the archive into the session tempdir()
+#' path <- download_ahern_covid()
+#' }
+download_ahern_covid <- function(quiet = FALSE) {
+  temp_dir <- tempdir()
+  dest_file <- file.path(temp_dir, "ahern_covid.h5ad.gz")
+  urls <- .data_urls("ahern_covid.h5ad.gz")
+
+  .download_with_retry(urls, dest_file, quiet = quiet)
+  R.utils::gunzip(dest_file, remove = TRUE)
+
+  file.path(temp_dir, "ahern_covid.h5ad")
+}

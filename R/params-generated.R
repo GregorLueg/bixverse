@@ -3025,6 +3025,64 @@ params_ppca <- function(
   )
 }
 
+#' Wrapper function for the sample diffusion map parameters
+#'
+#' @description Parameters of [bixverse::sample_diffusion_map()].
+#'
+#' @param n_dcs Integer. Diffusion components. Must stay below the number of
+#' samples minus one. Defaults to `10L`.
+#' @param k Integer. Neighbours per sample in the kernel, the last of which sets
+#' the adaptive bandwidth. Must stay below the number of samples. Defaults to
+#' `10L`.
+#' @param t Integer. Diffusion time. The components are scaled by `lambda^t`.
+#' Defaults to `1L`.
+#' @param alpha_norm Numeric. Density normalisation exponent, 1 for
+#' Laplace-Beltrami. Defaults to `1.0`.
+#' @param scale_max Numeric. Upper clip of the per-landmark z-scores (Seurat's
+#' `scale.max`). Defaults to `10.0`.
+#'
+#' @returns A named list with the following elements:
+#' \itemize{
+#'  \item n_dcs - Integer. Diffusion components. Must stay below the number of
+#'  samples minus one. Defaults to `10L`.
+#'  \item k - Integer. Neighbours per sample in the kernel, the last of which
+#'  sets the adaptive bandwidth. Must stay below the number of samples. Defaults
+#'  to `10L`.
+#'  \item t - Integer. Diffusion time. The components are scaled by `lambda^t`.
+#'  Defaults to `1L`.
+#'  \item alpha_norm - Numeric. Density normalisation exponent, 1 for
+#'  Laplace-Beltrami. Defaults to `1.0`.
+#'  \item scale_max - Numeric. Upper clip of the per-landmark z-scores (Seurat's
+#'  `scale.max`). Defaults to `10.0`.
+#' }
+#'
+#' @references Coifman and Lafon, Appl Comput Harmon Anal, 2006.
+#'
+#' @export
+params_sample_dm <- function(
+  n_dcs = 10L,
+  k = 10L,
+  t = 1L,
+  alpha_norm = 1.0,
+  scale_max = 10.0
+) {
+  # Checks
+  checkmate::qassert(n_dcs, "I1[1,)")
+  checkmate::qassert(k, "I1[1,)")
+  checkmate::qassert(t, "I1[1,)")
+  checkmate::qassert(alpha_norm, "N1[0,1]")
+  checkmate::qassert(scale_max, "N1(0,)")
+
+  # Return
+  list(
+    n_dcs = n_dcs,
+    k = k,
+    t = t,
+    alpha_norm = alpha_norm,
+    scale_max = scale_max
+  )
+}
+
 #' Wrapper function for analytic Pearson residual parameters
 #'
 #' @description The closed-form alternative to scTransform: one shared
@@ -3741,6 +3799,130 @@ params_sc_cellsweep <- function(
   )
   class(res) <- c("params_sc_cellsweep", "list")
   res
+}
+
+#' Wrapper function for the copy number inference parameters
+#'
+#' @description Parameters of [bixverse::infer_cnv_sc()]. The defaults are
+#' numbat's (`run_numbat()`), plus the binning of the smoothed signal.
+#'
+#' @param exclude String. Genome build whose MHC, IG and TR loci are left out,
+#' or `"none"` to keep them. One of `c("hg38", "hg19", "none")`. Defaults to
+#' `"hg38"`.
+#' @param window Integer. Running-mean window of the smoothed signal, in genes.
+#' Defaults to `101L`.
+#' @param cap Numeric. Symmetric cap on the per-gene log-ratio before smoothing.
+#' Defaults to `3.0`.
+#' @param bin_size Integer. Kept genes per bin of the smoothed signal. Defaults
+#' to `100L`.
+#' @param init_k Integer. Leaf clusters cut from the cell hierarchy. Defaults to
+#' `3L`.
+#' @param min_cells Integer. A pseudobulk needs more than this many cells.
+#' Defaults to `50L`.
+#' @param t Numeric. HMM transition probability between copy number states.
+#' Defaults to `1e-05`.
+#' @param logphi_min Numeric. `log2` fold change of a single-copy event.
+#' Defaults to `0.25`.
+#' @param min_genes Integer. Segments up to this many genes are smoothed away.
+#' Defaults to `10L`.
+#' @param min_llr Numeric. Segments with a lower log-likelihood ratio count as
+#' neutral. Defaults to `5.0`.
+#' @param min_overlap Numeric. Overlap fraction that links two segments in the
+#' consensus. Defaults to `0.45`.
+#' @param max_entropy Numeric. Segments with a higher mean entropy of the
+#' posterior are not confident. Defaults to `0.5`.
+#' @param p_multi Numeric. Probability threshold of the multi-state test.
+#' Defaults to `0.9999`.
+#' @param block_cells Integer. Cells read from the store per block. Bounds the
+#' counts held in memory at once. Defaults to `8192L`.
+#'
+#' @returns A named list with the following elements:
+#' \itemize{
+#'  \item exclude - String. Genome build whose MHC, IG and TR loci are left out,
+#'  or `"none"` to keep them. One of `c("hg38", "hg19", "none")`. Defaults to
+#'  `"hg38"`.
+#'  \item window - Integer. Running-mean window of the smoothed signal, in
+#'  genes. Defaults to `101L`.
+#'  \item cap - Numeric. Symmetric cap on the per-gene log-ratio before
+#'  smoothing. Defaults to `3.0`.
+#'  \item bin_size - Integer. Kept genes per bin of the smoothed signal.
+#'  Defaults to `100L`.
+#'  \item init_k - Integer. Leaf clusters cut from the cell hierarchy. Defaults
+#'  to `3L`.
+#'  \item min_cells - Integer. A pseudobulk needs more than this many cells.
+#'  Defaults to `50L`.
+#'  \item t - Numeric. HMM transition probability between copy number states.
+#'  Defaults to `1e-05`.
+#'  \item logphi_min - Numeric. `log2` fold change of a single-copy event.
+#'  Defaults to `0.25`.
+#'  \item min_genes - Integer. Segments up to this many genes are smoothed away.
+#'  Defaults to `10L`.
+#'  \item min_llr - Numeric. Segments with a lower log-likelihood ratio count as
+#'  neutral. Defaults to `5.0`.
+#'  \item min_overlap - Numeric. Overlap fraction that links two segments in the
+#'  consensus. Defaults to `0.45`.
+#'  \item max_entropy - Numeric. Segments with a higher mean entropy of the
+#'  posterior are not confident. Defaults to `0.5`.
+#'  \item p_multi - Numeric. Probability threshold of the multi-state test.
+#'  Defaults to `0.9999`.
+#'  \item block_cells - Integer. Cells read from the store per block. Bounds the
+#'  counts held in memory at once. Defaults to `8192L`.
+#' }
+#'
+#' @references Gao, et al., Nat Biotechnol, 2023.
+#'
+#' @export
+params_sc_cnv <- function(
+  exclude = c("hg38", "hg19", "none"),
+  window = 101L,
+  cap = 3.0,
+  bin_size = 100L,
+  init_k = 3L,
+  min_cells = 50L,
+  t = 1e-05,
+  logphi_min = 0.25,
+  min_genes = 10L,
+  min_llr = 5.0,
+  min_overlap = 0.45,
+  max_entropy = 0.5,
+  p_multi = 0.9999,
+  block_cells = 8192L
+) {
+  exclude <- match.arg(exclude)
+
+  # Checks
+  checkmate::assertChoice(exclude, c("hg38", "hg19", "none"))
+  checkmate::qassert(window, "I1[1,)")
+  checkmate::qassert(cap, "N1(0,)")
+  checkmate::qassert(bin_size, "I1[1,)")
+  checkmate::qassert(init_k, "I1[1,)")
+  checkmate::qassert(min_cells, "I1[0,)")
+  checkmate::qassert(t, "N1(0,1)")
+  checkmate::qassert(logphi_min, "N1(0,)")
+  checkmate::qassert(min_genes, "I1[0,)")
+  checkmate::qassert(min_llr, "N1")
+  checkmate::qassert(min_overlap, "N1[0,1]")
+  checkmate::qassert(max_entropy, "N1[0,)")
+  checkmate::qassert(p_multi, "N1[0,1]")
+  checkmate::qassert(block_cells, "I1[1,)")
+
+  # Return
+  list(
+    exclude = exclude,
+    window = window,
+    cap = cap,
+    bin_size = bin_size,
+    init_k = init_k,
+    min_cells = min_cells,
+    t = t,
+    logphi_min = logphi_min,
+    min_genes = min_genes,
+    min_llr = min_llr,
+    min_overlap = min_overlap,
+    max_entropy = max_entropy,
+    p_multi = p_multi,
+    block_cells = block_cells
+  )
 }
 
 #' Default parameters for DSB ADT normalisation
@@ -7201,6 +7383,164 @@ params_scrublet <- function(
       n_bins_histogram = n_bins_histogram,
       manual_threshold = manual_threshold
     )
+  )
+}
+
+#' Wrapper function for the scSLIDE parameters
+#'
+#' @description Parameters of [bixverse::run_scslide_sc()]. The defaults follow
+#' Seurat's `PrepareSampleObject()`, bar `n_comp`, which takes the 20 of its
+#' vignette.
+#'
+#' @param n_cells_per_donor Integer. Training sketch, cells drawn uniformly per
+#' sample. Defaults to `1000L`.
+#' @param n_landmarks Integer. Landmark cells drawn from the sketch by leverage
+#' score. Defaults to `2000L`.
+#' @param n_comp Integer. PLS components. Defaults to `20L`.
+#' @param add_cor_genes Boolean. Add the genes most correlated with the
+#' phenotype per cell type to the HVGs (Seurat's `QuickCorTest()`). Defaults to
+#' `TRUE`.
+#' @param cor_top_prop Numeric. Share of the eligible genes kept per cell type
+#' and phenotype column. Defaults to `0.01`.
+#' @param cor_min_pct Numeric. A gene is eligible in a cell type when it is
+#' non-zero in this share of its cells. Defaults to `0.1`.
+#' @param cor_min_cells Integer. Cell types with fewer training cells are
+#' skipped. Defaults to `100L`.
+#' @param scale_max Numeric. Upper clip of the z-scores, in the PLS fit and in
+#' the projection of every cell. Defaults to `10.0`.
+#' @param n_folds Integer. Sample folds for cross-fitting the PLS. `1L` fits
+#' once on all samples, as the reference does. Above 1 every sample is embedded
+#' by a model, gene selection included, that never saw it. Defaults to `1L`.
+#' @param wnn_k Integer. Landmark neighbours the WNN keeps per cell. At most
+#' `knn_range`. Defaults to `20L`.
+#' @param knn_range Integer. Landmark candidates per cell and modality. Defaults
+#' to `200L`.
+#' @param sigma_k Integer. Self kNN size, self included, for the WNN bandwidths.
+#' Defaults to `20L`.
+#' @param modality_weights Numeric vector. Fixed weights of the cell embedding
+#' and the PLS. Defaults to `c(0.5, 0.5)`.
+#' @param k_count Integer. Landmarks each cell is counted against. At most
+#' `wnn_k` and `n_landmarks`. Defaults to `5L`.
+#' @param leverage_n_sketch Integer. CountSketch rows of the leverage scores.
+#' Defaults to `5000L`.
+#' @param leverage_eps Numeric. Johnson-Lindenstrauss distortion of the leverage
+#' scores. Defaults to `0.5`.
+#' @param knn List. Optional overrides for the two self kNN searches. See
+#' [bixverse::params_knn_defaults()] for available parameters. `k` and
+#' `ann_dist` are ignored: `sigma_k` sets the former and the distance is
+#' Euclidean on the L2-normalised embeddings. See [params_knn_defaults()] for
+#' the available elements. Defaults to `list()`.
+#'
+#' @returns A named list with the following elements:
+#' \itemize{
+#'  \item n_cells_per_donor - Integer. Training sketch, cells drawn uniformly
+#'  per sample. Defaults to `1000L`.
+#'  \item n_landmarks - Integer. Landmark cells drawn from the sketch by
+#'  leverage score. Defaults to `2000L`.
+#'  \item n_comp - Integer. PLS components. Defaults to `20L`.
+#'  \item add_cor_genes - Boolean. Add the genes most correlated with the
+#'  phenotype per cell type to the HVGs (Seurat's `QuickCorTest()`). Defaults to
+#'  `TRUE`.
+#'  \item cor_top_prop - Numeric. Share of the eligible genes kept per cell type
+#'  and phenotype column. Defaults to `0.01`.
+#'  \item cor_min_pct - Numeric. A gene is eligible in a cell type when it is
+#'  non-zero in this share of its cells. Defaults to `0.1`.
+#'  \item cor_min_cells - Integer. Cell types with fewer training cells are
+#'  skipped. Defaults to `100L`.
+#'  \item scale_max - Numeric. Upper clip of the z-scores, in the PLS fit and in
+#'  the projection of every cell. Defaults to `10.0`.
+#'  \item n_folds - Integer. Sample folds for cross-fitting the PLS. `1L` fits
+#'  once on all samples, as the reference does. Above 1 every sample is embedded
+#'  by a model, gene selection included, that never saw it. Defaults to `1L`.
+#'  \item wnn_k - Integer. Landmark neighbours the WNN keeps per cell. At most
+#'  `knn_range`. Defaults to `20L`.
+#'  \item knn_range - Integer. Landmark candidates per cell and modality.
+#'  Defaults to `200L`.
+#'  \item sigma_k - Integer. Self kNN size, self included, for the WNN
+#'  bandwidths. Defaults to `20L`.
+#'  \item modality_weights - Numeric vector. Fixed weights of the cell embedding
+#'  and the PLS. Defaults to `c(0.5, 0.5)`.
+#'  \item k_count - Integer. Landmarks each cell is counted against. At most
+#'  `wnn_k` and `n_landmarks`. Defaults to `5L`.
+#'  \item leverage_n_sketch - Integer. CountSketch rows of the leverage scores.
+#'  Defaults to `5000L`.
+#'  \item leverage_eps - Numeric. Johnson-Lindenstrauss distortion of the
+#'  leverage scores. Defaults to `0.5`.
+#'  \item The elements of [params_knn_defaults()], overridden by `knn`, spliced
+#'  in at this position.
+#' }
+#'
+#' @references Jiang, et al., Cell, 2026.
+#'
+#' @export
+params_scslide <- function(
+  n_cells_per_donor = 1000L,
+  n_landmarks = 2000L,
+  n_comp = 20L,
+  add_cor_genes = TRUE,
+  cor_top_prop = 0.01,
+  cor_min_pct = 0.1,
+  cor_min_cells = 100L,
+  scale_max = 10.0,
+  n_folds = 1L,
+  wnn_k = 20L,
+  knn_range = 200L,
+  sigma_k = 20L,
+  modality_weights = c(0.5, 0.5),
+  k_count = 5L,
+  leverage_n_sketch = 5000L,
+  leverage_eps = 0.5,
+  knn = list()
+) {
+  # Checks
+  checkmate::qassert(n_cells_per_donor, "I1[1,)")
+  checkmate::qassert(n_landmarks, "I1[2,)")
+  checkmate::qassert(n_comp, "I1[1,)")
+  checkmate::qassert(add_cor_genes, "B1")
+  checkmate::qassert(cor_top_prop, "N1(0,1)")
+  checkmate::qassert(cor_min_pct, "N1[0,1]")
+  checkmate::qassert(cor_min_cells, "I1[2,)")
+  checkmate::qassert(scale_max, "N1(0,)")
+  checkmate::qassert(n_folds, "I1[1,)")
+  checkmate::qassert(wnn_k, "I1[1,)")
+  checkmate::qassert(knn_range, "I1[1,)")
+  checkmate::qassert(sigma_k, "I1[2,)")
+  checkmate::qassert(modality_weights, "N2[0,)")
+  checkmate::qassert(k_count, "I1[1,)")
+  checkmate::qassert(leverage_n_sketch, "I1[2,)")
+  checkmate::qassert(leverage_eps, "N1(0,1)")
+
+  # Merge
+  knn <- utils::modifyList(params_knn_defaults(), knn, keep.null = TRUE)
+
+  if (wnn_k > knn_range) {
+    stop("`wnn_k` cannot exceed `knn_range`.")
+  }
+  if (k_count > min(wnn_k, n_landmarks)) {
+    stop("`k_count` cannot exceed `wnn_k` or `n_landmarks`.")
+  }
+
+  # Return
+  c(
+    list(
+      n_cells_per_donor = n_cells_per_donor,
+      n_landmarks = n_landmarks,
+      n_comp = n_comp,
+      add_cor_genes = add_cor_genes,
+      cor_top_prop = cor_top_prop,
+      cor_min_pct = cor_min_pct,
+      cor_min_cells = cor_min_cells,
+      scale_max = scale_max,
+      n_folds = n_folds,
+      wnn_k = wnn_k,
+      knn_range = knn_range,
+      sigma_k = sigma_k,
+      modality_weights = modality_weights,
+      k_count = k_count,
+      leverage_n_sketch = leverage_n_sketch,
+      leverage_eps = leverage_eps
+    ),
+    knn
   )
 }
 

@@ -3051,6 +3051,57 @@ checkPpcaParams <- function(x) {
 #' @keywords internal
 assertPpcaParams <- checkmate::makeAssertionFunction(checkPpcaParams)
 
+#' Check sample diffusion map params
+#'
+#' @description Checkmate extension for the output of [params_sample_dm()].
+#'
+#' @param x The object to check.
+#'
+#' @returns `TRUE` if the check was successful, otherwise a
+#' checkmate-style error string.
+#'
+#' @keywords internal
+checkSampleDmParams <- function(x) {
+  res <- check_list_shape(x, c("n_dcs", "k", "t", "alpha_norm", "scale_max"))
+  if (!isTRUE(res)) {
+    return(res)
+  }
+
+  res <- apply_qtest_rules(
+    x,
+    list(
+      n_dcs = "I1[1,)",
+      k = "I1[1,)",
+      t = "I1[1,)",
+      alpha_norm = "N1[0,1]",
+      scale_max = "N1(0,)"
+    ),
+    label = "sample diffusion map params",
+    hint = paste(
+      "n_dcs, k and t must be integers >= 1; alpha_norm must be in [0,",
+      "1]; scale_max must be > 0."
+    )
+  )
+  if (!isTRUE(res)) {
+    return(res)
+  }
+
+  return(TRUE)
+}
+
+#' Assert sample diffusion map params
+#'
+#' @inheritParams checkSampleDmParams
+#' @param .var.name Name of the checked object to print in assertions.
+#' @param add Collection to store assertion messages. See
+#' [checkmate::makeAssertCollection()].
+#'
+#' @returns Invisibly returns the checked object if the assertion is
+#' successful.
+#'
+#' @keywords internal
+assertSampleDmParams <- checkmate::makeAssertionFunction(checkSampleDmParams)
+
 #' Check analytic Pearson params
 #'
 #' @description Checkmate extension for the output of [params_sc_apr()].
@@ -3690,6 +3741,102 @@ checkScCellsweepParams <- function(x) {
 assertScCellsweepParams <- checkmate::makeAssertionFunction(
   checkScCellsweepParams
 )
+
+#' Check CNV params
+#'
+#' @description Checkmate extension for the output of [params_sc_cnv()].
+#'
+#' @param x The object to check.
+#'
+#' @returns `TRUE` if the check was successful, otherwise a
+#' checkmate-style error string.
+#'
+#' @keywords internal
+checkScCnvParams <- function(x) {
+  res <- check_list_shape(
+    x,
+    c(
+      "exclude",
+      "window",
+      "cap",
+      "bin_size",
+      "init_k",
+      "min_cells",
+      "t",
+      "logphi_min",
+      "min_genes",
+      "min_llr",
+      "min_overlap",
+      "max_entropy",
+      "p_multi",
+      "block_cells"
+    )
+  )
+  if (!isTRUE(res)) {
+    return(res)
+  }
+
+  res <- apply_qtest_rules(
+    x,
+    list(
+      window = "I1[1,)",
+      cap = "N1(0,)",
+      bin_size = "I1[1,)",
+      init_k = "I1[1,)",
+      min_cells = "I1[0,)",
+      t = "N1(0,1)",
+      logphi_min = "N1(0,)",
+      min_genes = "I1[0,)",
+      min_llr = "N1",
+      min_overlap = "N1[0,1]",
+      max_entropy = "N1[0,)",
+      p_multi = "N1[0,1]",
+      block_cells = "I1[1,)"
+    ),
+    label = "CNV params",
+    hint = paste(
+      "window, bin_size, init_k and block_cells must be integers >= 1;",
+      "min_cells and min_genes integers >= 0; cap and logphi_min must",
+      "be > 0; t must be in (0, 1); min_overlap and p_multi in [0, 1];",
+      "max_entropy must be >= 0."
+    )
+  )
+  if (!isTRUE(res)) {
+    return(res)
+  }
+
+  res <- apply_choice_rules(
+    x,
+    list(
+      exclude = c("hg38", "hg19", "none")
+    ),
+    label = "CNV params",
+    hint = paste(
+      "window, bin_size, init_k and block_cells must be integers >= 1;",
+      "min_cells and min_genes integers >= 0; cap and logphi_min must",
+      "be > 0; t must be in (0, 1); min_overlap and p_multi in [0, 1];",
+      "max_entropy must be >= 0."
+    )
+  )
+  if (!isTRUE(res)) {
+    return(res)
+  }
+
+  return(TRUE)
+}
+
+#' Assert CNV params
+#'
+#' @inheritParams checkScCnvParams
+#' @param .var.name Name of the checked object to print in assertions.
+#' @param add Collection to store assertion messages. See
+#' [checkmate::makeAssertCollection()].
+#'
+#' @returns Invisibly returns the checked object if the assertion is
+#' successful.
+#'
+#' @keywords internal
+assertScCnvParams <- checkmate::makeAssertionFunction(checkScCnvParams)
 
 #' Check DSB params
 #'
@@ -7232,6 +7379,151 @@ checkScScrubletParams <- function(x) {
 assertScScrubletParams <- checkmate::makeAssertionFunction(
   checkScScrubletParams
 )
+
+#' Check scSLIDE params
+#'
+#' @description Checkmate extension for the output of [params_scslide()].
+#'
+#' @param x The object to check.
+#'
+#' @returns `TRUE` if the check was successful, otherwise a
+#' checkmate-style error string.
+#'
+#' @keywords internal
+checkScSlideParams <- function(x) {
+  res <- check_list_shape(
+    x,
+    c(
+      "n_cells_per_donor",
+      "n_landmarks",
+      "n_comp",
+      "add_cor_genes",
+      "cor_top_prop",
+      "cor_min_pct",
+      "cor_min_cells",
+      "scale_max",
+      "n_folds",
+      "wnn_k",
+      "knn_range",
+      "sigma_k",
+      "modality_weights",
+      "k_count",
+      "leverage_n_sketch",
+      "leverage_eps",
+      "k",
+      "knn_method",
+      "ann_dist",
+      "n_trees",
+      "search_budget",
+      "delta",
+      "diversify_prob",
+      "epsilon",
+      "m",
+      "ef_construction",
+      "ef_search",
+      "n_list",
+      "n_probe",
+      "pipnn_r",
+      "pipnn_ef_search"
+    )
+  )
+  if (!isTRUE(res)) {
+    return(res)
+  }
+
+  res <- apply_qtest_rules(
+    x,
+    list(
+      n_cells_per_donor = "I1[1,)",
+      n_landmarks = "I1[2,)",
+      n_comp = "I1[1,)",
+      add_cor_genes = "B1",
+      cor_top_prop = "N1(0,1)",
+      cor_min_pct = "N1[0,1]",
+      cor_min_cells = "I1[2,)",
+      scale_max = "N1(0,)",
+      n_folds = "I1[1,)",
+      wnn_k = "I1[1,)",
+      knn_range = "I1[1,)",
+      sigma_k = "I1[2,)",
+      modality_weights = "N2[0,)",
+      k_count = "I1[1,)",
+      leverage_n_sketch = "I1[2,)",
+      leverage_eps = "N1(0,1)",
+      k = "I1[0,)",
+      n_trees = "I1[1,)",
+      search_budget = c("I1[1,)", "0"),
+      delta = "N1[0,1]",
+      diversify_prob = "N1[0,1]",
+      epsilon = c("N1[0,)", "0"),
+      m = "I1[1,)",
+      ef_construction = "I1[1,)",
+      ef_search = "I1[1,)",
+      n_list = c("I1[1,)", "0"),
+      n_probe = c("I1[1,)", "0"),
+      pipnn_r = c("I1[1,)", "0"),
+      pipnn_ef_search = "I1[1,)"
+    ),
+    label = "scSLIDE params",
+    hint = paste(
+      "The counts must be integers >= 1 (n_landmarks, cor_min_cells,",
+      "sigma_k and leverage_n_sketch >= 2); cor_top_prop and",
+      "leverage_eps must be in (0, 1); cor_min_pct in [0, 1]; scale_max",
+      "> 0; modality_weights two non-negative numbers."
+    )
+  )
+  if (!isTRUE(res)) {
+    return(res)
+  }
+
+  res <- apply_choice_rules(
+    x,
+    list(
+      knn_method = c(
+        "kmknn",
+        "hnsw",
+        "annoy",
+        "nndescent",
+        "pipnn",
+        "ivf",
+        "exhaustive"
+      ),
+      ann_dist = c("euclidean", "cosine")
+    ),
+    label = "scSLIDE params",
+    hint = paste(
+      "The counts must be integers >= 1 (n_landmarks, cor_min_cells,",
+      "sigma_k and leverage_n_sketch >= 2); cor_top_prop and",
+      "leverage_eps must be in (0, 1); cor_min_pct in [0, 1]; scale_max",
+      "> 0; modality_weights two non-negative numbers."
+    )
+  )
+  if (!isTRUE(res)) {
+    return(res)
+  }
+
+  if (x[["wnn_k"]] > x[["knn_range"]]) {
+    return("`wnn_k` in scSLIDE params exceeds `knn_range`.")
+  }
+  if (x[["k_count"]] > min(x[["wnn_k"]], x[["n_landmarks"]])) {
+    return("`k_count` in scSLIDE params exceeds `wnn_k` or `n_landmarks`.")
+  }
+
+  return(TRUE)
+}
+
+#' Assert scSLIDE params
+#'
+#' @inheritParams checkScSlideParams
+#' @param .var.name Name of the checked object to print in assertions.
+#' @param add Collection to store assertion messages. See
+#' [checkmate::makeAssertCollection()].
+#'
+#' @returns Invisibly returns the checked object if the assertion is
+#' successful.
+#'
+#' @keywords internal
+assertScSlideParams <- checkmate::makeAssertionFunction(checkScSlideParams)
 
 #' Check ScType cell params
 #'

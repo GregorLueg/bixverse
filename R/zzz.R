@@ -41,7 +41,10 @@
     "ScSpecificMarkers",
     "ScNebula",
     "ScResidualFit",
-    "AtacInfo"
+    "AtacInfo",
+    "ScSlideRes",
+    "SampleDiffusionRes",
+    "ScCnvRes"
   )
   for (cls in classes) {
     registerS3method("print", cls, get(paste0("print.", cls)))

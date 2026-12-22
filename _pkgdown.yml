@@ -611,6 +611,10 @@ reference:
       - run_palantir_sc
       - run_paga_sc
       - run_gene_trends_sc
+      - run_scslide_sc
+      - scslide_landmark_counts_sc
+      - sample_diffusion_map
+      - infer_cnv_sc
       - bonsai_sc
       - relayout_bonsai
       - set_bonsai_embedding
@@ -667,6 +671,9 @@ reference:
       - params_sc_palantir
       - params_sc_branch_selection
       - params_sc_gene_trends
+      - params_scslide
+      - params_sample_dm
+      - params_sc_cnv
       - params_sc_bonsai
       - params_nmf_hals
       - params_nmf_consensus
@@ -839,6 +846,7 @@ reference:
     desc: 
       Functions and helpers to download or generate synthetic data.
     contents:
+      - download_ahern_covid
       - download_cd34_data
       - download_dialogue_uc
       - download_kang_pbmc
@@ -968,6 +976,7 @@ reference:
       - rs_gse_geom_elim
       - rs_gse_geom_elim_list
       - rs_gsva
+      - rs_gtf_gene_loci
       - rs_h5_attrs
       - rs_h5_ls
       - rs_h5_read
@@ -1071,6 +1080,8 @@ reference:
       - rs_sc_type_assign_cells
       - rs_sc_type_assign_cells_graph
       - rs_sc_type_cluster_assignment
+      - rs_scslide_diffusion_map
+      - rs_scslide_landmark_counts
       - rs_set_similarity
       - rs_set_similarity_list
       - rs_set_similarity_list2

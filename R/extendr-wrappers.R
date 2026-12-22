@@ -4255,6 +4255,45 @@ rs_mc_bonsai <- function(sparse_data, gene_indices, bonsai_params, verbose) .Cal
 #' @keywords internal
 rs_bonsai_layout <- function(parent, branch, n_leaves, layout, hyperbolic) .Call(wrap__rs_bonsai_layout, parent, branch, n_leaves, layout, hyperbolic)
 
+#' Copy number inference from expression
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#' numbat's expression path over the counts on disk, streamed in blocks of
+#' cells.
+#'
+#' @param f_path String. Path to the `counts_cells.bin` file.
+#' @param cells_to_keep Integer. The cells to use (0-indexed!).
+#' @param gene_indices Integer. The genes with a locus (0-indexed!).
+#' @param chrom Integer. Chromosome (1 to 22) per gene.
+#' @param start,end Integer. Position per gene in bp.
+#' @param ref_cells Integer. The normal reference cells as positions into
+#' `cells_to_keep` (0-indexed!).
+#' @param ref_groups Optional integer. Reference profile per entry of
+#' `ref_cells` (0-indexed!). `NULL` pools them into one.
+#' @param cnv_params List. See [bixverse::params_sc_cnv()].
+#' @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
+#' detailed verbosity.
+#'
+#' @returns A list with
+#' \itemize{
+#'   \item used - Integer. Cells that went through (0-indexed).
+#'   \item reference - Integer. Profile per cell (0-indexed), `NA` for dropped
+#'   cells.
+#'   \item leaf - Integer. Leaf cluster per cell, `NA` for none.
+#'   \item bins - List. The smoothed signal and the bin positions.
+#'   \item segments - List. The columns of the consensus segment table.
+#'   \item posteriors - List or `NULL`. Per-cell posteriors of the used cells.
+#'   \item clones - List or `NULL`. Genotype posterior of the used cells.
+#' }
+#'
+#' @references Gao, et al., Nat Biotechnol, 2023
+#'
+#' @export
+#'
+#' @keywords internal
+rs_cnv_sc <- function(f_path, cells_to_keep, gene_indices, chrom, start, end, ref_cells, ref_groups, cnv_params, verbose) .Call(wrap__rs_cnv_sc, f_path, cells_to_keep, gene_indices, chrom, start, end, ref_cells, ref_groups, cnv_params, verbose)
+
 #' Write a single cell experiment to h5ad or AnnData Zarr
 #'
 #' @description
@@ -5110,6 +5149,84 @@ rs_sct_corrected_counts <- function(f_path_gene, residual_fit, cell_indices, f_p
 #'
 #' @keywords internal
 rs_sc_gene_store_to_cell_store <- function(f_path_in, f_path_out, cells_per_phase, gene_batch_size, verbose) .Call(wrap__rs_sc_gene_store_to_cell_store, f_path_in, f_path_out, cells_per_phase, gene_batch_size, verbose)
+
+#' Landmark densities per sample
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#' Sketches the samples, fits a PLS against the phenotype, draws landmark
+#' cells and counts each cell against its nearest landmarks.
+#'
+#' @param f_path String. Path to the `counts_cells.bin` file.
+#' @param cells_to_keep Integer. The cells to use (0-indexed!).
+#' @param samples Integer. Sample per cell (0-indexed!).
+#' @param y_sample Numeric matrix of samples x phenotype columns.
+#' @param cell_types Optional integer. Cell type per cell (0-indexed!).
+#' @param hvg Integer. The highly variable genes (0-indexed!).
+#' @param embd Numeric matrix. The cell embedding.
+#' @param scslide_params List. See [bixverse::params_scslide()].
+#' @param seed Integer. Seed.
+#' @param verbose Boolean. Controls verbosity.
+#'
+#' @returns A list with `landmarks` (positions into the cells), `counts`
+#' (landmarks x samples), `cell_landmarks` (cells x k_count), `pls_embedding`,
+#' `sample_folds`, `training_cells` and `pls_genes` (one vector per fold). All
+#' indices are 0-indexed.
+#'
+#' @references Jiang, et al., Cell, 2026
+#'
+#' @export
+#'
+#' @keywords internal
+rs_scslide <- function(f_path, cells_to_keep, samples, y_sample, cell_types, hvg, embd, scslide_params, seed, verbose) .Call(wrap__rs_scslide, f_path, cells_to_keep, samples, y_sample, cell_types, hvg, embd, scslide_params, seed, verbose)
+
+#' Landmark densities per sample from two embeddings
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#' The counting step of [bixverse::rs_scslide()] on its own.
+#'
+#' @param embd_one Numeric matrix. First modality, cells x dimensions.
+#' @param embd_two Numeric matrix. Second modality, cells x dimensions.
+#' @param landmarks Integer. The landmarks as rows (0-indexed!).
+#' @param samples Integer. Sample per cell (0-indexed!).
+#' @param n_samples Integer. Number of samples.
+#' @param scslide_params List. See [bixverse::params_scslide()].
+#' @param seed Integer. Seed.
+#'
+#' @returns A list with `counts` (landmarks x samples) and `cell_landmarks`
+#' (cells x k_count, 0-indexed).
+#'
+#' @references Jiang, et al., Cell, 2026
+#'
+#' @export
+#'
+#' @keywords internal
+rs_scslide_landmark_counts <- function(embd_one, embd_two, landmarks, samples, n_samples, scslide_params, seed) .Call(wrap__rs_scslide_landmark_counts, embd_one, embd_two, landmarks, samples, n_samples, scslide_params, seed)
+
+#' Diffusion map over the samples
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#' Chi-squared residuals of the landmark x sample counts, scaled per landmark,
+#' then a diffusion map over the samples with cosine distance.
+#'
+#' @param counts Numeric matrix of landmarks x samples.
+#' @param dm_params List. See [bixverse::params_sample_dm()].
+#' @param seed Integer. Seed.
+#' @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
+#' detailed verbosity.
+#'
+#' @returns A list with `residuals` (landmarks x samples) and `dcs` (samples x
+#' components).
+#'
+#' @references Coifman and Lafon, Appl Comput Harmon Anal, 2006; Jiang, et
+#' al., Cell, 2026
+#'
+#' @export
+#'
+#' @keywords internal
+rs_scslide_diffusion_map <- function(counts, dm_params, seed, verbose) .Call(wrap__rs_scslide_diffusion_map, counts, dm_params, seed, verbose)
 
 #' Calculate DGEs between cells based on Mann Whitney stats
 #'
@@ -6566,6 +6683,22 @@ rs_atac_reduce_regions <- function(chrom, start, end) .Call(wrap__rs_atac_reduce
 #'
 #' @keywords internal
 rs_atac_overlaps_any <- function(chrom, start, end, other_chrom, other_start, other_end) .Call(wrap__rs_atac_overlaps_any, chrom, start, end, other_chrom, other_start, other_end)
+
+#' Gene loci from a GTF
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#' One entry per gene of the annotation.
+#'
+#' @param path String. The GTF.
+#'
+#' @returns A list with `gene_id`, `gene_name`, `biotype`, `chrom`, `start`
+#' (0-based) and `end` (exclusive).
+#'
+#' @export
+#'
+#' @keywords internal
+rs_gtf_gene_loci <- function(path) .Call(wrap__rs_gtf_gene_loci, path)
 
 #' TSS positions from a GTF
 #'
