@@ -305,6 +305,7 @@ reference:
       - run_edger_ql
       - pseudobulk_dge_sc
       - params_edger_ql
+      - params_edger_binomial
       - params_limma_voom
       - hedges_g_dge
       - get_dge_effect_sizes
@@ -613,6 +614,12 @@ reference:
       - set_bonsai_embedding
       - get_index_cells
       - add_nhoods_info
+      - filter_nhoods
+      - group_nhoods
+      - find_nhood_group_markers_sc
+      - test_nhood_group_dge_sc
+      - de_nhoods_sc
+      - test_proportions_sc
       - test_nhoods
       - vision_sc
       - vision_w_autocor_sc
@@ -933,6 +940,7 @@ reference:
       - rs_differential_cor
       - rs_dist
       - rs_dsb
+      - rs_edger_binomial
       - rs_edger_ql
       - rs_fast_auc
       - rs_fast_cluster_sc
@@ -1007,6 +1015,8 @@ reference:
       - rs_metacell_compactness
       - rs_metacell_density
       - rs_metacell_separation
+      - rs_milo_filter_nhoods
+      - rs_milo_group_nhoods
       - rs_mitch_calc
       - rs_mutual_info
       - rs_nebula_mc

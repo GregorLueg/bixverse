@@ -8,7 +8,10 @@
 //! tested axis by samples goes through here, so both plain bulk and Milo's
 //! neighbourhood counts use `rs_edger_ql`.
 
-use bixverse_r::methods::dge_bulk::{run_edger_ql, run_limma_dge, EdgeRQlParams, LimmaParams};
+use bixverse_r::methods::dge_bulk::{
+    run_edger_binomial, run_edger_ql, run_limma_dge, EdgeRBinomialParams, EdgeRQlParams,
+    LimmaParams,
+};
 use bixverse_r::prelude::*;
 use edge_rs::core::expression::cpm;
 use edge_rs::core::filtering::{filter_by_expr, FilterParams};
@@ -26,6 +29,7 @@ use std::collections::HashMap;
 extendr_module! {
     mod r_dge_bulk;
     fn rs_edger_ql;
+    fn rs_edger_binomial;
     fn rs_limma_voom;
     fn rs_voom_normalise;
     fn rs_filter_by_expr;
@@ -177,6 +181,70 @@ fn rs_edger_ql(counts: RMatrix<f64>, design: RMatrix<f64>, edger_params: List) -
         features_to_keep = res.genes_to_keep,
         log_fc = res.log_fc,
         log_cpm = res.log_cpm,
+        f_stat = res.f_stat,
+        p_values = res.p_val,
+        fdr = res.fdr
+    ))
+}
+
+/// Run the edgeR quasi-binomial chain on pairs of counts
+///
+/// @description
+/// `r lifecycle::badge("experimental")`
+/// edgeR 5.0's `binQLFit` -> `binQLFTest`, implemented in Rust via the
+/// `edge-rs` crate. Tests proportions: the coverage of a pair is the binomial
+/// weight, so nothing is normalised.
+///
+/// @param successes Numeric matrix. First count of each pair, features x
+/// samples.
+/// @param failures Numeric matrix. Second count of each pair, same shape.
+/// @param design Numeric matrix. The design matrix of samples x coefficients,
+/// including the intercept.
+/// @param binomial_params Named list, see [bixverse::params_edger_binomial()],
+/// plus either `coef` (0-indexed(!)) or `contrast` and `n_contrasts`.
+///
+/// @returns A list with the following elements
+/// \itemize{
+///   \item log_or - Numeric matrix. Log2 odds ratios, features x tested
+///   coefficients.
+///   \item prop - Pooled proportion per feature.
+///   \item f_stat - The quasi-likelihood F statistic.
+///   \item p_values - Raw p-values.
+///   \item fdr - Benjamini-Hochberg adjusted p-values.
+/// }
+///
+/// @references McCarthy and Smyth, Bioinformatics, 2009
+///
+/// @export
+#[extendr]
+fn rs_edger_binomial(
+    successes: RMatrix<f64>,
+    failures: RMatrix<f64>,
+    design: RMatrix<f64>,
+    binomial_params: List,
+) -> Result<List> {
+    let n_features = successes.nrows();
+    let n_samples = successes.ncols();
+    check_design_rows(design.nrows(), n_samples)?;
+
+    let tested = Tested::from_r_map(&r_list_to_map(binomial_params.clone())?)?;
+    let params = EdgeRBinomialParams::from_r_list(binomial_params)?;
+
+    let res = run_edger_binomial(
+        &mat_to_flat_row_major(r_matrix_to_faer(&successes)),
+        &mat_to_flat_row_major(r_matrix_to_faer(&failures)),
+        n_features,
+        n_samples,
+        &mat_to_flat_row_major(r_matrix_to_faer(&design)),
+        design.ncols(),
+        &tested,
+        &params,
+    )
+    .to_extendr()?;
+
+    Ok(list!(
+        log_or = row_major_to_rmatrix(&res.log_or, n_features, res.n_tested, None)?,
+        prop = res.prop,
         f_stat = res.f_stat,
         p_values = res.p_val,
         fdr = res.fdr

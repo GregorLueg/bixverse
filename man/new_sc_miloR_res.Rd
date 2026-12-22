@@ -4,7 +4,15 @@
 \alias{new_sc_miloR_res}
 \title{Generate a new miloR result}
 \usage{
-new_sc_miloR_res(nhoods, sample_counts, spatial_dist, nhood_overlap, params)
+new_sc_miloR_res(
+  nhoods,
+  sample_counts,
+  spatial_dist,
+  nhood_overlap,
+  cell_idx,
+  sample_codes,
+  params
+)
 }
 \arguments{
 \item{nhoods}{Sparse dgCMatrix with cells x neighbourhoods.}
@@ -18,6 +26,12 @@ neighbourhood, the \code{"k-distance"} weighting for the spatial FDR.}
 \item{nhood_overlap}{Numeric. The cells each neighbourhood shares with all
 the others, the \code{"graph-overlap"} weighting for the spatial FDR. Taken at
 construction because it is a function of the neighbourhood matrix alone.}
+
+\item{cell_idx}{Integer. 0-indexed position in the store of each row of
+\code{nhoods}.}
+
+\item{sample_codes}{Integer. 0-indexed sample (column of \code{sample_counts}) of
+each row of \code{nhoods}.}
 
 \item{params}{Named list. The parameters that were used to generate these
 results.}

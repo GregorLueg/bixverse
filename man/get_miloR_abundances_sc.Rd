@@ -10,6 +10,7 @@ get_miloR_abundances_sc(
   embd_to_use = "pca",
   no_embd_to_use = NULL,
   miloR_params = params_sc_miloR(),
+  order = c("first", "second"),
   seed = 42L,
   .verbose = TRUE
 )
@@ -41,6 +42,12 @@ One of \code{c("approximate", "bruteforce", "index")}.
 for available parameters and their defaults.
 }}
 
+\item{order}{String. One of \code{c("first", "second")}. \code{"first"} is Milo: an
+index cell and its neighbours. \code{"second"} is MiloDE: every cell within two
+edges of the index cell. Bigger and more overlapping neighbourhoods, so more
+cells per sample for \code{\link[=de_nhoods_sc]{de_nhoods_sc()}}. The index cells are the
+same.}
+
 \item{seed}{Integer. Seed for reproducibility}
 
 \item{.verbose}{Boolean or integer. Controls verbosity and returns run times.
@@ -56,6 +63,8 @@ counts per neighbourhood and sample.
 \item spatial_dist - Numeric. The kth nearest neighbour distance per
 neighbourhood index cell.
 \item nhood_overlap - The overlap between the neighbourhoods.
+\item cell_idx - Integer. 0-indexed store position of each cell.
+\item sample_codes - Integer. 0-indexed sample of each cell.
 \item params - List. The parameters used, plus the embedding and the
 index cells.
 }
@@ -91,5 +100,6 @@ dim(milo$sample_counts)
 unlink(sc@dir_data, recursive = TRUE, force = TRUE)
 }
 \references{
-Dann, et al., Nat Biotechnol, 2022
+Dann, et al., Nat Biotechnol, 2022; Missarova, et al., Genome
+Biol, 2024
 }

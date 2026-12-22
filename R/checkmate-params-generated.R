@@ -1395,6 +1395,58 @@ assertDialogueRefineParams <- checkmate::makeAssertionFunction(
   checkDialogueRefineParams
 )
 
+#' Check edgeR quasi-binomial params
+#'
+#' @description Checkmate extension for the output of [params_edger_binomial()].
+#'
+#' @param x The object to check.
+#'
+#' @returns `TRUE` if the check was successful, otherwise a
+#' checkmate-style error string.
+#'
+#' @keywords internal
+checkEdgeRBinomialParams <- function(x) {
+  res <- check_list_shape(x, c("lor", "upshot", "robust", "prior_count"))
+  if (!isTRUE(res)) {
+    return(res)
+  }
+
+  res <- apply_qtest_rules(
+    x,
+    list(
+      lor = "N1[0,)",
+      upshot = "B1",
+      robust = "B1",
+      prior_count = "N1[0,)"
+    ),
+    label = "edgeR quasi-binomial params",
+    hint = paste(
+      "lor and prior_count must be non-negative numbers; the rest are",
+      "booleans."
+    )
+  )
+  if (!isTRUE(res)) {
+    return(res)
+  }
+
+  return(TRUE)
+}
+
+#' Assert edgeR quasi-binomial params
+#'
+#' @inheritParams checkEdgeRBinomialParams
+#' @param .var.name Name of the checked object to print in assertions.
+#' @param add Collection to store assertion messages. See
+#' [checkmate::makeAssertCollection()].
+#'
+#' @returns Invisibly returns the checked object if the assertion is
+#' successful.
+#'
+#' @keywords internal
+assertEdgeRBinomialParams <- checkmate::makeAssertionFunction(
+  checkEdgeRBinomialParams
+)
+
 #' Check edgeR QL params
 #'
 #' @description Checkmate extension for the output of [params_edger_ql()].

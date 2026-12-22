@@ -3163,6 +3163,55 @@ spec_edger_ql <- param_spec(
   )
 )
 
+spec_edger_binomial <- param_spec(
+  name = "edger_binomial",
+  title = paste(
+    "Wrapper function for parameters for the edgeR",
+    "quasi-binomial test"
+  ),
+  description = paste(
+    "Parameters for edgeR 5.0's `binQLFit()` and `binQLFTest()`,",
+    "implemented in Rust via the `edge-rs` crate, as used by",
+    "[bixverse::test_proportions_sc()]."
+  ),
+  references = "McCarthy and Smyth, Bioinformatics, 2009",
+  checker = "EdgeRBinomial",
+  label = "edgeR quasi-binomial params",
+  hint = paste(
+    "lor and prior_count must be non-negative numbers; the rest are",
+    "booleans."
+  ),
+  fields = list(
+    lor = p_dbl(
+      0,
+      range = "[0,)",
+      doc = paste(
+        "Log2 odds ratio threshold to test against. `0` is the usual",
+        "test against no change."
+      )
+    ),
+    upshot = p_lgl(
+      TRUE,
+      doc = paste(
+        "Under a threshold, use UPSHOT (edgeR's default) rather than",
+        "TREAT. Ignored when `lor = 0`."
+      )
+    ),
+    robust = p_lgl(
+      TRUE,
+      doc = "Robust empirical Bayes squeezing."
+    ),
+    prior_count = p_dbl(
+      1,
+      range = "[0,)",
+      doc = paste(
+        "Shrinks the reported log odds ratios. The test does not see",
+        "it."
+      )
+    )
+  )
+)
+
 spec_limma_voom <- param_spec(
   name = "limma_voom",
   title = "Wrapper function for parameters for the limma-voom workflow",

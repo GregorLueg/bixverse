@@ -15,7 +15,6 @@ use bixverse_r::single_cell::sc_analysis::{
     hotspot::*,
     lm_activity::calculate_lm_activity,
     meld::*,
-    milo_r::*,
     module_scoring::*,
     nebula::{run_nebula, NebulaScParams},
     nichenet::activity_scoring::*,
@@ -33,7 +32,7 @@ use std::cmp::Ordering;
 
 use crate::methods::nmf_utils::{consensus_res_to_r_list, k_sweep_to_r_list};
 use crate::single_cell::utils::{
-    dialogue_inputs_to_rust, dialogue_res_to_r_list, knn_indices_processing, nebula_res_to_r_list,
+    dialogue_inputs_to_rust, dialogue_res_to_r_list, nebula_res_to_r_list,
     optional_knn, panel_size_from_mem, prep_nichenet_network, r_list_to_index_vecs,
     random_sig_genes, vision_autocor_to_r_list,
 };
@@ -60,9 +59,6 @@ extendr_module! {
     fn rs_hotspot_gene_cor;
     // module scoring
     fn rs_module_scoring;
-    // miloR
-    fn rs_make_milor_nhoods;
-    fn rs_spatial_fdr;
     // nebula
     fn rs_nebula_sc;
     // MELD
@@ -1417,118 +1413,6 @@ fn rs_hotspot_cluster_genes(
     let z_matrix = r_matrix_to_faer(&z_matrix);
 
     hotspot_gene_clusters(z_matrix, fdr_threshold, min_size)
-}
-
-////////////////////////////
-// Differential abundance //
-////////////////////////////
-
-/// Generate the neighbourhoods akin to the miloR approach
-///
-/// @description
-/// `r lifecycle::badge("experimental")`
-///
-/// @param embd Numeric matrix. Represents the matrix used to generate the kNN
-/// graph and will be used to refine the neighbourhoods.
-/// @param knn_indices Integer matrix. Each row represents a given cell and
-/// the columns the neighbours. (0-indexed!)
-/// @param sample_ids Integer vector. 0-indexed(!) sample label per cell, in
-/// `0..n_samples`. One entry per row of `embd`.
-/// @param n_samples Integer. Number of distinct samples.
-/// @param milor_params Named list. Contains the parameters for running the
-/// miloR approach.
-/// @param seed Integer. Seed for reproducibility.
-/// @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
-/// detailed verbosity.
-///
-/// @returns A list with the following elements:
-/// \itemize{
-///  \item index_cell - Integer. 0-indexed positions of the cells defining the
-///  neighbourhood.
-///  \item nhoods_i - Integer. 0-indexed positions of the cells in the
-///  neighbourhood, the index cell included.
-///  \item nhoods_j - Integer. 0-indexed neighbourhood the cell belongs to.
-///  \item nhoods_x - Numeric. The x-value of the COO type matrix, always
-///  `1.0`.
-///  \item nrows - Integer. Number of cells in the matrix
-///  \item ncols - Integer. Number of refined neighbourhoods.
-///  \item kth_distances - Numeric. Distance of each index cell to its last
-///  kNN neighbour, for the spatial FDR.
-///  \item sample_counts - Numeric matrix of neighbourhoods x samples. The
-///  cells of each sample found in each neighbourhood.
-///  \item nhood_overlap - Numeric. Cells each neighbourhood shares with all
-///  the others, the `"graph-overlap"` weighting for the spatial FDR.
-/// }
-///
-/// @export
-///
-/// @keywords internal
-#[extendr]
-#[allow(clippy::too_many_arguments)]
-fn rs_make_milor_nhoods(
-    embd: RMatrix<f64>,
-    knn_indices: RMatrix<i32>,
-    sample_ids: Vec<i32>,
-    n_samples: usize,
-    milor_params: List,
-    seed: usize,
-    verbose: usize,
-) -> Result<List> {
-    let milor_params = MiloRParams::from_r_list(milor_params)?;
-    let embd = r_matrix_to_faer_fp32(&embd);
-
-    let res = make_milor_nhoods(
-        embd.as_ref(),
-        &knn_indices_processing(knn_indices),
-        &sample_ids.r_int_convert(),
-        n_samples,
-        &milor_params,
-        seed,
-        verbose,
-    )
-    .to_extendr()?;
-
-    let n_nhoods = res.index_cells.len();
-    let sample_counts = RMatrix::new_matrix(n_nhoods, n_samples, |r, c| {
-        res.sample_counts[r * n_samples + c]
-    });
-
-    Ok(list!(
-        index_cell = res.index_cells.r_int_convert(),
-        nhoods_i = res.nhoods_i.r_int_convert(),
-        nhoods_j = res.nhoods_j.r_int_convert(),
-        nhoods_x = res.nhoods_x,
-        nrows = res.n_cells as i32,
-        ncols = n_nhoods as i32,
-        kth_distances = res.kth_distances,
-        sample_counts = sample_counts,
-        nhood_overlap = res.nhood_overlap
-    ))
-}
-
-/// Weighted Benjamini-Hochberg over overlapping neighbourhoods
-///
-/// @description
-/// `r lifecycle::badge("experimental")`
-/// Milo's spatial FDR. Neighbourhoods overlap, so the tests are not
-/// independent and a plain BH is anti-conservative. Each p-value is weighted
-/// by the reciprocal of its connectivity and the step-up runs on those
-/// weights. Non-finite p-values are carried through untouched and take no part
-/// in the adjustment.
-///
-/// @param p_values Numeric vector. One raw p-value per tested neighbourhood.
-/// @param connectivity Numeric vector. The matching connectivity per
-/// neighbourhood, either the k-th neighbour distances or the neighbourhood
-/// overlaps. A zero connectivity gets a weight of one, as in the upstream.
-///
-/// @returns The adjusted p-values, in the input order.
-///
-/// @references Dann, et al., Nat Biotechnol, 2022
-///
-/// @export
-#[extendr]
-fn rs_spatial_fdr(p_values: &[f64], connectivity: &[f64]) -> Result<Vec<f64>> {
-    spatial_fdr(p_values, connectivity).to_extendr()
 }
 
 ////////////

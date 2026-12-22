@@ -2461,6 +2461,37 @@ rs_split_cor_signs <- function(data) .Call(wrap__rs_split_cor_signs, data)
 #' @export
 rs_edger_ql <- function(counts, design, edger_params) .Call(wrap__rs_edger_ql, counts, design, edger_params)
 
+#' Run the edgeR quasi-binomial chain on pairs of counts
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#' edgeR 5.0's `binQLFit` -> `binQLFTest`, implemented in Rust via the
+#' `edge-rs` crate. Tests proportions: the coverage of a pair is the binomial
+#' weight, so nothing is normalised.
+#'
+#' @param successes Numeric matrix. First count of each pair, features x
+#' samples.
+#' @param failures Numeric matrix. Second count of each pair, same shape.
+#' @param design Numeric matrix. The design matrix of samples x coefficients,
+#' including the intercept.
+#' @param binomial_params Named list, see [bixverse::params_edger_binomial()],
+#' plus either `coef` (0-indexed(!)) or `contrast` and `n_contrasts`.
+#'
+#' @returns A list with the following elements
+#' \itemize{
+#'   \item log_or - Numeric matrix. Log2 odds ratios, features x tested
+#'   coefficients.
+#'   \item prop - Pooled proportion per feature.
+#'   \item f_stat - The quasi-likelihood F statistic.
+#'   \item p_values - Raw p-values.
+#'   \item fdr - Benjamini-Hochberg adjusted p-values.
+#' }
+#'
+#' @references McCarthy and Smyth, Bioinformatics, 2009
+#'
+#' @export
+rs_edger_binomial <- function(successes, failures, design, binomial_params) .Call(wrap__rs_edger_binomial, successes, failures, design, binomial_params)
+
 #' Run the limma linear model chain on a count matrix
 #'
 #' @description
@@ -5524,70 +5555,6 @@ rs_hotspot_gene_cor <- function(f_path_genes, f_path_cells, embd, knn_data, hots
 #' @keywords internal
 rs_module_scoring <- function(f_path_cells, f_path_genes, gs_list, cells_to_keep, nbin, ctrl, seed, streaming, verbose) .Call(wrap__rs_module_scoring, f_path_cells, f_path_genes, gs_list, cells_to_keep, nbin, ctrl, seed, streaming, verbose)
 
-#' Generate the neighbourhoods akin to the miloR approach
-#'
-#' @description
-#' `r lifecycle::badge("experimental")`
-#'
-#' @param embd Numeric matrix. Represents the matrix used to generate the kNN
-#' graph and will be used to refine the neighbourhoods.
-#' @param knn_indices Integer matrix. Each row represents a given cell and
-#' the columns the neighbours. (0-indexed!)
-#' @param sample_ids Integer vector. 0-indexed(!) sample label per cell, in
-#' `0..n_samples`. One entry per row of `embd`.
-#' @param n_samples Integer. Number of distinct samples.
-#' @param milor_params Named list. Contains the parameters for running the
-#' miloR approach.
-#' @param seed Integer. Seed for reproducibility.
-#' @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
-#' detailed verbosity.
-#'
-#' @returns A list with the following elements:
-#' \itemize{
-#'  \item index_cell - Integer. 0-indexed positions of the cells defining the
-#'  neighbourhood.
-#'  \item nhoods_i - Integer. 0-indexed positions of the cells in the
-#'  neighbourhood, the index cell included.
-#'  \item nhoods_j - Integer. 0-indexed neighbourhood the cell belongs to.
-#'  \item nhoods_x - Numeric. The x-value of the COO type matrix, always
-#'  `1.0`.
-#'  \item nrows - Integer. Number of cells in the matrix
-#'  \item ncols - Integer. Number of refined neighbourhoods.
-#'  \item kth_distances - Numeric. Distance of each index cell to its last
-#'  kNN neighbour, for the spatial FDR.
-#'  \item sample_counts - Numeric matrix of neighbourhoods x samples. The
-#'  cells of each sample found in each neighbourhood.
-#'  \item nhood_overlap - Numeric. Cells each neighbourhood shares with all
-#'  the others, the `"graph-overlap"` weighting for the spatial FDR.
-#' }
-#'
-#' @export
-#'
-#' @keywords internal
-rs_make_milor_nhoods <- function(embd, knn_indices, sample_ids, n_samples, milor_params, seed, verbose) .Call(wrap__rs_make_milor_nhoods, embd, knn_indices, sample_ids, n_samples, milor_params, seed, verbose)
-
-#' Weighted Benjamini-Hochberg over overlapping neighbourhoods
-#'
-#' @description
-#' `r lifecycle::badge("experimental")`
-#' Milo's spatial FDR. Neighbourhoods overlap, so the tests are not
-#' independent and a plain BH is anti-conservative. Each p-value is weighted
-#' by the reciprocal of its connectivity and the step-up runs on those
-#' weights. Non-finite p-values are carried through untouched and take no part
-#' in the adjustment.
-#'
-#' @param p_values Numeric vector. One raw p-value per tested neighbourhood.
-#' @param connectivity Numeric vector. The matching connectivity per
-#' neighbourhood, either the k-th neighbour distances or the neighbourhood
-#' overlaps. A zero connectivity gets a weight of one, as in the upstream.
-#'
-#' @returns The adjusted p-values, in the input order.
-#'
-#' @references Dann, et al., Nat Biotechnol, 2022
-#'
-#' @export
-rs_spatial_fdr <- function(p_values, connectivity) .Call(wrap__rs_spatial_fdr, p_values, connectivity)
-
 #' Fit the NEBULA negative binomial gamma mixed model over single cells
 #'
 #' @description
@@ -6274,6 +6241,189 @@ rs_compute_cluster_expr_stats <- function(f_path_gene, gene_indices, clusters) .
 #'
 #' @keywords internal
 rs_sc_cellphonedb <- function(f_path_gene, partner_a, partner_b, clusters, pair_a, pair_b, deg_genes, statistical, params, verbose) .Call(wrap__rs_sc_cellphonedb, f_path_gene, partner_a, partner_b, clusters, pair_a, pair_b, deg_genes, statistical, params, verbose)
+
+#' Generate the neighbourhoods akin to the miloR approach
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#'
+#' @param embd Numeric matrix. Represents the matrix used to generate the kNN
+#' graph and will be used to refine the neighbourhoods.
+#' @param knn_indices Integer matrix. Each row represents a given cell and
+#' the columns the neighbours. (0-indexed!)
+#' @param sample_ids Integer vector. 0-indexed(!) sample label per cell, in
+#' `0..n_samples`. One entry per row of `embd`.
+#' @param n_samples Integer. Number of distinct samples.
+#' @param milor_params Named list. Contains the parameters for running the
+#' miloR approach.
+#' @param order String. One of `c("first", "second")`. `"second"` reaches
+#' every cell within two edges of the index cell, as MiloDE does.
+#' @param seed Integer. Seed for reproducibility.
+#' @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
+#' detailed verbosity.
+#'
+#' @returns A list with the following elements:
+#' \itemize{
+#'  \item index_cell - Integer. 0-indexed positions of the cells defining the
+#'  neighbourhood.
+#'  \item nhoods_i - Integer. 0-indexed positions of the cells in the
+#'  neighbourhood, the index cell included.
+#'  \item nhoods_j - Integer. 0-indexed neighbourhood the cell belongs to.
+#'  \item nhoods_x - Numeric. The x-value of the COO type matrix, always
+#'  `1.0`.
+#'  \item nrows - Integer. Number of cells in the matrix
+#'  \item ncols - Integer. Number of refined neighbourhoods.
+#'  \item kth_distances - Numeric. Distance of each index cell to its last
+#'  kNN neighbour, for the spatial FDR.
+#'  \item sample_counts - Numeric matrix of neighbourhoods x samples. The
+#'  cells of each sample found in each neighbourhood.
+#'  \item nhood_overlap - Numeric. Cells each neighbourhood shares with all
+#'  the others, the `"graph-overlap"` weighting for the spatial FDR.
+#' }
+#'
+#' @export
+#'
+#' @keywords internal
+rs_make_milor_nhoods <- function(embd, knn_indices, sample_ids, n_samples, milor_params, order, seed, verbose) .Call(wrap__rs_make_milor_nhoods, embd, knn_indices, sample_ids, n_samples, milor_params, order, seed, verbose)
+
+#' Weighted Benjamini-Hochberg over overlapping neighbourhoods
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#' Milo's spatial FDR. Neighbourhoods overlap, so the tests are not
+#' independent and a plain BH is anti-conservative. Each p-value is weighted
+#' by the reciprocal of its connectivity and the step-up runs on those
+#' weights. Non-finite p-values are carried through untouched and take no part
+#' in the adjustment.
+#'
+#' @param p_values Numeric vector. One raw p-value per tested neighbourhood.
+#' @param connectivity Numeric vector. The matching connectivity per
+#' neighbourhood, either the k-th neighbour distances or the neighbourhood
+#' overlaps. A zero connectivity gets a weight of one, as in the upstream.
+#'
+#' @returns The adjusted p-values, in the input order.
+#'
+#' @references Dann, et al., Nat Biotechnol, 2022
+#'
+#' @export
+rs_spatial_fdr <- function(p_values, connectivity) .Call(wrap__rs_spatial_fdr, p_values, connectivity)
+
+#' Greedy set cover of the cells by the Milo neighbourhoods
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#' Each round keeps the neighbourhood covering the most still uncovered
+#' cells, ties to the lowest index.
+#'
+#' @param nhoods Named list with the membership, from
+#' `bixverse:::.milo_membership()`.
+#'
+#' @returns The 0-indexed(!) neighbourhoods to keep, ascending.
+#'
+#' @export
+#'
+#' @keywords internal
+rs_milo_filter_nhoods <- function(nhoods) .Call(wrap__rs_milo_filter_nhoods, nhoods)
+
+#' Group differentially abundant Milo neighbourhoods
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#' Seeded Louvain over the overlap graph of the significant neighbourhoods
+#' that change in the same direction.
+#'
+#' @param nhoods Named list with the membership, from
+#' `bixverse:::.milo_membership()`.
+#' @param log_fc Numeric vector. Log2 fold change per neighbourhood, `NaN`
+#' where untested.
+#' @param spatial_fdr Numeric vector. Spatial FDR per neighbourhood, `NaN`
+#' where untested.
+#' @param group_params Named list with `da_fdr`, `min_overlap`,
+#' `max_lfc_delta` (or `NULL`) and `seed`.
+#'
+#' @returns Integer vector with the 0-indexed(!) group per neighbourhood, `-1`
+#' where unassigned.
+#'
+#' @references Dann, et al., Nat Biotechnol, 2022
+#'
+#' @export
+#'
+#' @keywords internal
+rs_milo_group_nhoods <- function(nhoods, log_fc, spatial_fdr, group_params) .Call(wrap__rs_milo_group_nhoods, nhoods, log_fc, spatial_fdr, group_params)
+
+#' edgeR on the pseudobulks of one Milo neighbourhood group
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#' Regroups the neighbourhoods with the same settings and seed, then tests one
+#' group: against other groups within each sample if `design` is `NULL`,
+#' between the samples otherwise.
+#'
+#' @param f_path_gene String. Path to the `counts_genes.bin` file.
+#' @param nhoods Named list with the membership, from
+#' `bixverse:::.milo_membership()`.
+#' @param log_fc Numeric vector. See [bixverse::rs_milo_group_nhoods()].
+#' @param spatial_fdr Numeric vector. See [bixverse::rs_milo_group_nhoods()].
+#' @param group_params Named list. See [bixverse::rs_milo_group_nhoods()].
+#' @param gene_indices Integer. 0-indexed(!) genes to test.
+#' @param group Integer. The 0-indexed(!) group to test.
+#' @param baseline Integer or `NULL`. The 0-indexed(!) reference group. `NULL`
+#' pools the other groups. Ignored with a `design`.
+#' @param design Numeric matrix of samples x coefficients, or `NULL`.
+#' @param edger_params Named list, see [bixverse::params_edger_ql()]. With a
+#' `design` also `coef` (0-indexed) or `contrast` and `n_contrasts`.
+#' @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
+#' detailed verbosity.
+#'
+#' @returns A list, see [bixverse::rs_edger_ql()]. `features_to_keep` spans
+#' `gene_indices`.
+#'
+#' @references Dann, et al., Nat Biotechnol, 2022
+#'
+#' @export
+#'
+#' @keywords internal
+rs_milo_group_dge <- function(f_path_gene, nhoods, log_fc, spatial_fdr, group_params, gene_indices, group, baseline, design, edger_params, verbose) .Call(wrap__rs_milo_group_dge, f_path_gene, nhoods, log_fc, spatial_fdr, group_params, gene_indices, group, baseline, design, edger_params, verbose)
+
+#' MiloDE: edgeR within each neighbourhood
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#' Pseudobulks the cells of each neighbourhood per sample and tests the design
+#' with edgeR's quasi-likelihood chain, after `estimateDisp`.
+#'
+#' @param f_path_cell String. Path to the `counts_cells.bin` file.
+#' @param nhoods Named list with the membership, from
+#' `bixverse:::.milo_membership()`.
+#' @param selected Integer or `NULL`. The 0-indexed(!) neighbourhoods to
+#' test. `NULL` tests all.
+#' @param gene_indices Integer. 0-indexed(!) genes, which are also the library
+#' sizes.
+#' @param design Numeric matrix of samples x coefficients.
+#' @param milo_de_params Named list. The elements of
+#' [bixverse::params_edger_ql()] plus `min_cells_per_sample`, `min_count` and
+#' `coef` (0-indexed) or `contrast` and `n_contrasts`.
+#'
+#' @returns A list with the following elements:
+#' \itemize{
+#'   \item nhood - Integer. The 0-indexed requested neighbourhoods.
+#'   \item status - String. The outcome of each fit.
+#'   \item n_samples - Integer. Samples left in each fit.
+#'   \item gene_nhood - Integer. 0-indexed neighbourhood per tested gene.
+#'   \item gene - Integer. 0-indexed gene per tested gene.
+#'   \item log_fc - Log2 fold changes.
+#'   \item f_stat - Quasi-likelihood F statistics.
+#'   \item p_values - Raw p-values.
+#'   \item fdr - FDR over the genes of the neighbourhood.
+#'   \item spatial_fdr - FDR over the neighbourhoods that tested the gene.
+#' }
+#'
+#' @references Missarova, et al., Genome Biol, 2024
+#'
+#' @export
+#'
+#' @keywords internal
+rs_milo_de <- function(f_path_cell, nhoods, selected, gene_indices, design, milo_de_params) .Call(wrap__rs_milo_de, f_path_cell, nhoods, selected, gene_indices, design, milo_de_params)
 
 #' Read a BED file
 #'

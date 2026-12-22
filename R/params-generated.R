@@ -1391,6 +1391,56 @@ params_dialogue_refine <- function(
   )
 }
 
+#' Wrapper function for parameters for the edgeR quasi-binomial test
+#'
+#' @description Parameters for edgeR 5.0's `binQLFit()` and `binQLFTest()`,
+#' implemented in Rust via the `edge-rs` crate, as used by
+#' [bixverse::test_proportions_sc()].
+#'
+#' @param lor Numeric. Log2 odds ratio threshold to test against. `0` is the
+#' usual test against no change. Defaults to `0.0`.
+#' @param upshot Boolean. Under a threshold, use UPSHOT (edgeR's default) rather
+#' than TREAT. Ignored when `lor = 0`. Defaults to `TRUE`.
+#' @param robust Boolean. Robust empirical Bayes squeezing. Defaults to `TRUE`.
+#' @param prior_count Numeric. Shrinks the reported log odds ratios. The test
+#' does not see it. Defaults to `1.0`.
+#'
+#' @returns A named list with the following elements:
+#' \itemize{
+#'  \item lor - Numeric. Log2 odds ratio threshold to test against. `0` is the
+#'  usual test against no change. Defaults to `0.0`.
+#'  \item upshot - Boolean. Under a threshold, use UPSHOT (edgeR's default)
+#'  rather than TREAT. Ignored when `lor = 0`. Defaults to `TRUE`.
+#'  \item robust - Boolean. Robust empirical Bayes squeezing. Defaults to
+#'  `TRUE`.
+#'  \item prior_count - Numeric. Shrinks the reported log odds ratios. The test
+#'  does not see it. Defaults to `1.0`.
+#' }
+#'
+#' @references McCarthy and Smyth, Bioinformatics, 2009
+#'
+#' @export
+params_edger_binomial <- function(
+  lor = 0.0,
+  upshot = TRUE,
+  robust = TRUE,
+  prior_count = 1.0
+) {
+  # Checks
+  checkmate::qassert(lor, "N1[0,)")
+  checkmate::qassert(upshot, "B1")
+  checkmate::qassert(robust, "B1")
+  checkmate::qassert(prior_count, "N1[0,)")
+
+  # Return
+  list(
+    lor = lor,
+    upshot = upshot,
+    robust = robust,
+    prior_count = prior_count
+  )
+}
+
 #' Wrapper function for parameters for the edgeR quasi-likelihood workflow
 #'
 #' @description Parameters for the edgeR quasi-likelihood chain, implemented in
