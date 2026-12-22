@@ -7,7 +7,9 @@ use bixverse_r::methods::nmf_hals::consensus::ConsensusParams;
 use bixverse_r::methods::nmf_hals::HalsOpts;
 use bixverse_r::methods_r_wrapper::hals_opts_from_r_list;
 use bixverse_r::prelude::*;
-use bixverse_r::single_cell::sc_analysis::dge_pathway_scores::{calculate_aucell, AucellParams};
+use bixverse_r::single_cell::sc_analysis::dge_pathway_scores::{
+    calculate_aucell, calculate_aucell_signed, AucellParams,
+};
 use bixverse_r::single_cell::sc_analysis::dialogue::{dialogue_run, DialogueParams};
 use bixverse_r::single_cell::sc_analysis::hotspot::{
     HotSpotGeneRes, HotSpotPairRes, HotSpotParams, Hotspot,
@@ -19,6 +21,7 @@ use bixverse_r::single_cell::sc_analysis::nmf_sc::{
     nmf_single_run_sparse,
 };
 use bixverse_r::single_cell::sc_analysis::scenic::{run_scenic_grn, ScenicParams};
+use bixverse_r::single_cell::sc_analysis::ucell::{calculate_ucell, UcellParams};
 use bixverse_r::single_cell::sc_analysis::vision::{
     calculate_vision, vision_with_autocorrelation, SignatureGenes,
 };
@@ -29,7 +32,7 @@ use crate::meta_cell::utils::*;
 use crate::methods::nmf_utils::{consensus_res_to_r_list, k_sweep_to_r_list};
 use crate::single_cell::utils::{
     dialogue_inputs_to_rust, dialogue_res_to_r_list, nebula_res_to_r_list, optional_knn,
-    random_sig_genes, vision_autocor_to_r_list,
+    random_sig_genes, scores_to_r_matrix, ucell_signatures, vision_autocor_to_r_list,
 };
 
 /////////////
@@ -42,6 +45,9 @@ extendr_module! {
     fn rs_mc_scenic;
     // aucell
     fn rs_mc_aucell;
+    fn rs_mc_aucell_signed;
+    // ucell
+    fn rs_mc_ucell;
     // hotspot
     fn rs_mc_hotspot_autocor;
     fn rs_mc_hotspot_gene_cor;
@@ -224,6 +230,95 @@ fn rs_mc_aucell(
 
     let auc_mat = Mat::from_fn(res[0].len(), res.len(), |i, j| res[j][i] as f64);
     Ok(faer_to_r_matrix(auc_mat.as_ref()))
+}
+
+/// Calculate AUCell delta scores of signed signatures (for meta cells)
+///
+/// @description
+/// `r lifecycle::badge("experimental")`
+/// See [bixverse::rs_aucell_signed()]. This version works on MetaCell counts
+/// which are stored in memory directly.
+///
+/// @param sparse_data List. The meta cell counts, see
+/// [bixverse::mc_counts_to_list()].
+/// @param gs_list List of lists with `pos` and `neg`, the gene indices
+/// (0-indexed!) of the two halves.
+/// @param aucell_params List. The AUCell parameters, see
+/// [bixverse::params_sc_aucell()].
+/// @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
+/// detailed verbosity.
+///
+/// @returns A matrix of meta cells x signatures.
+///
+/// @export
+///
+/// @keywords internal
+#[extendr]
+fn rs_mc_aucell_signed(
+    sparse_data: List,
+    gs_list: List,
+    aucell_params: List,
+    verbose: usize,
+) -> Result<RMatrix<f64>> {
+    let params = AucellParams::from_r_list(aucell_params)?;
+    let mc = McCounts::from_r_list(sparse_data)?;
+    let res = calculate_aucell_signed(
+        &mc.counts()?.cells(),
+        &r_list_to_sig_genes(gs_list)?,
+        &mc.all_cells(),
+        Some(params),
+        false,
+        verbose,
+    )
+    .to_extendr()?;
+    Ok(scores_to_r_matrix(&res))
+}
+
+////////////////////
+// Metacell UCell //
+////////////////////
+
+/// Calculate UCell scores in Rust (for meta cells)
+///
+/// @description
+/// `r lifecycle::badge("experimental")`
+/// See [bixverse::rs_ucell()]. This version works on MetaCell counts which are
+/// stored in memory directly.
+///
+/// @param sparse_data List. The meta cell counts, see
+/// [bixverse::mc_counts_to_list()].
+/// @param gs_list List of lists, see [bixverse::rs_ucell()].
+/// @param ucell_params List. The UCell parameters, see
+/// [bixverse::params_sc_ucell()].
+/// @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
+/// detailed verbosity.
+///
+/// @returns A matrix of meta cells x signatures.
+///
+/// @references Andreatta and Carmona, Comput Struct Biotechnol J, 2021
+///
+/// @export
+///
+/// @keywords internal
+#[extendr]
+fn rs_mc_ucell(
+    sparse_data: List,
+    gs_list: List,
+    ucell_params: List,
+    verbose: usize,
+) -> Result<RMatrix<f64>> {
+    let params = UcellParams::from_r_list(ucell_params)?;
+    let mc = McCounts::from_r_list(sparse_data)?;
+    let res = calculate_ucell(
+        &mc.counts()?.cells(),
+        &ucell_signatures(gs_list)?,
+        &mc.all_cells(),
+        Some(params),
+        false,
+        verbose,
+    )
+    .to_extendr()?;
+    Ok(scores_to_r_matrix(&res))
 }
 
 /////////////////////

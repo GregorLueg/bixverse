@@ -23,6 +23,7 @@ use bixverse_r::single_cell::sc_analysis::{
     nmf_sc::{nmf_consensus_run_sc, nmf_k_sweep_run_sc, nmf_multiple_run_sc, nmf_single_run_sc},
     regulon_binarise::{derive_regulon_thresholds, BinariseParams},
     scenic::*,
+    ucell::{calculate_ucell, smooth_scores_knn, UcellParams},
     vision::*,
 };
 use extendr_api::*;
@@ -32,9 +33,9 @@ use std::cmp::Ordering;
 
 use crate::methods::nmf_utils::{consensus_res_to_r_list, k_sweep_to_r_list};
 use crate::single_cell::utils::{
-    dialogue_inputs_to_rust, dialogue_res_to_r_list, nebula_res_to_r_list,
-    optional_knn, panel_size_from_mem, prep_nichenet_network, r_list_to_index_vecs,
-    random_sig_genes, vision_autocor_to_r_list,
+    dialogue_inputs_to_rust, dialogue_res_to_r_list, nebula_res_to_r_list, optional_knn,
+    panel_size_from_mem, prep_nichenet_network, r_list_to_index_vecs, random_sig_genes,
+    scores_to_r_matrix, ucell_signatures, vision_autocor_to_r_list,
 };
 
 ////////////////////
@@ -52,6 +53,11 @@ extendr_module! {
     fn rs_calculate_dge_one_vs_many_lr;
     // aucell
     fn rs_aucell;
+    fn rs_aucell_signed;
+    // ucell
+    fn rs_ucell;
+    fn rs_smooth_scores_knn;
+    // regulons
     fn rs_regulon_thresholds;
     // hotspot
     fn rs_hotspot_autocor;
@@ -883,6 +889,158 @@ fn rs_aucell(
 
     let auc_mat = Mat::from_fn(res[0].len(), res.len(), |i, j| res[j][i] as f64);
     Ok(faer_to_r_matrix(auc_mat.as_ref()))
+}
+
+/// Calculate AUCell delta scores of signed signatures in Rust
+///
+/// @description
+/// `r lifecycle::badge("experimental")`
+/// Scores both halves of a signature as in [bixverse::rs_aucell()] and
+/// combines them as `max(0, pos - w_neg * neg)`.
+///
+/// @param f_path String. Path to the `counts_cells.bin` file.
+/// @param gs_list List of lists with `pos` and `neg`, the gene indices
+/// (0-indexed!) of the two halves.
+/// @param cells_to_keep Integer. Vector of indices (0-indexed) of the cells to
+/// keep.
+/// @param aucell_params List. The AUCell parameters, see
+/// [bixverse::params_sc_aucell()].
+/// @param streaming Boolean. Shall the data be streamed.
+/// @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
+/// detailed verbosity.
+///
+/// @returns A matrix of cells x signatures.
+///
+/// @references Aibar, et al., Nat Methods, 2017
+///
+/// @export
+///
+/// @keywords internal
+#[extendr]
+fn rs_aucell_signed(
+    f_path: &str,
+    gs_list: List,
+    cells_to_keep: Vec<i32>,
+    aucell_params: List,
+    streaming: bool,
+    verbose: usize,
+) -> Result<RMatrix<f64>> {
+    let params = AucellParams::from_r_list(aucell_params)?;
+    let reader = ParallelSparseReader::new(f_path).to_extendr()?;
+    let res = calculate_aucell_signed(
+        &reader,
+        &r_list_to_sig_genes(gs_list)?,
+        &cells_to_keep.r_int_convert(),
+        Some(params),
+        streaming,
+        verbose,
+    )
+    .to_extendr()?;
+    Ok(scores_to_r_matrix(&res))
+}
+
+///////////
+// UCell //
+///////////
+
+/// Calculate UCell scores in Rust
+///
+/// @description
+/// `r lifecycle::badge("experimental")`
+/// Mann-Whitney U over the within-cell ranks of the raw counts, capped at
+/// `max_rank` and normalised to `[0, 1]`.
+///
+/// @param f_path String. Path to the `counts_cells.bin` file.
+/// @param gs_list List of lists with `pos` and `neg` (gene indices,
+/// 0-indexed!), `n_missing_pos` and `n_missing_neg` (integer, genes of the
+/// signature that are not in the data).
+/// @param cells_to_keep Integer. Vector of indices (0-indexed) of the cells to
+/// keep.
+/// @param ucell_params List. The UCell parameters, see
+/// [bixverse::params_sc_ucell()].
+/// @param streaming Boolean. Shall the data be streamed.
+/// @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
+/// detailed verbosity.
+///
+/// @returns A matrix of cells x signatures.
+///
+/// @references Andreatta and Carmona, Comput Struct Biotechnol J, 2021
+///
+/// @export
+///
+/// @keywords internal
+#[extendr]
+fn rs_ucell(
+    f_path: &str,
+    gs_list: List,
+    cells_to_keep: Vec<i32>,
+    ucell_params: List,
+    streaming: bool,
+    verbose: usize,
+) -> Result<RMatrix<f64>> {
+    let params = UcellParams::from_r_list(ucell_params)?;
+    let reader = ParallelSparseReader::new(f_path).to_extendr()?;
+    let res = calculate_ucell(
+        &reader,
+        &ucell_signatures(gs_list)?,
+        &cells_to_keep.r_int_convert(),
+        Some(params),
+        streaming,
+        verbose,
+    )
+    .to_extendr()?;
+    Ok(scores_to_r_matrix(&res))
+}
+
+/// Smooth per-cell scores over a kNN graph
+///
+/// @description
+/// `r lifecycle::badge("experimental")`
+/// Weighted mean of each cell and its first `k` neighbours, the r-th neighbour
+/// weighted `(1 - decay)^r` and the cell itself `1`.
+///
+/// @param scores Numeric matrix of cells x scores.
+/// @param knn_mat Integer matrix of cells x neighbours (0-indexed!), nearest
+/// first, without the cell itself.
+/// @param k Integer. Neighbours to use, at most `ncol(knn_mat)`.
+/// @param decay Numeric. Weight decay per neighbour rank, in `[0, 1]`.
+/// @param up_only Boolean. Keep the larger of the original and the smoothed
+/// score.
+///
+/// @returns A matrix with the shape of `scores`.
+///
+/// @references Andreatta and Carmona, Bioinformatics, 2026
+///
+/// @export
+///
+/// @keywords internal
+#[extendr]
+fn rs_smooth_scores_knn(
+    scores: RMatrix<f64>,
+    knn_mat: RMatrix<i32>,
+    k: usize,
+    decay: f64,
+    up_only: bool,
+) -> Result<RMatrix<f64>> {
+    let (n_cells, n_cols) = (scores.nrows(), scores.ncols());
+    let (n_knn, k_knn) = (knn_mat.nrows(), knn_mat.ncols());
+    let knn_data = knn_mat.data();
+    let knn: Vec<u32> = (0..n_knn)
+        .flat_map(|i| (0..k_knn).map(move |j| knn_data[j * n_knn + i] as u32))
+        .collect();
+    let res = smooth_scores_knn(
+        &mat_to_flat_row_major(r_matrix_to_faer(&scores)),
+        n_cols,
+        &knn,
+        k_knn,
+        k,
+        decay,
+        up_only,
+    )
+    .to_extendr()?;
+    Ok(RMatrix::new_matrix(n_cells, n_cols, |r, c| {
+        res[r * n_cols + c]
+    }))
 }
 
 /// Derive the on/off threshold per regulon in Rust

@@ -14,29 +14,69 @@ S7::method(aucell_sc, MetaCells) <- function(
 ) {
   # checks
   checkmate::assertTRUE(S7::S7_inherits(object, MetaCells))
-  checkmate::assertList(gs_list, types = "character", names = "named")
+  signed <- .assert_gene_sets(gs_list)
   assertScAucellParams(aucell_params)
   checkmate::qassert(streaming, c("B1", "0"))
   checkmate::qassert(.verbose, c("B1", "I1[0,2]"))
 
-  # 0-indexed gene indices for Rust
-  gs_indices <- purrr::map(gs_list, \(e) {
-    get_gene_indices(x = object, gene_ids = e, rust_index = TRUE)
-  })
-
   sparse_data <- mc_counts_to_list(object)
 
-  auc_res <- rs_mc_aucell(
-    sparse_data = sparse_data,
-    gs_list = gs_indices,
-    aucell_params = aucell_params,
-    verbose = parse_verbosity(.verbose)
-  )
+  auc_res <- if (signed) {
+    rs_mc_aucell_signed(
+      sparse_data = sparse_data,
+      gs_list = .signature_indices(object, gs_list),
+      aucell_params = aucell_params,
+      verbose = parse_verbosity(.verbose)
+    )
+  } else {
+    rs_mc_aucell(
+      sparse_data = sparse_data,
+      gs_list = purrr::map(gs_list, \(e) {
+        get_gene_indices(x = object, gene_ids = e, rust_index = TRUE)
+      }),
+      aucell_params = aucell_params,
+      verbose = parse_verbosity(.verbose)
+    )
+  }
 
   colnames(auc_res) <- names(gs_list)
   rownames(auc_res) <- S7::prop(object, "obs_table")$meta_cell_id
 
   return(auc_res)
+}
+
+## ucell -----------------------------------------------------------------------
+
+# generics found in base_generics_sc.R
+
+#' @method ucell_sc MetaCells
+#'
+#' @export
+S7::method(ucell_sc, MetaCells) <- function(
+  object,
+  gs_list,
+  ucell_params = params_sc_ucell(),
+  streaming = NULL,
+  .verbose = TRUE
+) {
+  # checks
+  checkmate::assertTRUE(S7::S7_inherits(object, MetaCells))
+  .assert_gene_sets(gs_list)
+  assertScUcellParams(ucell_params)
+  checkmate::qassert(streaming, c("B1", "0"))
+  checkmate::qassert(.verbose, c("B1", "I1[0,2]"))
+
+  ucell_res <- rs_mc_ucell(
+    sparse_data = mc_counts_to_list(object),
+    gs_list = .signature_indices(object, gs_list),
+    ucell_params = ucell_params,
+    verbose = parse_verbosity(.verbose)
+  )
+
+  colnames(ucell_res) <- names(gs_list)
+  rownames(ucell_res) <- S7::prop(object, "obs_table")$meta_cell_id
+
+  ucell_res
 }
 
 ## vision ----------------------------------------------------------------------

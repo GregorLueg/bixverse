@@ -5384,6 +5384,85 @@ rs_calculate_dge_one_vs_many_lr <- function(f_path_cell, f_path_gene, cell_group
 #' @keywords internal
 rs_aucell <- function(f_path, gs_list, cells_to_keep, aucell_params, streaming, verbose) .Call(wrap__rs_aucell, f_path, gs_list, cells_to_keep, aucell_params, streaming, verbose)
 
+#' Calculate AUCell delta scores of signed signatures in Rust
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#' Scores both halves of a signature as in [bixverse::rs_aucell()] and
+#' combines them as `max(0, pos - w_neg * neg)`.
+#'
+#' @param f_path String. Path to the `counts_cells.bin` file.
+#' @param gs_list List of lists with `pos` and `neg`, the gene indices
+#' (0-indexed!) of the two halves.
+#' @param cells_to_keep Integer. Vector of indices (0-indexed) of the cells to
+#' keep.
+#' @param aucell_params List. The AUCell parameters, see
+#' [bixverse::params_sc_aucell()].
+#' @param streaming Boolean. Shall the data be streamed.
+#' @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
+#' detailed verbosity.
+#'
+#' @returns A matrix of cells x signatures.
+#'
+#' @references Aibar, et al., Nat Methods, 2017
+#'
+#' @export
+#'
+#' @keywords internal
+rs_aucell_signed <- function(f_path, gs_list, cells_to_keep, aucell_params, streaming, verbose) .Call(wrap__rs_aucell_signed, f_path, gs_list, cells_to_keep, aucell_params, streaming, verbose)
+
+#' Calculate UCell scores in Rust
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#' Mann-Whitney U over the within-cell ranks of the raw counts, capped at
+#' `max_rank` and normalised to `[0, 1]`.
+#'
+#' @param f_path String. Path to the `counts_cells.bin` file.
+#' @param gs_list List of lists with `pos` and `neg` (gene indices,
+#' 0-indexed!), `n_missing_pos` and `n_missing_neg` (integer, genes of the
+#' signature that are not in the data).
+#' @param cells_to_keep Integer. Vector of indices (0-indexed) of the cells to
+#' keep.
+#' @param ucell_params List. The UCell parameters, see
+#' [bixverse::params_sc_ucell()].
+#' @param streaming Boolean. Shall the data be streamed.
+#' @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
+#' detailed verbosity.
+#'
+#' @returns A matrix of cells x signatures.
+#'
+#' @references Andreatta and Carmona, Comput Struct Biotechnol J, 2021
+#'
+#' @export
+#'
+#' @keywords internal
+rs_ucell <- function(f_path, gs_list, cells_to_keep, ucell_params, streaming, verbose) .Call(wrap__rs_ucell, f_path, gs_list, cells_to_keep, ucell_params, streaming, verbose)
+
+#' Smooth per-cell scores over a kNN graph
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#' Weighted mean of each cell and its first `k` neighbours, the r-th neighbour
+#' weighted `(1 - decay)^r` and the cell itself `1`.
+#'
+#' @param scores Numeric matrix of cells x scores.
+#' @param knn_mat Integer matrix of cells x neighbours (0-indexed!), nearest
+#' first, without the cell itself.
+#' @param k Integer. Neighbours to use, at most `ncol(knn_mat)`.
+#' @param decay Numeric. Weight decay per neighbour rank, in `[0, 1]`.
+#' @param up_only Boolean. Keep the larger of the original and the smoothed
+#' score.
+#'
+#' @returns A matrix with the shape of `scores`.
+#'
+#' @references Andreatta and Carmona, Bioinformatics, 2026
+#'
+#' @export
+#'
+#' @keywords internal
+rs_smooth_scores_knn <- function(scores, knn_mat, k, decay, up_only) .Call(wrap__rs_smooth_scores_knn, scores, knn_mat, k, decay, up_only)
+
 #' Derive the on/off threshold per regulon in Rust
 #'
 #' @description
@@ -7794,6 +7873,53 @@ rs_mc_scenic <- function(sparse_data, tf_indices, scenic_params, seed, verbose) 
 #'
 #' @export
 rs_mc_aucell <- function(sparse_data, gs_list, aucell_params, verbose) .Call(wrap__rs_mc_aucell, sparse_data, gs_list, aucell_params, verbose)
+
+#' Calculate AUCell delta scores of signed signatures (for meta cells)
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#' See [bixverse::rs_aucell_signed()]. This version works on MetaCell counts
+#' which are stored in memory directly.
+#'
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
+#' @param gs_list List of lists with `pos` and `neg`, the gene indices
+#' (0-indexed!) of the two halves.
+#' @param aucell_params List. The AUCell parameters, see
+#' [bixverse::params_sc_aucell()].
+#' @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
+#' detailed verbosity.
+#'
+#' @returns A matrix of meta cells x signatures.
+#'
+#' @export
+#'
+#' @keywords internal
+rs_mc_aucell_signed <- function(sparse_data, gs_list, aucell_params, verbose) .Call(wrap__rs_mc_aucell_signed, sparse_data, gs_list, aucell_params, verbose)
+
+#' Calculate UCell scores in Rust (for meta cells)
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#' See [bixverse::rs_ucell()]. This version works on MetaCell counts which are
+#' stored in memory directly.
+#'
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
+#' @param gs_list List of lists, see [bixverse::rs_ucell()].
+#' @param ucell_params List. The UCell parameters, see
+#' [bixverse::params_sc_ucell()].
+#' @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
+#' detailed verbosity.
+#'
+#' @returns A matrix of meta cells x signatures.
+#'
+#' @references Andreatta and Carmona, Comput Struct Biotechnol J, 2021
+#'
+#' @export
+#'
+#' @keywords internal
+rs_mc_ucell <- function(sparse_data, gs_list, ucell_params, verbose) .Call(wrap__rs_mc_ucell, sparse_data, gs_list, ucell_params, verbose)
 
 #' Calculate gene spatial auto-correlations (for meta cells)
 #'

@@ -590,6 +590,8 @@ reference:
       count extraction, miloR, Hotspot, VISION and SCENIC.
     contents:
       - aucell_sc
+      - ucell_sc
+      - smooth_scores_sc
       - module_scores_sc
       - fast_cluster_sc
       - find_clusters_sc
@@ -650,6 +652,7 @@ reference:
       - plot.NmfKSweepResult
       - plot.LdaKSweepResult
       - params_sc_aucell
+      - params_sc_ucell
       - params_sc_hotspot
       - params_sc_miloR
       - params_nebula
@@ -998,6 +1001,7 @@ reference:
       - rs_mad_outlier
       - rs_make_milor_nhoods
       - rs_mc_aucell
+      - rs_mc_aucell_signed
       - rs_mc_bonsai
       - rs_mc_dialogue
       - rs_mc_fit_residuals
@@ -1009,6 +1013,7 @@ reference:
       - rs_mc_pca_residuals
       - rs_mc_residual_variance
       - rs_mc_scenic
+      - rs_mc_ucell
       - rs_mc_vision
       - rs_mc_vision_with_autocorrelation
       - rs_meld_sc
@@ -1074,6 +1079,7 @@ reference:
       - rs_singscore_multi
       - rs_singscore_permutation_test
       - rs_singscore_single
+      - rs_smooth_scores_knn
       - rs_snf
       - rs_snf_affinity_cat
       - rs_snf_affinity_continuous

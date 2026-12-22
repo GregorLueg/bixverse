@@ -3112,6 +3112,9 @@ params_sc_apr <- function(
 #' @param standardise Boolean. Shall each gene set's scores be z-scored across
 #' the cells. This is what makes `"ap"` comparable across gene sets of different
 #' size. Defaults to `FALSE`.
+#' @param w_neg Numeric. Weight of the negative half of a signed gene set. The
+#' score is `max(0, auc(pos) - w_neg * auc(neg))`. Only read for signed gene
+#' sets, which do not work with `standardise`. Defaults to `1.0`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -3130,6 +3133,9 @@ params_sc_apr <- function(
 #'  \item standardise - Boolean. Shall each gene set's scores be z-scored across
 #'  the cells. This is what makes `"ap"` comparable across gene sets of
 #'  different size. Defaults to `FALSE`.
+#'  \item w_neg - Numeric. Weight of the negative half of a signed gene set. The
+#'  score is `max(0, auc(pos) - w_neg * auc(neg))`. Only read for signed gene
+#'  sets, which do not work with `standardise`. Defaults to `1.0`.
 #' }
 #'
 #' @references Aibar, et al., Nat Methods, 2017
@@ -3138,7 +3144,8 @@ params_sc_apr <- function(
 params_sc_aucell <- function(
   auc_type = c("recovery", "wilcox", "ap"),
   max_rank = NULL,
-  standardise = FALSE
+  standardise = FALSE,
+  w_neg = 1.0
 ) {
   auc_type <- match.arg(auc_type)
 
@@ -3146,6 +3153,7 @@ params_sc_aucell <- function(
   checkmate::assertChoice(auc_type, c("recovery", "wilcox", "ap"))
   checkmate::qassert(max_rank, c("N1[1,)", "0"))
   checkmate::qassert(standardise, "B1")
+  checkmate::qassert(w_neg, "N1[0,)")
 
   if (!is.null(max_rank)) {
     max_rank <- as.double(max_rank)
@@ -3155,7 +3163,8 @@ params_sc_aucell <- function(
   list(
     auc_type = auc_type,
     max_rank = max_rank,
-    standardise = standardise
+    standardise = standardise,
+    w_neg = w_neg
   )
 }
 
@@ -6421,6 +6430,61 @@ params_sc_synthetic_dialogue <- function(
     n_sample_features = n_sample_features,
     n_genes = n_genes,
     n_planted = n_planted
+  )
+}
+
+#' Wrapper function for parameters for UCell
+#'
+#' @description UCell is a Mann-Whitney U over the within-cell ranks, capped at
+#' `max_rank` and normalised to `[0, 1]`. Only detected genes are ranked, every
+#' undetected gene sits at the cap. Ties are averaged.
+#'
+#' @param max_rank Integer. The rank cap. Set it to about the median number of
+#' detected genes per cell. 1500 suits 10x Chromium, targeted panels and ADT
+#' data want it far lower. Keep it the same across samples you want to compare.
+#' Defaults to `1500L`.
+#' @param w_neg Numeric. Weight of the negative half of a signed gene set. The
+#' score is `max(0, ucell(pos) - w_neg * ucell(neg))`. Defaults to `1.0`.
+#' @param missing_genes String. Genes of a gene set that are not in the data.
+#' `"impute"` counts them as undetected, right if lowly detected genes were
+#' filtered out. `"skip"` drops them, right for targeted panels where the gene
+#' was never measured. One of `c("impute", "skip")`. Defaults to `"impute"`.
+#'
+#' @returns A named list with the following elements:
+#' \itemize{
+#'  \item max_rank - Integer. The rank cap. Set it to about the median number of
+#'  detected genes per cell. 1500 suits 10x Chromium, targeted panels and ADT
+#'  data want it far lower. Keep it the same across samples you want to compare.
+#'  Defaults to `1500L`.
+#'  \item w_neg - Numeric. Weight of the negative half of a signed gene set. The
+#'  score is `max(0, ucell(pos) - w_neg * ucell(neg))`. Defaults to `1.0`.
+#'  \item missing_genes - String. Genes of a gene set that are not in the data.
+#'  `"impute"` counts them as undetected, right if lowly detected genes were
+#'  filtered out. `"skip"` drops them, right for targeted panels where the gene
+#'  was never measured. One of `c("impute", "skip")`. Defaults to `"impute"`.
+#' }
+#'
+#' @references Andreatta and Carmona, Comput Struct Biotechnol J, 2021;
+#' Andreatta and Carmona, Bioinformatics, 2026
+#'
+#' @export
+params_sc_ucell <- function(
+  max_rank = 1500L,
+  w_neg = 1.0,
+  missing_genes = c("impute", "skip")
+) {
+  missing_genes <- match.arg(missing_genes)
+
+  # Checks
+  checkmate::qassert(max_rank, "I1[1,)")
+  checkmate::qassert(w_neg, "N1[0,)")
+  checkmate::assertChoice(missing_genes, c("impute", "skip"))
+
+  # Return
+  list(
+    max_rank = max_rank,
+    w_neg = w_neg,
+    missing_genes = missing_genes
   )
 }
 

@@ -503,6 +503,77 @@ expect_true(
   info = "mc aucell standardise - the gene set columns are z-scored"
 )
 
+mc_signed_sets <- list(
+  signed = list(
+    pos = auc_gene_sets$markers_cell_type_1,
+    neg = auc_gene_sets$markers_cell_type_2
+  )
+)
+mc_auc_plain <- aucell_sc(
+  object = mc_object,
+  gs_list = auc_gene_sets,
+  .verbose = FALSE
+)
+
+expect_equal(
+  current = unname(
+    aucell_sc(mc_object, mc_signed_sets, .verbose = FALSE)[, 1]
+  ),
+  target = unname(pmax(mc_auc_plain[, 1] - mc_auc_plain[, 2], 0)),
+  tolerance = 1e-6,
+  info = "mc aucell signed - the clamped difference of the two halves"
+)
+
+## ucell -----------------------------------------------------------------------
+
+mc_ucell_params <- params_sc_ucell(max_rank = 30L)
+mc_ucell_plain <- ucell_sc(
+  object = mc_object,
+  gs_list = auc_gene_sets,
+  ucell_params = mc_ucell_params,
+  .verbose = FALSE
+)
+
+expect_equal(
+  current = dimnames(mc_ucell_plain),
+  target = dimnames(mc_auc_plain),
+  info = "mc ucell - correct matrix shape and naming"
+)
+
+mc_raw <- as.matrix(mc_object[,, assay = "raw"])
+mc_ucell_ref <- apply(mc_raw, 1, \(x) {
+  ranks <- rep(30, length(x))
+  detected <- x > 0
+  ranks[detected] <- pmin(rank(-x[detected]), 30)
+  u <- sum(ranks[match(auc_gene_sets[[1]], colnames(mc_raw))]) - 55
+  1 - u / (10 * 30 - 55)
+})
+
+expect_equal(
+  current = unname(mc_ucell_plain[, 1]),
+  target = unname(mc_ucell_ref),
+  tolerance = 1e-6,
+  info = "mc ucell - matches the definition"
+)
+
+expect_equal(
+  current = unname(ucell_sc(
+    mc_object,
+    mc_signed_sets,
+    mc_ucell_params,
+    .verbose = FALSE
+  )[, 1]),
+  target = unname(pmax(mc_ucell_plain[, 1] - mc_ucell_plain[, 2], 0)),
+  tolerance = 1e-6,
+  info = "mc ucell - signed gene sets give the delta score"
+)
+
+expect_equal(
+  current = dim(smooth_scores_sc(mc_object, mc_ucell_plain, k = 3L)),
+  target = dim(mc_ucell_plain),
+  info = "smoothing works on meta cells"
+)
+
 ## vision ----------------------------------------------------------------------
 
 set.seed(42L)

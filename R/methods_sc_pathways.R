@@ -117,6 +117,79 @@ S7::method(module_scores_sc, SingleCells) <- function(
   return(module_res)
 }
 
+## signed gene sets ------------------------------------------------------------
+
+#' Check a list of plain or signed gene sets
+#'
+#' @param gs_list Named list. Character vectors, or lists with `pos` and/or
+#' `neg`.
+#'
+#' @returns Boolean. Is any of the gene sets signed.
+#'
+#' @keywords internal
+.assert_gene_sets <- function(gs_list) {
+  checkmate::assertList(
+    gs_list,
+    types = c("character", "list"),
+    names = "named",
+    min.len = 1L
+  )
+  signed <- purrr::map_lgl(gs_list, is.list)
+  purrr::iwalk(gs_list[signed], \(gs, name) {
+    checkmate::assertList(gs, types = c("character", "null"), .var.name = name)
+    checkmate::assertNames(
+      names(gs),
+      type = "unique",
+      subset.of = c("pos", "neg"),
+      .var.name = name
+    )
+  })
+
+  any(signed)
+}
+
+#' Resolve plain or signed gene sets to 0-indexed genes
+#'
+#' @param object The object with the genes.
+#' @param gs_list Named list, see [.assert_gene_sets()]. A plain gene set
+#' becomes the positive half.
+#'
+#' @returns A list per gene set with `pos`, `neg` (0-indexed integers),
+#' `n_missing_pos` and `n_missing_neg`. Genes that are not in the data warn, a
+#' gene set without any gene in the data errors.
+#'
+#' @keywords internal
+.signature_indices <- function(object, gs_list) {
+  all_genes <- get_gene_names(object)
+
+  res <- purrr::imap(gs_list, \(gs, name) {
+    if (!is.list(gs)) {
+      gs <- list(pos = gs)
+    }
+    pos <- match(gs$pos, all_genes)
+    neg <- match(gs$neg, all_genes)
+    if (all(is.na(c(pos, neg)))) {
+      stop(sprintf("None of the genes of `%s` are in the data.", name))
+    }
+    list(
+      pos = pos[!is.na(pos)] - 1L,
+      neg = neg[!is.na(neg)] - 1L,
+      n_missing_pos = sum(is.na(pos)),
+      n_missing_neg = sum(is.na(neg))
+    )
+  })
+
+  n_missing <- sum(purrr::map_int(res, \(x) x$n_missing_pos + x$n_missing_neg))
+  if (n_missing > 0) {
+    warning(sprintf(
+      "A total of %i genes in the gene sets could not be matched.",
+      n_missing
+    ))
+  }
+
+  res
+}
+
 ## aucell ----------------------------------------------------------------------
 
 #' @method aucell_sc ScOrScSubset
@@ -134,7 +207,7 @@ S7::method(aucell_sc, ScOrScSubset) <- function(
     S7::S7_inherits(object, SingleCells) ||
       S7::S7_inherits(object, SingleCellsSubset)
   )
-  checkmate::assertList(gs_list, types = "character", names = "named")
+  signed <- .assert_gene_sets(gs_list)
   assertScAucellParams(aucell_params)
   checkmate::qassert(streaming, c("B1", "0"))
   checkmate::qassert(.verbose, c("B1", "I1[0,2]"))
@@ -145,19 +218,27 @@ S7::method(aucell_sc, ScOrScSubset) <- function(
     .verbose = .verbose
   )
 
-  # get the gene indices
-  gs_list <- purrr::map(gs_list, \(e) {
-    get_gene_indices(x = object, gene_ids = e, rust_index = TRUE)
-  })
-
-  auc_res <- rs_aucell(
-    f_path = get_rust_count_cell_f_path(object),
-    gs_list = gs_list,
-    cells_to_keep = get_cells_to_keep(object),
-    aucell_params = aucell_params,
-    streaming = streaming,
-    verbose = parse_verbosity(.verbose)
-  )
+  auc_res <- if (signed) {
+    rs_aucell_signed(
+      f_path = get_rust_count_cell_f_path(object),
+      gs_list = .signature_indices(object, gs_list),
+      cells_to_keep = get_cells_to_keep(object),
+      aucell_params = aucell_params,
+      streaming = streaming,
+      verbose = parse_verbosity(.verbose)
+    )
+  } else {
+    rs_aucell(
+      f_path = get_rust_count_cell_f_path(object),
+      gs_list = purrr::map(gs_list, \(e) {
+        get_gene_indices(x = object, gene_ids = e, rust_index = TRUE)
+      }),
+      cells_to_keep = get_cells_to_keep(object),
+      aucell_params = aucell_params,
+      streaming = streaming,
+      verbose = parse_verbosity(.verbose)
+    )
+  }
 
   colnames(auc_res) <- names(gs_list)
   rownames(auc_res) <- get_cell_names(object, filtered = TRUE)
@@ -168,6 +249,150 @@ S7::method(aucell_sc, ScOrScSubset) <- function(
   )
 
   return(auc_res)
+}
+
+## ucell -----------------------------------------------------------------------
+
+#' @method ucell_sc ScOrScSubset
+#'
+S7::method(ucell_sc, ScOrScSubset) <- function(
+  object,
+  gs_list,
+  ucell_params = params_sc_ucell(),
+  streaming = NULL,
+  .verbose = TRUE
+) {
+  .check_rna_counts(object, "ucell_sc()", refuse = FALSE)
+  # checks
+  checkmate::assertTRUE(
+    S7::S7_inherits(object, SingleCells) ||
+      S7::S7_inherits(object, SingleCellsSubset)
+  )
+  .assert_gene_sets(gs_list)
+  assertScUcellParams(ucell_params)
+  checkmate::qassert(streaming, c("B1", "0"))
+  checkmate::qassert(.verbose, c("B1", "I1[0,2]"))
+
+  streaming <- auto_streaming(
+    n_cells = nrow(object),
+    streaming = streaming,
+    .verbose = .verbose
+  )
+
+  ucell_res <- rs_ucell(
+    f_path = get_rust_count_cell_f_path(object),
+    gs_list = .signature_indices(object, gs_list),
+    cells_to_keep = get_cells_to_keep(object),
+    ucell_params = ucell_params,
+    streaming = streaming,
+    verbose = parse_verbosity(.verbose)
+  )
+
+  colnames(ucell_res) <- names(gs_list)
+  rownames(ucell_res) <- get_cell_names(object, filtered = TRUE)
+
+  new_sc_matrix(
+    res = ucell_res,
+    cell_indices = get_cells_to_keep(object)
+  )
+}
+
+## smoothing -------------------------------------------------------------------
+
+#' Smooth per-cell scores over the kNN graph
+#'
+#' @description
+#' UCell's kNN smoothing, for any score matrix (UCell, AUCell, VISION, module
+#' scores, ULM). Each cell becomes the weighted mean of itself and its `k`
+#' nearest neighbours, the r-th neighbour weighted `(1 - decay)^r` and the cell
+#' itself 1. Run [bixverse::find_neighbours_sc()] first.
+#'
+#' @param object `SingleCells`, `SingleCellsSubset` or `MetaCells` class. The
+#' one the scores came from.
+#' @param scores The scores, as returned by e.g. [bixverse::ucell_sc()].
+#' @param k Integer. Neighbours to use, at most the ones in the kNN graph.
+#' @param decay Numeric. Weight decay per neighbour rank, in `[0, 1]`. `0` is
+#' the plain mean over the neighbourhood, `1` leaves the scores alone.
+#' @param up_only Boolean. Keep the larger of the original and the smoothed
+#' score.
+#' @param suffix String. Appended to the column names, so that both versions
+#' can sit in the obs table.
+#'
+#' @returns The smoothed scores, same class and shape as `scores`.
+#'
+#' @references Andreatta and Carmona, Bioinformatics, 2026
+#'
+#' @export
+#'
+#' @examples
+#' # borrow signal from the neighbouring cells
+#' sc <- demo_single_cells()
+#' res <- ucell_sc(
+#'   sc,
+#'   gs_list = list(type_1 = get_gene_names(sc)[1:10]),
+#'   ucell_params = params_sc_ucell(max_rank = 50L),
+#'   .verbose = FALSE
+#' )
+#' head(get_data(smooth_scores_sc(sc, res)))
+#'
+#' unlink(sc@dir_data, recursive = TRUE, force = TRUE)
+smooth_scores_sc <- function(
+  object,
+  scores,
+  k = 10L,
+  decay = 0.1,
+  up_only = FALSE,
+  suffix = "_knn"
+) {
+  # checks
+  is_mc <- S7::S7_inherits(object, MetaCells)
+  checkmate::assertTRUE(
+    is_mc ||
+      S7::S7_inherits(object, SingleCells) ||
+      S7::S7_inherits(object, SingleCellsSubset)
+  )
+  checkmate::qassert(k, "I1[1,)")
+  checkmate::qassert(decay, "N1[0,1]")
+  checkmate::qassert(up_only, "B1")
+  checkmate::qassert(suffix, "S1")
+
+  if (is_mc) {
+    checkmate::assertMatrix(scores, mode = "numeric", col.names = "named")
+    cells_match <- nrow(scores) == nrow(S7::prop(object, "obs_table"))
+  } else {
+    checkmate::assertClass(scores, "ScMatrixRes")
+    assert_sc_state(object, artefacts = "knn")
+    cells_match <- identical(
+      as.integer(attr(scores, "cell_indices")),
+      as.integer(get_cells_to_keep(object))
+    )
+  }
+  if (!cells_match) {
+    stop(paste(
+      "The scores do not cover the current cells of `object`.",
+      "Score again after changing the cell filter."
+    ))
+  }
+
+  knn_mat <- get_knn_mat(object)
+  if (is.null(knn_mat)) {
+    stop("No kNN data found. Run find_neighbours_sc() first.")
+  }
+  checkmate::assertInt(k, upper = ncol(knn_mat))
+
+  res <- rs_smooth_scores_knn(
+    scores = matrix(as.numeric(scores), nrow = nrow(scores)),
+    knn_mat = knn_mat,
+    k = k,
+    decay = decay,
+    up_only = up_only
+  )
+  dimnames(res) <- list(rownames(scores), paste0(colnames(scores), suffix))
+
+  if (is_mc) {
+    return(res)
+  }
+  new_sc_matrix(res = res, cell_indices = attr(scores, "cell_indices"))
 }
 
 ## vision ----------------------------------------------------------------------

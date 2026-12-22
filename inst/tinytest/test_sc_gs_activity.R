@@ -184,6 +184,226 @@ expect_equal(
   info = "aucell: the SCENIC recovery statistic is the default"
 )
 
+### signed gene sets -----------------------------------------------------------
+
+signed_gene_sets <- list(
+  signed = list(
+    pos = auc_gene_sets$markers_cell_type_1,
+    neg = auc_gene_sets$markers_cell_type_2
+  ),
+  plain = auc_gene_sets$markers_cell_type_3
+)
+
+auc_res_signed <- aucell_sc(
+  object = sc_object,
+  gs_list = signed_gene_sets,
+  aucell_params = params_sc_aucell(auc_type = "wilcox", w_neg = 0.5),
+  .verbose = FALSE
+)
+
+auc_plain <- unclass(auc_res[[which(auc_methods == "wilcox")]])
+
+expect_equal(
+  current = unname(auc_res_signed[, "signed"]),
+  target = unname(pmax(auc_plain[, 1] - 0.5 * auc_plain[, 2], 0)),
+  tolerance = 1e-6,
+  info = "aucell signed - the clamped difference of the two halves"
+)
+
+expect_equal(
+  current = unname(auc_res_signed[, "plain"]),
+  target = unname(auc_plain[, 3]),
+  tolerance = 1e-6,
+  info = "aucell signed - a plain set next to a signed one is unchanged"
+)
+
+expect_error(
+  current = aucell_sc(
+    object = sc_object,
+    gs_list = signed_gene_sets,
+    aucell_params = params_sc_aucell(standardise = TRUE),
+    .verbose = FALSE
+  ),
+  info = "aucell signed - refuses standardise"
+)
+
+expect_error(
+  current = aucell_sc(
+    object = sc_object,
+    gs_list = list(a = list(up = "gene_001")),
+    .verbose = FALSE
+  ),
+  info = "aucell signed - only pos and neg are allowed"
+)
+
+## ucell -----------------------------------------------------------------------
+
+ucell_params <- params_sc_ucell(max_rank = 30L)
+
+ucell_res <- ucell_sc(
+  object = sc_object,
+  gs_list = signed_gene_sets,
+  ucell_params = ucell_params,
+  .verbose = FALSE
+)
+
+# the definition, on the raw counts
+raw_counts <- as.matrix(sc_object[,, assay = "raw", return_format = "cell"])
+
+ucell_ref <- function(genes, n_missing = 0L, max_rank = 30) {
+  n <- length(genes) + n_missing
+  apply(raw_counts, 1, \(x) {
+    ranks <- rep(max_rank, length(x))
+    names(ranks) <- colnames(raw_counts)
+    detected <- x > 0
+    ranks[detected] <- pmin(rank(-x[detected]), max_rank)
+    u <- sum(ranks[genes]) + n_missing * max_rank - n * (n + 1) / 2
+    1 - u / (n * max_rank - n * (n + 1) / 2)
+  })
+}
+
+expect_equal(
+  current = unname(ucell_res[, "plain"]),
+  target = unname(ucell_ref(signed_gene_sets$plain)),
+  tolerance = 1e-6,
+  info = "ucell - matches the definition"
+)
+
+expect_equal(
+  current = unname(ucell_res[, "signed"]),
+  target = unname(pmax(
+    ucell_ref(signed_gene_sets$signed$pos) -
+      ucell_ref(signed_gene_sets$signed$neg),
+    0
+  )),
+  tolerance = 1e-6,
+  info = "ucell - signed gene sets give the delta score"
+)
+
+# UCell ranks the undetected genes too, which only sit at the cap once their
+# average rank is past it
+if (requireNamespace("UCell", quietly = TRUE)) {
+  n_det <- rowSums(raw_counts > 0)
+  at_cap <- n_det + (ncol(raw_counts) - n_det + 1) / 2 >= 30
+  ref <- UCell::ScoreSignatures_UCell(
+    methods::as(t(raw_counts), "CsparseMatrix"),
+    features = list(
+      signed = c(
+        paste0(signed_gene_sets$signed$pos, "+"),
+        paste0(signed_gene_sets$signed$neg, "-")
+      ),
+      plain = signed_gene_sets$plain
+    ),
+    maxRank = 30
+  )
+  expect_true(
+    current = any(at_cap) &&
+      max(abs(unclass(ucell_res)[at_cap, ] - ref[at_cap, ])) < 1e-6,
+    info = "ucell - matches UCell"
+  )
+}
+
+expect_equal(
+  current = ucell_sc(
+    object = sc_object,
+    gs_list = signed_gene_sets,
+    ucell_params = ucell_params,
+    streaming = TRUE,
+    .verbose = FALSE
+  ),
+  target = ucell_res,
+  info = "ucell - streamed and in-memory paths agree"
+)
+
+gs_missing <- list(a = c("gene_001", "gene_002", "not_a_gene"))
+
+expect_warning(
+  current = ucell_sc(sc_object, gs_missing, ucell_params, .verbose = FALSE),
+  pattern = "1 genes",
+  info = "ucell - genes that are not in the data warn"
+)
+
+expect_equal(
+  current = unname(suppressWarnings(ucell_sc(
+    object = sc_object,
+    gs_list = gs_missing,
+    ucell_params = ucell_params,
+    .verbose = FALSE
+  ))[, 1]),
+  target = unname(ucell_ref(gs_missing$a[1:2], n_missing = 1L)),
+  tolerance = 1e-6,
+  info = "ucell - missing genes are imputed at the cap"
+)
+
+expect_equal(
+  current = unname(suppressWarnings(ucell_sc(
+    object = sc_object,
+    gs_list = gs_missing,
+    ucell_params = params_sc_ucell(max_rank = 30L, missing_genes = "skip"),
+    .verbose = FALSE
+  ))[, 1]),
+  target = unname(ucell_ref(gs_missing$a[1:2])),
+  tolerance = 1e-6,
+  info = "ucell - missing genes can be skipped"
+)
+
+expect_error(
+  current = ucell_sc(sc_object, bad_list, .verbose = FALSE),
+  pattern = "markers",
+  info = "ucell - a gene set without any gene in the data errors"
+)
+
+## smoothing -------------------------------------------------------------------
+
+expect_error(
+  current = smooth_scores_sc(sc_object, ucell_res),
+  info = "smoothing - needs a kNN graph"
+)
+
+sc_object_knn <- find_neighbours_sc(sc_object, .verbose = FALSE)
+
+smoothed <- smooth_scores_sc(sc_object_knn, ucell_res, k = 5L, decay = 0.2)
+
+knn_ref <- get_knn_mat(sc_object_knn)[, 1:5] + 1L
+weights <- 0.8^(0:5)
+scores_ref <- ucell_res[, "plain"]
+
+expect_equal(
+  current = unname(smoothed[, "plain_knn"]),
+  target = unname(
+    (scores_ref +
+      as.vector(
+        matrix(scores_ref[knn_ref], ncol = 5) %*% weights[-1]
+      )) /
+      sum(weights)
+  ),
+  tolerance = 1e-6,
+  info = "smoothing - weighted mean over the neighbours"
+)
+
+expect_true(
+  current = all(
+    unclass(smooth_scores_sc(sc_object_knn, ucell_res, up_only = TRUE)) >=
+      unclass(ucell_res) - 1e-12
+  ),
+  info = "smoothing - up_only never lowers a score"
+)
+
+expect_equal(
+  current = unname(unclass(smooth_scores_sc(
+    sc_object_knn,
+    ucell_res,
+    decay = 1
+  ))),
+  target = unname(unclass(ucell_res)),
+  info = "smoothing - full decay leaves the scores alone"
+)
+
+expect_error(
+  current = smooth_scores_sc(sc_object_knn, ucell_res, k = 1000L),
+  info = "smoothing - k cannot exceed the kNN graph"
+)
+
 
 ## module scores ---------------------------------------------------------------
 

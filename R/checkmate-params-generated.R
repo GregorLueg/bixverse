@@ -3118,7 +3118,7 @@ assertScAprParams <- checkmate::makeAssertionFunction(checkScAprParams)
 #'
 #' @keywords internal
 checkScAucellParams <- function(x) {
-  res <- check_list_shape(x, c("auc_type", "max_rank", "standardise"))
+  res <- check_list_shape(x, c("auc_type", "max_rank", "standardise", "w_neg"))
   if (!isTRUE(res)) {
     return(res)
   }
@@ -3127,12 +3127,13 @@ checkScAucellParams <- function(x) {
     x,
     list(
       max_rank = c("N1[1,)", "0"),
-      standardise = "B1"
+      standardise = "B1",
+      w_neg = "N1[0,)"
     ),
     label = "AUCell params",
     hint = paste(
       "max_rank must be NULL or a single numeric >= 1; standardise must",
-      "be a single logical."
+      "be a single logical; w_neg must be a non-negative number."
     )
   )
   if (!isTRUE(res)) {
@@ -3147,7 +3148,7 @@ checkScAucellParams <- function(x) {
     label = "AUCell params",
     hint = paste(
       "max_rank must be NULL or a single numeric >= 1; standardise must",
-      "be a single logical."
+      "be a single logical; w_neg must be a non-negative number."
     )
   )
   if (!isTRUE(res)) {
@@ -6431,6 +6432,69 @@ checkScSyntheticDialogueParams <- function(x) {
 assertScSyntheticDialogueParams <- checkmate::makeAssertionFunction(
   checkScSyntheticDialogueParams
 )
+
+#' Check UCell params
+#'
+#' @description Checkmate extension for the output of [params_sc_ucell()].
+#'
+#' @param x The object to check.
+#'
+#' @returns `TRUE` if the check was successful, otherwise a
+#' checkmate-style error string.
+#'
+#' @keywords internal
+checkScUcellParams <- function(x) {
+  res <- check_list_shape(x, c("max_rank", "w_neg", "missing_genes"))
+  if (!isTRUE(res)) {
+    return(res)
+  }
+
+  res <- apply_qtest_rules(
+    x,
+    list(
+      max_rank = "I1[1,)",
+      w_neg = "N1[0,)"
+    ),
+    label = "UCell params",
+    hint = paste(
+      "max_rank must be an integer >= 1 and w_neg a non-negative",
+      "number."
+    )
+  )
+  if (!isTRUE(res)) {
+    return(res)
+  }
+
+  res <- apply_choice_rules(
+    x,
+    list(
+      missing_genes = c("impute", "skip")
+    ),
+    label = "UCell params",
+    hint = paste(
+      "max_rank must be an integer >= 1 and w_neg a non-negative",
+      "number."
+    )
+  )
+  if (!isTRUE(res)) {
+    return(res)
+  }
+
+  return(TRUE)
+}
+
+#' Assert UCell params
+#'
+#' @inheritParams checkScUcellParams
+#' @param .var.name Name of the checked object to print in assertions.
+#' @param add Collection to store assertion messages. See
+#' [checkmate::makeAssertCollection()].
+#'
+#' @returns Invisibly returns the checked object if the assertion is
+#' successful.
+#'
+#' @keywords internal
+assertScUcellParams <- checkmate::makeAssertionFunction(checkScUcellParams)
 
 #' Check VISION params
 #'

@@ -16,7 +16,9 @@ aucell_sc(
 \item{object}{\code{SingleCells}, \code{MetaCells} (or potentially other) class.}
 
 \item{gs_list}{Named list. The elements have the gene identifiers of the
-respective gene sets.}
+respective gene sets. An element can also be a list with \code{"pos"} and
+\code{"neg"} (either can be left out), which gives the delta score
+\code{max(0, score(pos) - w_neg * score(neg))}.}
 
 \item{aucell_params}{List with the AUCell parameters, see
 \code{\link[=params_sc_aucell]{params_sc_aucell()}} with the following elements:
@@ -27,6 +29,7 @@ respective gene sets.}
 the top 5\% of the gene universe is used. Ignored by the other statistics.
 \item standardise - Boolean. Shall each gene set's scores be z-scored
 across the cells.
+\item w_neg - Numeric. Weight of the negative half of a signed gene set.
 }}
 
 \item{streaming}{Optional Boolean. Shall the data be streamed in. Useful for

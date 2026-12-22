@@ -736,7 +736,7 @@ spec_sc_aucell <- param_spec(
   label = "AUCell params",
   hint = paste(
     "max_rank must be NULL or a single numeric >= 1; standardise must",
-    "be a single logical."
+    "be a single logical; w_neg must be a non-negative number."
   ),
   # Rust parses max_rank with as_real(), so an integer would silently be
   # dropped and fall back to the automatic cutoff.
@@ -778,6 +778,65 @@ spec_sc_aucell <- param_spec(
         "Shall each gene set's scores be z-scored across the cells.",
         "This is what makes `\"ap\"` comparable across gene sets of",
         "different size."
+      )
+    ),
+    w_neg = p_dbl(
+      1,
+      range = "[0,)",
+      doc = paste(
+        "Weight of the negative half of a signed gene set. The score is",
+        "`max(0, auc(pos) - w_neg * auc(neg))`. Only read for signed gene",
+        "sets, which do not work with `standardise`."
+      )
+    )
+  )
+)
+
+spec_sc_ucell <- param_spec(
+  name = "sc_ucell",
+  title = "Wrapper function for parameters for UCell",
+  description = paste(
+    "UCell is a Mann-Whitney U over the within-cell ranks, capped at",
+    "`max_rank` and normalised to `[0, 1]`. Only detected genes are",
+    "ranked, every undetected gene sits at the cap. Ties are averaged."
+  ),
+  references = paste(
+    "Andreatta and Carmona, Comput Struct Biotechnol J, 2021;",
+    "Andreatta and Carmona, Bioinformatics, 2026"
+  ),
+  checker = "ScUcell",
+  label = "UCell params",
+  hint = paste(
+    "max_rank must be an integer >= 1 and w_neg a non-negative",
+    "number."
+  ),
+  fields = list(
+    max_rank = p_int(
+      1500L,
+      range = "[1,)",
+      doc = paste(
+        "The rank cap. Set it to about the median number of detected",
+        "genes per cell. 1500 suits 10x Chromium, targeted panels and",
+        "ADT data want it far lower. Keep it the same across samples",
+        "you want to compare."
+      )
+    ),
+    w_neg = p_dbl(
+      1,
+      range = "[0,)",
+      doc = paste(
+        "Weight of the negative half of a signed gene set. The score is",
+        "`max(0, ucell(pos) - w_neg * ucell(neg))`."
+      )
+    ),
+    missing_genes = p_choice(
+      "impute",
+      c("impute", "skip"),
+      doc = paste(
+        "Genes of a gene set that are not in the data. `\"impute\"`",
+        "counts them as undetected, right if lowly detected genes were",
+        "filtered out. `\"skip\"` drops them, right for targeted panels",
+        "where the gene was never measured."
       )
     )
   )
