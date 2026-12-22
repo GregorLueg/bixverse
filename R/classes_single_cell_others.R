@@ -2554,10 +2554,7 @@ identify_tf_to_genes.ScenicGrn <- function(
     rust_index = TRUE
   )
 
-  count_list <- mc_counts_to_list(
-    object = object,
-    assay = "norm"
-  )
+  count_list <- mc_counts_to_list(object = object)
 
   pairwise_cors <- rs_pairwise_gene_cors_mc(
     sparse_data = count_list,
@@ -5278,6 +5275,7 @@ set_bonsai_embedding <- function(object, tree, name = "bonsai") {
     ref_grp = grp_names[rs_res$summary_reference + 1L],
     gene_id = rep(genes_kept, times = no_refs),
     prop_ref = rs_res$prop_ref,
+    mean_ref = rs_res$mean_ref,
     median_auroc = rs_res$median_auroc,
     min_auroc = rs_res$min_auroc,
     mean_auroc = rs_res$mean_auroc,
@@ -5290,8 +5288,11 @@ set_bonsai_embedding <- function(object, tree, name = "bonsai") {
     max_p_fdr = rs_res$max_p_fdr
   )
 
-  # one column of reference proportions per reference, repeated per rival
-  prop_ref_mat <- matrix(rs_res$prop_ref, nrow = no_genes)
+  # one column per reference, repeated per rival
+  per_rival <- \(x) {
+    x <- matrix(x, nrow = no_genes)
+    as.vector(x[, rep(seq_len(no_refs), each = no_rivals), drop = FALSE])
+  }
 
   per_comparison_dt <- data.table::data.table(
     ref_grp = grp_names[rs_res$reference + 1L],
@@ -5299,10 +5300,10 @@ set_bonsai_embedding <- function(object, tree, name = "bonsai") {
     gene_id = rep(genes_kept, times = no_refs * no_rivals),
     auroc = rs_res$auroc,
     lfc = rs_res$lfc,
-    prop_ref = as.vector(
-      prop_ref_mat[, rep(seq_len(no_refs), each = no_rivals), drop = FALSE]
-    ),
+    prop_ref = per_rival(rs_res$prop_ref),
     prop_rival = rs_res$prop_other,
+    mean_ref = per_rival(rs_res$mean_ref),
+    mean_rival = rs_res$mean_other,
     z_scores = rs_res$z_scores,
     p_values = rs_res$p_values,
     fdr = rs_res$fdr

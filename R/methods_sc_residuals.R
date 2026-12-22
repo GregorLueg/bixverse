@@ -226,7 +226,7 @@ S7::method(fit_residuals_sc, MetaCells) <- function(
   covariates <- .residual_covariates(obs, covariate_columns, method)
 
   res <- rs_mc_fit_residuals(
-    sparse_data = mc_counts_to_list(object = object, assay = "raw"),
+    sparse_data = mc_counts_to_list(object = object),
     method = method,
     group_of_cell = group_of_cell,
     covariates = covariates,

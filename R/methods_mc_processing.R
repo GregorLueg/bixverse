@@ -477,13 +477,7 @@ S7::method(find_hvg_sc, MetaCells) <- function(
     ))
   }
 
-  assay <- if (hvg_params$method == "vst") {
-    "raw"
-  } else {
-    "norm"
-  }
-
-  count_list <- mc_counts_to_list(object = object, assay = assay)
+  count_list <- mc_counts_to_list(object = object)
 
   res <- with(
     hvg_params,
@@ -541,12 +535,9 @@ S7::method(get_hvg_data_sc, MetaCells) <- function(
     get_cell_indices(object, cell_ids = cell_ids, rust_index = FALSE)
   }
 
-  assay <- if (hvg_params$method == "vst") "raw" else "norm"
-
   count_list <- mc_counts_to_list(
     object = object,
-    cell_indices = cell_indices,
-    assay = assay
+    cell_indices = cell_indices
   )
 
   res <- with(
@@ -648,8 +639,7 @@ S7::method(calculate_pca_sc, MetaCells) <- function(
 
   count_list <- mc_counts_to_list(
     object = object,
-    gene_indices = selected_hvg,
-    assay = "norm"
+    gene_indices = selected_hvg
   )
 
   clr_offsets <- if (pca_params$clr) {

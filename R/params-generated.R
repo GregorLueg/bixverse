@@ -550,10 +550,10 @@ params_blitzgsea <- function(
 #' @param knn List. Optional overrides for kNN parameters. See
 #' [bixverse::params_knn_defaults()] for available parameters: `k`,
 #' `knn_method`, `ann_dist`, `search_budget`, `n_trees`, `delta`,
-#' `diversify_prob`, `ef_budget`, `m`, `ef_construction`, `ef_search`, `n_list`
-#' and `n_probe`. Note: this function defaults to `k = 0L` (automatic neighbour
-#' detection). See [params_knn_defaults()] for the available elements. Defaults
-#' to `list(k = 0L)`.
+#' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,
+#' `n_probe`, `pipnn_r` and `pipnn_ef_search`. Note: this function defaults to
+#' `k = 0L` (automatic neighbour detection). See [params_knn_defaults()] for the
+#' available elements. Defaults to `list(k = 0L)`.
 #' @param fast_cluster_params List. Optional overrides for the fast clustering
 #' parameters. Only relevant if `fast_cluster = TRUE`. See
 #' [params_fast_cluster_default()] for available parameters: `km_type`,
@@ -1414,6 +1414,11 @@ params_dialogue_refine <- function(
 #' features their own smaller prior degrees of freedom. Defaults to `FALSE`.
 #' @param legacy Boolean. Take edgeR's pre-4.0 quasi-likelihood pipeline.
 #' Defaults to `FALSE`.
+#' @param lfc Numeric. Log2 fold change threshold to test against, as in edgeR
+#' 5.0's `glmQLFTest(lfc = )`. `0` is the usual test against no change. Defaults
+#' to `0.0`.
+#' @param upshot Boolean. Under a threshold, use UPSHOT (edgeR's default) rather
+#' than TREAT. Ignored when `lfc = 0`. Defaults to `TRUE`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -1429,6 +1434,11 @@ params_dialogue_refine <- function(
 #'  features their own smaller prior degrees of freedom. Defaults to `FALSE`.
 #'  \item legacy - Boolean. Take edgeR's pre-4.0 quasi-likelihood pipeline.
 #'  Defaults to `FALSE`.
+#'  \item lfc - Numeric. Log2 fold change threshold to test against, as in edgeR
+#'  5.0's `glmQLFTest(lfc = )`. `0` is the usual test against no change.
+#'  Defaults to `0.0`.
+#'  \item upshot - Boolean. Under a threshold, use UPSHOT (edgeR's default)
+#'  rather than TREAT. Ignored when `lfc = 0`. Defaults to `TRUE`.
 #' }
 #'
 #' @references Chen, Lun and Smyth, F1000Research, 2016
@@ -1439,7 +1449,9 @@ params_edger_ql <- function(
   filter = TRUE,
   min_mean = 0.0,
   robust = FALSE,
-  legacy = FALSE
+  legacy = FALSE,
+  lfc = 0.0,
+  upshot = TRUE
 ) {
   norm_method <- match.arg(norm_method)
 
@@ -1452,6 +1464,8 @@ params_edger_ql <- function(
   checkmate::qassert(min_mean, "N1[0,)")
   checkmate::qassert(robust, "B1")
   checkmate::qassert(legacy, "B1")
+  checkmate::qassert(lfc, "N1[0,)")
+  checkmate::qassert(upshot, "B1")
 
   # Return
   list(
@@ -1459,7 +1473,9 @@ params_edger_ql <- function(
     filter = filter,
     min_mean = min_mean,
     robust = robust,
-    legacy = legacy
+    legacy = legacy,
+    lfc = lfc,
+    upshot = upshot
   )
 }
 
@@ -1876,8 +1892,9 @@ params_kmeans_defaults <- function() {
 #'  \item knn_method - String. Which method to use for the approximate nearest
 #'  neighbour search. `"nndescent"` hands back the graph the NN-Descent built,
 #'  with no index and no query pass. Rows the descent left short are re-queried
-#'  exactly. One of `c("kmknn", "hnsw", "annoy", "nndescent", "ivf",
-#'  "exhaustive")`. Defaults to `"kmknn"`.
+#'  exactly. `"pipnn"` is a low-memory pruned graph index. One of `c("kmknn",
+#'  "hnsw", "annoy", "nndescent", "pipnn", "ivf", "exhaustive")`. Defaults to
+#'  `"kmknn"`.
 #'  \item ann_dist - String. Which distance metric to use for the approximate
 #'  nearest neighbour search. One of `c("euclidean", "cosine")`. Defaults to
 #'  `"euclidean"`.
@@ -1891,9 +1908,11 @@ params_kmeans_defaults <- function() {
 #'  \item diversify_prob - Numeric. NNDescent param: diversification
 #'  probability. Only used where a query runs against an NN-Descent index, not
 #'  for the graph of a self kNN. Defaults to `0.0`.
-#'  \item ef_budget - Integer or `NULL`. NNDescent param: optional query budget.
-#'  Only used where a query runs against an NN-Descent index, not for the graph
-#'  of a self kNN. Defaults to `NULL`.
+#'  \item epsilon - Numeric or `NULL`. NNDescent param: search bound relaxation.
+#'  The query walk stops once no candidate lies within the current kth distance
+#'  relaxed by `epsilon`; higher values buy recall for time. Only used where a
+#'  query runs against an NN-Descent index, not for the graph of a self kNN.
+#'  `NULL` uses the library default. Defaults to `NULL`.
 #'  \item m - Integer. HNSW param: number of connections between layers for
 #'  HNSW. Defaults to `16L`.
 #'  \item ef_construction - Integer. HNSW param: size of dynamic candidate list
@@ -1904,6 +1923,10 @@ params_kmeans_defaults <- function() {
 #'  generate. `NULL` generates `sqrt(n)` lists. Defaults to `NULL`.
 #'  \item n_probe - Integer or `NULL`. IVF param: number of clusters/centroids
 #'  to query. `NULL` queries `sqrt(n_lists)` clusters. Defaults to `NULL`.
+#'  \item pipnn_r - Integer or `NULL`. PiPNN param: maximum out-degree of the
+#'  graph. `NULL` gives 32. Defaults to `NULL`.
+#'  \item pipnn_ef_search - Integer. PiPNN param: beam width of the search, the
+#'  recall knob. Defaults to `64L`.
 #' }
 #'
 #' @export
@@ -1916,12 +1939,14 @@ params_knn_defaults <- function() {
     search_budget = NULL,
     delta = 0.001,
     diversify_prob = 0.0,
-    ef_budget = NULL,
+    epsilon = NULL,
     m = 16L,
     ef_construction = 200L,
     ef_search = 100L,
     n_list = NULL,
-    n_probe = NULL
+    n_probe = NULL,
+    pipnn_r = NULL,
+    pipnn_ef_search = 64L
   )
 }
 
@@ -2423,9 +2448,9 @@ params_lm_activity <- function(
 #' @param knn List. Optional overrides for kNN parameters. See
 #' [bixverse::params_knn_defaults()] for available parameters: `k`,
 #' `knn_method`, `ann_dist`, `search_budget`, `n_trees`, `delta`,
-#' `diversify_prob`, `ef_budget`, `m`, `ef_construction`, `ef_search`, `n_list`
-#' and `n_probe`. See [params_knn_defaults()] for the available elements.
-#' Defaults to `list()`.
+#' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,
+#' `n_probe`, `pipnn_r` and `pipnn_ef_search`. See [params_knn_defaults()] for
+#' the available elements. Defaults to `list()`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -3101,9 +3126,9 @@ params_sc_aucell <- function(
 #' @param knn List. Optional overrides for kNN parameters. See
 #' [bixverse::params_knn_defaults()] for available parameters: `k`,
 #' `knn_method`, `ann_dist`, `search_budget`, `n_trees`, `delta`,
-#' `diversify_prob`, `ef_budget`, `m`, `ef_construction`, `ef_search`, `n_list`
-#' and `n_probe`. See [params_knn_defaults()] for the available elements.
-#' Defaults to `list()`.
+#' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,
+#' `n_probe`, `pipnn_r` and `pipnn_ef_search`. See [params_knn_defaults()] for
+#' the available elements. Defaults to `list()`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -3374,9 +3399,9 @@ params_sc_branch_selection <- function(
 #' @param knn List. Optional overrides for kNN parameters. See
 #' [bixverse::params_knn_defaults()] for available parameters: `k`,
 #' `knn_method`, `ann_dist`, `search_budget`, `n_trees`, `delta`,
-#' `diversify_prob`, `ef_budget`, `m`, `ef_construction`, `ef_search`, `n_list`
-#' and `n_probe`. See [params_knn_defaults()] for the available elements.
-#' Defaults to `list()`.
+#' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,
+#' `n_probe`, `pipnn_r` and `pipnn_ef_search`. See [params_knn_defaults()] for
+#' the available elements. Defaults to `list()`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -3861,8 +3886,8 @@ params_sc_empty_droplets <- function(
 #' iteration gains no more than this in modularity. Defaults to `0.0`.
 #' @param local_moving String or `NULL`. `"queue"` is Traag's sequential queue.
 #' `"coloured"` moves the nodes of one colour class in parallel, which only
-#' kicks in on larger levels of the graph. `NULL` is `"queue"` for Leiden and
-#' `"coloured"` for Louvain. Defaults to `NULL`.
+#' kicks in on larger levels of the graph. `NULL` is `"coloured"`. Defaults to
+#' `NULL`.
 #' @param node_order String or `NULL`. Visit order of the queue, `"bfs"` (sweep
 #' in BFS order from a random start) or `"shuffle"` (as igraph). `NULL` is
 #' `"bfs"` for Leiden and `"shuffle"` for Louvain. Defaults to `NULL`.
@@ -3914,8 +3939,8 @@ params_sc_empty_droplets <- function(
 #'  iteration gains no more than this in modularity. Defaults to `0.0`.
 #'  \item local_moving - String or `NULL`. `"queue"` is Traag's sequential
 #'  queue. `"coloured"` moves the nodes of one colour class in parallel, which
-#'  only kicks in on larger levels of the graph. `NULL` is `"queue"` for Leiden
-#'  and `"coloured"` for Louvain. Defaults to `NULL`.
+#'  only kicks in on larger levels of the graph. `NULL` is `"coloured"`.
+#'  Defaults to `NULL`.
 #'  \item node_order - String or `NULL`. Visit order of the queue, `"bfs"`
 #'  (sweep in BFS order from a random start) or `"shuffle"` (as igraph). `NULL`
 #'  is `"bfs"` for Leiden and `"shuffle"` for Louvain. Defaults to `NULL`.
@@ -4023,9 +4048,9 @@ params_sc_fast_cluster <- function(
 #' @param knn List. Optional overrides for kNN parameters. See
 #' [bixverse::params_knn_defaults()] for available parameters: `k`,
 #' `knn_method`, `ann_dist`, `search_budget`, `n_trees`, `delta`,
-#' `diversify_prob`, `ef_budget`, `m`, `ef_construction`, `ef_search`, `n_list`
-#' and `n_probe`. See [params_knn_defaults()] for the available elements.
-#' Defaults to `list(k = 20L)`.
+#' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,
+#' `n_probe`, `pipnn_r` and `pipnn_ef_search`. See [params_knn_defaults()] for
+#' the available elements. Defaults to `list(k = 20L)`.
 #' @param pca List. Parameters to feed through to the optional recalculation of
 #' the PCA, see [params_sc_pca()]. See [params_sc_pca()] for the available
 #' elements. Defaults to `params_sc_pca()`.
@@ -4461,9 +4486,9 @@ params_sc_harmony_v2 <- function(
 #' @param knn List. Optional overrides for kNN parameters. See
 #' [bixverse::params_knn_defaults()] for available parameters: `k`,
 #' `knn_method`, `ann_dist`, `search_budget`, `n_trees`, `delta`,
-#' `diversify_prob`, `ef_budget`, `m`, `ef_construction`, `ef_search`, `n_list`
-#' and `n_probe`. See [params_knn_defaults()] for the available elements.
-#' Defaults to `list()`.
+#' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,
+#' `n_probe`, `pipnn_r` and `pipnn_ef_search`. See [params_knn_defaults()] for
+#' the available elements. Defaults to `list()`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -4601,8 +4626,9 @@ params_sc_hvg <- function(
 #' @param knn_method String. Which method to use for the approximate nearest
 #' neighbour search. `"nndescent"` hands back the graph the NN-Descent built,
 #' with no index and no query pass. Rows the descent left short are re-queried
-#' exactly. One of `c("kmknn", "hnsw", "annoy", "nndescent", "ivf",
-#' "exhaustive")`. Defaults to `"kmknn"`.
+#' exactly. `"pipnn"` is a low-memory pruned graph index. One of `c("kmknn",
+#' "hnsw", "annoy", "nndescent", "pipnn", "ivf", "exhaustive")`. Defaults to
+#' `"kmknn"`.
 #' @param ann_dist String. Distance metric to use. One of `c("euclidean",
 #' "cosine")`. Defaults to `"euclidean"`.
 #' @param n_trees Integer. Annoy param: number of trees. Defaults to `50L`.
@@ -4614,9 +4640,11 @@ params_sc_hvg <- function(
 #' @param diversify_prob Numeric. NNDescent param: diversification probability.
 #' Only used where a query runs against an NN-Descent index, not for the graph
 #' of a self kNN. Defaults to `0.0`.
-#' @param ef_budget Integer or `NULL`. NNDescent param: optional query budget.
-#' Only used where a query runs against an NN-Descent index, not for the graph
-#' of a self kNN. Defaults to `NULL`.
+#' @param epsilon Numeric or `NULL`. NNDescent param: search bound relaxation.
+#' The query walk stops once no candidate lies within the current kth distance
+#' relaxed by `epsilon`; higher values buy recall for time. Only used where a
+#' query runs against an NN-Descent index, not for the graph of a self kNN.
+#' `NULL` uses the library default. Defaults to `NULL`.
 #' @param m Integer. HNSW param: number of connections between layers. Defaults
 #' to `16L`.
 #' @param ef_construction Integer. HNSW param: size of the dynamic candidate
@@ -4627,6 +4655,10 @@ params_sc_hvg <- function(
 #' If `NULL`, defaults to `sqrt(n)` internally. Defaults to `NULL`.
 #' @param n_probe Integer or `NULL`. IVF param: number of clusters to query. If
 #' `NULL`, defaults to `sqrt(n_list)` internally. Defaults to `NULL`.
+#' @param pipnn_r Integer or `NULL`. PiPNN param: maximum out-degree of the
+#' graph. `NULL` gives 32. Defaults to `NULL`.
+#' @param pipnn_ef_search Integer. PiPNN param: beam width of the search, the
+#' recall knob. Defaults to `64L`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -4634,8 +4666,9 @@ params_sc_hvg <- function(
 #'  \item knn_method - String. Which method to use for the approximate nearest
 #'  neighbour search. `"nndescent"` hands back the graph the NN-Descent built,
 #'  with no index and no query pass. Rows the descent left short are re-queried
-#'  exactly. One of `c("kmknn", "hnsw", "annoy", "nndescent", "ivf",
-#'  "exhaustive")`. Defaults to `"kmknn"`.
+#'  exactly. `"pipnn"` is a low-memory pruned graph index. One of `c("kmknn",
+#'  "hnsw", "annoy", "nndescent", "pipnn", "ivf", "exhaustive")`. Defaults to
+#'  `"kmknn"`.
 #'  \item ann_dist - String. Distance metric to use. One of `c("euclidean",
 #'  "cosine")`. Defaults to `"euclidean"`.
 #'  \item n_trees - Integer. Annoy param: number of trees. Defaults to `50L`.
@@ -4647,9 +4680,11 @@ params_sc_hvg <- function(
 #'  \item diversify_prob - Numeric. NNDescent param: diversification
 #'  probability. Only used where a query runs against an NN-Descent index, not
 #'  for the graph of a self kNN. Defaults to `0.0`.
-#'  \item ef_budget - Integer or `NULL`. NNDescent param: optional query budget.
-#'  Only used where a query runs against an NN-Descent index, not for the graph
-#'  of a self kNN. Defaults to `NULL`.
+#'  \item epsilon - Numeric or `NULL`. NNDescent param: search bound relaxation.
+#'  The query walk stops once no candidate lies within the current kth distance
+#'  relaxed by `epsilon`; higher values buy recall for time. Only used where a
+#'  query runs against an NN-Descent index, not for the graph of a self kNN.
+#'  `NULL` uses the library default. Defaults to `NULL`.
 #'  \item m - Integer. HNSW param: number of connections between layers.
 #'  Defaults to `16L`.
 #'  \item ef_construction - Integer. HNSW param: size of the dynamic candidate
@@ -4660,23 +4695,37 @@ params_sc_hvg <- function(
 #'  If `NULL`, defaults to `sqrt(n)` internally. Defaults to `NULL`.
 #'  \item n_probe - Integer or `NULL`. IVF param: number of clusters to query.
 #'  If `NULL`, defaults to `sqrt(n_list)` internally. Defaults to `NULL`.
+#'  \item pipnn_r - Integer or `NULL`. PiPNN param: maximum out-degree of the
+#'  graph. `NULL` gives 32. Defaults to `NULL`.
+#'  \item pipnn_ef_search - Integer. PiPNN param: beam width of the search, the
+#'  recall knob. Defaults to `64L`.
 #' }
 #'
 #' @export
 params_sc_knn <- function(
   k = 15L,
-  knn_method = c("kmknn", "hnsw", "annoy", "nndescent", "ivf", "exhaustive"),
+  knn_method = c(
+    "kmknn",
+    "hnsw",
+    "annoy",
+    "nndescent",
+    "pipnn",
+    "ivf",
+    "exhaustive"
+  ),
   ann_dist = c("euclidean", "cosine"),
   n_trees = 50L,
   search_budget = NULL,
   delta = 0.001,
   diversify_prob = 0.0,
-  ef_budget = NULL,
+  epsilon = NULL,
   m = 16L,
   ef_construction = 200L,
   ef_search = 100L,
   n_list = NULL,
-  n_probe = NULL
+  n_probe = NULL,
+  pipnn_r = NULL,
+  pipnn_ef_search = 64L
 ) {
   knn_method <- match.arg(knn_method)
   ann_dist <- match.arg(ann_dist)
@@ -4685,19 +4734,21 @@ params_sc_knn <- function(
   checkmate::qassert(k, "I1[1,)")
   checkmate::assertChoice(
     knn_method,
-    c("kmknn", "hnsw", "annoy", "nndescent", "ivf", "exhaustive")
+    c("kmknn", "hnsw", "annoy", "nndescent", "pipnn", "ivf", "exhaustive")
   )
   checkmate::assertChoice(ann_dist, c("euclidean", "cosine"))
   checkmate::qassert(n_trees, "I1[1,)")
   checkmate::qassert(search_budget, c("I1[1,)", "0"))
   checkmate::qassert(delta, "N1(0,)")
   checkmate::qassert(diversify_prob, "N1[0,1]")
-  checkmate::qassert(ef_budget, c("I1[1,)", "0"))
+  checkmate::qassert(epsilon, c("N1[0,)", "0"))
   checkmate::qassert(m, "I1[1,)")
   checkmate::qassert(ef_construction, "I1[1,)")
   checkmate::qassert(ef_search, "I1[1,)")
   checkmate::qassert(n_list, c("I1[1,)", "0"))
   checkmate::qassert(n_probe, c("I1[1,)", "0"))
+  checkmate::qassert(pipnn_r, c("I1[1,)", "0"))
+  checkmate::qassert(pipnn_ef_search, "I1[1,)")
 
   # Return
   list(
@@ -4708,12 +4759,14 @@ params_sc_knn <- function(
     search_budget = search_budget,
     delta = delta,
     diversify_prob = diversify_prob,
-    ef_budget = ef_budget,
+    epsilon = epsilon,
     m = m,
     ef_construction = ef_construction,
     ef_search = ef_search,
     n_list = n_list,
-    n_probe = n_probe
+    n_probe = n_probe,
+    pipnn_r = pipnn_r,
+    pipnn_ef_search = pipnn_ef_search
   )
 }
 
@@ -5184,9 +5237,9 @@ params_sc_mtx_io <- function(
 #' @param knn List. Optional overrides for kNN parameters. See
 #' [bixverse::params_knn_defaults()] for available parameters: `k`,
 #' `knn_method`, `ann_dist`, `search_budget`, `n_trees`, `delta`,
-#' `diversify_prob`, `ef_budget`, `m`, `ef_construction`, `ef_search`, `n_list`
-#' and `n_probe`. See [params_knn_defaults()] for the available elements.
-#' Defaults to `list()`.
+#' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,
+#' `n_probe`, `pipnn_r` and `pipnn_ef_search`. See [params_knn_defaults()] for
+#' the available elements. Defaults to `list()`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -5258,9 +5311,9 @@ params_sc_neighbours <- function(
 #' @param knn_params List. Optional overrides for the kNN parameters of the
 #' internal multiscale search. See [bixverse::params_knn_defaults()] for
 #' available parameters: `k`, `knn_method`, `ann_dist`, `search_budget`,
-#' `n_trees`, `delta`, `diversify_prob`, `ef_budget`, `m`, `ef_construction`,
-#' `ef_search`, `n_list` and `n_probe`. See [params_knn_defaults()] for the
-#' available elements. Defaults to `list()`.
+#' `n_trees`, `delta`, `diversify_prob`, `epsilon`, `m`, `ef_construction`,
+#' `ef_search`, `n_list`, `n_probe`, `pipnn_r` and `pipnn_ef_search`. See
+#' [params_knn_defaults()] for the available elements. Defaults to `list()`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -5530,9 +5583,9 @@ params_sc_sctransform <- function(
 #' @param knn List. Optional overrides for kNN parameters. See
 #' [bixverse::params_knn_defaults()] for available parameters: `k`,
 #' `knn_method`, `ann_dist`, `search_budget`, `n_trees`, `delta`,
-#' `diversify_prob`, `ef_budget`, `m`, `ef_construction`, `ef_search`, `n_list`
-#' and `n_probe`. See [params_knn_defaults()] for the available elements.
-#' Defaults to `list()`.
+#' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,
+#' `n_probe`, `pipnn_r` and `pipnn_ef_search`. See [params_knn_defaults()] for
+#' the available elements. Defaults to `list()`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -5634,10 +5687,11 @@ params_sc_seacells <- function(
 #' @param knn List. Optional overrides for kNN parameters. See
 #' [bixverse::params_knn_defaults()] for available parameters: `k`,
 #' `knn_method`, `ann_dist`, `search_budget`, `n_trees`, `delta`,
-#' `diversify_prob`, `ef_budget`, `m`, `ef_construction`, `ef_search`, `n_list`
-#' and `n_probe`. Note that `k` is unused here, the neighbourhood sizes come
-#' from `k_anchor`, `k_filter`, `k_score` and `k_weight`. See
-#' [params_knn_defaults()] for the available elements. Defaults to `list()`.
+#' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,
+#' `n_probe`, `pipnn_r` and `pipnn_ef_search`. Note that `k` is unused here, the
+#' neighbourhood sizes come from `k_anchor`, `k_filter`, `k_score` and
+#' `k_weight`. See [params_knn_defaults()] for the available elements. Defaults
+#' to `list()`.
 #' @param pca List. Parameters to feed through to the optional recalculation of
 #' the PCA, see [params_sc_pca()]. See [params_sc_pca()] for the available
 #' elements. Defaults to `params_sc_pca()`.
@@ -5740,10 +5794,10 @@ params_sc_seurat_cca <- function(
 #' @param knn List. Optional overrides for kNN parameters. See
 #' [bixverse::params_knn_defaults()] for available parameters: `k`,
 #' `knn_method`, `ann_dist`, `search_budget`, `n_trees`, `delta`,
-#' `diversify_prob`, `ef_budget`, `m`, `ef_construction`, `ef_search`, `n_list`
-#' and `n_probe`. Note that `k` is unused here, the neighbourhood sizes come
-#' from `k_anchor`, `k_score` and `k_weight`. See [params_knn_defaults()] for
-#' the available elements. Defaults to `list()`.
+#' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,
+#' `n_probe`, `pipnn_r` and `pipnn_ef_search`. Note that `k` is unused here, the
+#' neighbourhood sizes come from `k_anchor`, `k_score` and `k_weight`. See
+#' [params_knn_defaults()] for the available elements. Defaults to `list()`.
 #' @param pca List. Parameters to feed through to the optional recalculation of
 #' the PCA, see [params_sc_pca()]. See [params_sc_pca()] for the available
 #' elements. Defaults to `params_sc_pca()`.
@@ -5905,9 +5959,9 @@ params_sc_seurat_transfer <- function(
 #' @param knn List. Optional overrides for kNN parameters. See
 #' [bixverse::params_knn_defaults()] for available parameters: `k`,
 #' `knn_method`, `ann_dist`, `search_budget`, `n_trees`, `delta`,
-#' `diversify_prob`, `ef_budget`, `m`, `ef_construction`, `ef_search`, `n_list`
-#' and `n_probe`. See [params_knn_defaults()] for the available elements.
-#' Defaults to `list()`.
+#' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,
+#' `n_probe`, `pipnn_r` and `pipnn_ef_search`. See [params_knn_defaults()] for
+#' the available elements. Defaults to `list()`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -6329,9 +6383,9 @@ params_sc_synthetic_dialogue <- function(
 #' @param knn List. Optional overrides for kNN parameters. See
 #' [bixverse::params_knn_defaults()] for available parameters: `k`,
 #' `knn_method`, `ann_dist`, `search_budget`, `n_trees`, `delta`,
-#' `diversify_prob`, `ef_budget`, `m`, `ef_construction`, `ef_search`, `n_list`
-#' and `n_probe`. See [params_knn_defaults()] for the available elements.
-#' Defaults to `list()`.
+#' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,
+#' `n_probe`, `pipnn_r` and `pipnn_ef_search`. See [params_knn_defaults()] for
+#' the available elements. Defaults to `list()`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -6391,10 +6445,10 @@ params_sc_vision <- function(
 #' @param knn List. Optional overrides for kNN parameters. See
 #' [bixverse::params_knn_defaults()] for available parameters: `k`,
 #' `knn_method`, `ann_dist`, `search_budget`, `n_trees`, `delta`,
-#' `diversify_prob`, `ef_budget`, `m`, `ef_construction`, `ef_search`, `n_list`
-#' and `n_probe`. Note that `k` is unused here, `knn_range` sets the neighbour
-#' pool. See [params_knn_defaults()] for the available elements. Defaults to
-#' `list()`.
+#' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,
+#' `n_probe`, `pipnn_r` and `pipnn_ef_search`. Note that `k` is unused here,
+#' `knn_range` sets the neighbour pool. See [params_knn_defaults()] for the
+#' available elements. Defaults to `list()`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -6961,10 +7015,10 @@ params_scenic_random_forest_defaults <- function() {
 #' @param knn List. Optional overrides for kNN parameters. See
 #' [bixverse::params_knn_defaults()] for available parameters: `k`,
 #' `knn_method`, `ann_dist`, `search_budget`, `n_trees`, `delta`,
-#' `diversify_prob`, `ef_budget`, `m`, `ef_construction`, `ef_search`, `n_list`
-#' and `n_probe`. Note: this function defaults to `k = 0L` (automatic neighbour
-#' detection). See [params_knn_defaults()] for the available elements. Defaults
-#' to `list(k = 0L)`.
+#' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,
+#' `n_probe`, `pipnn_r` and `pipnn_ef_search`. Note: this function defaults to
+#' `k = 0L` (automatic neighbour detection). See [params_knn_defaults()] for the
+#' available elements. Defaults to `list(k = 0L)`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{

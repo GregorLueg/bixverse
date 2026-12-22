@@ -5,13 +5,12 @@
 
 use bixverse_r::prelude::*;
 use bixverse_r::sc_r_wrappers::{bonsai_sc_to_r_list, parents_from_r, parents_to_r};
-use bixverse_r::single_cell::mc_analysis::bonsai_mc::sanity_bonsai_mc;
 use bixverse_r::single_cell::sc_analysis::bonsai::{
     bonsai_layout, parse_bonsai_layout, sanity_bonsai_sc, BonsaiScParams,
 };
 use extendr_api::*;
 
-use crate::meta_cell::utils::mc_list_to_sparse_u32;
+use crate::meta_cell::utils::McCounts;
 
 ////////////////////
 // extendr Module //
@@ -104,8 +103,8 @@ fn rs_sc_bonsai(
 /// from memory in place of the binary files. Each metacell is a leaf, and its
 /// total counts over all genes are its library size.
 ///
-/// @param sparse_data List. The raw metacell counts, see
-/// [bixverse::mc_counts_to_list()] with `assay = "raw"`.
+/// @param sparse_data List. The metacell counts, see
+/// [bixverse::mc_counts_to_list()].
 /// @param gene_indices Integer. The candidate genes. (0-indexed!)
 /// @param bonsai_params List. Parameter list, see
 /// [bixverse::params_sc_bonsai()].
@@ -131,9 +130,18 @@ fn rs_mc_bonsai(
     let verbosity = parse_verbosity_level(verbose);
     let gene_indices = gene_indices.r_int_convert();
     let params = BonsaiScParams::from_r_list(bonsai_params)?;
-    let counts = mc_list_to_sparse_u32(sparse_data)?;
+    let mc = McCounts::from_r_list(sparse_data)?;
+    let counts = mc.counts()?;
 
-    let res = sanity_bonsai_mc(&counts, &gene_indices, &params, verbosity).to_extendr()?;
+    let res = sanity_bonsai_sc(
+        &counts.genes(),
+        &counts.cells(),
+        &mc.all_cells(),
+        &gene_indices,
+        &params,
+        verbosity,
+    )
+    .to_extendr()?;
 
     Ok(bonsai_sc_to_r_list(res))
 }

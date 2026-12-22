@@ -5,12 +5,14 @@
 \title{The marker test, \code{NULL} resolving to \code{"lr"} on ATAC and \code{"wilcox"}
 otherwise}
 \usage{
-.marker_method(store, method)
+.marker_method(store, method, tie_correct)
 }
 \arguments{
 \item{store}{List. Output of \code{.de_store()}.}
 
 \item{method}{Optional string.}
+
+\item{tie_correct}{Boolean. Only \code{"wilcox"} takes \code{FALSE}.}
 }
 \value{
 String.

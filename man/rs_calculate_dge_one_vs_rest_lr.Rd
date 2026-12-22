@@ -33,8 +33,8 @@ detailed verbosity.}
 }
 \value{
 A list with \code{group}, \code{gene_idx} (both 0-indexed), \code{lfc},
-\code{prop1}, \code{prop2}, \code{z_scores}, \code{p_values} and \code{fdr}, one entry per tested
-gene and group, flattened group-major.
+\code{prop1}, \code{prop2}, \code{mean1}, \code{mean2}, \code{z_scores}, \code{p_values} and \code{fdr}, one
+entry per tested gene and group, flattened group-major.
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}

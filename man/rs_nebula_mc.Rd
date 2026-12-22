@@ -16,9 +16,8 @@ rs_nebula_mc(
 )
 }
 \arguments{
-\item{sparse_data}{A named list that needs to have \code{data}, \code{indptr},
-\code{indices}, \code{nrow}, \code{ncol} and \code{cs_type}. Shape (metacells, genes), holding
-the raw counts.}
+\item{sparse_data}{List. The meta cell counts, see
+\code{\link[=mc_counts_to_list]{mc_counts_to_list()}}.}
 
 \item{metacells_to_keep}{Integer vector. 0-indexed(!) positions of the
 meta cells to analyse, in any order. Must not hold duplicates.}

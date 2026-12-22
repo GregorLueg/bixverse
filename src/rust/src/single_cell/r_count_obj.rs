@@ -1092,7 +1092,14 @@ impl SingleCellCountData {
     ) -> Result<(), extendr_api::Error> {
         let max_nnz = max_nnz(max_mem_gb);
 
-        write_gene_file(&self.f_path_cells, &self.f_path_genes, max_nnz, verbose).to_extendr()
+        write_gene_file(
+            &self.f_path_cells,
+            &self.f_path_genes,
+            max_nnz,
+            ChunkCodec::Lz4,
+            verbose,
+        )
+        .to_extendr()
     }
 
     /////////////

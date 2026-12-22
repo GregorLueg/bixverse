@@ -4179,8 +4179,8 @@ rs_sc_bonsai <- function(f_path_gene, f_path_cell, cell_indices, gene_indices, b
 #' from memory in place of the binary files. Each metacell is a leaf, and its
 #' total counts over all genes are its library size.
 #'
-#' @param sparse_data List. The raw metacell counts, see
-#' [bixverse::mc_counts_to_list()] with `assay = "raw"`.
+#' @param sparse_data List. The metacell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param gene_indices Integer. The candidate genes. (0-indexed!)
 #' @param bonsai_params List. Parameter list, see
 #' [bixverse::params_sc_bonsai()].
@@ -5097,6 +5097,7 @@ rs_sc_gene_store_to_cell_store <- function(f_path_in, f_path_out, cells_per_phas
 #' of the two groups to be tested.
 #' @param alternative String. One of `c("twosided", "greater", "less")`. Null
 #' hypothesis.
+#' @param tie_correct Boolean. Correct the variance of the rank sum for ties.
 #' @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
 #' detailed verbosity.
 #'
@@ -5105,6 +5106,8 @@ rs_sc_gene_store_to_cell_store <- function(f_path_in, f_path_out, cells_per_phas
 #'   \item lfc - Log fold changes between the two groups.
 #'   \item prop1 - Proportion of cells expressing the gene in group 1.
 #'   \item prop2 - Proportion of cells expressing the gene in group 2.
+#'   \item mean1 - Mean normalised value in group 1, zeros included.
+#'   \item mean2 - Mean normalised value in group 2, zeros included.
 #'   \item z_scores - Z-scores based on the Mann Whitney statistic.
 #'   \item p_values - P-values of the Mann Whitney statistic.
 #'   \item fdr - False discovery rate after BH adjustment
@@ -5114,7 +5117,7 @@ rs_sc_gene_store_to_cell_store <- function(f_path_in, f_path_out, cells_per_phas
 #' @export
 #'
 #' @keywords internal
-rs_calculate_dge_mann_whitney <- function(f_path, cell_indices_1, cell_indices_2, min_prop, alternative, verbose) .Call(wrap__rs_calculate_dge_mann_whitney, f_path, cell_indices_1, cell_indices_2, min_prop, alternative, verbose)
+rs_calculate_dge_mann_whitney <- function(f_path, cell_indices_1, cell_indices_2, min_prop, alternative, tie_correct, verbose) .Call(wrap__rs_calculate_dge_mann_whitney, f_path, cell_indices_1, cell_indices_2, min_prop, alternative, tie_correct, verbose)
 
 #' Calculate one-vs-rest Mann Whitney DGEs for every cell group
 #'
@@ -5133,6 +5136,7 @@ rs_calculate_dge_mann_whitney <- function(f_path, cell_indices_1, cell_indices_2
 #' the rest to be tested.
 #' @param alternative String. One of `c("twosided", "greater", "less")`. Null
 #' hypothesis.
+#' @param tie_correct Boolean. Correct the variance of the rank sum for ties.
 #' @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
 #' detailed verbosity.
 #'
@@ -5144,6 +5148,8 @@ rs_calculate_dge_mann_whitney <- function(f_path, cell_indices_1, cell_indices_2
 #'   \item lfc - Log fold change of the group against the rest.
 #'   \item prop1 - Proportion of cells expressing the gene in the group.
 #'   \item prop2 - Proportion of cells expressing the gene in the rest.
+#'   \item mean1 - Mean normalised value in the group, zeros included.
+#'   \item mean2 - Mean normalised value in the rest, zeros included.
 #'   \item auroc - AUROC of the group against the rest.
 #'   \item z_scores - Z-scores based on the Mann Whitney statistic.
 #'   \item p_values - P-values of the Mann Whitney statistic.
@@ -5153,7 +5159,7 @@ rs_calculate_dge_mann_whitney <- function(f_path, cell_indices_1, cell_indices_2
 #' @export
 #'
 #' @keywords internal
-rs_calculate_dge_one_vs_rest <- function(f_path, cell_groups, min_prop, alternative, verbose) .Call(wrap__rs_calculate_dge_one_vs_rest, f_path, cell_groups, min_prop, alternative, verbose)
+rs_calculate_dge_one_vs_rest <- function(f_path, cell_groups, min_prop, alternative, tie_correct, verbose) .Call(wrap__rs_calculate_dge_one_vs_rest, f_path, cell_groups, min_prop, alternative, tie_correct, verbose)
 
 #' Calculate one-vs-many AUROC DGEs for specific markers
 #'
@@ -5178,6 +5184,7 @@ rs_calculate_dge_one_vs_rest <- function(f_path, cell_groups, min_prop, alternat
 #' of the groups to be tested.
 #' @param alternative String. One of `c("twosided", "greater", "less")`. Null
 #' hypothesis.
+#' @param tie_correct Boolean. Correct the variance of the rank sum for ties.
 #' @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
 #' detailed verbosity.
 #'
@@ -5191,12 +5198,14 @@ rs_calculate_dge_one_vs_rest <- function(f_path, cell_groups, min_prop, alternat
 #'   \item auroc - AUROC of the reference against the rival.
 #'   \item lfc - Log fold change of the reference against the rival.
 #'   \item prop_other - Proportion of cells expressing the gene in the rival.
+#'   \item mean_other - Mean normalised value in the rival, zeros included.
 #'   \item z_scores - Z-scores based on the Mann Whitney statistic.
 #'   \item p_values - P-values of the Mann Whitney statistic.
 #'   \item fdr - False discovery rate after BH adjustment, per comparison.
 #'   \item summary_reference - Index (0-indexed) of the reference group, per
 #'   summary row.
 #'   \item prop_ref - Proportion of reference cells expressing the gene.
+#'   \item mean_ref - Mean normalised value in the reference, zeros included.
 #'   \item median_auroc - Median AUROC across the rivals.
 #'   \item min_auroc - Worst AUROC across the rivals.
 #'   \item mean_auroc - Mean AUROC across the rivals.
@@ -5215,7 +5224,7 @@ rs_calculate_dge_one_vs_rest <- function(f_path, cell_groups, min_prop, alternat
 #' @export
 #'
 #' @keywords internal
-rs_calculate_dge_one_vs_many <- function(f_path, cell_groups, references, min_prop, alternative, verbose) .Call(wrap__rs_calculate_dge_one_vs_many, f_path, cell_groups, references, min_prop, alternative, verbose)
+rs_calculate_dge_one_vs_many <- function(f_path, cell_groups, references, min_prop, alternative, tie_correct, verbose) .Call(wrap__rs_calculate_dge_one_vs_many, f_path, cell_groups, references, min_prop, alternative, tie_correct, verbose)
 
 #' Calculate DGEs between cells with a logistic regression test
 #'
@@ -5245,6 +5254,8 @@ rs_calculate_dge_one_vs_many <- function(f_path, cell_groups, references, min_pr
 #'   \item lfc - Log fold changes between the two groups.
 #'   \item prop1 - Proportion of cells expressing the gene in group 1.
 #'   \item prop2 - Proportion of cells expressing the gene in group 2.
+#'   \item mean1 - Mean normalised value in group 1, zeros included.
+#'   \item mean2 - Mean normalised value in group 2, zeros included.
 #'   \item z_scores - Signed root of the likelihood ratio statistic.
 #'   \item p_values - P-values of the likelihood ratio test.
 #'   \item fdr - False discovery rate after BH adjustment
@@ -5277,8 +5288,8 @@ rs_calculate_dge_lr <- function(f_path_cell, f_path_gene, cell_indices_1, cell_i
 #' detailed verbosity.
 #'
 #' @returns A list with `group`, `gene_idx` (both 0-indexed), `lfc`,
-#' `prop1`, `prop2`, `z_scores`, `p_values` and `fdr`, one entry per tested
-#' gene and group, flattened group-major.
+#' `prop1`, `prop2`, `mean1`, `mean2`, `z_scores`, `p_values` and `fdr`, one
+#' entry per tested gene and group, flattened group-major.
 #'
 #' @export
 #'
@@ -7396,9 +7407,8 @@ rs_gene_trends <- function(expression, pseudotime, branch_probs, branch_params, 
 #' `"dispersion"` compute the same statistics; they differ only in how the R
 #' side selects from them.
 #'
-#' @param sparse_data A named list that needs to have `data`, `indptr`,
-#' `indices`, `nrow`, `ncol` and `cs_type`. Shape is (metacells, genes). Pass
-#' raw counts for `"vst"` and log1p-normalised counts otherwise.
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param hvg_method String. Which HVG detection method to use. Options
 #' are `c("vst", "meanvarbin", "dispersion", "scran")`.
 #' @param loess_span Numeric. The span parameter for the loess function
@@ -7450,9 +7460,8 @@ rs_mc_hvg <- function(sparse_data, hvg_method, loess_span, binning, n_bins, clip
 #' single cell data sets. The matrix is densified, optionally CLR transformed
 #' and scaled according to `pca_params` before the SVD.
 #'
-#' @param sparse_data A named list that needs to have `data`, `indptr`,
-#' `indices`, `nrow`, `ncol` and `cs_type`. Shape is (metacells, genes),
-#' holding the normalised counts of the genes to use.
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param no_pcs Integer. Number of PCs to return.
 #' @param pca_params Named list. Contains the parameters to use for this PCA
 #' run, see [bixverse::params_sc_pca()].
@@ -7486,9 +7495,8 @@ rs_mc_pca <- function(sparse_data, no_pcs, pca_params, clr_offsets, seed, verbos
 #' summed UMIs, so the negative binomial the residual models describe is still
 #' defined; it just sits at a much greater depth than a single cell.
 #'
-#' @param sparse_data A named list that needs to have `data`, `indptr`,
-#' `indices`, `nrow`, `ncol` and `cs_type`. Shape is (metacells, genes). Pass
-#' raw counts.
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param method String. One of `c("sctransform", "analytic_pearson")`.
 #' @param group_of_cell Integer vector or `NULL`. Group label per meta cell.
 #' (0-indexed, dense!) `NULL` fits one model.
@@ -7513,9 +7521,8 @@ rs_mc_fit_residuals <- function(sparse_data, method, group_of_cell, covariates, 
 #' `r lifecycle::badge("experimental")`
 #' In-memory version of [bixverse::rs_sc_residual_variance()].
 #'
-#' @param sparse_data A named list that needs to have `data`, `indptr`,
-#' `indices`, `nrow`, `ncol` and `cs_type`. Shape is (metacells, genes). Pass
-#' raw counts.
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param residual_fit List. A fit from [bixverse::rs_mc_fit_residuals()].
 #' @param n_hvg Integer. Variable features to take from each group.
 #' @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
@@ -7540,9 +7547,8 @@ rs_mc_residual_variance <- function(sparse_data, residual_fit, n_hvg, verbose) .
 #' In-memory version of [bixverse::rs_sc_pca_residuals()]. As there, `clr` and
 #' `normalise_variance` must both be `FALSE`.
 #'
-#' @param sparse_data A named list that needs to have `data`, `indptr`,
-#' `indices`, `nrow`, `ncol` and `cs_type`. Shape is (metacells, genes). Pass
-#' raw counts.
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param residual_fit List. A fit from [bixverse::rs_mc_fit_residuals()].
 #' @param no_pcs Integer. Number of PCs to calculate.
 #' @param pca_params Named list. Contains the parameters to use for this PCA
@@ -7571,9 +7577,8 @@ rs_mc_pca_residuals <- function(sparse_data, residual_fit, no_pcs, pca_params, g
 #' Correlates `gene_indices_1[i]` against `gene_indices_2[i]` over the meta
 #' cells, in memory.
 #'
-#' @param sparse_data A named list that needs to have `data`, `indptr`,
-#' `indices`, `nrow`, `ncol` and `cs_type`. Shape is (metacells, genes),
-#' holding the normalised counts.
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param gene_indices_1 Integer. The gene indices for the first set of genes.
 #' Must be 0-indexed!
 #' @param gene_indices_2 Integer. The gene indices for the second set of
@@ -7596,10 +7601,10 @@ rs_pairwise_gene_cors_mc <- function(sparse_data, gene_indices_1, gene_indices_2
 #' `r lifecycle::badge("experimental")`
 #' Assumes that the sparse data is pre-filtered for the cells and genes you
 #' wish to include: every column is a target gene. The regressors read the
-#' second layer, which here is an `f32` cast of the supplied counts.
+#' normalised counts, as on single cells.
 #'
-#' @param sparse_data A named list that needs to have `data`, `indptr`,
-#' `indices`, `nrow`, `ncol` and `cs_type`. Shape is (metacells, genes).
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param tf_indices Integer vector. 0-indexed(!) column positions of the
 #' transcription factors within `sparse_data`.
 #' @param scenic_params Named list. Contains all of the parameters needed for
@@ -7623,11 +7628,10 @@ rs_mc_scenic <- function(sparse_data, tf_indices, scenic_params, seed, verbose) 
 #' AUC of Aibar, et al. (the actual AUCell statistic), an AUC derived from the
 #' Mann-Whitney statistic, or average precision. This version works on
 #' MetaCell counts which are stored in memory directly. Genes are ranked
-#' within each meta cell on the second layer, an `f32` cast of the supplied
-#' counts.
+#' within each meta cell on the normalised counts.
 #'
-#' @param sparse_data A named list that needs to have `data`, `indptr`,
-#' `indices`, `nrow`, `ncol` and `cs_type`. Shape is (metacells, genes).
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param gs_list List. List with the gene set indices (0-indexed!) of the
 #' genes of interest.
 #' @param aucell_params List. The AUCell parameters, see
@@ -7652,9 +7656,8 @@ rs_mc_aucell <- function(sparse_data, gs_list, aucell_params, verbose) .Call(wra
 #' streaming variant: streaming bounds disk re-reads, which is not a problem
 #' an in-memory matrix has.
 #'
-#' @param sparse_data A named list that needs to have `data`, `indptr`,
-#' `indices`, `nrow`, `ncol` and `cs_type`. Shape is (metacells, genes) and
-#' the data are the raw counts.
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param embd Numerical matrix. The embedding matrix from which to generate
 #' the kNN graph. Needs one row per entry of `cells_to_keep`.
 #' @param knn_data Optional list. This contains pre-computed kNN data
@@ -7699,9 +7702,8 @@ rs_mc_hotspot_autocor <- function(sparse_data, embd, knn_data, hotspot_params, c
 #' `genes_to_use` to the panel actually of interest rather than the whole
 #' transcriptome.
 #'
-#' @param sparse_data A named list that needs to have `data`, `indptr`,
-#' `indices`, `nrow`, `ncol` and `cs_type`. Shape is (metacells, genes) and
-#' the data are the raw counts.
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param embd Numerical matrix. The embedding matrix from which to generate
 #' the kNN graph. Needs one row per entry of `cells_to_keep`.
 #' @param knn_data Optional list. This contains pre-computed kNN data
@@ -7741,9 +7743,8 @@ rs_mc_hotspot_gene_cor <- function(sparse_data, embd, knn_data, hotspot_params, 
 #' but it can be useful to classify the delta of two stats (EMT, Th1; Th2) etc.
 #' This version works on MetaCell counts which are stored in memory directly.
 #'
-#' @param sparse_data A named list that needs to have `data`, `indptr`,
-#' `indices`, `nrow`, `ncol` and `cs_type`. Shape is (metacells, genes) and the
-#' data need to be the **normalised** counts.
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param gs_list Nested list. Each sublist contains the (0-indexed!) positive
 #' and negative gene indices of that specific gene set.
 #' @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
@@ -7768,9 +7769,8 @@ rs_mc_vision <- function(sparse_data, gs_list, verbose) .Call(wrap__rs_mc_vision
 #' significant patterns on the kNN graph generated on the provided embedding.
 #' This version works on MetaCell counts which are stored in memory directly.
 #'
-#' @param sparse_data A named list that needs to have `data`, `indptr`,
-#' `indices`, `nrow`, `ncol` and `cs_type`. Shape is (metacells, genes) and the
-#' data need to be the **normalised** counts.
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param embd Numerical matrix. The embedding matrix to use to generate the
 #' kNN graph. Needs to be of the same order/length as the meta cells in
 #' `sparse_data`.
@@ -7811,9 +7811,8 @@ rs_mc_vision_with_autocorrelation <- function(sparse_data, embd, knn_data, gs_li
 #' activity scores per meta cell on the normalised counts, over all genes.
 #' This version works on MetaCell counts which are stored in memory directly.
 #'
-#' @param sparse_data A named list that needs to have `data`, `indptr`,
-#' `indices`, `nrow`, `ncol` and `cs_type`. Shape is (metacells, genes) and the
-#' data need to be the **normalised** counts.
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param gs_list List. One element per set, each a list with `idx` (integer,
 #' 0-indexed gene positions) and optionally `weight` (numeric, aligned with
 #' `idx`; absent means weight 1).
@@ -7845,18 +7844,15 @@ rs_mc_lm_activity <- function(sparse_data, gs_list, lm_params, verbose) .Call(wr
 #' DIALOGUE asks of the expression matrix is per-gene, so the in-memory matrix
 #' is wrapped as a gene-major reader and the same core runs.
 #'
-#' Only the normalised layer is ever read, so `sparse_data` has to carry the
-#' normalised counts. The `data` layer is cast to integers on the way in and
-#' then goes unused.
+#' Only the normalised counts are read.
 #'
 #' Meta cells are already aggregates, so the sample a meta cell belongs to has
 #' to be unambiguous: build them within samples, not across them. The random
 #' intercept in stage two is over samples, and a meta cell straddling two of
 #' them has no well-defined level.
 #'
-#' @param sparse_data A named list that needs to have `data`, `indptr`,
-#' `indices`, `cs_type`, `nrow` and `ncol`, holding the *normalised* meta cell
-#' counts with shape (metacells, genes).
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param cell_type_indices List of integer vectors. 0-indexed(!) positions of
 #' the meta cells belonging to each cell type. At least two cell types are
 #' needed.
@@ -7893,9 +7889,8 @@ rs_mc_dialogue <- function(sparse_data, cell_type_indices, features, sample_ids,
 #' aggregation smoothed away. The subject-level term keeps its meaning. Do not
 #' compare the two against a single cell run.
 #'
-#' @param sparse_data A named list that needs to have `data`, `indptr`,
-#' `indices`, `nrow`, `ncol` and `cs_type`. Shape (metacells, genes), holding
-#' the raw counts.
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param metacells_to_keep Integer vector. 0-indexed(!) positions of the
 #' meta cells to analyse, in any order. Must not hold duplicates.
 #' @param gene_indices Integer vector. 0-indexed(!) positions of the genes to
@@ -7925,15 +7920,14 @@ rs_nebula_mc <- function(sparse_data, metacells_to_keep, gene_indices, subject_i
 #' @description
 #' `r lifecycle::badge("experimental")`
 #' Assumes that the sparse data is pre-filtered for the cells/genes you wish
-#' to include. Indices in the sparse data need to be 0-indexed. Both data
-#' layers hold the supplied values, so which assay NMF runs on is decided by
-#' what is passed in, not by `use_second_layer`.
+#' to include. Indices in the sparse data need to be 0-indexed.
 #'
-#' @param sparse_data A named list with `data`, `indptr`, `indices`, `nrow`,
-#' `ncol` and `cs_type`. Shape is (metacells, genes).
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param k Integer. Number of latent factors to return.
 #' @param preprocessing String. One of `c("none", "sd", "sqrt_sd")`.
-#' @param use_second_layer Boolean. Shall the second data layer be used.
+#' @param use_second_layer Boolean. Run on the normalised counts, else on the
+#' raw ones.
 #' @param nmf_hals_params Named list. Contains the NMF parameters, see
 #' [bixverse::params_nmf_hals()].
 #' @param seed Integer. Random seed for initialisation.
@@ -7959,15 +7953,14 @@ rs_nmf_single_mc <- function(sparse_data, k, preprocessing, use_second_layer, nm
 #' @description
 #' `r lifecycle::badge("experimental")`
 #' Assumes that the sparse data is pre-filtered for the cells/genes you wish
-#' to include. Indices in the sparse data need to be 0-indexed. Both data
-#' layers hold the supplied values, so which assay NMF runs on is decided by
-#' what is passed in, not by `use_second_layer`.
+#' to include. Indices in the sparse data need to be 0-indexed.
 #'
-#' @param sparse_data A named list with `data`, `indptr`, `indices`, `nrow`,
-#' `ncol` and `cs_type`. Shape is (metacells, genes).
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param k Integer. Number of latent factors per run.
 #' @param preprocessing String. One of `c("none", "sd", "sqrt_sd")`.
-#' @param use_second_layer Boolean. Shall the second data layer be used.
+#' @param use_second_layer Boolean. Run on the normalised counts, else on the
+#' raw ones.
 #' @param nmf_hals_params Named list. Contains the NMF parameters, see
 #' [bixverse::params_nmf_hals()]. The `nmf_init` field is ignored, restarts
 #' always use random initialisation.
@@ -8000,15 +7993,14 @@ rs_nmf_multi_mc <- function(sparse_data, k, preprocessing, use_second_layer, nmf
 #' ones by local density, k-means clusters the survivors and refits the
 #' partner factor against the per-cluster median. Assumes that the sparse data
 #' is pre-filtered for the cells/genes you wish to include. Indices in the
-#' sparse data need to be 0-indexed. Both data layers hold the supplied
-#' values, so which assay NMF runs on is decided by what is passed in, not by
-#' `use_second_layer`.
+#' sparse data need to be 0-indexed.
 #'
-#' @param sparse_data A named list with `data`, `indptr`, `indices`, `nrow`,
-#' `ncol` and `cs_type`. Shape is (metacells, genes).
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param k Integer. Number of latent factors. Must be at least 2.
 #' @param preprocessing String. One of `c("none", "sd", "sqrt_sd")`.
-#' @param use_second_layer Boolean. Shall the second data layer be used.
+#' @param use_second_layer Boolean. Run on the normalised counts, else on the
+#' raw ones.
 #' @param nmf_hals_params Named list. Contains the NMF parameters, see
 #' [bixverse::params_nmf_hals()]. The `nmf_init` field is ignored, restarts
 #' always use random initialisation.
@@ -8054,15 +8046,14 @@ rs_nmf_consensus_mc <- function(sparse_data, k, preprocessing, use_second_layer,
 #' memory. Pick the k where stability is high and the error curve has not yet
 #' flattened, then call [rs_nmf_consensus_mc()] there. Assumes that the sparse
 #' data is pre-filtered for the cells/genes you wish to include. Indices in the
-#' sparse data need to be 0-indexed. Both data layers hold the supplied
-#' values, so which assay NMF runs on is decided by what is passed in, not by
-#' `use_second_layer`.
+#' sparse data need to be 0-indexed.
 #'
-#' @param sparse_data A named list with `data`, `indptr`, `indices`, `nrow`,
-#' `ncol` and `cs_type`. Shape is (metacells, genes).
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param k_range Integer vector. Ranks to evaluate, every entry at least 2.
 #' @param preprocessing String. One of `c("none", "sd", "sqrt_sd")`.
-#' @param use_second_layer Boolean. Shall the second data layer be used.
+#' @param use_second_layer Boolean. Run on the normalised counts, else on the
+#' raw ones.
 #' @param nmf_hals_params Named list. Contains the NMF parameters, see
 #' [bixverse::params_nmf_hals()].
 #' @param nmf_consensus_params Named list. Contains the consensus parameters,

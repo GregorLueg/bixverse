@@ -105,9 +105,10 @@ spec_knn_defaults <- param_defaults(
   checker = "Knn",
   label = "kNN params",
   hint = paste(
-    "k must be >= 0; n_trees, m, ef_construction and ef_search must be",
-    ">= 1; search_budget, ef_budget, n_list and n_probe must be NULL or",
-    ">= 1; delta and diversify_prob must be in [0, 1]."
+    "k must be >= 0; n_trees, m, ef_construction, ef_search and",
+    "pipnn_ef_search must be >= 1; search_budget, n_list, n_probe and",
+    "pipnn_r must be NULL or >= 1; epsilon must be NULL or >= 0; delta and",
+    "diversify_prob must be in [0, 1]."
   ),
   fields = list(
     k = p_int(15L, range = "[0,)", doc = "Number of neighbours."),
@@ -118,6 +119,7 @@ spec_knn_defaults <- param_defaults(
         "hnsw",
         "annoy",
         "nndescent",
+        "pipnn",
         "ivf",
         "exhaustive"
       ),
@@ -125,7 +127,8 @@ spec_knn_defaults <- param_defaults(
         "Which method to use for the approximate nearest neighbour",
         "search. `\"nndescent\"` hands back the graph the NN-Descent",
         "built, with no index and no query pass. Rows the descent left",
-        "short are re-queried exactly."
+        "short are re-queried exactly. `\"pipnn\"` is a low-memory pruned",
+        "graph index."
       )
     ),
     ann_dist = p_choice(
@@ -164,14 +167,16 @@ spec_knn_defaults <- param_defaults(
         "self kNN."
       )
     ),
-    ef_budget = p_int(
+    epsilon = p_dbl(
       NULL,
-      range = "[1,)",
+      range = "[0,)",
       null_ok = TRUE,
       doc = paste(
-        "NNDescent param: optional query budget. Only used where a query",
-        "runs against an NN-Descent index, not for the graph of a self",
-        "kNN."
+        "NNDescent param: search bound relaxation. The query walk stops",
+        "once no candidate lies within the current kth distance relaxed by",
+        "`epsilon`; higher values buy recall for time. Only used where a",
+        "query runs against an NN-Descent index, not for the graph of a",
+        "self kNN. `NULL` uses the library default."
       )
     ),
     m = p_int(
@@ -212,6 +217,17 @@ spec_knn_defaults <- param_defaults(
         "IVF param: number of clusters/centroids to query. `NULL`",
         "queries `sqrt(n_lists)` clusters."
       )
+    ),
+    pipnn_r = p_int(
+      NULL,
+      range = "[1,)",
+      null_ok = TRUE,
+      doc = "PiPNN param: maximum out-degree of the graph. `NULL` gives 32."
+    ),
+    pipnn_ef_search = p_int(
+      64L,
+      range = "[1,)",
+      doc = "PiPNN param: beam width of the search, the recall knob."
     )
   )
 )

@@ -304,12 +304,14 @@ checkAtacRlsiParams <- function(x) {
       "search_budget",
       "delta",
       "diversify_prob",
-      "ef_budget",
+      "epsilon",
       "m",
       "ef_construction",
       "ef_search",
       "n_list",
-      "n_probe"
+      "n_probe",
+      "pipnn_r",
+      "pipnn_ef_search"
     )
   )
   if (!isTRUE(res)) {
@@ -331,12 +333,14 @@ checkAtacRlsiParams <- function(x) {
       search_budget = c("I1[1,)", "0"),
       delta = "N1[0,1]",
       diversify_prob = "N1[0,1]",
-      ef_budget = c("I1[1,)", "0"),
+      epsilon = c("N1[0,)", "0"),
       m = "I1[1,)",
       ef_construction = "I1[1,)",
       ef_search = "I1[1,)",
       n_list = c("I1[1,)", "0"),
-      n_probe = c("I1[1,)", "0")
+      n_probe = c("I1[1,)", "0"),
+      pipnn_r = c("I1[1,)", "0"),
+      pipnn_ef_search = "I1[1,)"
     ),
     label = "rLSI params",
     hint = paste(
@@ -358,6 +362,7 @@ checkAtacRlsiParams <- function(x) {
         "hnsw",
         "annoy",
         "nndescent",
+        "pipnn",
         "ivf",
         "exhaustive"
       ),
@@ -556,12 +561,14 @@ checkScBoostParams <- function(x) {
       "search_budget",
       "delta",
       "diversify_prob",
-      "ef_budget",
+      "epsilon",
       "m",
       "ef_construction",
       "ef_search",
       "n_list",
       "n_probe",
+      "pipnn_r",
+      "pipnn_ef_search",
       "km_type",
       "e_means_epochs",
       "n_centroids",
@@ -597,12 +604,14 @@ checkScBoostParams <- function(x) {
       search_budget = c("I1[1,)", "0"),
       delta = "N1[0,1]",
       diversify_prob = "N1[0,1]",
-      ef_budget = c("I1[1,)", "0"),
+      epsilon = c("N1[0,)", "0"),
       m = "I1[1,)",
       ef_construction = "I1[1,)",
       ef_search = "I1[1,)",
       n_list = c("I1[1,)", "0"),
       n_probe = c("I1[1,)", "0"),
+      pipnn_r = c("I1[1,)", "0"),
+      pipnn_ef_search = "I1[1,)",
       e_means_epochs = c("N1(0,)", "0"),
       n_centroids = c("I1", "0"),
       k_means_iter = "I1",
@@ -641,6 +650,7 @@ checkScBoostParams <- function(x) {
         "hnsw",
         "annoy",
         "nndescent",
+        "pipnn",
         "ivf",
         "exhaustive"
       ),
@@ -1398,7 +1408,15 @@ assertDialogueRefineParams <- checkmate::makeAssertionFunction(
 checkEdgeRQlParams <- function(x) {
   res <- check_list_shape(
     x,
-    c("norm_method", "filter", "min_mean", "robust", "legacy")
+    c(
+      "norm_method",
+      "filter",
+      "min_mean",
+      "robust",
+      "legacy",
+      "lfc",
+      "upshot"
+    )
   )
   if (!isTRUE(res)) {
     return(res)
@@ -1410,10 +1428,15 @@ checkEdgeRQlParams <- function(x) {
       filter = "B1",
       min_mean = "N1[0,)",
       robust = "B1",
-      legacy = "B1"
+      legacy = "B1",
+      lfc = "N1[0,)",
+      upshot = "B1"
     ),
     label = "edgeR QL params",
-    hint = "min_mean must be a non-negative number; the rest are booleans."
+    hint = paste(
+      "min_mean and lfc must be non-negative numbers; the rest are",
+      "booleans."
+    )
   )
   if (!isTRUE(res)) {
     return(res)
@@ -1425,7 +1448,10 @@ checkEdgeRQlParams <- function(x) {
       norm_method = c("TMM", "TMMwsp", "RLE", "upperquartile", "none")
     ),
     label = "edgeR QL params",
-    hint = "min_mean must be a non-negative number; the rest are booleans."
+    hint = paste(
+      "min_mean and lfc must be non-negative numbers; the rest are",
+      "booleans."
+    )
   )
   if (!isTRUE(res)) {
     return(res)
@@ -1941,12 +1967,14 @@ checkKnnParams <- function(x) {
       "search_budget",
       "delta",
       "diversify_prob",
-      "ef_budget",
+      "epsilon",
       "m",
       "ef_construction",
       "ef_search",
       "n_list",
-      "n_probe"
+      "n_probe",
+      "pipnn_r",
+      "pipnn_ef_search"
     )
   )
   if (!isTRUE(res)) {
@@ -1961,18 +1989,21 @@ checkKnnParams <- function(x) {
       search_budget = c("I1[1,)", "0"),
       delta = "N1[0,1]",
       diversify_prob = "N1[0,1]",
-      ef_budget = c("I1[1,)", "0"),
+      epsilon = c("N1[0,)", "0"),
       m = "I1[1,)",
       ef_construction = "I1[1,)",
       ef_search = "I1[1,)",
       n_list = c("I1[1,)", "0"),
-      n_probe = c("I1[1,)", "0")
+      n_probe = c("I1[1,)", "0"),
+      pipnn_r = c("I1[1,)", "0"),
+      pipnn_ef_search = "I1[1,)"
     ),
     label = "kNN params",
     hint = paste(
-      "k must be >= 0; n_trees, m, ef_construction and ef_search must",
-      "be >= 1; search_budget, ef_budget, n_list and n_probe must be",
-      "NULL or >= 1; delta and diversify_prob must be in [0, 1]."
+      "k must be >= 0; n_trees, m, ef_construction, ef_search and",
+      "pipnn_ef_search must be >= 1; search_budget, n_list, n_probe and",
+      "pipnn_r must be NULL or >= 1; epsilon must be NULL or >= 0;",
+      "delta and diversify_prob must be in [0, 1]."
     )
   )
   if (!isTRUE(res)) {
@@ -1987,6 +2018,7 @@ checkKnnParams <- function(x) {
         "hnsw",
         "annoy",
         "nndescent",
+        "pipnn",
         "ivf",
         "exhaustive"
       ),
@@ -1994,9 +2026,10 @@ checkKnnParams <- function(x) {
     ),
     label = "kNN params",
     hint = paste(
-      "k must be >= 0; n_trees, m, ef_construction and ef_search must",
-      "be >= 1; search_budget, ef_budget, n_list and n_probe must be",
-      "NULL or >= 1; delta and diversify_prob must be in [0, 1]."
+      "k must be >= 0; n_trees, m, ef_construction, ef_search and",
+      "pipnn_ef_search must be >= 1; search_budget, n_list, n_probe and",
+      "pipnn_r must be NULL or >= 1; epsilon must be NULL or >= 0;",
+      "delta and diversify_prob must be in [0, 1]."
     )
   )
   if (!isTRUE(res)) {
@@ -2508,12 +2541,14 @@ checkMeldParams <- function(x) {
       "search_budget",
       "delta",
       "diversify_prob",
-      "ef_budget",
+      "epsilon",
       "m",
       "ef_construction",
       "ef_search",
       "n_list",
       "n_probe",
+      "pipnn_r",
+      "pipnn_ef_search",
       "beta",
       "offset",
       "order",
@@ -2535,12 +2570,14 @@ checkMeldParams <- function(x) {
       search_budget = c("I1[1,)", "0"),
       delta = "N1[0,1]",
       diversify_prob = "N1[0,1]",
-      ef_budget = c("I1[1,)", "0"),
+      epsilon = c("N1[0,)", "0"),
       m = "I1[1,)",
       ef_construction = "I1[1,)",
       ef_search = "I1[1,)",
       n_list = c("I1[1,)", "0"),
       n_probe = c("I1[1,)", "0"),
+      pipnn_r = c("I1[1,)", "0"),
+      pipnn_ef_search = "I1[1,)",
       beta = "N1(0,)",
       offset = "N1[0,1]",
       order = "N1(0,)",
@@ -2566,6 +2603,7 @@ checkMeldParams <- function(x) {
         "hnsw",
         "annoy",
         "nndescent",
+        "pipnn",
         "ivf",
         "exhaustive"
       ),
@@ -3105,12 +3143,14 @@ checkScBbknnParams <- function(x) {
       "search_budget",
       "delta",
       "diversify_prob",
-      "ef_budget",
+      "epsilon",
       "m",
       "ef_construction",
       "ef_search",
       "n_list",
-      "n_probe"
+      "n_probe",
+      "pipnn_r",
+      "pipnn_ef_search"
     )
   )
   if (!isTRUE(res)) {
@@ -3129,12 +3169,14 @@ checkScBbknnParams <- function(x) {
       search_budget = c("I1[1,)", "0"),
       delta = "N1[0,1]",
       diversify_prob = "N1[0,1]",
-      ef_budget = c("I1[1,)", "0"),
+      epsilon = c("N1[0,)", "0"),
       m = "I1[1,)",
       ef_construction = "I1[1,)",
       ef_search = "I1[1,)",
       n_list = c("I1[1,)", "0"),
-      n_probe = c("I1[1,)", "0")
+      n_probe = c("I1[1,)", "0"),
+      pipnn_r = c("I1[1,)", "0"),
+      pipnn_ef_search = "I1[1,)"
     ),
     label = "BBKNN params",
     hint = paste(
@@ -3155,6 +3197,7 @@ checkScBbknnParams <- function(x) {
         "hnsw",
         "annoy",
         "nndescent",
+        "pipnn",
         "ivf",
         "exhaustive"
       ),
@@ -3366,12 +3409,14 @@ checkScBootstrappedMetacellsParams <- function(x) {
       "search_budget",
       "delta",
       "diversify_prob",
-      "ef_budget",
+      "epsilon",
       "m",
       "ef_construction",
       "ef_search",
       "n_list",
-      "n_probe"
+      "n_probe",
+      "pipnn_r",
+      "pipnn_ef_search"
     )
   )
   if (!isTRUE(res)) {
@@ -3389,12 +3434,14 @@ checkScBootstrappedMetacellsParams <- function(x) {
       search_budget = c("I1[1,)", "0"),
       delta = "N1[0,1]",
       diversify_prob = "N1[0,1]",
-      ef_budget = c("I1[1,)", "0"),
+      epsilon = c("N1[0,)", "0"),
       m = "I1[1,)",
       ef_construction = "I1[1,)",
       ef_search = "I1[1,)",
       n_list = c("I1[1,)", "0"),
-      n_probe = c("I1[1,)", "0")
+      n_probe = c("I1[1,)", "0"),
+      pipnn_r = c("I1[1,)", "0"),
+      pipnn_ef_search = "I1[1,)"
     ),
     label = "bootstrapped metacell params",
     hint = paste(
@@ -3414,6 +3461,7 @@ checkScBootstrappedMetacellsParams <- function(x) {
         "hnsw",
         "annoy",
         "nndescent",
+        "pipnn",
         "ivf",
         "exhaustive"
       ),
@@ -3903,12 +3951,14 @@ checkScFastmnnParams <- function(x) {
       "search_budget",
       "delta",
       "diversify_prob",
-      "ef_budget",
+      "epsilon",
       "m",
       "ef_construction",
       "ef_search",
       "n_list",
       "n_probe",
+      "pipnn_r",
+      "pipnn_ef_search",
       "mean_center",
       "normalise_variance",
       "clr",
@@ -3932,12 +3982,14 @@ checkScFastmnnParams <- function(x) {
       search_budget = c("I1[1,)", "0"),
       delta = "N1[0,1]",
       diversify_prob = "N1[0,1]",
-      ef_budget = c("I1[1,)", "0"),
+      epsilon = c("N1[0,)", "0"),
       m = "I1[1,)",
       ef_construction = "I1[1,)",
       ef_search = "I1[1,)",
       n_list = c("I1[1,)", "0"),
       n_probe = c("I1[1,)", "0"),
+      pipnn_r = c("I1[1,)", "0"),
+      pipnn_ef_search = "I1[1,)",
       mean_center = "B1",
       normalise_variance = "B1",
       clr = "B1",
@@ -3963,6 +4015,7 @@ checkScFastmnnParams <- function(x) {
         "hnsw",
         "annoy",
         "nndescent",
+        "pipnn",
         "ivf",
         "exhaustive"
       ),
@@ -4314,12 +4367,14 @@ checkScHotspotParams <- function(x) {
       "search_budget",
       "delta",
       "diversify_prob",
-      "ef_budget",
+      "epsilon",
       "m",
       "ef_construction",
       "ef_search",
       "n_list",
-      "n_probe"
+      "n_probe",
+      "pipnn_r",
+      "pipnn_ef_search"
     )
   )
   if (!isTRUE(res)) {
@@ -4337,12 +4392,14 @@ checkScHotspotParams <- function(x) {
       search_budget = c("I1[1,)", "0"),
       delta = "N1[0,1]",
       diversify_prob = "N1[0,1]",
-      ef_budget = c("I1[1,)", "0"),
+      epsilon = c("N1[0,)", "0"),
       m = "I1[1,)",
       ef_construction = "I1[1,)",
       ef_search = "I1[1,)",
       n_list = c("I1[1,)", "0"),
-      n_probe = c("I1[1,)", "0")
+      n_probe = c("I1[1,)", "0"),
+      pipnn_r = c("I1[1,)", "0"),
+      pipnn_ef_search = "I1[1,)"
     ),
     label = "HotSpot params",
     hint = paste(
@@ -4363,6 +4420,7 @@ checkScHotspotParams <- function(x) {
         "hnsw",
         "annoy",
         "nndescent",
+        "pipnn",
         "ivf",
         "exhaustive"
       ),
@@ -4503,12 +4561,14 @@ checkScKnnParams <- function(x) {
       "search_budget",
       "delta",
       "diversify_prob",
-      "ef_budget",
+      "epsilon",
       "m",
       "ef_construction",
       "ef_search",
       "n_list",
-      "n_probe"
+      "n_probe",
+      "pipnn_r",
+      "pipnn_ef_search"
     )
   )
   if (!isTRUE(res)) {
@@ -4523,19 +4583,22 @@ checkScKnnParams <- function(x) {
       search_budget = c("I1[1,)", "0"),
       delta = "N1(0,)",
       diversify_prob = "N1[0,1]",
-      ef_budget = c("I1[1,)", "0"),
+      epsilon = c("N1[0,)", "0"),
       m = "I1[1,)",
       ef_construction = "I1[1,)",
       ef_search = "I1[1,)",
       n_list = c("I1[1,)", "0"),
-      n_probe = c("I1[1,)", "0")
+      n_probe = c("I1[1,)", "0"),
+      pipnn_r = c("I1[1,)", "0"),
+      pipnn_ef_search = "I1[1,)"
     ),
     label = "kNN params",
     hint = paste(
-      "k, n_trees, m, ef_construction and ef_search must be positive",
-      "integers; delta must be a positive numeric; diversify_prob must",
-      "be a numeric in [0, 1]; search_budget, ef_budget, n_list and",
-      "n_probe must be NULL or positive integers."
+      "k, n_trees, m, ef_construction, ef_search and pipnn_ef_search",
+      "must be positive integers; delta must be a positive numeric;",
+      "diversify_prob must be a numeric in [0, 1]; search_budget,",
+      "n_list, n_probe and pipnn_r must be NULL or positive integers;",
+      "epsilon must be NULL or a non-negative numeric."
     )
   )
   if (!isTRUE(res)) {
@@ -4550,6 +4613,7 @@ checkScKnnParams <- function(x) {
         "hnsw",
         "annoy",
         "nndescent",
+        "pipnn",
         "ivf",
         "exhaustive"
       ),
@@ -4557,10 +4621,11 @@ checkScKnnParams <- function(x) {
     ),
     label = "kNN params",
     hint = paste(
-      "k, n_trees, m, ef_construction and ef_search must be positive",
-      "integers; delta must be a positive numeric; diversify_prob must",
-      "be a numeric in [0, 1]; search_budget, ef_budget, n_list and",
-      "n_probe must be NULL or positive integers."
+      "k, n_trees, m, ef_construction, ef_search and pipnn_ef_search",
+      "must be positive integers; delta must be a positive numeric;",
+      "diversify_prob must be a numeric in [0, 1]; search_budget,",
+      "n_list, n_probe and pipnn_r must be NULL or positive integers;",
+      "epsilon must be NULL or a non-negative numeric."
     )
   )
   if (!isTRUE(res)) {
@@ -5012,12 +5077,14 @@ checkScNeighboursParams <- function(x) {
       "search_budget",
       "delta",
       "diversify_prob",
-      "ef_budget",
+      "epsilon",
       "m",
       "ef_construction",
       "ef_search",
       "n_list",
-      "n_probe"
+      "n_probe",
+      "pipnn_r",
+      "pipnn_ef_search"
     )
   )
   if (!isTRUE(res)) {
@@ -5037,12 +5104,14 @@ checkScNeighboursParams <- function(x) {
       search_budget = c("I1[1,)", "0"),
       delta = "N1[0,1]",
       diversify_prob = "N1[0,1]",
-      ef_budget = c("I1[1,)", "0"),
+      epsilon = c("N1[0,)", "0"),
       m = "I1[1,)",
       ef_construction = "I1[1,)",
       ef_search = "I1[1,)",
       n_list = c("I1[1,)", "0"),
-      n_probe = c("I1[1,)", "0")
+      n_probe = c("I1[1,)", "0"),
+      pipnn_r = c("I1[1,)", "0"),
+      pipnn_ef_search = "I1[1,)"
     ),
     label = "neighbour params",
     hint = "graph and knn must be lists of their respective parameters."
@@ -5061,6 +5130,7 @@ checkScNeighboursParams <- function(x) {
         "hnsw",
         "annoy",
         "nndescent",
+        "pipnn",
         "ivf",
         "exhaustive"
       ),
@@ -5123,12 +5193,14 @@ checkScPalantirParams <- function(x) {
       "search_budget",
       "delta",
       "diversify_prob",
-      "ef_budget",
+      "epsilon",
       "m",
       "ef_construction",
       "ef_search",
       "n_list",
-      "n_probe"
+      "n_probe",
+      "pipnn_r",
+      "pipnn_ef_search"
     )
   )
   if (!isTRUE(res)) {
@@ -5154,12 +5226,14 @@ checkScPalantirParams <- function(x) {
       search_budget = c("I1[1,)", "0"),
       delta = "N1[0,1]",
       diversify_prob = "N1[0,1]",
-      ef_budget = c("I1[1,)", "0"),
+      epsilon = c("N1[0,)", "0"),
       m = "I1[1,)",
       ef_construction = "I1[1,)",
       ef_search = "I1[1,)",
       n_list = c("I1[1,)", "0"),
-      n_probe = c("I1[1,)", "0")
+      n_probe = c("I1[1,)", "0"),
+      pipnn_r = c("I1[1,)", "0"),
+      pipnn_ef_search = "I1[1,)"
     ),
     label = "Palantir params",
     hint = paste(
@@ -5181,6 +5255,7 @@ checkScPalantirParams <- function(x) {
         "hnsw",
         "annoy",
         "nndescent",
+        "pipnn",
         "ivf",
         "exhaustive"
       ),
@@ -5399,12 +5474,14 @@ checkScSeacellsParams <- function(x) {
       "search_budget",
       "delta",
       "diversify_prob",
-      "ef_budget",
+      "epsilon",
       "m",
       "ef_construction",
       "ef_search",
       "n_list",
-      "n_probe"
+      "n_probe",
+      "pipnn_r",
+      "pipnn_ef_search"
     )
   )
   if (!isTRUE(res)) {
@@ -5429,12 +5506,14 @@ checkScSeacellsParams <- function(x) {
       search_budget = c("I1[1,)", "0"),
       delta = "N1[0,1]",
       diversify_prob = "N1[0,1]",
-      ef_budget = c("I1[1,)", "0"),
+      epsilon = c("N1[0,)", "0"),
       m = "I1[1,)",
       ef_construction = "I1[1,)",
       ef_search = "I1[1,)",
       n_list = c("I1[1,)", "0"),
-      n_probe = c("I1[1,)", "0")
+      n_probe = c("I1[1,)", "0"),
+      pipnn_r = c("I1[1,)", "0"),
+      pipnn_ef_search = "I1[1,)"
     ),
     label = "SEACells params",
     hint = paste(
@@ -5457,6 +5536,7 @@ checkScSeacellsParams <- function(x) {
         "hnsw",
         "annoy",
         "nndescent",
+        "pipnn",
         "ivf",
         "exhaustive"
       ),
@@ -5523,12 +5603,14 @@ checkScSeuratCcaParams <- function(x) {
       "search_budget",
       "delta",
       "diversify_prob",
-      "ef_budget",
+      "epsilon",
       "m",
       "ef_construction",
       "ef_search",
       "n_list",
       "n_probe",
+      "pipnn_r",
+      "pipnn_ef_search",
       "mean_center",
       "normalise_variance",
       "clr",
@@ -5557,12 +5639,14 @@ checkScSeuratCcaParams <- function(x) {
       search_budget = c("I1[1,)", "0"),
       delta = "N1[0,1]",
       diversify_prob = "N1[0,1]",
-      ef_budget = c("I1[1,)", "0"),
+      epsilon = c("N1[0,)", "0"),
       m = "I1[1,)",
       ef_construction = "I1[1,)",
       ef_search = "I1[1,)",
       n_list = c("I1[1,)", "0"),
       n_probe = c("I1[1,)", "0"),
+      pipnn_r = c("I1[1,)", "0"),
+      pipnn_ef_search = "I1[1,)",
       mean_center = "B1",
       normalise_variance = "B1",
       clr = "B1",
@@ -5582,6 +5666,7 @@ checkScSeuratCcaParams <- function(x) {
         "hnsw",
         "annoy",
         "nndescent",
+        "pipnn",
         "ivf",
         "exhaustive"
       ),
@@ -5639,12 +5724,14 @@ checkScSeuratRpcaParams <- function(x) {
       "search_budget",
       "delta",
       "diversify_prob",
-      "ef_budget",
+      "epsilon",
       "m",
       "ef_construction",
       "ef_search",
       "n_list",
       "n_probe",
+      "pipnn_r",
+      "pipnn_ef_search",
       "mean_center",
       "normalise_variance",
       "clr",
@@ -5670,12 +5757,14 @@ checkScSeuratRpcaParams <- function(x) {
       search_budget = c("I1[1,)", "0"),
       delta = "N1[0,1]",
       diversify_prob = "N1[0,1]",
-      ef_budget = c("I1[1,)", "0"),
+      epsilon = c("N1[0,)", "0"),
       m = "I1[1,)",
       ef_construction = "I1[1,)",
       ef_search = "I1[1,)",
       n_list = c("I1[1,)", "0"),
       n_probe = c("I1[1,)", "0"),
+      pipnn_r = c("I1[1,)", "0"),
+      pipnn_ef_search = "I1[1,)",
       mean_center = "B1",
       normalise_variance = "B1",
       clr = "B1",
@@ -5695,6 +5784,7 @@ checkScSeuratRpcaParams <- function(x) {
         "hnsw",
         "annoy",
         "nndescent",
+        "pipnn",
         "ivf",
         "exhaustive"
       ),
@@ -5754,12 +5844,14 @@ checkScSeuratTransferParams <- function(x) {
       "search_budget",
       "delta",
       "diversify_prob",
-      "ef_budget",
+      "epsilon",
       "m",
       "ef_construction",
       "ef_search",
       "n_list",
-      "n_probe"
+      "n_probe",
+      "pipnn_r",
+      "pipnn_ef_search"
     )
   )
   if (!isTRUE(res)) {
@@ -5781,12 +5873,14 @@ checkScSeuratTransferParams <- function(x) {
       search_budget = c("I1[1,)", "0"),
       delta = "N1[0,1]",
       diversify_prob = "N1[0,1]",
-      ef_budget = c("I1[1,)", "0"),
+      epsilon = c("N1[0,)", "0"),
       m = "I1[1,)",
       ef_construction = "I1[1,)",
       ef_search = "I1[1,)",
       n_list = c("I1[1,)", "0"),
-      n_probe = c("I1[1,)", "0")
+      n_probe = c("I1[1,)", "0"),
+      pipnn_r = c("I1[1,)", "0"),
+      pipnn_ef_search = "I1[1,)"
     ),
     label = "Seurat transfer params",
     hint = paste(
@@ -5806,6 +5900,7 @@ checkScSeuratTransferParams <- function(x) {
         "hnsw",
         "annoy",
         "nndescent",
+        "pipnn",
         "ivf",
         "exhaustive"
       ),
@@ -5865,12 +5960,14 @@ checkScSupercellParams <- function(x) {
       "search_budget",
       "delta",
       "diversify_prob",
-      "ef_budget",
+      "epsilon",
       "m",
       "ef_construction",
       "ef_search",
       "n_list",
-      "n_probe"
+      "n_probe",
+      "pipnn_r",
+      "pipnn_ef_search"
     )
   )
   if (!isTRUE(res)) {
@@ -5890,12 +5987,14 @@ checkScSupercellParams <- function(x) {
       search_budget = c("I1[1,)", "0"),
       delta = "N1[0,1]",
       diversify_prob = "N1[0,1]",
-      ef_budget = c("I1[1,)", "0"),
+      epsilon = c("N1[0,)", "0"),
       m = "I1[1,)",
       ef_construction = "I1[1,)",
       ef_search = "I1[1,)",
       n_list = c("I1[1,)", "0"),
-      n_probe = c("I1[1,)", "0")
+      n_probe = c("I1[1,)", "0"),
+      pipnn_r = c("I1[1,)", "0"),
+      pipnn_ef_search = "I1[1,)"
     ),
     label = "SuperCell params",
     hint = paste(
@@ -5916,6 +6015,7 @@ checkScSupercellParams <- function(x) {
         "hnsw",
         "annoy",
         "nndescent",
+        "pipnn",
         "ivf",
         "exhaustive"
       ),
@@ -6303,12 +6403,14 @@ checkScVisionParams <- function(x) {
       "search_budget",
       "delta",
       "diversify_prob",
-      "ef_budget",
+      "epsilon",
       "m",
       "ef_construction",
       "ef_search",
       "n_list",
-      "n_probe"
+      "n_probe",
+      "pipnn_r",
+      "pipnn_ef_search"
     )
   )
   if (!isTRUE(res)) {
@@ -6325,12 +6427,14 @@ checkScVisionParams <- function(x) {
       search_budget = c("I1[1,)", "0"),
       delta = "N1[0,1]",
       diversify_prob = "N1[0,1]",
-      ef_budget = c("I1[1,)", "0"),
+      epsilon = c("N1[0,)", "0"),
       m = "I1[1,)",
       ef_construction = "I1[1,)",
       ef_search = "I1[1,)",
       n_list = c("I1[1,)", "0"),
-      n_probe = c("I1[1,)", "0")
+      n_probe = c("I1[1,)", "0"),
+      pipnn_r = c("I1[1,)", "0"),
+      pipnn_ef_search = "I1[1,)"
     ),
     label = "VISION params",
     hint = "n_perm and n_cluster must be integers >= 1."
@@ -6347,6 +6451,7 @@ checkScVisionParams <- function(x) {
         "hnsw",
         "annoy",
         "nndescent",
+        "pipnn",
         "ivf",
         "exhaustive"
       ),
@@ -6405,12 +6510,14 @@ checkScWnnParams <- function(x) {
       "search_budget",
       "delta",
       "diversify_prob",
-      "ef_budget",
+      "epsilon",
       "m",
       "ef_construction",
       "ef_search",
       "n_list",
-      "n_probe"
+      "n_probe",
+      "pipnn_r",
+      "pipnn_ef_search"
     )
   )
   if (!isTRUE(res)) {
@@ -6433,12 +6540,14 @@ checkScWnnParams <- function(x) {
       search_budget = c("I1[1,)", "0"),
       delta = "N1[0,1]",
       diversify_prob = "N1[0,1]",
-      ef_budget = c("I1[1,)", "0"),
+      epsilon = c("N1[0,)", "0"),
       m = "I1[1,)",
       ef_construction = "I1[1,)",
       ef_search = "I1[1,)",
       n_list = c("I1[1,)", "0"),
-      n_probe = c("I1[1,)", "0")
+      n_probe = c("I1[1,)", "0"),
+      pipnn_r = c("I1[1,)", "0"),
+      pipnn_ef_search = "I1[1,)"
     ),
     label = "WNN params",
     hint = paste(
@@ -6460,6 +6569,7 @@ checkScWnnParams <- function(x) {
         "hnsw",
         "annoy",
         "nndescent",
+        "pipnn",
         "ivf",
         "exhaustive"
       ),
@@ -6519,12 +6629,14 @@ checkScDblFinderParams <- function(x) {
       "search_budget",
       "delta",
       "diversify_prob",
-      "ef_budget",
+      "epsilon",
       "m",
       "ef_construction",
       "ef_search",
       "n_list",
       "n_probe",
+      "pipnn_r",
+      "pipnn_ef_search",
       "km_type",
       "e_means_epochs",
       "n_centroids",
@@ -6568,12 +6680,14 @@ checkScDblFinderParams <- function(x) {
       search_budget = c("I1[1,)", "0"),
       delta = "N1[0,1]",
       diversify_prob = "N1[0,1]",
-      ef_budget = c("I1[1,)", "0"),
+      epsilon = c("N1[0,)", "0"),
       m = "I1[1,)",
       ef_construction = "I1[1,)",
       ef_search = "I1[1,)",
       n_list = c("I1[1,)", "0"),
       n_probe = c("I1[1,)", "0"),
+      pipnn_r = c("I1[1,)", "0"),
+      pipnn_ef_search = "I1[1,)",
       e_means_epochs = c("N1(0,)", "0"),
       n_centroids = c("I1", "0"),
       k_means_iter = "I1",
@@ -6612,6 +6726,7 @@ checkScDblFinderParams <- function(x) {
         "hnsw",
         "annoy",
         "nndescent",
+        "pipnn",
         "ivf",
         "exhaustive"
       ),
@@ -6885,12 +7000,14 @@ checkScScrubletParams <- function(x) {
       "search_budget",
       "delta",
       "diversify_prob",
-      "ef_budget",
+      "epsilon",
       "m",
       "ef_construction",
       "ef_search",
       "n_list",
       "n_probe",
+      "pipnn_r",
+      "pipnn_ef_search",
       "sim_doublet_ratio",
       "expected_doublet_rate",
       "stdev_doublet_rate",
@@ -6919,12 +7036,14 @@ checkScScrubletParams <- function(x) {
       search_budget = c("I1[1,)", "0"),
       delta = "N1[0,1]",
       diversify_prob = "N1[0,1]",
-      ef_budget = c("I1[1,)", "0"),
+      epsilon = c("N1[0,)", "0"),
       m = "I1[1,)",
       ef_construction = "I1[1,)",
       ef_search = "I1[1,)",
       n_list = c("I1[1,)", "0"),
       n_probe = c("I1[1,)", "0"),
+      pipnn_r = c("I1[1,)", "0"),
+      pipnn_ef_search = "I1[1,)",
       sim_doublet_ratio = "N1(0,)",
       expected_doublet_rate = "N1[0,1]",
       stdev_doublet_rate = "N1[0,1]",
@@ -6958,6 +7077,7 @@ checkScScrubletParams <- function(x) {
         "hnsw",
         "annoy",
         "nndescent",
+        "pipnn",
         "ivf",
         "exhaustive"
       ),

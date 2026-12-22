@@ -104,8 +104,9 @@ spec_scrublet <- param_spec(
         "Optional overrides for kNN parameters. See",
         "[bixverse::params_knn_defaults()] for available parameters:",
         "`k`, `knn_method`, `ann_dist`, `search_budget`, `n_trees`,",
-        "`delta`, `diversify_prob`, `ef_budget`, `m`,",
-        "`ef_construction`, `ef_search`, `n_list` and `n_probe`.",
+        "`delta`, `diversify_prob`, `epsilon`, `m`,",
+        "`ef_construction`, `ef_search`, `n_list`, `n_probe`, `pipnn_r`",
+        "and `pipnn_ef_search`.",
         "Note: this function defaults to `k = 0L` (automatic",
         "neighbour detection)."
       )
@@ -217,8 +218,9 @@ spec_boost <- param_spec(
         "Optional overrides for kNN parameters. See",
         "[bixverse::params_knn_defaults()] for available parameters:",
         "`k`, `knn_method`, `ann_dist`, `search_budget`, `n_trees`,",
-        "`delta`, `diversify_prob`, `ef_budget`, `m`,",
-        "`ef_construction`, `ef_search`, `n_list` and `n_probe`.",
+        "`delta`, `diversify_prob`, `epsilon`, `m`,",
+        "`ef_construction`, `ef_search`, `n_list`, `n_probe`, `pipnn_r`",
+        "and `pipnn_ef_search`.",
         "Note: this function defaults to `k = 0L` (automatic",
         "neighbour detection)."
       )
@@ -458,8 +460,9 @@ spec_sc_neighbours <- param_spec(
         "Optional overrides for kNN parameters. See",
         "[bixverse::params_knn_defaults()] for available parameters:",
         "`k`, `knn_method`, `ann_dist`, `search_budget`, `n_trees`,",
-        "`delta`, `diversify_prob`, `ef_budget`, `m`,",
-        "`ef_construction`, `ef_search`, `n_list` and `n_probe`."
+        "`delta`, `diversify_prob`, `epsilon`, `m`,",
+        "`ef_construction`, `ef_search`, `n_list`, `n_probe`, `pipnn_r`",
+        "and `pipnn_ef_search`."
       )
     )
   )
@@ -640,8 +643,7 @@ spec_sc_fast_cluster <- param_spec(
       doc = paste(
         "`\"queue\"` is Traag's sequential queue. `\"coloured\"` moves the",
         "nodes of one colour class in parallel, which only kicks in on",
-        "larger levels of the graph. `NULL` is `\"queue\"` for Leiden and",
-        "`\"coloured\"` for Louvain."
+        "larger levels of the graph. `NULL` is `\"coloured\"`."
       )
     ),
     node_order = p_chr(
@@ -698,8 +700,9 @@ spec_sc_vision <- param_spec(
         "Optional overrides for kNN parameters. See",
         "[bixverse::params_knn_defaults()] for available parameters:",
         "`k`, `knn_method`, `ann_dist`, `search_budget`, `n_trees`,",
-        "`delta`, `diversify_prob`, `ef_budget`, `m`,",
-        "`ef_construction`, `ef_search`, `n_list` and `n_probe`."
+        "`delta`, `diversify_prob`, `epsilon`, `m`,",
+        "`ef_construction`, `ef_search`, `n_list`, `n_probe`, `pipnn_r`",
+        "and `pipnn_ef_search`."
       )
     )
   )
@@ -936,8 +939,9 @@ spec_sc_hotspot <- param_spec(
         "Optional overrides for kNN parameters. See",
         "[bixverse::params_knn_defaults()] for available parameters:",
         "`k`, `knn_method`, `ann_dist`, `search_budget`, `n_trees`,",
-        "`delta`, `diversify_prob`, `ef_budget`, `m`,",
-        "`ef_construction`, `ef_search`, `n_list` and `n_probe`."
+        "`delta`, `diversify_prob`, `epsilon`, `m`,",
+        "`ef_construction`, `ef_search`, `n_list`, `n_probe`, `pipnn_r`",
+        "and `pipnn_ef_search`."
       )
     )
   )
@@ -1220,8 +1224,9 @@ spec_sc_bt_metacells <- param_spec(
         "Optional overrides for kNN parameters. See",
         "[bixverse::params_knn_defaults()] for available parameters:",
         "`k`, `knn_method`, `ann_dist`, `search_budget`, `n_trees`,",
-        "`delta`, `diversify_prob`, `ef_budget`, `m`,",
-        "`ef_construction`, `ef_search`, `n_list` and `n_probe`."
+        "`delta`, `diversify_prob`, `epsilon`, `m`,",
+        "`ef_construction`, `ef_search`, `n_list`, `n_probe`, `pipnn_r`",
+        "and `pipnn_ef_search`."
       )
     )
   )
@@ -1298,8 +1303,9 @@ spec_sc_seacells <- param_spec(
         "Optional overrides for kNN parameters. See",
         "[bixverse::params_knn_defaults()] for available parameters:",
         "`k`, `knn_method`, `ann_dist`, `search_budget`, `n_trees`,",
-        "`delta`, `diversify_prob`, `ef_budget`, `m`,",
-        "`ef_construction`, `ef_search`, `n_list` and `n_probe`."
+        "`delta`, `diversify_prob`, `epsilon`, `m`,",
+        "`ef_construction`, `ef_search`, `n_list`, `n_probe`, `pipnn_r`",
+        "and `pipnn_ef_search`."
       )
     )
   )
@@ -1360,8 +1366,9 @@ spec_sc_supercell <- param_spec(
         "Optional overrides for kNN parameters. See",
         "[bixverse::params_knn_defaults()] for available parameters:",
         "`k`, `knn_method`, `ann_dist`, `search_budget`, `n_trees`,",
-        "`delta`, `diversify_prob`, `ef_budget`, `m`,",
-        "`ef_construction`, `ef_search`, `n_list` and `n_probe`."
+        "`delta`, `diversify_prob`, `epsilon`, `m`,",
+        "`ef_construction`, `ef_search`, `n_list`, `n_probe`, `pipnn_r`",
+        "and `pipnn_ef_search`."
       )
     )
   )
@@ -1644,8 +1651,9 @@ spec_sc_bbknn <- param_spec(
         "Optional overrides for kNN parameters. See",
         "[bixverse::params_knn_defaults()] for available parameters:",
         "`k`, `knn_method`, `ann_dist`, `search_budget`, `n_trees`,",
-        "`delta`, `diversify_prob`, `ef_budget`, `m`,",
-        "`ef_construction`, `ef_search`, `n_list` and `n_probe`."
+        "`delta`, `diversify_prob`, `epsilon`, `m`,",
+        "`ef_construction`, `ef_search`, `n_list`, `n_probe`, `pipnn_r`",
+        "and `pipnn_ef_search`."
       )
     )
   )
@@ -1686,8 +1694,9 @@ spec_sc_fastmnn <- param_spec(
         "Optional overrides for kNN parameters. See",
         "[bixverse::params_knn_defaults()] for available parameters:",
         "`k`, `knn_method`, `ann_dist`, `search_budget`, `n_trees`,",
-        "`delta`, `diversify_prob`, `ef_budget`, `m`,",
-        "`ef_construction`, `ef_search`, `n_list` and `n_probe`."
+        "`delta`, `diversify_prob`, `epsilon`, `m`,",
+        "`ef_construction`, `ef_search`, `n_list`, `n_probe`, `pipnn_r`",
+        "and `pipnn_ef_search`."
       )
     ),
     pca = p_merge(
@@ -2038,8 +2047,9 @@ spec_sc_seurat_cca <- param_spec(
         "Optional overrides for kNN parameters. See",
         "[bixverse::params_knn_defaults()] for available parameters:",
         "`k`, `knn_method`, `ann_dist`, `search_budget`, `n_trees`,",
-        "`delta`, `diversify_prob`, `ef_budget`, `m`,",
-        "`ef_construction`, `ef_search`, `n_list` and `n_probe`. Note",
+        "`delta`, `diversify_prob`, `epsilon`, `m`,",
+        "`ef_construction`, `ef_search`, `n_list`, `n_probe`, `pipnn_r`",
+        "and `pipnn_ef_search`. Note",
         "that `k` is unused here, the neighbourhood sizes come from",
         "`k_anchor`, `k_filter`, `k_score` and `k_weight`."
       )
@@ -2111,8 +2121,9 @@ spec_sc_seurat_rpca <- param_spec(
         "Optional overrides for kNN parameters. See",
         "[bixverse::params_knn_defaults()] for available parameters:",
         "`k`, `knn_method`, `ann_dist`, `search_budget`, `n_trees`,",
-        "`delta`, `diversify_prob`, `ef_budget`, `m`,",
-        "`ef_construction`, `ef_search`, `n_list` and `n_probe`. Note",
+        "`delta`, `diversify_prob`, `epsilon`, `m`,",
+        "`ef_construction`, `ef_search`, `n_list`, `n_probe`, `pipnn_r`",
+        "and `pipnn_ef_search`. Note",
         "that `k` is unused here, the neighbourhood sizes come from",
         "`k_anchor`, `k_score` and `k_weight`."
       )
@@ -2505,8 +2516,9 @@ spec_meld <- param_spec(
         "Optional overrides for kNN parameters. See",
         "[bixverse::params_knn_defaults()] for available parameters:",
         "`k`, `knn_method`, `ann_dist`, `search_budget`, `n_trees`,",
-        "`delta`, `diversify_prob`, `ef_budget`, `m`,",
-        "`ef_construction`, `ef_search`, `n_list` and `n_probe`."
+        "`delta`, `diversify_prob`, `epsilon`, `m`,",
+        "`ef_construction`, `ef_search`, `n_list`, `n_probe`, `pipnn_r`",
+        "and `pipnn_ef_search`."
       )
     )
   )
@@ -2575,8 +2587,9 @@ spec_sc_wnn <- param_spec(
         "Optional overrides for kNN parameters. See",
         "[bixverse::params_knn_defaults()] for available parameters:",
         "`k`, `knn_method`, `ann_dist`, `search_budget`, `n_trees`,",
-        "`delta`, `diversify_prob`, `ef_budget`, `m`,",
-        "`ef_construction`, `ef_search`, `n_list` and `n_probe`. Note",
+        "`delta`, `diversify_prob`, `epsilon`, `m`,",
+        "`ef_construction`, `ef_search`, `n_list`, `n_probe`, `pipnn_r`",
+        "and `pipnn_ef_search`. Note",
         "that `k` is unused here, `knn_range` sets the neighbour pool."
       )
     )
@@ -2690,8 +2703,8 @@ spec_sc_palantir <- param_spec(
         "multiscale search. See [bixverse::params_knn_defaults()] for",
         "available parameters: `k`, `knn_method`, `ann_dist`,",
         "`search_budget`, `n_trees`, `delta`, `diversify_prob`,",
-        "`ef_budget`, `m`, `ef_construction`, `ef_search`, `n_list`",
-        "and `n_probe`."
+        "`epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,",
+        "`n_probe`, `pipnn_r` and `pipnn_ef_search`."
       )
     )
   )
@@ -3093,7 +3106,7 @@ spec_edger_ql <- param_spec(
   checker = "EdgeRQl",
   label = "edgeR QL params",
   hint = paste(
-    "min_mean must be a non-negative number; the rest are",
+    "min_mean and lfc must be non-negative numbers; the rest are",
     "booleans."
   ),
   fields = list(
@@ -3131,6 +3144,21 @@ spec_edger_ql <- param_spec(
     legacy = p_lgl(
       FALSE,
       doc = "Take edgeR's pre-4.0 quasi-likelihood pipeline."
+    ),
+    lfc = p_dbl(
+      0,
+      range = "[0,)",
+      doc = paste(
+        "Log2 fold change threshold to test against, as in edgeR 5.0's",
+        "`glmQLFTest(lfc = )`. `0` is the usual test against no change."
+      )
+    ),
+    upshot = p_lgl(
+      TRUE,
+      doc = paste(
+        "Under a threshold, use UPSHOT (edgeR's default) rather than",
+        "TREAT. Ignored when `lfc = 0`."
+      )
     )
   )
 )

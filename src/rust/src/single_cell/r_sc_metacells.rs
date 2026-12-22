@@ -37,7 +37,11 @@ fn aggregated_to_r_list(aggregated: CompressedSparseData2<u32, f32>) -> Result<L
         .ok_or_else(|| Error::Other("Aggregated meta cells carry no normalised layer".into()))?;
 
     Ok(list!(
-        indptr = aggregated.indptr.r_int_convert(),
+        indptr = aggregated
+            .indptr
+            .iter()
+            .map(|&p| p as i32)
+            .collect::<Vec<i32>>(),
         indices = aggregated.indices.r_int_convert(),
         raw_counts = aggregated.data.r_int_convert(),
         norm_counts = norm.r_float_convert(),

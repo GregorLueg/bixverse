@@ -391,7 +391,7 @@ fn rs_write_tenx_h5(
 
     let data: Vec<u32> = data.iter().map(|&x| x as u32).collect();
     let indices: Vec<u32> = indices.iter().map(|&x| x as u32).collect();
-    let indptr: Vec<u32> = indptr.iter().map(|&x| x as u32).collect();
+    let indptr: Vec<u64> = indptr.iter().map(|&x| x as u64).collect();
     let counts: CompressedSparseData2<u32> =
         CompressedSparseData2::new_csr(&data, &indices, &indptr, None, (n_cells, n_features));
 

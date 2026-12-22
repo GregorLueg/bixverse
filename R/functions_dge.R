@@ -110,6 +110,8 @@
 #'   \item min_mean - Numeric. Minimum mean count across samples.
 #'   \item robust - Boolean. Robust empirical Bayes squeezing.
 #'   \item legacy - Boolean. Take edgeR's pre-4.0 pipeline.
+#'   \item lfc - Numeric. Log2 fold change threshold to test against.
+#'   \item upshot - Boolean. UPSHOT rather than TREAT under a threshold.
 #' }
 #'
 #' @returns A data.table with one row per feature that survived the filters:

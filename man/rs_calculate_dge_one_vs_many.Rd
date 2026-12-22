@@ -10,6 +10,7 @@ rs_calculate_dge_one_vs_many(
   references,
   min_prop,
   alternative,
+  tie_correct,
   verbose
 )
 }
@@ -29,6 +30,8 @@ of the groups to be tested.}
 \item{alternative}{String. One of \code{c("twosided", "greater", "less")}. Null
 hypothesis.}
 
+\item{tie_correct}{Boolean. Correct the variance of the rank sum for ties.}
+
 \item{verbose}{Integer. \code{0L} - quiet; \code{1L} - normal verbosity; \code{2L} -
 detailed verbosity.}
 }
@@ -43,12 +46,14 @@ comparison row.
 \item auroc - AUROC of the reference against the rival.
 \item lfc - Log fold change of the reference against the rival.
 \item prop_other - Proportion of cells expressing the gene in the rival.
+\item mean_other - Mean normalised value in the rival, zeros included.
 \item z_scores - Z-scores based on the Mann Whitney statistic.
 \item p_values - P-values of the Mann Whitney statistic.
 \item fdr - False discovery rate after BH adjustment, per comparison.
 \item summary_reference - Index (0-indexed) of the reference group, per
 summary row.
 \item prop_ref - Proportion of reference cells expressing the gene.
+\item mean_ref - Mean normalised value in the reference, zeros included.
 \item median_auroc - Median AUROC across the rivals.
 \item min_auroc - Worst AUROC across the rivals.
 \item mean_auroc - Mean AUROC across the rivals.

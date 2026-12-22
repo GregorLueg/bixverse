@@ -17,9 +17,8 @@ rs_mc_vision_with_autocorrelation(
 )
 }
 \arguments{
-\item{sparse_data}{A named list that needs to have \code{data}, \code{indptr},
-\code{indices}, \code{nrow}, \code{ncol} and \code{cs_type}. Shape is (metacells, genes) and the
-data need to be the \strong{normalised} counts.}
+\item{sparse_data}{List. The meta cell counts, see
+\code{\link[=mc_counts_to_list]{mc_counts_to_list()}}.}
 
 \item{embd}{Numerical matrix. The embedding matrix to use to generate the
 kNN graph. Needs to be of the same order/length as the meta cells in

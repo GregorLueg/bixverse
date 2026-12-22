@@ -11,6 +11,7 @@ find_specific_markers_sc(
   method = NULL,
   alternative = c("greater", "less", "twosided"),
   min_prop = 0.05,
+  tie_correct = TRUE,
   modality = c("rna", "atac"),
   .verbose = TRUE
 )
@@ -37,6 +38,9 @@ library size as the latent variable. \code{NULL} picks \code{"lr"} on ATAC data 
 the gene in at least one of the groups. Applied once, globally, so every
 comparison's FDR is calculated over the same gene set.}
 
+\item{tie_correct}{Boolean. Correct the Wilcoxon variance for ties. \code{FALSE}
+gives scanpy's default, with smaller absolute \code{z_scores}. \code{"lr"} refuses it.}
+
 \item{modality}{String. One of \code{c("rna", "atac")}. \code{"atac"} tests the
 features of the ATAC store of a \code{SingleCellsMultiModal}; on a
 \code{SingleCellsAtac} both name its own store. Results are then keyed by
@@ -50,13 +54,14 @@ verbosity.}
 A \code{ScSpecificMarkers} class with the following elements
 \itemize{
 \item summary - data.table. Per gene and reference group, the summaries
-across all rivals: \code{prop_ref}, \code{median_auroc}, \code{min_auroc}, \code{mean_auroc},
-\code{max_auroc}, \code{worst_rival} (the rival achieving \code{min_auroc}), \code{min_rank}
-(best AUROC rank the gene reaches against any single rival), the
-Simes-combined p-value with its FDR, and the maximum p-value with its FDR.
+across all rivals: \code{prop_ref}, \code{mean_ref}, \code{median_auroc}, \code{min_auroc},
+\code{mean_auroc}, \code{max_auroc}, \code{worst_rival} (the rival achieving
+\code{min_auroc}), \code{min_rank} (best AUROC rank the gene reaches against any
+single rival), the Simes-combined p-value with its FDR, and the maximum
+p-value with its FDR.
 \item per_comparison - data.table. Per gene, reference group and rival, the
-underlying \code{auroc}, \code{lfc}, \code{prop_ref}, \code{prop_rival}, \code{z_scores}, \code{p_values}
-and \code{fdr}.
+underlying \code{auroc}, \code{lfc}, \code{prop_ref}, \code{prop_rival}, \code{mean_ref},
+\code{mean_rival}, \code{z_scores}, \code{p_values} and \code{fdr}.
 \item params - List. The parameters the run used.
 }
 }

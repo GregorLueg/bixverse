@@ -10,6 +10,7 @@ rs_calculate_dge_mann_whitney(
   cell_indices_2,
   min_prop,
   alternative,
+  tie_correct,
   verbose
 )
 }
@@ -28,6 +29,8 @@ of the two groups to be tested.}
 \item{alternative}{String. One of \code{c("twosided", "greater", "less")}. Null
 hypothesis.}
 
+\item{tie_correct}{Boolean. Correct the variance of the rank sum for ties.}
+
 \item{verbose}{Integer. \code{0L} - quiet; \code{1L} - normal verbosity; \code{2L} -
 detailed verbosity.}
 }
@@ -37,6 +40,8 @@ A list with the following elements
 \item lfc - Log fold changes between the two groups.
 \item prop1 - Proportion of cells expressing the gene in group 1.
 \item prop2 - Proportion of cells expressing the gene in group 2.
+\item mean1 - Mean normalised value in group 1, zeros included.
+\item mean2 - Mean normalised value in group 2, zeros included.
 \item z_scores - Z-scores based on the Mann Whitney statistic.
 \item p_values - P-values of the Mann Whitney statistic.
 \item fdr - False discovery rate after BH adjustment

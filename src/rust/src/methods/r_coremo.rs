@@ -126,7 +126,7 @@ fn rs_coremo_quality(
 
             let indices: Vec<usize> = if n > 1000 {
                 let mut rng = StdRng::seed_from_u64(seed);
-                index_vec.choose_multiple(&mut rng, 1000).cloned().collect()
+                index_vec.sample(&mut rng, 1000).cloned().collect()
             } else {
                 index_vec.to_vec()
             };

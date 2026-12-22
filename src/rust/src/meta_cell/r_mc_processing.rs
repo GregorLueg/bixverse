@@ -3,9 +3,9 @@
 //! with meta cells.
 
 use bixverse_r::prelude::*;
-use bixverse_r::single_cell::mc_analysis::metrics::pairwise_gene_correlations_in_memory;
-use bixverse_r::single_cell::mc_processing::hvg_pca::*;
-use bixverse_r::single_cell::sc_processing::pca::SingleCellPcaParams;
+use bixverse_r::single_cell::sc_processing::hvg::hvg_on_reader;
+use bixverse_r::single_cell::sc_processing::metrics::pairwise_gene_correlations;
+use bixverse_r::single_cell::sc_processing::pca::{pca_on_sc, SingleCellPcaParams};
 use bixverse_r::single_cell::sc_processing::residual_fit::{
     fit_residuals_in_memory, pca_residuals_in_memory, residual_variance_in_memory,
 };
@@ -13,7 +13,7 @@ use bixverse_r::single_cell::sc_processing::sctransform::stream::SctStreamOpts;
 use extendr_api::*;
 use std::time::Instant;
 
-use crate::meta_cell::utils::{mc_list_to_sparse_f32, mc_list_to_sparse_u32};
+use crate::meta_cell::utils::McCounts;
 use crate::single_cell::r_sc_processing::{hvg_params_from_args, hvg_stats_to_list};
 use crate::single_cell::r_sc_residuals::{
     parse_residual_fit, residual_covariates, residual_fit_to_r_list, residual_params,
@@ -51,9 +51,8 @@ extendr_module! {
 /// `"dispersion"` compute the same statistics; they differ only in how the R
 /// side selects from them.
 ///
-/// @param sparse_data A named list that needs to have `data`, `indptr`,
-/// `indices`, `nrow`, `ncol` and `cs_type`. Shape is (metacells, genes). Pass
-/// raw counts for `"vst"` and log1p-normalised counts otherwise.
+/// @param sparse_data List. The meta cell counts, see
+/// [bixverse::mc_counts_to_list()].
 /// @param hvg_method String. Which HVG detection method to use. Options
 /// are `c("vst", "meanvarbin", "dispersion", "scran")`.
 /// @param loess_span Numeric. The span parameter for the loess function
@@ -113,7 +112,7 @@ fn rs_mc_hvg(
         println!("Running HVG detection on meta cells.")
     }
 
-    let sparse = mc_list_to_sparse_f32(sparse_data)?;
+    let mc = McCounts::from_r_list(sparse_data)?;
 
     if verbosity.detailed_verbosity() {
         println!(
@@ -130,7 +129,16 @@ fn rs_mc_hvg(
         clip_max,
         scran_params,
     )?;
-    let res = hvg_stats_to_list(hvg_on_metacells(&sparse, &params).to_extendr()?);
+    let res = hvg_stats_to_list(
+        hvg_on_reader(
+            &mc.counts()?.genes(),
+            &mc.all_cells(),
+            &params,
+            false,
+            verbose,
+        )
+        .to_extendr()?,
+    );
 
     if verbosity.detailed_verbosity() {
         println!(
@@ -155,9 +163,8 @@ fn rs_mc_hvg(
 /// single cell data sets. The matrix is densified, optionally CLR transformed
 /// and scaled according to `pca_params` before the SVD.
 ///
-/// @param sparse_data A named list that needs to have `data`, `indptr`,
-/// `indices`, `nrow`, `ncol` and `cs_type`. Shape is (metacells, genes),
-/// holding the normalised counts of the genes to use.
+/// @param sparse_data List. The meta cell counts, see
+/// [bixverse::mc_counts_to_list()].
 /// @param no_pcs Integer. Number of PCs to return.
 /// @param pca_params Named list. Contains the parameters to use for this PCA
 /// run, see [bixverse::params_sc_pca()].
@@ -197,7 +204,7 @@ fn rs_mc_pca(
         println!("Running PCA calculation on meta cells.")
     }
 
-    let sparse = mc_list_to_sparse_f32(sparse_data)?;
+    let mc = McCounts::from_r_list(sparse_data)?;
 
     if verbosity.detailed_verbosity() {
         println!(
@@ -215,8 +222,18 @@ fn rs_mc_pca(
         None
     };
 
-    let res =
-        pca_on_metacells(&sparse, no_pcs, &pca_params, offsets.as_deref(), seed).to_extendr()?;
+    let res = pca_on_sc(
+        &mc.counts()?.genes(),
+        &mc.all_cells(),
+        &mc.all_genes(),
+        no_pcs,
+        &pca_params,
+        offsets.as_deref(),
+        seed,
+        false,
+        verbose,
+    )
+    .to_extendr()?;
 
     if verbosity.detailed_verbosity() {
         println!(
@@ -244,9 +261,8 @@ fn rs_mc_pca(
 /// summed UMIs, so the negative binomial the residual models describe is still
 /// defined; it just sits at a much greater depth than a single cell.
 ///
-/// @param sparse_data A named list that needs to have `data`, `indptr`,
-/// `indices`, `nrow`, `ncol` and `cs_type`. Shape is (metacells, genes). Pass
-/// raw counts.
+/// @param sparse_data List. The meta cell counts, see
+/// [bixverse::mc_counts_to_list()].
 /// @param method String. One of `c("sctransform", "analytic_pearson")`.
 /// @param group_of_cell Integer vector or `NULL`. Group label per meta cell.
 /// (0-indexed, dense!) `NULL` fits one model.
@@ -274,13 +290,13 @@ fn rs_mc_fit_residuals(
     seed: u64,
     verbose: usize,
 ) -> Result<List> {
-    let sparse = mc_list_to_sparse_u32(sparse_data)?;
-    let groups = resolve_groups(group_of_cell, sparse.shape.0)?;
+    let mc = McCounts::from_r_list(sparse_data)?;
+    let groups = resolve_groups(group_of_cell, mc.shape().0)?;
     let params = residual_params(method, params)?;
     let covariates = residual_covariates(&params, covariates)?;
 
     let fit = fit_residuals_in_memory(
-        &sparse,
+        &mc.counts()?,
         groups.as_deref(),
         covariates,
         params,
@@ -297,9 +313,8 @@ fn rs_mc_fit_residuals(
 /// `r lifecycle::badge("experimental")`
 /// In-memory version of [bixverse::rs_sc_residual_variance()].
 ///
-/// @param sparse_data A named list that needs to have `data`, `indptr`,
-/// `indices`, `nrow`, `ncol` and `cs_type`. Shape is (metacells, genes). Pass
-/// raw counts.
+/// @param sparse_data List. The meta cell counts, see
+/// [bixverse::mc_counts_to_list()].
 /// @param residual_fit List. A fit from [bixverse::rs_mc_fit_residuals()].
 /// @param n_hvg Integer. Variable features to take from each group.
 /// @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
@@ -322,11 +337,11 @@ fn rs_mc_residual_variance(
     n_hvg: usize,
     verbose: usize,
 ) -> Result<List> {
-    let sparse = mc_list_to_sparse_u32(sparse_data)?;
+    let mc = McCounts::from_r_list(sparse_data)?;
     let fit = parse_residual_fit(residual_fit)?;
 
     let res = residual_variance_in_memory(
-        &sparse,
+        &mc.counts()?,
         &fit,
         n_hvg,
         stream_opts(None, SctStreamOpts::default().seed, verbose),
@@ -343,9 +358,8 @@ fn rs_mc_residual_variance(
 /// In-memory version of [bixverse::rs_sc_pca_residuals()]. As there, `clr` and
 /// `normalise_variance` must both be `FALSE`.
 ///
-/// @param sparse_data A named list that needs to have `data`, `indptr`,
-/// `indices`, `nrow`, `ncol` and `cs_type`. Shape is (metacells, genes). Pass
-/// raw counts.
+/// @param sparse_data List. The meta cell counts, see
+/// [bixverse::mc_counts_to_list()].
 /// @param residual_fit List. A fit from [bixverse::rs_mc_fit_residuals()].
 /// @param no_pcs Integer. Number of PCs to calculate.
 /// @param pca_params Named list. Contains the parameters to use for this PCA
@@ -376,12 +390,12 @@ fn rs_mc_pca_residuals(
     seed: usize,
     verbose: usize,
 ) -> Result<List> {
-    let sparse = mc_list_to_sparse_u32(sparse_data)?;
+    let mc = McCounts::from_r_list(sparse_data)?;
     let pca_params = SingleCellPcaParams::from_r_list(pca_params)?;
     let fit = parse_residual_fit(residual_fit)?;
 
     let (scores, loadings, singular_values) = pca_residuals_in_memory(
-        &sparse,
+        &mc.counts()?,
         &fit,
         &gene_indices.r_int_convert(),
         no_pcs,
@@ -409,9 +423,8 @@ fn rs_mc_pca_residuals(
 /// Correlates `gene_indices_1[i]` against `gene_indices_2[i]` over the meta
 /// cells, in memory.
 ///
-/// @param sparse_data A named list that needs to have `data`, `indptr`,
-/// `indices`, `nrow`, `ncol` and `cs_type`. Shape is (metacells, genes),
-/// holding the normalised counts.
+/// @param sparse_data List. The meta cell counts, see
+/// [bixverse::mc_counts_to_list()].
 /// @param gene_indices_1 Integer. The gene indices for the first set of genes.
 /// Must be 0-indexed!
 /// @param gene_indices_2 Integer. The gene indices for the second set of
@@ -437,19 +450,13 @@ fn rs_pairwise_gene_cors_mc(
     let gene_indices_1 = gene_indices_1.r_int_convert();
     let gene_indices_2 = gene_indices_2.r_int_convert();
 
-    let sparse = mc_list_to_sparse_f32(sparse_data)?;
+    let mc = McCounts::from_r_list(sparse_data)?;
 
-    // transpose
-    let sparse = if sparse.cs_type.is_csr() {
-        sparse.transform()
-    } else {
-        sparse
-    };
-
-    let pairwise_cors = pairwise_gene_correlations_in_memory(
-        &sparse,
+    let pairwise_cors = pairwise_gene_correlations(
+        &mc.counts()?.genes(),
         &gene_indices_1,
         &gene_indices_2,
+        &mc.all_cells(),
         spearman,
         verbose,
     )

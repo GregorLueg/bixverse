@@ -7,9 +7,8 @@
 rs_mc_lm_activity(sparse_data, gs_list, lm_params, verbose)
 }
 \arguments{
-\item{sparse_data}{A named list that needs to have \code{data}, \code{indptr},
-\code{indices}, \code{nrow}, \code{ncol} and \code{cs_type}. Shape is (metacells, genes) and the
-data need to be the \strong{normalised} counts.}
+\item{sparse_data}{List. The meta cell counts, see
+\code{\link[=mc_counts_to_list]{mc_counts_to_list()}}.}
 
 \item{gs_list}{List. One element per set, each a list with \code{idx} (integer,
 0-indexed gene positions) and optionally \code{weight} (numeric, aligned with

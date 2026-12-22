@@ -32,8 +32,9 @@ the number of cells.}
 \item{knn}{List. Optional overrides for kNN parameters. See
 \code{\link[=params_knn_defaults]{params_knn_defaults()}} for available parameters: \code{k},
 \code{knn_method}, \code{ann_dist}, \code{search_budget}, \code{n_trees}, \code{delta},
-\code{diversify_prob}, \code{ef_budget}, \code{m}, \code{ef_construction}, \code{ef_search},
-\code{n_list} and \code{n_probe}. \code{knn_method} is ignored in favour of \code{index_type}.}
+\code{diversify_prob}, \code{epsilon}, \code{m}, \code{ef_construction}, \code{ef_search},
+\code{n_list}, \code{n_probe}, \code{pipnn_r} and \code{pipnn_ef_search}. \code{knn_method} is
+ignored in favour of \code{index_type}.}
 }
 \value{
 A list with the MiloR parameters and the full kNN block.

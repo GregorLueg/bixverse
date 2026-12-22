@@ -31,22 +31,23 @@ codegen-units = 4
 strip = true
 
 [dependencies]
-bixverse-r = { version = "0.11.0", default-features = false, features = [
+bixverse-r = { version = "0.15.1", default-features = false, features = [
     "single-cell",
     "multi-modal",
     "atac",
     "dge",
     "bonsai",
+    "cnv",
     "accelerate",
     "h5",
     "parquet",
     "zarr",
     "export",
 ] }
-edge-rs = "0.4.0"
+edge-rs = "0.6.0"
 extendr-api = "0.9.0"
 faer = { version = "0.24.4", default-features = false, features = ["std", "rayon", "sparse-linalg", "rand"] }
-rand = { version = "0.9.0", features = ["std"] }
+rand = "0.10.5"
 rayon = "1.11.0"
 rustc-hash = "2.1.1"
 serde_json = "1"
@@ -57,11 +58,15 @@ thousands = "*"
 # `export-zarr` goes too: scx-core switches on zarrs' blosc with it, so there is
 # no Zarr export on Windows (Zarr reading without Blosc stays).
 [target.'cfg(not(windows))'.dependencies]
-bixverse-r = { version = "0.11.0", default-features = false, features = [
+bixverse-r = { version = "0.15.1", default-features = false, features = [
     "hdf5-filters",
     "zarr-blosc",
     "export-zarr",
 ] }
+
+# Until bixverse-rs 0.15.2 is released
+[patch.crates-io]
+bixverse-r = { path = "../../../../../../bixverse-rs/.claude/worktrees/r-param-conversions/crates/bixverse-r" }
 
 [[bin]]
 name = "document"

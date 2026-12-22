@@ -44,17 +44,24 @@
 #'
 #' @param store List. Output of `.de_store()`.
 #' @param method Optional string.
+#' @param tie_correct Boolean. Only `"wilcox"` takes `FALSE`.
 #'
 #' @returns String.
 #'
 #' @keywords internal
-.marker_method <- function(store, method) {
+.marker_method <- function(store, method, tie_correct) {
   checkmate::qassert(method, c("0", "S1"))
-  if (!is.null(method)) {
-    return(method)
+  checkmate::qassert(tie_correct, "B1")
+  if (is.null(method)) {
+    method <- if (store$atac) "lr" else "wilcox"
+  }
+  if (method == "lr" && !tie_correct) {
+    stop(
+      "`tie_correct = FALSE` needs `method = \"wilcox\"`, \"lr\" has no ties."
+    )
   }
 
-  if (store$atac) "lr" else "wilcox"
+  method
 }
 
 #' Error unless an object carries an ATAC store
@@ -75,8 +82,7 @@
 #'
 #' @description
 #' This function can be used to calculate differentially expressed genes
-#' between two groups in the single cell data. At the moment, it has only
-#' an implementation for the Wilcox-based rank statistic.
+#' between two groups in the single cell data.
 #'
 #' @param object `SingleCells` or `SingleCellsSubset` class.
 #' @param cells_1 String. The names of the cells in group 1. Need to be part
@@ -91,6 +97,8 @@
 #' `c("twosided", "greater", "less")`. Function will default to `"twosided"`.
 #' @param min_prop Numeric. The minimum proportion of cells that need to express
 #' the gene to be tested in any of the two groups.
+#' @param tie_correct Boolean. Correct the Wilcoxon variance for ties. `FALSE`
+#' gives scanpy's default, with smaller absolute `z_scores`. `"lr"` refuses it.
 #' @param modality String. One of `c("rna", "atac")`. `"atac"` tests the
 #' features of the ATAC store of a `SingleCellsMultiModal`; on a
 #' `SingleCellsAtac` both name its own store. Results are then keyed by
@@ -99,7 +107,8 @@
 #' `FALSE` -> quiet, `TRUE` or `1L` -> normal verbosity, `2L` -> detailed
 #' verbosity.
 #'
-#' @returns data.table with the DGE results from the test.
+#' @returns data.table with the DGE results from the test. `mean1` and `mean2`
+#' are the mean normalised values of the two groups, zeros included.
 #'
 #' @export
 #'
@@ -126,6 +135,7 @@ find_markers_sc <- S7::new_generic(
     method = NULL,
     alternative = c("twosided", "greater", "less"),
     min_prop = 0.05,
+    tie_correct = TRUE,
     modality = c("rna", "atac"),
     .verbose = TRUE
   ) {
@@ -144,13 +154,14 @@ S7::method(find_markers_sc, ScOrScSubset) <- function(
   method = NULL,
   alternative = c("twosided", "greater", "less"),
   min_prop = 0.05,
+  tie_correct = TRUE,
   modality = c("rna", "atac"),
   .verbose = TRUE
 ) {
   alternative <- match.arg(alternative)
   modality <- match.arg(modality)
   store <- .de_store(object, modality)
-  method <- .marker_method(store, method)
+  method <- .marker_method(store, method, tie_correct)
 
   # checks
   checkmate::assertTRUE(
@@ -182,6 +193,7 @@ S7::method(find_markers_sc, ScOrScSubset) <- function(
       cell_indices_2 = cell_indices_2,
       min_prop = min_prop,
       alternative = alternative,
+      tie_correct = tie_correct,
       verbose = parse_verbosity(.verbose)
     ),
     "lr" = rs_calculate_dge_lr(
@@ -199,6 +211,8 @@ S7::method(find_markers_sc, ScOrScSubset) <- function(
     "lfc",
     "prop1",
     "prop2",
+    "mean1",
+    "mean2",
     "z_scores",
     "p_values",
     "fdr"
@@ -213,6 +227,8 @@ S7::method(find_markers_sc, ScOrScSubset) <- function(
       "lfc",
       "prop1",
       "prop2",
+      "mean1",
+      "mean2",
       "z_scores",
       "p_values",
       "fdr"
@@ -247,6 +263,8 @@ S7::method(find_markers_sc, ScOrScSubset) <- function(
 #' `"greater"`, i.e., genes upregulated in the group.
 #' @param min_prop Numeric. The minimum proportion of cells that need to express
 #' the gene to be tested in the group or in the rest.
+#' @param tie_correct Boolean. Correct the Wilcoxon variance for ties. `FALSE`
+#' gives scanpy's default, with smaller absolute `z_scores`. `"lr"` refuses it.
 #' @param modality String. One of `c("rna", "atac")`. `"atac"` tests the
 #' features of the ATAC store of a `SingleCellsMultiModal`; on a
 #' `SingleCellsAtac` both name its own store. Results are then keyed by
@@ -255,7 +273,8 @@ S7::method(find_markers_sc, ScOrScSubset) <- function(
 #' `FALSE` -> quiet, `TRUE` or `1L` -> normal verbosity, `2L` -> detailed
 #' verbosity.
 #'
-#' @returns data.table with the DGE results from the test.
+#' @returns data.table with the DGE results from the test. `mean1` and `mean2`
+#' are the mean normalised values of the two groups, zeros included.
 #'
 #' @export
 #'
@@ -280,6 +299,7 @@ find_all_markers_sc <- S7::new_generic(
     method = NULL,
     alternative = c("greater", "less", "twosided"),
     min_prop = 0.05,
+    tie_correct = TRUE,
     modality = c("rna", "atac"),
     .verbose = TRUE
   ) {
@@ -296,13 +316,14 @@ S7::method(find_all_markers_sc, ScOrScSubset) <- function(
   method = NULL,
   alternative = c("greater", "less", "twosided"),
   min_prop = 0.05,
+  tie_correct = TRUE,
   modality = c("rna", "atac"),
   .verbose = TRUE
 ) {
   alternative <- match.arg(alternative)
   modality <- match.arg(modality)
   store <- .de_store(object, modality)
-  method <- .marker_method(store, method)
+  method <- .marker_method(store, method, tie_correct)
 
   # checks
   checkmate::assertTRUE(
@@ -336,6 +357,7 @@ S7::method(find_all_markers_sc, ScOrScSubset) <- function(
       cell_groups = cell_groups,
       min_prop = min_prop,
       alternative = alternative,
+      tie_correct = tie_correct,
       verbose = parse_verbosity(.verbose)
     ),
     "lr" = rs_calculate_dge_one_vs_rest_lr(
@@ -353,6 +375,8 @@ S7::method(find_all_markers_sc, ScOrScSubset) <- function(
     "lfc",
     "prop1",
     "prop2",
+    "mean1",
+    "mean2",
     "z_scores",
     "p_values",
     "fdr"
@@ -371,6 +395,8 @@ S7::method(find_all_markers_sc, ScOrScSubset) <- function(
       "lfc",
       "prop1",
       "prop2",
+      "mean1",
+      "mean2",
       "z_scores",
       "p_values",
       "fdr"
@@ -417,6 +443,8 @@ S7::method(find_all_markers_sc, ScOrScSubset) <- function(
 #' @param min_prop Numeric. The minimum proportion of cells that need to express
 #' the gene in at least one of the groups. Applied once, globally, so every
 #' comparison's FDR is calculated over the same gene set.
+#' @param tie_correct Boolean. Correct the Wilcoxon variance for ties. `FALSE`
+#' gives scanpy's default, with smaller absolute `z_scores`. `"lr"` refuses it.
 #' @param modality String. One of `c("rna", "atac")`. `"atac"` tests the
 #' features of the ATAC store of a `SingleCellsMultiModal`; on a
 #' `SingleCellsAtac` both name its own store. Results are then keyed by
@@ -428,13 +456,14 @@ S7::method(find_all_markers_sc, ScOrScSubset) <- function(
 #' @returns A `ScSpecificMarkers` class with the following elements
 #' \itemize{
 #'   \item summary - data.table. Per gene and reference group, the summaries
-#'   across all rivals: `prop_ref`, `median_auroc`, `min_auroc`, `mean_auroc`,
-#'   `max_auroc`, `worst_rival` (the rival achieving `min_auroc`), `min_rank`
-#'   (best AUROC rank the gene reaches against any single rival), the
-#'   Simes-combined p-value with its FDR, and the maximum p-value with its FDR.
+#'   across all rivals: `prop_ref`, `mean_ref`, `median_auroc`, `min_auroc`,
+#'   `mean_auroc`, `max_auroc`, `worst_rival` (the rival achieving
+#'   `min_auroc`), `min_rank` (best AUROC rank the gene reaches against any
+#'   single rival), the Simes-combined p-value with its FDR, and the maximum
+#'   p-value with its FDR.
 #'   \item per_comparison - data.table. Per gene, reference group and rival, the
-#'   underlying `auroc`, `lfc`, `prop_ref`, `prop_rival`, `z_scores`, `p_values`
-#'   and `fdr`.
+#'   underlying `auroc`, `lfc`, `prop_ref`, `prop_rival`, `mean_ref`,
+#'   `mean_rival`, `z_scores`, `p_values` and `fdr`.
 #'   \item params - List. The parameters the run used.
 #' }
 #'
@@ -464,6 +493,7 @@ find_specific_markers_sc <- S7::new_generic(
     method = NULL,
     alternative = c("greater", "less", "twosided"),
     min_prop = 0.05,
+    tie_correct = TRUE,
     modality = c("rna", "atac"),
     .verbose = TRUE
   ) {
@@ -479,13 +509,14 @@ S7::method(find_specific_markers_sc, ScOrScSubset) <- function(
   method = NULL,
   alternative = c("greater", "less", "twosided"),
   min_prop = 0.05,
+  tie_correct = TRUE,
   modality = c("rna", "atac"),
   .verbose = TRUE
 ) {
   alternative <- match.arg(alternative)
   modality <- match.arg(modality)
   store <- .de_store(object, modality)
-  method <- .marker_method(store, method)
+  method <- .marker_method(store, method, tie_correct)
 
   # checks
   checkmate::assertTRUE(
@@ -560,6 +591,7 @@ S7::method(find_specific_markers_sc, ScOrScSubset) <- function(
       references = match(ref_groups, grp_names) - 1L,
       min_prop = min_prop,
       alternative = alternative,
+      tie_correct = tie_correct,
       verbose = parse_verbosity(.verbose)
     ),
     "lr" = rs_calculate_dge_one_vs_many_lr(
@@ -594,6 +626,7 @@ S7::method(find_specific_markers_sc, ScOrScSubset) <- function(
     method = method,
     alternative = alternative,
     min_prop = min_prop,
+    tie_correct = tie_correct,
     column_of_interest = column_of_interest,
     reference_group = reference_group
   )

@@ -16,9 +16,8 @@ rs_mc_hvg(
 )
 }
 \arguments{
-\item{sparse_data}{A named list that needs to have \code{data}, \code{indptr},
-\code{indices}, \code{nrow}, \code{ncol} and \code{cs_type}. Shape is (metacells, genes). Pass
-raw counts for \code{"vst"} and log1p-normalised counts otherwise.}
+\item{sparse_data}{List. The meta cell counts, see
+\code{\link[=mc_counts_to_list]{mc_counts_to_list()}}.}
 
 \item{hvg_method}{String. Which HVG detection method to use. Options
 are \code{c("vst", "meanvarbin", "dispersion", "scran")}.}

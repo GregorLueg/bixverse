@@ -114,6 +114,7 @@ extendr_module! {
 /// of the two groups to be tested.
 /// @param alternative String. One of `c("twosided", "greater", "less")`. Null
 /// hypothesis.
+/// @param tie_correct Boolean. Correct the variance of the rank sum for ties.
 /// @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
 /// detailed verbosity.
 ///
@@ -122,6 +123,8 @@ extendr_module! {
 ///   \item lfc - Log fold changes between the two groups.
 ///   \item prop1 - Proportion of cells expressing the gene in group 1.
 ///   \item prop2 - Proportion of cells expressing the gene in group 2.
+///   \item mean1 - Mean normalised value in group 1, zeros included.
+///   \item mean2 - Mean normalised value in group 2, zeros included.
 ///   \item z_scores - Z-scores based on the Mann Whitney statistic.
 ///   \item p_values - P-values of the Mann Whitney statistic.
 ///   \item fdr - False discovery rate after BH adjustment
@@ -138,6 +141,7 @@ fn rs_calculate_dge_mann_whitney(
     cell_indices_2: &[i32],
     min_prop: f64,
     alternative: String,
+    tie_correct: bool,
     verbose: usize,
 ) -> extendr_api::Result<List> {
     let cell_indices_1 = cell_indices_1
@@ -157,6 +161,7 @@ fn rs_calculate_dge_mann_whitney(
         &cell_indices_2,
         min_prop as f32,
         &alternative,
+        tie_correct,
         verbose,
     )
     .to_extendr()?;
@@ -177,6 +182,8 @@ fn rs_calculate_dge_mann_whitney(
             .iter()
             .map(|x| *x as f64)
             .collect::<Vec<f64>>(),
+        mean1 = dge_results.mean1,
+        mean2 = dge_results.mean2,
         z_scores = dge_results.z_scores,
         p_values = dge_results.p_vals,
         fdr = dge_results.fdr,
@@ -227,6 +234,7 @@ fn r_cell_groups_to_rust(cell_groups: &List) -> extendr_api::Result<Vec<Vec<usiz
 /// the rest to be tested.
 /// @param alternative String. One of `c("twosided", "greater", "less")`. Null
 /// hypothesis.
+/// @param tie_correct Boolean. Correct the variance of the rank sum for ties.
 /// @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
 /// detailed verbosity.
 ///
@@ -238,6 +246,8 @@ fn r_cell_groups_to_rust(cell_groups: &List) -> extendr_api::Result<Vec<Vec<usiz
 ///   \item lfc - Log fold change of the group against the rest.
 ///   \item prop1 - Proportion of cells expressing the gene in the group.
 ///   \item prop2 - Proportion of cells expressing the gene in the rest.
+///   \item mean1 - Mean normalised value in the group, zeros included.
+///   \item mean2 - Mean normalised value in the rest, zeros included.
 ///   \item auroc - AUROC of the group against the rest.
 ///   \item z_scores - Z-scores based on the Mann Whitney statistic.
 ///   \item p_values - P-values of the Mann Whitney statistic.
@@ -253,6 +263,7 @@ fn rs_calculate_dge_one_vs_rest(
     cell_groups: List,
     min_prop: f64,
     alternative: String,
+    tie_correct: bool,
     verbose: usize,
 ) -> extendr_api::Result<List> {
     let groups = r_cell_groups_to_rust(&cell_groups)?;
@@ -263,6 +274,7 @@ fn rs_calculate_dge_one_vs_rest(
         &groups,
         min_prop as f32,
         &alternative,
+        tie_correct,
         verbose,
     )
     .to_extendr()?;
@@ -291,6 +303,8 @@ fn rs_calculate_dge_one_vs_rest(
         lfc = concat_f32(|a| &a.lfc),
         prop1 = concat_f32(|a| &a.prop1),
         prop2 = concat_f32(|a| &a.prop2),
+        mean1 = concat_f64(|a| &a.mean1),
+        mean2 = concat_f64(|a| &a.mean2),
         auroc = concat_f32(|a| &a.auroc),
         z_scores = concat_f64(|a| &a.z_scores),
         p_values = concat_f64(|a| &a.p_vals),
@@ -321,6 +335,7 @@ fn rs_calculate_dge_one_vs_rest(
 /// of the groups to be tested.
 /// @param alternative String. One of `c("twosided", "greater", "less")`. Null
 /// hypothesis.
+/// @param tie_correct Boolean. Correct the variance of the rank sum for ties.
 /// @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
 /// detailed verbosity.
 ///
@@ -334,12 +349,14 @@ fn rs_calculate_dge_one_vs_rest(
 ///   \item auroc - AUROC of the reference against the rival.
 ///   \item lfc - Log fold change of the reference against the rival.
 ///   \item prop_other - Proportion of cells expressing the gene in the rival.
+///   \item mean_other - Mean normalised value in the rival, zeros included.
 ///   \item z_scores - Z-scores based on the Mann Whitney statistic.
 ///   \item p_values - P-values of the Mann Whitney statistic.
 ///   \item fdr - False discovery rate after BH adjustment, per comparison.
 ///   \item summary_reference - Index (0-indexed) of the reference group, per
 ///   summary row.
 ///   \item prop_ref - Proportion of reference cells expressing the gene.
+///   \item mean_ref - Mean normalised value in the reference, zeros included.
 ///   \item median_auroc - Median AUROC across the rivals.
 ///   \item min_auroc - Worst AUROC across the rivals.
 ///   \item mean_auroc - Mean AUROC across the rivals.
@@ -365,6 +382,7 @@ fn rs_calculate_dge_one_vs_many(
     references: &[i32],
     min_prop: f64,
     alternative: String,
+    tie_correct: bool,
     verbose: usize,
 ) -> extendr_api::Result<List> {
     let groups = r_cell_groups_to_rust(&cell_groups)?;
@@ -377,6 +395,7 @@ fn rs_calculate_dge_one_vs_many(
         &references,
         min_prop as f32,
         &alternative,
+        tie_correct,
         verbose,
     )
     .to_extendr()?;
@@ -445,11 +464,13 @@ fn one_vs_many_to_r_list(n_groups: usize, references: &[usize], arms: &[DgeAuroc
         auroc = per_comp_f32(|a| &a.auroc),
         lfc = per_comp_f32(|a| &a.lfc),
         prop_other = per_comp_f32(|a| &a.prop_other),
+        mean_other = per_comp_f64(|a| &a.mean_other),
         z_scores = per_comp_f64(|a| &a.z_scores),
         p_values = per_comp_f64(|a| &a.p_vals),
         fdr = per_comp_f64(|a| &a.fdr),
         summary_reference = summary_reference,
         prop_ref = summary_f32(|a| &a.prop_ref),
+        mean_ref = summary_f64(|a| &a.mean_ref),
         median_auroc = summary_f32(|a| &a.median_auroc),
         min_auroc = summary_f32(|a| &a.min_auroc),
         mean_auroc = summary_f32(|a| &a.mean_auroc),
@@ -496,6 +517,8 @@ fn lr_arms_to_r_list(arms: &[DgeLrRes]) -> List {
         lfc = concat_f32(|a| &a.lfc),
         prop1 = concat_f32(|a| &a.prop1),
         prop2 = concat_f32(|a| &a.prop2),
+        mean1 = concat_f64(|a| &a.mean1),
+        mean2 = concat_f64(|a| &a.mean2),
         z_scores = concat_f64(|a| &a.z_scores),
         p_values = concat_f64(|a| &a.p_vals),
         fdr = concat_f64(|a| &a.fdr)
@@ -547,6 +570,8 @@ fn store_library_sizes(f_path_cell: &str) -> extendr_api::Result<Vec<f64>> {
 ///   \item lfc - Log fold changes between the two groups.
 ///   \item prop1 - Proportion of cells expressing the gene in group 1.
 ///   \item prop2 - Proportion of cells expressing the gene in group 2.
+///   \item mean1 - Mean normalised value in group 1, zeros included.
+///   \item mean2 - Mean normalised value in group 2, zeros included.
 ///   \item z_scores - Signed root of the likelihood ratio statistic.
 ///   \item p_values - P-values of the likelihood ratio test.
 ///   \item fdr - False discovery rate after BH adjustment
@@ -586,6 +611,8 @@ fn rs_calculate_dge_lr(
         lfc = res.lfc.iter().map(|&x| x as f64).collect::<Vec<f64>>(),
         prop1 = res.prop1.iter().map(|&x| x as f64).collect::<Vec<f64>>(),
         prop2 = res.prop2.iter().map(|&x| x as f64).collect::<Vec<f64>>(),
+        mean1 = res.mean1,
+        mean2 = res.mean2,
         z_scores = res.z_scores,
         p_values = res.p_vals,
         fdr = res.fdr,
@@ -612,8 +639,8 @@ fn rs_calculate_dge_lr(
 /// detailed verbosity.
 ///
 /// @returns A list with `group`, `gene_idx` (both 0-indexed), `lfc`,
-/// `prop1`, `prop2`, `z_scores`, `p_values` and `fdr`, one entry per tested
-/// gene and group, flattened group-major.
+/// `prop1`, `prop2`, `mean1`, `mean2`, `z_scores`, `p_values` and `fdr`, one
+/// entry per tested gene and group, flattened group-major.
 ///
 /// @export
 ///

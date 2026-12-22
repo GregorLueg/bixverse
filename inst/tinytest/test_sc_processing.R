@@ -1234,6 +1234,59 @@ expect_true(
   info = "all expected down-regulated genes identified"
 )
 
+# group means and the uncorrected Z-scores against base R
+norm_counts <- as.matrix(sc_object[,, assay = "norm", return_format = "cell"])
+norm_1 <- norm_counts[cell_names_1, dge_test$gene_id]
+norm_2 <- norm_counts[cell_names_2, dge_test$gene_id]
+
+expect_equal(
+  current = dge_test$mean1,
+  target = unname(colMeans(norm_1)),
+  tolerance = 1e-6,
+  info = "find markers: mean1 is the mean normalised value of group 1"
+)
+
+expect_equal(
+  current = dge_test$mean2,
+  target = unname(colMeans(norm_2)),
+  tolerance = 1e-6,
+  info = "find markers: mean2 is the mean normalised value of group 2"
+)
+
+dge_no_ties <- find_markers_sc(
+  object = sc_object,
+  cells_1 = cell_names_1,
+  cells_2 = cell_names_2,
+  tie_correct = FALSE,
+  .verbose = FALSE
+)
+
+n_1 <- length(cell_names_1)
+n_2 <- length(cell_names_2)
+u_stats <- purrr::map_dbl(seq_len(ncol(norm_1)), \(j) {
+  suppressWarnings(wilcox.test(norm_1[, j], norm_2[, j])$statistic)
+})
+
+expect_equal(
+  current = dge_no_ties$z_scores,
+  target = (u_stats - n_1 * n_2 / 2) / sqrt(n_1 * n_2 * (n_1 + n_2 + 1) / 12),
+  tolerance = 1e-5,
+  info = "find markers: Z-scores without the tie correction"
+)
+
+expect_error(
+  current = find_markers_sc(
+    object = sc_object,
+    cells_1 = cell_names_1,
+    cells_2 = cell_names_2,
+    method = "lr",
+    tie_correct = FALSE,
+    .verbose = FALSE
+  ),
+  pattern = "tie_correct",
+  info = "find markers: the logistic regression has no tie correction"
+)
+
 ### find all markers -----------------------------------------------------------
 
 dge_test_2 <- find_all_markers_sc(
@@ -1274,8 +1327,26 @@ expect_equal(
 )
 
 expect_equal(
-  current = one_vs_rest_arm[, .(lfc, prop1, prop2, z_scores, p_values, fdr)],
-  target = pairwise_rest[, .(lfc, prop1, prop2, z_scores, p_values, fdr)],
+  current = one_vs_rest_arm[, .(
+    lfc,
+    prop1,
+    prop2,
+    mean1,
+    mean2,
+    z_scores,
+    p_values,
+    fdr
+  )],
+  target = pairwise_rest[, .(
+    lfc,
+    prop1,
+    prop2,
+    mean1,
+    mean2,
+    z_scores,
+    p_values,
+    fdr
+  )],
   info = "find all markers: one arm matches the pairwise test against the rest"
 )
 
@@ -1302,6 +1373,7 @@ expect_true(
         "ref_grp",
         "gene_id",
         "prop_ref",
+        "mean_ref",
         "median_auroc",
         "min_auroc",
         "mean_auroc",
@@ -1329,6 +1401,8 @@ expect_true(
         "lfc",
         "prop_ref",
         "prop_rival",
+        "mean_ref",
+        "mean_rival",
         "z_scores",
         "p_values",
         "fdr"
