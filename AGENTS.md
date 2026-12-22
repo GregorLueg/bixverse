@@ -181,8 +181,8 @@ handing them back to R must add 1.
 
 ## Code style
 
-`info/code_style.md` is the authoritative document. Read the matching guide
-before writing or reviewing code:
+These guides are authoritative; `info/code_style.md` is the short version for
+humans. Read the matching guide before writing or reviewing code:
 
 - R: [.claude/skills/r-style/SKILL.md](.claude/skills/r-style/SKILL.md)
 - Rust: [.claude/skills/rust-style/SKILL.md](.claude/skills/rust-style/SKILL.md)

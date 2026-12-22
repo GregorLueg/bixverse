@@ -212,7 +212,9 @@ any vignettes for now.
 
 ## For developers
 
-If you wish to contribute, please read the [Code Style](/info/code_style.md).
+Contributions are welcome! Point your agent at [AGENTS.md](/AGENTS.md), it has
+the build commands, the architecture and the style guides. Still writing code by
+hand? Respect. There is a [short version for humans](/info/code_style.md).
 
 ---
 
