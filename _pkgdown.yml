@@ -69,12 +69,16 @@ navbar:
           href: articles/differential_expression.html
         - text: "Differential abundance in single cell"
           href: articles/differential_abundance.html
+        - text: "Sample-level trajectories with scSLIDE"
+          href: articles/sample_trajectories.html
         - text: "Sub-clustering and per-group pipelines"
           href: articles/single_cell_subsets.html
         - text: -------
         - text: "More advanced analysis methods"
         - text: "'Bag of genes' methods for single cell in bixverse"
           href: articles/bag_of_genes_single_cells.html
+        - text: "Copy number inference"
+          href: articles/copy_number_inference.html
         - text: "Ligand receptor analysis"
           href: articles/ligand_receptor.html
         - text: "Meta cells - generation and analysis"
@@ -149,6 +153,8 @@ articles:
       - dialogue
       - differential_expression
       - differential_abundance
+      - sample_trajectories
+      - copy_number_inference
       - trajectory_inference
       - bonsai
       - single_cell_big_data

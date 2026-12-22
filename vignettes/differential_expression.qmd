@@ -177,6 +177,25 @@ pb_res <- pseudobulk_dge_sc(
 pb_res[feature_id %in% hvgs & fdr <= 0.05, .N]
 ```
 
+With an effect this strong, "differential" covers a lot of genes nobody would
+follow up on. `lfc` tests against a fold change threshold instead of zero, which
+is not the same as filtering on `log_fc` afterwards: the FDR then belongs to the
+question you asked.
+
+```{r}
+#| label: real-pseudobulk-lfc
+pb_res_lfc <- pseudobulk_dge_sc(
+  object = mono,
+  cell_list = cell_list,
+  design = design_pb,
+  coef = "stimstim",
+  edger_params = params_edger_ql(filter = FALSE, lfc = 1),
+  .verbose = FALSE
+)
+
+pb_res_lfc[feature_id %in% hvgs & fdr <= 0.05, .N]
+```
+
 NEBULA takes the design as a formula against the obs table and the donor column
 separately. The donor is not a term in the design; it is the random effect.
 
@@ -426,4 +445,5 @@ The differential *abundance* question is the other half of this, and it has its
 own [vignette](https://gregorlueg.github.io/bixverse/articles/differential_abundance.html):
 whether the treatment changed which cells are there, rather than what those
 cells are expressing. The same donor structure argument applies, and Milo
-handles it the same way.
+handles it the same way. MiloDE sits in between and tests expression within
+neighbourhoods; it is in the same vignette.

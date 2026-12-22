@@ -321,6 +321,81 @@ The weighting scheme is a choice. `"k-distance"` weights by the distance to the
 k-th neighbour, `"graph-overlap"` by how many cells a neighbourhood shares with
 the others. Both are precomputed, so switching is cheap.
 
+### Grouping neighbourhoods
+
+A few hundred significant neighbourhoods is a lot to read. `group_nhoods()`
+does what miloR's `groupNhoods()` does: it links significant neighbourhoods
+that share cells and move in the same direction, then runs Louvain on that
+graph. Anything above the FDR cut-off stays unassigned and cannot bridge two
+groups, so an up and a down region next to each other stay apart.
+
+```{r}
+#| label: milo-groups
+milo_obj <- group_nhoods(milo_obj, da_fdr = 0.1)
+da_res <- get_differential_abundance_res(milo_obj)
+
+nhood_groups <- da_res[
+  !is.na(NhoodGroup),
+  .(
+    n_nhoods = .N,
+    mean_logfc = mean(logFC),
+    top_celltype = names(which.max(table(majority_celltype)))
+  ),
+  by = NhoodGroup
+][order(-n_nhoods)]
+
+head(nhood_groups, 8)
+```
+
+Each group is now a region of the manifold that changed in one direction. What
+sets it apart? `find_nhood_group_markers_sc()` pseudobulks the group's cells per
+sample against the cells of every other group in the same sample. A fixed
+effect per sample absorbs the age, and what is left is the group itself. Cells
+in two groups sit on neither side.
+
+The groups came out of differential abundance on the same data, so treat the
+p-values as exploratory: the test has no idea how the groups were picked.
+
+```{r}
+#| label: milo-group-markers
+hvgs <- get_gene_names_from_idx(
+  sc_object,
+  get_hvg(sc_object),
+  rust_based = TRUE
+)
+largest <- nhood_groups$NhoodGroup[1]
+
+group_markers <- find_nhood_group_markers_sc(
+  sc_object,
+  milo_obj,
+  group = largest,
+  gene_ids = hvgs,
+  .verbose = FALSE
+)
+
+head(group_markers[fdr <= 0.05][order(-log_fc)], 10)
+```
+
+`test_nhood_group_dge_sc()` asks the other question: within one group, which
+genes change with age? Same design as the abundance test, one pseudobulk per
+sample.
+
+```{r}
+#| label: milo-group-dge
+group_dge <- test_nhood_group_dge_sc(
+  sc_object,
+  milo_obj,
+  group = largest,
+  design = ~ run + age,
+  design_df = design_df,
+  coef = "ageWk16",
+  gene_ids = hvgs,
+  .verbose = FALSE
+)
+
+head(group_dge[order(p_value)], 6)
+```
+
 ## MELD
 
 MELD needs no design and no neighbourhood sampling. Hand it the condition
@@ -384,6 +459,135 @@ threshold, so a cell type that shifted a little everywhere can score low on the
 Milo axis while MELD still registers the shift. The two are measuring related
 but not identical things.
 
+## The cluster level answer
+
+The intro was rude about counting cells per cluster. Worth running anyway: it is
+the answer a reviewer will ask for, and when it agrees with Milo you have lost
+nothing. `test_proportions_sc()` is edgeR's quasi-binomial test (`binQLFit()`
+and `binQLFTest()`, new in edgeR 5): per sample, the cells of each annotated
+population out of the sample's total, with the samples as the replicates. No
+normalisation, the totals are the binomial weights, and the same design as Milo
+goes in.
+
+```{r}
+#| label: proportions
+props <- test_proportions_sc(
+  sc_object,
+  sample_col = "sample",
+  group_col = "cluster_annot",
+  design = ~ run + age,
+  design_df = design_df,
+  coef = "ageWk16"
+)
+
+props[order(p_value)]
+```
+
+Proportions are compositional: when one population grows the others have to
+shrink, so every hit here is relative to the sample total. A population that
+stood still while a neighbour exploded comes out depleted. If you have a better
+denominator (every cell before QC, say), put it in `design_df` and pass
+`denominator_col`.
+
+Want only the populations that moved by a margin worth talking about? `lor` sets
+a log2 odds ratio threshold, so a small but very consistent shift no longer
+makes the cut. Milo and pseudobulk differential expression have the same thing
+as `lfc`.
+
+```{r}
+#| label: proportions-threshold
+props_lor <- test_proportions_sc(
+  sc_object,
+  sample_col = "sample",
+  group_col = "cluster_annot",
+  design = ~ run + age,
+  design_df = design_df,
+  coef = "ageWk16",
+  binomial_params = params_edger_binomial(lor = 1)
+)
+
+data.table(
+  any_change = props[fdr <= 0.05, .N],
+  above_twofold = props_lor[fdr <= 0.05, .N]
+)
+```
+
+## Expression within neighbourhoods
+
+Abundance is half the story. A region can keep its size and still change what it
+expresses. [MiloDE](https://doi.org/10.1186/s13059-024-03334-3) tests expression
+within each neighbourhood: pseudobulk the cells of a neighbourhood per sample,
+run edgeR, repeat for the next one. No clustering anywhere, again.
+
+Two things change against the abundance test. The neighbourhoods are second
+order, every cell within two edges of the index cell, which gives each
+pseudobulk enough cells to be worth fitting. That makes them big, so a smaller
+`k` than the 60 above. And because they overlap heavily, `filter_nhoods()` thins
+them to a greedy cover of the cells first, so the fits go to neighbourhoods that
+add something.
+
+```{r}
+#| label: milode-nhoods
+sc_object <- find_neighbours_sc(
+  sc_object,
+  neighbours_params = params_sc_neighbours(knn = list(k = 20L)),
+  .verbose = FALSE
+)
+
+milo_second <- get_miloR_abundances_sc(
+  object = sc_object,
+  sample_id_col = "sample",
+  miloR_params = params_sc_miloR(prop = 0.1),
+  order = "second",
+  .verbose = FALSE
+)
+
+keep <- filter_nhoods(milo_second)
+
+c(
+  all = nrow(milo_second$sample_counts),
+  kept = length(keep),
+  mean_cells = round(mean(rowSums(milo_second$sample_counts[keep, ])))
+)
+```
+
+One edgeR fit per neighbourhood, so hand it a gene set: the HVGs here. A sample
+with fewer than three cells in a neighbourhood drops out of that fit. A
+neighbourhood that cannot support the design is skipped and says why in
+`status`.
+
+```{r}
+#| label: milode
+milo_de <- de_nhoods_sc(
+  sc_object,
+  milo_second,
+  design = ~ run + age,
+  design_df = design_df,
+  nhoods = keep,
+  coef = "ageWk16",
+  gene_ids = hvgs
+)
+
+milo_de$nhoods[, .N, by = status]
+```
+
+Every gene gets two corrections. `FDR` is Benjamini-Hochberg across the genes of
+one neighbourhood. `SpatialFDR` runs across the neighbourhoods that tested the
+gene, weighted by their overlap as Milo does for abundance. Filter on the second
+when the question is where on the manifold a gene changes.
+
+```{r}
+#| label: milode-top
+head(
+  milo_de$results[
+    SpatialFDR <= 0.1,
+    .(n_nhoods = .N, mean_logfc = mean(logFC)),
+    by = gene_id
+  ][order(-n_nhoods)],
+  10
+)
+```
+
 ## Which one to reach for
 
 Milo when you want calls with error control: a list of regions that changed,
@@ -397,12 +601,13 @@ p-values, which is a feature when you have four samples and would only have
 been fooling yourself.
 
 Running both costs almost nothing once the graph is built, and their agreement
-is the most useful diagnostic either one has.
+is the most useful diagnostic either one has. Add `test_proportions_sc()` when
+the annotation is good and someone will ask for the cluster level answer.
 
 ## Where next
 
 The other half of this is differential *expression* with the same donor
 structure, which has its own
 [vignette](https://gregorlueg.github.io/bixverse/articles/differential_expression.html).
-Neighbourhood level expression testing, rather than abundance, is not wired up
-yet.
+MiloDE above covers the neighbourhood level, the pseudobulk and NEBULA routes
+there the cell type level.
