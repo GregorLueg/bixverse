@@ -54,7 +54,7 @@ A data.table with one row per feature that survived the filters:
 }
 \description{
 Runs \code{filterByExpr()} -> \code{calcNormFactors()} -> \code{glmQLFit()} ->
-\code{glmQLFTest()} in Rust via the \code{edge-rs} crate, gated against edgeR 4.8.2.
+\code{glmQLFTest()} in Rust via the \code{edge-rs} crate, gated against edgeR 5.0.0.
 
 The tested axis does not have to be genes. Anything with a counts matrix of
 features x samples goes through here, which is why the Milo neighbourhood

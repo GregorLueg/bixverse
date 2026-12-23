@@ -43,6 +43,8 @@
   * The scDblFinder cxds scores, kBET with two batches and Hotspot's Bernoulli
     model.
   * Bonsai start trees above 4,096 cells.
+  * edgeR's `filterByExpr()`, which now follows edgeR 5 and keeps more genes in
+    designs with large groups.
 * P-values of the Wilcoxon test, Hotspot, differential correlation, MANOVA and
   ANOVA differ in the far tail.
 

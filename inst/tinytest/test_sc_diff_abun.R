@@ -650,7 +650,8 @@ pseudobulk <- function(cells) {
   res
 }
 
-# MiloDE's own chain. edgeR 5 changed it, the Rust follows edgeR 4
+# MiloDE's own chain. limma 4.0.1 fixed the robust squeezing, edge-rs follows
+# limma 4.0.0
 if (
   requireNamespace("edgeR", quietly = TRUE) &&
     utils::packageVersion("edgeR") < "5.0.0"

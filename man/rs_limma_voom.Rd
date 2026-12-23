@@ -43,7 +43,7 @@ the full gene axis of \code{counts}.
 Runs optional \code{filterByExpr} -> \code{calcNormFactors} -> \code{voomLmFit} (or
 limma-trend) -> \code{contrasts.fit} -> \code{eBayes} -> \code{topTable} for one
 coefficient or contrast, implemented in Rust via the \code{edge-rs} crate and
-gated against limma 3.66.0.
+gated against limma 4.0.0.
 }
 \references{
 Law, et al., Genome Biol, 2014; Smyth, Stat Appl Genet Mol Biol,

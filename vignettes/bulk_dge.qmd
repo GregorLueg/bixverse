@@ -285,7 +285,7 @@ do you get the same answer? For the parts bixverse uses, yes. The package tests
 check `filterByExpr()`, TMM factors, `cpm()`, voom's log-CPM values and
 weights, the full `voomLmFit()` -> `eBayes()` -> `topTable()` table (log fold
 changes, confidence intervals, moderated t, p-values, B) and
-`removeBatchEffect()` against edgeR 4.8.2 and limma 3.66.0, to 1e-8 or better.
+`removeBatchEffect()` against edgeR 5.0.1 and limma 4.0.1, to 1e-8 or better.
 
 Let's check it on airway. We rebuild exactly what `calculate_dge_limma()` ran,
 on the same filtered counts, with edgeR and limma.

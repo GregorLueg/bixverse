@@ -1444,7 +1444,7 @@ params_edger_binomial <- function(
 #' Wrapper function for parameters for the edgeR quasi-likelihood workflow
 #'
 #' @description Parameters for the edgeR quasi-likelihood chain, implemented in
-#' Rust via the `edge-rs` crate and gated against edgeR 4.8.2. Defaults are
+#' Rust via the `edge-rs` crate and gated against edgeR 5.0.0. Defaults are
 #' edgeR's own. The `legacy` switch picks between two genuinely different
 #' pipelines. The current route estimates its own dispersion from the most
 #' abundant genes and skips `estimateDisp()`, which is where most of the runtime
@@ -2329,7 +2329,7 @@ params_ligand_target <- function(
 #' Wrapper function for parameters for the limma-voom workflow
 #'
 #' @description Parameters for the limma linear model chain, implemented in Rust
-#' via the `edge-rs` crate and gated against limma 3.66.0. Defaults are limma's
+#' via the `edge-rs` crate and gated against limma 4.0.0. Defaults are limma's
 #' own, except for `filter`: inside [bixverse::BulkDge()] the genes were already
 #' filtered by [bixverse::qc_bulk_dge()]. `route = "voom"` is `voomLmFit()`:
 #' precision weights from the mean-variance trend, then weighted least squares.

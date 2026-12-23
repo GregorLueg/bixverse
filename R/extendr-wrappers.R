@@ -2430,7 +2430,7 @@ rs_split_cor_signs <- function(data) .Call(wrap__rs_split_cor_signs, data)
 #' `r lifecycle::badge("experimental")`
 #' Runs optional `filterByExpr` -> `calcNormFactors` -> `glmQLFit` ->
 #' `glmQLFTest`, implemented in Rust via the `edge-rs` crate and gated against
-#' edgeR 4.8.2. `legacy = TRUE` adds `estimateDisp` before the fit. The tested
+#' edgeR 5.0.0. `legacy = TRUE` adds `estimateDisp` before the fit. The tested
 #' axis does not have to be genes: Milo's neighbourhood counts are tested with
 #' the same call, with `filter = FALSE`.
 #'
@@ -2499,7 +2499,7 @@ rs_edger_binomial <- function(successes, failures, design, binomial_params) .Cal
 #' Runs optional `filterByExpr` -> `calcNormFactors` -> `voomLmFit` (or
 #' limma-trend) -> `contrasts.fit` -> `eBayes` -> `topTable` for one
 #' coefficient or contrast, implemented in Rust via the `edge-rs` crate and
-#' gated against limma 3.66.0.
+#' gated against limma 4.0.0.
 #'
 #' @param counts Integer or double matrix. Raw counts of genes x samples. Must
 #' not be normalised or log-transformed.

@@ -62,7 +62,7 @@ rather than TREAT. Ignored when \code{lfc = 0}. Defaults to \code{TRUE}.
 }
 \description{
 Parameters for the edgeR quasi-likelihood chain, implemented in
-Rust via the \code{edge-rs} crate and gated against edgeR 4.8.2. Defaults are
+Rust via the \code{edge-rs} crate and gated against edgeR 5.0.0. Defaults are
 edgeR's own. The \code{legacy} switch picks between two genuinely different
 pipelines. The current route estimates its own dispersion from the most
 abundant genes and skips \code{estimateDisp()}, which is where most of the runtime
