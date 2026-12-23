@@ -10,7 +10,7 @@
 \item{object}{The object with the genes.}
 
 \item{gs_list}{Named list, see \code{\link[=.assert_gene_sets]{.assert_gene_sets()}}. A plain gene set
-becomes the positive half.}
+becomes the positive half. Duplicated genes count once.}
 }
 \value{
 A list per gene set with \code{pos}, \code{neg} (0-indexed integers),

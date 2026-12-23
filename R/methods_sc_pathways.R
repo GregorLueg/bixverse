@@ -152,7 +152,7 @@ S7::method(module_scores_sc, SingleCells) <- function(
 #'
 #' @param object The object with the genes.
 #' @param gs_list Named list, see [.assert_gene_sets()]. A plain gene set
-#' becomes the positive half.
+#' becomes the positive half. Duplicated genes count once.
 #'
 #' @returns A list per gene set with `pos`, `neg` (0-indexed integers),
 #' `n_missing_pos` and `n_missing_neg`. Genes that are not in the data warn, a
@@ -166,8 +166,8 @@ S7::method(module_scores_sc, SingleCells) <- function(
     if (!is.list(gs)) {
       gs <- list(pos = gs)
     }
-    pos <- match(gs$pos, all_genes)
-    neg <- match(gs$neg, all_genes)
+    pos <- match(unique(gs$pos), all_genes)
+    neg <- match(unique(gs$neg), all_genes)
     if (all(is.na(c(pos, neg)))) {
       stop(sprintf("None of the genes of `%s` are in the data.", name))
     }

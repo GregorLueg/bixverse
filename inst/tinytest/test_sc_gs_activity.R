@@ -280,6 +280,22 @@ expect_equal(
   info = "ucell - signed gene sets give the delta score"
 )
 
+duplicated_sets <- list(
+  signed = purrr::map(signed_gene_sets$signed, \(x) rep(x, 3)),
+  plain = rep(signed_gene_sets$plain, 3)
+)
+
+expect_equal(
+  current = ucell_sc(
+    object = sc_object,
+    gs_list = duplicated_sets,
+    ucell_params = ucell_params,
+    .verbose = FALSE
+  ),
+  target = ucell_res,
+  info = "ucell - duplicated genes count once"
+)
+
 # UCell ranks the undetected genes too, which only sit at the cap once their
 # average rank is past it
 if (requireNamespace("UCell", quietly = TRUE)) {
