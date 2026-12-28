@@ -304,7 +304,13 @@ y <- edgeR::normLibSizes(
   )
 )
 
-fit <- edgeR::voomLmFit(y, design_ref, sample.weights = FALSE)
+# voomLmFit moved from edgeR to limma in limma 4
+voom_lm_fit <- if ("voomLmFit" %in% getNamespaceExports("limma")) {
+  getExportedValue("limma", "voomLmFit")
+} else {
+  getExportedValue("edgeR", "voomLmFit")
+}
+fit <- voom_lm_fit(y, design_ref, sample.weights = FALSE)
 fit <- limma::contrasts.fit(
   fit,
   limma::makeContrasts(trt - untrt, levels = design_ref)
@@ -404,7 +410,7 @@ microbenchmark::microbenchmark(
         lib.size = get_outputs(dge_obj)$lib_size[sample_info$sample_id]
       )
     )
-    fit_bench <- edgeR::voomLmFit(y_bench, design_ref, sample.weights = FALSE)
+    fit_bench <- voom_lm_fit(y_bench, design_ref, sample.weights = FALSE)
     fit_bench <- limma::contrasts.fit(
       fit_bench,
       limma::makeContrasts(trt - untrt, levels = design_ref)
