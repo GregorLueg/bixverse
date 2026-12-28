@@ -333,7 +333,7 @@ tree_mc <- bonsai_sc(supercells, .verbose = TRUE)
 tree_mc
 ```
 
-The same PBMCs as 100 metacells: a few seconds instead of the minutes the
+The same PBMCs as 120 metacells: about 5 seconds instead of the 24 the
 cell-level tree took, most of it Sanity. And the summed counts are deep enough
 that thousands of genes clear the signal-to-noise bar, against a few hundred
 for single cells, so the tree sees far more of the transcriptome.

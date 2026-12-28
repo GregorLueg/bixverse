@@ -350,7 +350,7 @@ sub_markers[fdr <= 0.05][order(grp, -lfc)][,
 
 S100A4, ANXA1 and IL32 on one side, CCR7, SELL and CD8B on the other. That is
 the memory versus naive split, and the global clustering had no way of seeing
-it. Cluster 2 is two cells, which is Leiden being Leiden at this resolution.
+it.
 
 The expression plots work on the subset too, so you can go straight to a dot
 plot without touching the parent.
@@ -476,8 +476,8 @@ b_cells
 Sizing matters here. PCA with 20 components needs more than 20 cells, so a rare
 population that the annotation happened to call will fall over and take the
 whole run with it. Restrict the groups explicitly rather than hoping for the
-best. On this data set the coarse annotation only returned four lineages and
-all of them clear the bar, so nothing gets dropped, but the guard costs nothing.
+best. On this data set the guard drops the dendritic cells: there are only a
+couple of dozen of them.
 
 ```{r}
 #| label: pick groups

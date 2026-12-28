@@ -38,7 +38,7 @@ paradigms for this, along with gene ontology-aware variants of each.
 **Over-representation analysis (ORA)** via the hypergeometric test asks: given
 that I have drawn $k$ genes from a universe of $N$, and $K$ of those belong to
 a particular gene set, is the overlap of $k \cap K$ larger than expected? This
-is fast and interpretable, but requires a discrete gene list — typically genes
+is fast and interpretable, but requires a discrete gene list, typically genes
 passing some fold-change and significance threshold. The choice of threshold
 and universe can substantially affect results, which is a known limitation of
 the approach.
@@ -62,7 +62,7 @@ which propagates signal up the DAG while removing explained genes, and a
 collapses redundant terms after running a standard enrichment.
 
 All methods are implemented in Rust and exposed via `extendr`. The performance
-gains relative to existing R implementations range from modest (~20% faster for
+gains relative to existing R implementations range from modest (around 1.6x for
 GSEA relative to `fgsea`'s Rcpp implementation) to substantial: the
 parallelised hypergeometric test over large gene set libraries can be orders of
 magnitude faster than a naive R loop.
@@ -135,8 +135,8 @@ head(results_multiple)
 ```
 
 To give a sense of the scale this handles comfortably, the following runs 250
-target gene sets against 5,000 gene sets drawn from a universe of 20,000 genes
-— 1.25 million hypergeometric tests in total. On most systems this completes
+target gene sets against 5,000 gene sets drawn from a universe of 20,000 genes.
+That is 1.25 million hypergeometric tests in total. On most systems this completes
 in a few seconds.
 
 ```{r}
@@ -281,8 +281,8 @@ tictoc::toc()
 
 An alternative strategy is to run an unconstrained hypergeometric test over all
 GO terms and then collapse redundant results afterwards using semantic
-similarity. This approach is more flexible — you can apply it to any enrichment
-results, not just those produced by `bixverse` — but it does not adjust the
+similarity. This approach is more flexible (you can apply it to any enrichment
+results, not just those produced by `bixverse`), but it does not adjust the
 test statistics themselves the way the elimination method does. Whether you
 prefer pre-hoc elimination or post-hoc simplification depends on your use case;
 for exploratory analyses the simplification approach can be more convenient,
@@ -386,9 +386,9 @@ plot(
 )
 ```
 
-The Rust implementation is consistently faster than `fgsea`'s Rcpp backend —
-not by an enormous margin on small data (roughly 20% in typical benchmarks),
-but the gap widens with the number of pathways and permutations:
+The Rust implementation is consistently faster than `fgsea`'s Rcpp backend. Not
+by an enormous margin on small data (around 1.6x in the run below), but the gap
+widens with the number of pathways and permutations:
 
 ```{r}
 #| label: comparison of speed fgsea vs. bixverse version
@@ -504,7 +504,7 @@ microbenchmark::microbenchmark(
 )
 ```
 
-On this data (586 pathways, ~12k genes) the cold run lands around 3x faster than
+On this data (586 pathways, ~12k genes) the cold run lands around 5x faster than
 the fgsea multilevel method and the warm one around 90x. Score five libraries
 against one ranking and you pay the calibration once.
 

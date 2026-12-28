@@ -20,8 +20,8 @@ Honest answer? The creation of this package was based on the desire of the
 author to play with Rust. To make it useful, the initial playground was stuff
 relevant to day-to-day work in bioinformatics and computational biology:
 correlations, PCA, other matrix factorisation methods, and so on. It quickly
-became apparent that Rust delivered incredible speed gains over R — sometimes
-100x — with millions of hypergeometric tests completing in mere seconds. The
+became apparent that Rust delivered incredible speed gains over R, sometimes
+100x, with millions of hypergeometric tests completing in mere seconds. The
 results were striking. Memory safety and the fantastic work by the
 [rextendr team](https://github.com/extendr/rextendr) made interfacing R and
 Rust straightforward and, frankly, quite fun.
@@ -95,9 +95,8 @@ higher-level package functionality. This vignette covers:
 These may be useful for your own package development.
 
 ::: {.callout-note}
-The vignette was built on a GitHub runner which is a 2-core machine with ~8 GB
-of memory. The performance differences tend to be (even) more pronounced on 
-machines with more cores and computational power.
+The timings depend on the machine this was run on. The performance differences
+tend to be more pronounced on machines with more cores.
 :::
 
 ## Set-up
@@ -107,7 +106,7 @@ library(bixverse)
 ```
 
 Any function prefixed with `rs_` calls directly into Rust and can panic if
-misused — check inputs before passing them through. There is a LOT of these
+misused. Check inputs before passing them through. There is a LOT of these
 functions in the package, and they are all exported. Why? I want other people
 to be able to integrate the code into their own R packages, or if they feel 
 brave, they can just use the Rust crate directly, see 
@@ -214,8 +213,8 @@ rust_cor_from_covar <- rs_cov2cor(rust_covar_res)
 all.equal(r_cor_from_covar, rust_cor_from_covar, tolerance = 1e-15)
 ```
 
-This is where the Rust implementation shows the least improvement — the
-operation is already cheap in base R — but the interface remains consistent
+This is where the Rust implementation shows the least improvement, as the
+operation is already cheap in base R, but the interface remains consistent
 with the rest of the `rs_` family.
 
 ```{r}
@@ -276,7 +275,7 @@ microbenchmark::microbenchmark(
 #### Euclidean distance
 
 Note that `dist()` computes row-wise distances, while `rs_dist()` expects
-columns to represent observations — hence the transpose.
+columns to represent observations, hence the transpose.
 
 ```{r}
 #| label: euclidean distance

@@ -16,8 +16,8 @@ author:
 
 ## Intro
 
-`bixverse` keeps single-cell counts on disk -- in compact Rust binaries for the
-count matrix and a DuckDB for the `obs` / `var` metadata -- so that millions of
+`bixverse` keeps single-cell counts on disk, in compact Rust binaries for the
+count matrix and a DuckDB for the `obs` / `var` metadata, so that millions of
 cells can be analysed on a laptop. Ingestion happens once, up front, through
 format-specific readers that stream the data into that on-disk layout and apply
 the basic cell/gene QC and normalisations along the way.
@@ -124,10 +124,10 @@ helper `get_cell_ranger_params()` auto-locates `matrix.mtx` / `barcodes.tsv` /
 Two `params_sc_mtx_io()` arguments handle the common deviations from the
 strict CellRanger convention:
 
-- `cells_as_rows` -- whether the .mtx has cells on the rows. The CellRanger
+- `cells_as_rows`: whether the .mtx has cells on the rows. The CellRanger
   default is `FALSE` (genes are rows). Set to `TRUE` for externally produced
   matrices that are transposed.
-- `has_hdr` -- whether the barcodes/features flat files carry a header row.
+- `has_hdr`: whether the barcodes/features flat files carry a header row.
   CellRanger itself writes headerless TSVs (`has_hdr = FALSE`), but CSV/TSV
   exports from downstream pipelines often carry one. The example below uses
   `has_hdr = TRUE` because `write_cellranger_output()` emits headers.
@@ -461,6 +461,10 @@ all.equal(sc_archived[], sc_h5[])
 | AnnData h5ad | `load_h5ad()` | `prescan_h5ad_files()` + `load_multi_h5ad()` |
 | 10x HDF5 | `load_tenx_h5()` | `prescan_tenx_h5_files()` + `load_multi_tenx_h5()` |
 | Seurat | `load_seurat()` | -- |
+| SingleCellExperiment | `load_sce()` | -- |
+
+The h5ad loaders take AnnData Zarr stores as well. Going the other way,
+`save_h5ad()` and `save_zarr()` (not on Windows) write the experiment for Python.
 
 Checkpoint with `save_sc_exp_to_disk()` and `load_existing()`; archive with
 `archive_sc_exp()`.

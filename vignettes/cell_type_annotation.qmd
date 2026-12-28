@@ -290,8 +290,8 @@ sc_ref <- find_clusters_sc(
 )
 ```
 
-How much do the three labelings agree? A small helper that plots, for each
-cluster of one labeling, how its cells spread across the clusters of another:
+How much do the three labellings agree? A small helper that plots, for each
+cluster of one labelling, how its cells spread across the clusters of another:
 
 ```{r}
 #| label: overlap helper
@@ -342,7 +342,7 @@ plot_overlap(
 plot_overlap(
   clusters_dt$leiden_clusters,
   clusters_dt$leiden_stable,
-  "Leiden (5 iterations)",
+  "Leiden (2 iterations)",
   "Leiden (until stable)"
 ) +
   ggtitle("Fixed iterations vs iterating until stable")

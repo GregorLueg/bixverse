@@ -29,7 +29,7 @@ library(data.table)
 ## Intro
 
 Standard PCA finds the directions of maximum variance in your data. This is
-often exactly what you want — but not always. In many biological settings, the
+often exactly what you want, but not always. In many biological settings, the
 dominant sources of variance are technical or contextual: batch effects, cell
 cycle, sequencing depth, or broad signals shared across all conditions. These
 swamp the more subtle biological variation you actually care about.
@@ -41,7 +41,7 @@ $$C_\alpha = \Sigma_{target} - \alpha \cdot \Sigma_{background}$$
 
 where $\Sigma_{target}$ and $\Sigma_{background}$ are the covariance matrices of
 your target and background datasets, respectively. The eigenvectors of
-$C_\alpha$ define the **contrastive principal components** — directions that
+$C_\alpha$ define the **contrastive principal components**: directions that
 capture variance enriched in the target relative to the background. The
 parameter $\alpha \geq 0$ controls how aggressively the background signal is
 subtracted.
@@ -53,14 +53,14 @@ target. At very high $\alpha$, you risk over-subtracting: genuine signal that
 happens to be partially present in the background gets removed as well.
 
 **Choosing $\alpha$ is therefore the central modelling decision.** There is no
-universally correct value — it depends on how much background signal you want
+universally correct value. It depends on how much background signal you want
 to remove and how much target-specific signal remains. The typical workflow is
 to scan a range of $\alpha$ values and select one that produces meaningful
 separation in your target groups, which `bixverse` makes straightforward.
 
 One important caveat: contrastive PCA assumes your background dataset is a
-reasonable proxy for the unwanted variance. A poorly chosen background — one
-that shares little covariance with the dominant noise in your target — will
+reasonable proxy for the unwanted variance. A poorly chosen background (one
+that shares little covariance with the dominant noise in your target) will
 produce components that are just standard PCs in disguise. Conversely, a
 background that is *too* similar to your target will over-subtract and destroy
 biological signal. The method works best when you have a principled choice of
@@ -78,9 +78,9 @@ cpca_test_data <- synthetic_c_pca_data()
 plot(cpca_test_data)
 ```
 
-The pre-dominant signal sits in the first third of features — essentially noise
-— which makes it quite difficult to distinguish the four groups in the target
-data. The background data reproduces the same dominant signal but lacks the
+The pre-dominant signal sits in the first third of features. It is
+essentially noise, which makes it hard to distinguish the four groups in the
+target data. The background data reproduces the same dominant signal but lacks the
 more subtle structure. This makes it an ideal candidate for contrastive PCA:
 the background encodes what we want to remove, and the target contains what we
 want to recover.
@@ -88,8 +88,8 @@ want to recover.
 ## Explore the alpha parameter space
 
 Let's prepare the data for downstream analysis. Contrastive PCA in `bixverse`
-operates on a `BulkCoExp` object — the same class used for co-expression module
-analysis — built on [S7](https://github.com/RConsortium/S7).
+operates on a `BulkCoExp` object, the same class used for co-expression module
+analysis, built on [S7](https://github.com/RConsortium/S7).
 
 ```{r}
 #| label: prepare the data and initialise the object
@@ -139,8 +139,8 @@ c_pca_plot_alphas(
 )
 ```
 
-At $\alpha = 0$ the embedding is essentially standard PCA — dominated by the
-shared noise — and the four groups are indistinguishable. In the range of
+At $\alpha = 0$ the embedding is essentially standard PCA, dominated by the
+shared noise, and the four groups are indistinguishable. In the range of
 roughly $\alpha \approx 1.5$ to $10$, the groups become clearly separated as
 the background signal is progressively removed. At higher values the embedding
 starts to degrade, consistent with over-subtraction. For this dataset,

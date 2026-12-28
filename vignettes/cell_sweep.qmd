@@ -133,8 +133,8 @@ ggplot(rank_dt, aes(x = rank, y = lib_size)) +
 The cliff is obvious. Roughly a thousand barcodes sit well above it and
 everything else falls off to single-digit libraries.
 
-`rs_sc_infer_empty_droplets()` is the Rust side of the three inference methods,
-exposed so the calls can be compared before committing to one.
+`infer_empty_droplets()` runs the three inference methods on their own, so the
+calls can be compared before committing to one.
 
 ```{r}
 #| label: compare the empty droplet methods
@@ -151,10 +151,7 @@ methods <- list(
 )
 
 comparison <- rbindlist(purrr::imap(methods, \(params, name) {
-  call <- rs_sc_infer_empty_droplets(
-    lib_size = as.integer(obs_raw$lib_size),
-    empty_params = unclass(params)
-  )
+  call <- infer_empty_droplets(obs_raw$lib_size, params)
   data.table(
     method = name,
     empty = sum(call),

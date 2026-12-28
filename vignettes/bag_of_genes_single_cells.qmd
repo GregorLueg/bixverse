@@ -53,12 +53,6 @@ library(data.table)
 library(magrittr)
 ```
 
-::: {.callout-note}
-The vignette was built on a GitHub runner which is a 2-core machine with ~8 GB
-of memory. That this works is incredible enough, but take this into account when 
-looking at this vignette.
-:::
-
 ### Rebuilding the processed object
 
 We reconstruct the processed `SingleCells` object from the PBMC vignette. The
@@ -434,7 +428,7 @@ scores spatially structured on the cell neighbourhood graph, or just noise?*
 [VISION](https://www.nature.com/articles/s41467-019-12235-0) provides a
 permutation-based test of spatial autocorrelation (Geary's C) on the kNN graph.
 Gene sets with significant autocorrelation are those whose activity varies
-smoothly across cell neighbourhoods -- a strong indication that the signal is
+smoothly across cell neighbourhoods, a strong indication that the signal is
 biologically meaningful rather than random.
 
 VISION expects gene sets in a signed format with `pos` and (optionally) `neg`
