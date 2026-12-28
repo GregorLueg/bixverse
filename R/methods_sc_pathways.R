@@ -657,7 +657,7 @@ S7::method(vision_w_autocor_sc, ScOrScSubset) <- function(
 
   if (!is.null(no_embd_to_use)) {
     to_take <- min(c(no_embd_to_use, ncol(embd)))
-    embd <- embd[, 1:to_take]
+    embd <- embd[, 1:to_take, drop = FALSE]
   }
 
   vision_gs_clean <- purrr::map(gs_list, \(ls) {
@@ -767,7 +767,7 @@ S7::method(hotspot_autocor_sc, ScOrScSubset) <- function(
 
   if (!is.null(no_embd_to_use)) {
     to_take <- min(c(no_embd_to_use, ncol(embd)))
-    embd <- embd[, 1:to_take]
+    embd <- embd[, 1:to_take, drop = FALSE]
   }
 
   if (is.null(cells_to_take)) {
@@ -876,7 +876,7 @@ S7::method(hotspot_gene_cor_sc, ScOrScSubset) <- function(
 
   if (!is.null(no_embd_to_use)) {
     to_take <- min(c(no_embd_to_use, ncol(embd)))
-    embd <- embd[, 1:to_take]
+    embd <- embd[, 1:to_take, drop = FALSE]
   }
 
   if (is.null(cells_to_take)) {

@@ -19,14 +19,9 @@ which to generate the kNN data.}
 \item{neighbours_params}{List. Output of \code{\link[=params_sc_neighbours]{params_sc_neighbours()}}.
 A list with the following items:
 \itemize{
-\item full_snn - Boolean. Shall the full shared nearest neighbour graph
-be generated that generates edges between all cells instead of between
-only neighbours. (Not used in this function.)
-\item pruning - Numeric. Weights below this threshold will be set to 0 in
-the generation of the sNN graph. (Not used in this function.)
-\item snn_similarity - String. One of \code{c("rank", "jaccard")}. Defines how
-the weight from the SNN graph is calculated. For details, please see
-\code{\link[=params_sc_neighbours]{params_sc_neighbours()}}. (Not used in this function.)
+\item knn_sym, snn_similarity, pruning, rescue, local_connectivity,
+mix_ratio, binary - How the kNN becomes a graph, see
+\code{\link[=params_knn_graph_defaults]{params_knn_graph_defaults()}}. Not used for this function.
 \item knn - List of kNN parameters. See \code{\link[=params_knn_defaults]{params_knn_defaults()}}
 for available parameters and their defaults.
 }}

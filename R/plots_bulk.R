@@ -239,8 +239,8 @@ plot_boxplot_normalization <- function(samples, norm_counts, group_col) {
     ggplot2::geom_boxplot() +
     ggplot2::labs(
       x = "Samples",
-      y = "Normalized log2 expression",
-      title = "Boxplot of normalized gene expression across samples"
+      y = "Normalised log2 expression",
+      title = "Boxplot of normalised gene expression across samples"
     ) +
     ggplot2::theme_classic() +
     ggplot2::theme(

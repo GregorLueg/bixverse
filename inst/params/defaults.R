@@ -149,8 +149,8 @@ spec_knn_defaults <- param_defaults(
       range = "[1,)",
       null_ok = TRUE,
       doc = paste(
-        "Annoy param: optional search budget per tree for Annoy. If",
-        "not provided, it will default to `n_tree * k * 20L`."
+        "Annoy param: optional search budget per query, over all trees.",
+        "If not provided, it will default to `n_trees * k * 20L`."
       )
     ),
     delta = p_dbl(
@@ -205,7 +205,7 @@ spec_knn_defaults <- param_defaults(
       range = "[1,)",
       null_ok = TRUE,
       doc = paste(
-        "IVF param: number of clusters/centroids to generate. `NULL`",
+        "IVF and kMkNN param: number of clusters/centroids to generate. `NULL`",
         "generates `sqrt(n)` lists."
       )
     ),
@@ -477,7 +477,7 @@ spec_kmeans_defaults <- param_defaults(
       TRUE,
       null_ok = TRUE,
       doc = paste(
-        "Shall a faster exact method be used leveraging the triangle",
+        "Shall a faster exact method be used, based on the triangle",
         "inequality. Faster on large data sets with large numbers of",
         "centroids."
       )

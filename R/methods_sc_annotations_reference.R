@@ -683,10 +683,10 @@ S7::method(map_symphony_query, SymphonyReference) <- function(
 #' kNN majority vote on the Harmony-corrected embeddings. The reference's
 #' `z_corr` is the searchable index; the query's `"symphony"` embedding is
 #' what gets queried. Reference labels come from the reference's stored
-#' `labels` slot — populate it via the `label_columns` argument to
+#' `labels` slot. Populate it via the `label_columns` argument to
 #' [build_symphony_ref()] or post-hoc via [add_symphony_labels()].
 #'
-#' Distances on `z_corr` are typically Euclidean — set `knn_params$ann_dist`
+#' Distances on `z_corr` are typically Euclidean, so set `knn_params$ann_dist`
 #' to `"euclidean"` unless you have a reason to use cosine.
 #'
 #' @param reference `SymphonyReference` (must have `z_corr` and stored

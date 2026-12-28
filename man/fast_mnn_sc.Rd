@@ -28,13 +28,12 @@ be 0-indexed!}
 \item{fastmnn_params}{A list, please see \code{\link[=params_sc_fastmnn]{params_sc_fastmnn()}}. The
 list has the following parameters:
 \itemize{
-\item sigma - Numeric. Bandwidth of the Gaussian smoothing kernel (as
-proportion of space radius).
+\item ndist - Numeric. Number of median distances for the tricube kernel
+bandwidth.
 \item cos_norm - Logical. Apply cosine normalisation before computing
 distances.
-\item var_adj - Logical. Apply variance adjustment to avoid kissing
-effects.
 \item no_pcs - Integer. Number of PCs to use for MNN calculations.
+\item sparse_svd - Boolean. Shall the sparse SVD be used.
 \item knn - List of kNN parameters. See \code{\link[=params_knn_defaults]{params_knn_defaults()}}
 for available parameters and their defaults.
 \item pca - List of PCA parameters, see \code{\link[=params_sc_pca]{params_sc_pca()}}

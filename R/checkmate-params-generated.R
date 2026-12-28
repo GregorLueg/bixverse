@@ -6970,6 +6970,7 @@ checkScDblFinderParams <- function(x) {
       cv_folds = "I1[2,)",
       cv_early_stop = "I1[1,)",
       se_fraction = "N1[0,)",
+      include_pcs = "I1[1,)",
       expected_doublet_rate = c("N1(0,1]", "0"),
       manual_threshold = c("N1[0,)", "0"),
       cxds_genes = c("I1", "0")

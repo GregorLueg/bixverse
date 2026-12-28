@@ -99,7 +99,7 @@ Suggests:
     furrr,
     future
 SystemRequirements: 
-    Cargo (Rust's package manager), rustc >= 1.90, xz
+    Cargo (Rust's package manager), rustc >= 1.91, xz
 Depends: 
     R (>= 4.2)
 LazyData: true

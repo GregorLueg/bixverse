@@ -1,3 +1,38 @@
+# helpers ----------------------------------------------------------------------
+
+#' Hand whole numbers to Rust as doubles
+#'
+#' @description
+#' The Rust parsers find nothing in an integer where they expect a double and
+#' fall back to their default. The generated `params_*()` constructors run their
+#' numeric fields through these two.
+#'
+#' @param x Any. Integers become doubles, everything else is returned as is.
+#'
+#' @returns `x`, attributes kept.
+#'
+#' @keywords internal
+.ints_to_dbl <- function(x) {
+  if (is.integer(x)) {
+    storage.mode(x) <- "double"
+  }
+
+  x
+}
+
+#' @rdname dot-ints_to_dbl
+#'
+#' @param fields Character vector. The elements of the list `x` to convert.
+.list_ints_to_dbl <- function(x, fields) {
+  checkmate::assertList(x)
+  checkmate::qassert(fields, "S+")
+
+  hits <- intersect(fields, names(x))
+  x[hits] <- purrr::map(x[hits], .ints_to_dbl)
+
+  x
+}
+
 # constructors -----------------------------------------------------------------
 
 ## miloR -----------------------------------------------------------------------
@@ -44,6 +79,10 @@ params_sc_miloR <- function(
     params_knn_defaults(),
     knn,
     keep.null = TRUE
+  )
+  knn_params <- .list_ints_to_dbl(
+    knn_params,
+    c("delta", "diversify_prob", "epsilon")
   )
   assertKnnParams(knn_params)
 

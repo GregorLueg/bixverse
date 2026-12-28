@@ -1942,6 +1942,18 @@ expect_warning(
   info = "lm_activity_sc: warns if no source survives tmin"
 )
 
+## get_data --------------------------------------------------------------------
+
+lm_res <- lm_activity_sc(object = sc_object, net = lm_net, .verbose = FALSE)
+lm_first <- colnames(lm_res)[1]
+
+expect_equal(
+  current = get_data(lm_res, columns = lm_first),
+  target = get_data(lm_res)[, c(lm_first, "cell_idx"), with = FALSE],
+  check.attributes = FALSE,
+  info = "get_data on a ScMatrixRes keeps the cell index with one column"
+)
+
 # clean up ---------------------------------------------------------------------
 
 sc_test_cleanup(test_temp_dir)

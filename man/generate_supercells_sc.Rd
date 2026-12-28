@@ -27,8 +27,10 @@ A list with the following items:
 number of single cells in the initial dataset to the number of metacells in
 the final dataset)
 \item use_kernel - Boolean. Shall a kernel be applied.
-\item kith_neighbour - Optional integer. Which neighbour to use for the
-sigma estimation.
+\item k_ith - Optional integer. The k-ith neighbour to use for the
+kernel.
+\item max_support - Optional integer. Caps each cell's walk-probability
+vector to its top entries. \code{NULL} keeps the walks exact.
 \item knn - List of kNN parameters. See \code{\link[=params_knn_defaults]{params_knn_defaults()}}
 for available parameters and their defaults.
 }}

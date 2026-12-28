@@ -19,6 +19,29 @@ expect_error(
 
 ## params ----------------------------------------------------------------------
 
+expect_identical(
+  current = c(
+    params_edger_ql(lfc = 1L)$lfc,
+    params_sc_min_quality(target_size = 1000L)$target_size,
+    params_sc_neighbours(knn = list(delta = 1L))$delta,
+    params_sc_miloR(knn = list(delta = 1L))$delta
+  ),
+  target = c(1, 1000, 1, 1),
+  info = "params - whole numbers reach Rust as doubles"
+)
+
+expect_identical(
+  current = params_sc_harmony_v2(theta = c(batch = 5L))$theta,
+  target = c(batch = 5),
+  info = "params - the conversion keeps the names"
+)
+
+expect_error(
+  current = params_scdblfinder(include_pcs = 10),
+  pattern = "include_pcs",
+  info = "params - include_pcs is an integer"
+)
+
 milo <- params_sc_miloR(knn = list(m = 8L, ef_search = 50L))
 
 expect_equal(

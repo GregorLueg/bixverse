@@ -37,10 +37,10 @@ A data.table with columns \verb{predicted_<label_column>} and
 kNN majority vote on the Harmony-corrected embeddings. The reference's
 \code{z_corr} is the searchable index; the query's \code{"symphony"} embedding is
 what gets queried. Reference labels come from the reference's stored
-\code{labels} slot — populate it via the \code{label_columns} argument to
+\code{labels} slot. Populate it via the \code{label_columns} argument to
 \code{\link[=build_symphony_ref]{build_symphony_ref()}} or post-hoc via \code{\link[=add_symphony_labels]{add_symphony_labels()}}.
 
-Distances on \code{z_corr} are typically Euclidean — set \code{knn_params$ann_dist}
+Distances on \code{z_corr} are typically Euclidean, so set \code{knn_params$ann_dist}
 to \code{"euclidean"} unless you have a reason to use cosine.
 }
 \examples{

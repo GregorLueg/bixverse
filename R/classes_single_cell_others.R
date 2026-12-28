@@ -475,13 +475,15 @@ get_data.ScMatrixRes <- function(x, columns = NULL, ...) {
   checkmate::assertClass(x, "ScMatrixRes")
   checkmate::qassert(columns, c("0", "S+"))
 
+  # function body
+  # subsetting drops the attribute
+  cell_indices <- attr(x, "cell_indices")
   if (!is.null(columns)) {
-    x <- x[, columns]
+    x <- x[, columns, drop = FALSE]
   }
 
-  # function body
   obs_dt <- data.table::as.data.table(unclass(x))
-  obs_dt[, cell_idx := (attr(x, "cell_indices") + 1)] # was zero indexed
+  obs_dt[, cell_idx := cell_indices + 1] # was zero indexed
 
   obs_dt <- .add_is_obs_attr(obs_dt)
 
@@ -2169,9 +2171,9 @@ group_nhoods.miloR <- function(
 
   da <- .milo_da_stats(x)
   group_params <- list(
-    da_fdr = da_fdr,
+    da_fdr = .ints_to_dbl(da_fdr),
     min_overlap = min_overlap,
-    max_lfc_delta = max_lfc_delta,
+    max_lfc_delta = .ints_to_dbl(max_lfc_delta),
     seed = seed
   )
 

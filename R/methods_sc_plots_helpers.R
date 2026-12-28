@@ -150,7 +150,7 @@
 
   if (!is.null(no_embd_to_use)) {
     to_take <- min(c(no_embd_to_use, ncol(embd)))
-    embd <- embd[, 1:to_take]
+    embd <- embd[, 1:to_take, drop = FALSE]
   }
 
   if (!is.null(knn) && !is.null(knn$k)) {

@@ -33,7 +33,7 @@ in the cell to be included.
 included.
 \item min_cells - Integer. Minimum number of cells a gene needs to be
 detected to be included.
-\item target_size - Float. Target size to normalise to. Defaults to \code{1e5}.
+\item target_size - Float. Target size to normalise to. Defaults to \code{1e4}.
 }}
 
 \item{raw_count_slot}{Where raw counts live. \code{"auto"} detects per file via

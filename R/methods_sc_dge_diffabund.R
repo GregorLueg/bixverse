@@ -784,7 +784,7 @@ S7::method(get_miloR_abundances_sc, SingleCells) <- function(
 
   if (!is.null(no_embd_to_use)) {
     to_take <- min(c(no_embd_to_use, ncol(embd)))
-    embd <- embd[, 1:to_take]
+    embd <- embd[, 1:to_take, drop = FALSE]
   }
 
   knn_data <- get_knn_mat(object)
@@ -968,7 +968,8 @@ S7::method(get_miloR_abundances_sc, SingleCells) <- function(
 #' @param group Integer. The `NhoodGroup` to test.
 #' @param baseline Optional integer. The `NhoodGroup` to test against. `NULL`
 #' pools all other groups.
-#' @param gene_ids Optional character vector. The genes to test. `NULL` for all.
+#' @param gene_ids Optional character vector. The genes to test, which are also
+#' what the library sizes are taken over. `NULL` for all.
 #' @param edger_params A list, see [bixverse::params_edger_ql()].
 #' @param .verbose Boolean or integer. Controls verbosity and returns run
 #' times. `FALSE` -> quiet, `TRUE` or `1L` -> normal verbosity, `2L` ->
@@ -1050,7 +1051,8 @@ find_nhood_group_markers_sc <- function(
 #' @param coef Optional integer or character. See [bixverse::run_edger_ql()].
 #' @param contrast Optional numeric vector or matrix. See
 #' [bixverse::run_edger_ql()].
-#' @param gene_ids Optional character vector. The genes to test. `NULL` for all.
+#' @param gene_ids Optional character vector. The genes to test, which are also
+#' what the library sizes are taken over. `NULL` for all.
 #' @param edger_params A list, see [bixverse::params_edger_ql()].
 #' @param .verbose Boolean or integer. Controls verbosity and returns run
 #' times. `FALSE` -> quiet, `TRUE` or `1L` -> normal verbosity, `2L` ->
@@ -1371,6 +1373,12 @@ test_proportions_sc <- function(
   group_ids <- as.character(obs[[group_col]])
   samples <- sort(unique(sample_ids), method = "radix")
   groups <- sort(unique(group_ids), method = "radix")
+  if (length(groups) < 2L && is.null(denominator_col)) {
+    stop(sprintf(
+      "`%s` has one group, so its proportion is 1. Provide `denominator_col`.",
+      group_col
+    ))
+  }
 
   counts <- matrix(
     as.numeric(table(
@@ -1573,7 +1581,7 @@ S7::method(meld_sc, SingleCells) <- function(
 
   if (!is.null(no_embd_to_use)) {
     to_take <- min(c(no_embd_to_use, ncol(embd)))
-    embd <- embd[, 1:to_take]
+    embd <- embd[, 1:to_take, drop = FALSE]
   }
 
   knn_data <- get_knn_obj(object)

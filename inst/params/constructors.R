@@ -365,8 +365,9 @@ spec_scdblfinder <- param_spec(
         "round selection."
       )
     ),
-    include_pcs = p_free(
+    include_pcs = p_int(
       19L,
+      range = "[1,)",
       doc = paste(
         "Number of leading principal components to include as",
         "classifier features."
@@ -738,13 +739,6 @@ spec_sc_aucell <- param_spec(
     "max_rank must be NULL or a single numeric >= 1; standardise must",
     "be a single logical; w_neg must be a non-negative number."
   ),
-  # Rust parses max_rank with as_real(), so an integer would silently be
-  # dropped and fall back to the automatic cutoff.
-  extra_ctor = quote(
-    if (!is.null(max_rank)) {
-      max_rank <- as.double(max_rank)
-    }
-  ),
   fields = list(
     auc_type = p_choice(
       "recovery",
@@ -866,7 +860,6 @@ spec_scenic_binarise <- param_spec(
   ),
   # Rust parses these with as_real(), so integers need to go over as doubles.
   extra_ctor = quote({
-    bw_adjust <- as.double(bw_adjust)
     n_grid <- as.double(n_grid)
     n_bins <- as.double(n_bins)
   }),

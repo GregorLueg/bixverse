@@ -78,8 +78,8 @@ to \code{2L}.}
 \item{se_fraction}{Numeric. Multiplier on the standard error for the SE rule
 used in round selection. Defaults to \code{1.0}.}
 
-\item{include_pcs}{Any. Number of leading principal components to include as
-classifier features. Defaults to \code{19L}.}
+\item{include_pcs}{Integer. Number of leading principal components to include
+as classifier features. Defaults to \code{19L}.}
 
 \item{expected_doublet_rate}{Numeric or \code{NULL}. Expected doublet rate as a
 fraction, e.g. 0.12 for 12 \%. If not provided, will be calculated internally.
@@ -155,8 +155,8 @@ round selection. Defaults to \code{5L}.
 to \code{2L}.
 \item se_fraction - Numeric. Multiplier on the standard error for the SE
 rule used in round selection. Defaults to \code{1.0}.
-\item include_pcs - Any. Number of leading principal components to include
-as classifier features. Defaults to \code{19L}.
+\item include_pcs - Integer. Number of leading principal components to
+include as classifier features. Defaults to \code{19L}.
 \item expected_doublet_rate - Numeric or \code{NULL}. Expected doublet rate as a
 fraction, e.g. 0.12 for 12 \%. If not provided, will be calculated
 internally. Defaults to \code{NULL}.

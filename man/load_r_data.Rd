@@ -39,7 +39,7 @@ in the cell to be included.
 included.
 \item min_cells - Integer. Minimum number of cells a gene needs to be
 detected to be included.
-\item target_size - Float. Target size to normalise to. Defaults to \code{1e5}.
+\item target_size - Float. Target size to normalise to. Defaults to \code{1e4}.
 }}
 
 \item{csc_mem_gb}{Optional numeric. Memory in GB for the buffers of the

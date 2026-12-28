@@ -57,6 +57,9 @@ params_atac_amulet <- function(
   checkmate::qassert(chroms, c("S+", "0"))
   checkmate::qassert(count_trailing_loci, "B1")
 
+  repeat_q <- .ints_to_dbl(repeat_q)
+  multiplet_q <- .ints_to_dbl(multiplet_q)
+
   # Return
   list(
     max_overlap = max_overlap,
@@ -144,6 +147,9 @@ params_atac_call_peaks <- function(
   checkmate::qassert(q_value, "N1(0,1)")
   checkmate::qassert(min_length, c("I1[1,)", "0"))
   checkmate::qassert(max_gap, c("I1[1,)", "0"))
+
+  genome_size <- .ints_to_dbl(genome_size)
+  q_value <- .ints_to_dbl(q_value)
 
   # Return
   list(
@@ -256,6 +262,8 @@ params_atac_lsi <- function(
   )
   checkmate::qassert(scale_max, c("N1(0,)", "0"))
 
+  scale_max <- .ints_to_dbl(scale_max)
+
   # Return
   list(
     n_comp = n_comp,
@@ -341,6 +349,9 @@ params_atac_rlsi <- function(
   # Merge
   knn <- utils::modifyList(params_knn_defaults(), knn, keep.null = TRUE)
 
+  sd <- .ints_to_dbl(sd)
+  knn <- .list_ints_to_dbl(knn, c("delta", "diversify_prob", "epsilon"))
+
   # Return
   c(
     list(
@@ -412,6 +423,9 @@ params_binary_heatmap <- function(
   checkmate::qassert(cluster_samples, "B1")
   checkmate::qassert(max_cols, "I1[1,)")
   checkmate::qassert(max_cluster_n, "I1[1,)")
+
+  min_frac_on <- .ints_to_dbl(min_frac_on)
+  max_frac_on <- .ints_to_dbl(max_frac_on)
 
   # Return
   list(
@@ -490,6 +504,7 @@ params_blitzgsea <- function(
   checkmate::qassert(ks_test, "B1")
   checkmate::qassert(seed, "N1[0,)")
 
+  seed <- .ints_to_dbl(seed)
   if (permutations < BLITZ_MIN_PERMUTATIONS_SPLIT) {
     warning(sprintf(
       paste(
@@ -631,6 +646,21 @@ params_boost <- function(
     keep.null = TRUE
   )
 
+  boost_rate <- .ints_to_dbl(boost_rate)
+  resolution <- .ints_to_dbl(resolution)
+  p_thresh <- .ints_to_dbl(p_thresh)
+  voter_thresh <- .ints_to_dbl(voter_thresh)
+  normalisation <- .list_ints_to_dbl(normalisation, "target_size")
+  hvg <- .list_ints_to_dbl(
+    hvg,
+    c("min_gene_var_pctl", "loess_span", "clip_max")
+  )
+  knn <- .list_ints_to_dbl(knn, c("delta", "diversify_prob", "epsilon"))
+  fast_cluster_params <- .list_ints_to_dbl(
+    fast_cluster_params,
+    "e_means_epochs"
+  )
+
   # Return
   c(
     normalisation,
@@ -696,6 +726,8 @@ params_bpca <- function(
   checkmate::qassert(centre, "B1")
   checkmate::qassert(scale, "B1")
 
+  tol <- .ints_to_dbl(tol)
+
   # Return
   list(
     n_pcs = n_pcs,
@@ -751,6 +783,9 @@ params_bulk_sparsity <- function(
   checkmate::qassert(target_library_size, "N1(0,)")
   checkmate::qassert(capture_efficiency_sigma, "N1(0,)")
   checkmate::qassert(seed, "I1[0,)")
+
+  target_library_size <- .ints_to_dbl(target_library_size)
+  capture_efficiency_sigma <- .ints_to_dbl(capture_efficiency_sigma)
 
   # Return
   list(
@@ -841,6 +876,9 @@ params_cistarget <- function(
   checkmate::qassert(high_conf_cats, "S+")
   checkmate::qassert(low_conf_cats, "S+")
 
+  auc_threshold <- .ints_to_dbl(auc_threshold)
+  nes_threshold <- .ints_to_dbl(nes_threshold)
+
   # Return
   list(
     auc_threshold = auc_threshold,
@@ -913,6 +951,9 @@ params_community_detection <- function(
   checkmate::qassert(network_threshold, "N1(0, 1]")
   checkmate::qassert(pval_threshold, "N1(0, 1]")
 
+  initial_res <- .ints_to_dbl(initial_res)
+  network_threshold <- .ints_to_dbl(network_threshold)
+  pval_threshold <- .ints_to_dbl(pval_threshold)
   checkmate::qassert(max_nodes, sprintf("I1[%i,)", min_nodes))
 
   # Return
@@ -964,6 +1005,10 @@ params_cor_graph <- function(
   checkmate::qassert(min_cor, "R1[0, 1]")
   checkmate::qassert(fdr_threshold, "R1[0, 1]")
   checkmate::qassert(verbose, "B1")
+
+  epsilon <- .ints_to_dbl(epsilon)
+  min_cor <- .ints_to_dbl(min_cor)
+  fdr_threshold <- .ints_to_dbl(fdr_threshold)
 
   # Return
   list(
@@ -1035,6 +1080,9 @@ params_coremo <- function(
   checkmate::assertChoice(rbf_func, c("gaussian", "inverse_quadratic", "bump"))
   checkmate::assertChoice(cor_method, c("spearman", "pearson"))
 
+  epsilon <- .ints_to_dbl(epsilon)
+  junk_module_threshold <- .ints_to_dbl(junk_module_threshold)
+
   # Return
   list(
     epsilon = epsilon,
@@ -1101,6 +1149,10 @@ params_dgrdl <- function(
   checkmate::qassert(k_neighbours, "I1")
   checkmate::qassert(admm_iter, "I1")
   checkmate::qassert(rho, "N1")
+
+  alpha <- .ints_to_dbl(alpha)
+  beta <- .ints_to_dbl(beta)
+  rho <- .ints_to_dbl(rho)
 
   # Return
   list(
@@ -1293,6 +1345,11 @@ params_dialogue_pmd <- function(
   checkmate::qassert(mcp_assignment_p, "N1(0,1]")
   checkmate::qassert(seed, "I1")
 
+  p_anova <- .ints_to_dbl(p_anova)
+  cap <- .ints_to_dbl(cap)
+  min_ci <- .ints_to_dbl(min_ci)
+  mcp_assignment_p <- .ints_to_dbl(mcp_assignment_p)
+
   # Return
   list(
     k = k,
@@ -1380,6 +1437,12 @@ params_dialogue_refine <- function(
   checkmate::qassert(permissive_p, "N1(0,1]")
   checkmate::qassert(strict_p, "N1(0,1]")
 
+  support_p <- .ints_to_dbl(support_p)
+  min_support_fraction <- .ints_to_dbl(min_support_fraction)
+  early_stop_cor <- .ints_to_dbl(early_stop_cor)
+  permissive_p <- .ints_to_dbl(permissive_p)
+  strict_p <- .ints_to_dbl(strict_p)
+
   # Return
   list(
     support_p = support_p,
@@ -1431,6 +1494,9 @@ params_edger_binomial <- function(
   checkmate::qassert(upshot, "B1")
   checkmate::qassert(robust, "B1")
   checkmate::qassert(prior_count, "N1[0,)")
+
+  lor <- .ints_to_dbl(lor)
+  prior_count <- .ints_to_dbl(prior_count)
 
   # Return
   list(
@@ -1517,6 +1583,9 @@ params_edger_ql <- function(
   checkmate::qassert(lfc, "N1[0,)")
   checkmate::qassert(upshot, "B1")
 
+  min_mean <- .ints_to_dbl(min_mean)
+  lfc <- .ints_to_dbl(lfc)
+
   # Return
   list(
     norm_method = norm_method,
@@ -1585,6 +1654,9 @@ params_graph_resolution <- function(
   checkmate::qassert(max_res, "R1")
   checkmate::qassert(number_res, "I1")
 
+  min_res <- .ints_to_dbl(min_res)
+  max_res <- .ints_to_dbl(max_res)
+
   # Return
   list(
     min_res = min_res,
@@ -1632,6 +1704,9 @@ params_gsea <- function(
   checkmate::qassert(gsea_param, "N1")
   checkmate::qassert(sample_size, "I1")
   checkmate::qassert(eps, "N1")
+
+  gsea_param <- .ints_to_dbl(gsea_param)
+  eps <- .ints_to_dbl(eps)
 
   # Return
   list(
@@ -1684,6 +1759,8 @@ params_gsva <- function(
   checkmate::qassert(max_size, "I1[4,)")
   checkmate::qassert(max_diff, "B1")
   checkmate::qassert(abs_rank, "B1")
+
+  tau <- .ints_to_dbl(tau)
 
   # Return
   list(
@@ -1797,6 +1874,9 @@ params_ica_general <- function(
   checkmate::qassert(alpha, "R1[1, 2]")
   checkmate::qassert(max_tol, "R1(0, 1)")
   checkmate::qassert(verbose, "B1")
+
+  alpha <- .ints_to_dbl(alpha)
+  max_tol <- .ints_to_dbl(max_tol)
 
   # Return
   list(
@@ -1913,8 +1993,8 @@ params_ica_randomisation <- function(
 #'  "random")`. Defaults to `"parallel"`.
 #'  \item gemm - Boolean or `NULL`. Controls which CPU implementation is used by
 #'  the method. GEMM is faster with large dimensionality. Defaults to `FALSE`.
-#'  \item hamerly - Boolean or `NULL`. Shall a faster exact method be used
-#'  leveraging the triangle inequality. Faster on large data sets with large
+#'  \item hamerly - Boolean or `NULL`. Shall a faster exact method be used,
+#'  based on the triangle inequality. Faster on large data sets with large
 #'  numbers of centroids. Defaults to `TRUE`.
 #' }
 #'
@@ -1951,8 +2031,8 @@ params_kmeans_defaults <- function() {
 #'  \item n_trees - Integer. Annoy param: number of trees to generate for Annoy.
 #'  Defaults to `50L`.
 #'  \item search_budget - Integer or `NULL`. Annoy param: optional search budget
-#'  per tree for Annoy. If not provided, it will default to `n_tree * k * 20L`.
-#'  Defaults to `NULL`.
+#'  per query, over all trees. If not provided, it will default to `n_trees * k
+#'  * 20L`. Defaults to `NULL`.
 #'  \item delta - Numeric. NNDescent param: early termination criterium for
 #'  NNDescent. Defaults to `0.001`.
 #'  \item diversify_prob - Numeric. NNDescent param: diversification
@@ -1969,8 +2049,9 @@ params_kmeans_defaults <- function() {
 #'  during construction. Defaults to `200L`.
 #'  \item ef_search - Integer. HNSW param: size of candidate list (higher =
 #'  better recall, slower). Defaults to `100L`.
-#'  \item n_list - Integer or `NULL`. IVF param: number of clusters/centroids to
-#'  generate. `NULL` generates `sqrt(n)` lists. Defaults to `NULL`.
+#'  \item n_list - Integer or `NULL`. IVF and kMkNN param: number of
+#'  clusters/centroids to generate. `NULL` generates `sqrt(n)` lists. Defaults
+#'  to `NULL`.
 #'  \item n_probe - Integer or `NULL`. IVF param: number of clusters/centroids
 #'  to query. `NULL` queries `sqrt(n_lists)` clusters. Defaults to `NULL`.
 #'  \item pipnn_r - Integer or `NULL`. PiPNN param: maximum out-degree of the
@@ -2113,6 +2194,9 @@ params_label_propagation <- function(
   checkmate::assertChoice(symmetry_strategy, c("average", "avg", "min", "max"))
   checkmate::qassert(max_hops, c("I1[0,]", "0"))
 
+  alpha <- .ints_to_dbl(alpha)
+  tolerance <- .ints_to_dbl(tolerance)
+
   # Return
   list(
     alpha = alpha,
@@ -2228,6 +2312,11 @@ params_lda <- function(
   checkmate::qassert(batch_size, "I1[1,)")
   checkmate::qassert(n_epochs, "I1[1,)")
 
+  alpha <- .ints_to_dbl(alpha)
+  eta <- .ints_to_dbl(eta)
+  tol <- .ints_to_dbl(tol)
+  inner_tol <- .ints_to_dbl(inner_tol)
+
   # Return
   list(
     alpha = alpha,
@@ -2311,6 +2400,11 @@ params_ligand_target <- function(
   checkmate::qassert(topology_correction, "B1")
   checkmate::qassert(secondary_targets, "B1")
 
+  lr_sig_hub <- .ints_to_dbl(lr_sig_hub)
+  gr_hub <- .ints_to_dbl(gr_hub)
+  ltf_cutoff <- .ints_to_dbl(ltf_cutoff)
+  damping_factor <- .ints_to_dbl(damping_factor)
+  tol <- .ints_to_dbl(tol)
   max_iter <- as.integer(max_iter)
 
   # Return
@@ -2411,6 +2505,11 @@ params_limma_voom <- function(
   checkmate::qassert(adaptive_span, "B1")
   checkmate::qassert(span, "N1(0,1]")
   checkmate::qassert(proportion, "N1(0,1)")
+
+  min_mean <- .ints_to_dbl(min_mean)
+  prior_count <- .ints_to_dbl(prior_count)
+  span <- .ints_to_dbl(span)
+  proportion <- .ints_to_dbl(proportion)
 
   # Return
   list(
@@ -2550,6 +2649,11 @@ params_meld <- function(
   # Merge
   knn <- utils::modifyList(params_knn_defaults(), knn, keep.null = TRUE)
 
+  beta <- .ints_to_dbl(beta)
+  offset <- .ints_to_dbl(offset)
+  order <- .ints_to_dbl(order)
+  knn <- .list_ints_to_dbl(knn, c("delta", "diversify_prob", "epsilon"))
+
   # Return
   c(
     knn,
@@ -2631,6 +2735,9 @@ params_module_membership <- function(
   checkmate::qassert(fdr, "N1(0,1]")
   checkmate::assertChoice(tails, c("auto", "upper", "both"))
   checkmate::assertChoice(scaling, c("robust", "standard"))
+
+  cutoff <- .ints_to_dbl(cutoff)
+  fdr <- .ints_to_dbl(fdr)
 
   # Return
   list(
@@ -2770,6 +2877,14 @@ params_nebula <- function(
   checkmate::qassert(gene_batch_size, "I1[1,)")
   checkmate::qassert(shrink_dispersion, "B1")
 
+  min_sigma <- .ints_to_dbl(min_sigma)
+  min_phi <- .ints_to_dbl(min_phi)
+  max_sigma <- .ints_to_dbl(max_sigma)
+  max_phi <- .ints_to_dbl(max_phi)
+  cutoff_cell <- .ints_to_dbl(cutoff_cell)
+  kappa <- .ints_to_dbl(kappa)
+  cpc <- .ints_to_dbl(cpc)
+  eps <- .ints_to_dbl(eps)
   if (min_sigma >= max_sigma) {
     stop("`min_sigma` needs to be below `max_sigma`.")
   }
@@ -2851,6 +2966,8 @@ params_nmf_consensus <- function(
   checkmate::qassert(density_threshold, "N1[0,2]")
   checkmate::qassert(kmeans_n_init, "I1[1,)")
 
+  density_threshold <- .ints_to_dbl(density_threshold)
+
   # Return
   list(
     consensus_target = consensus_target,
@@ -2907,6 +3024,9 @@ params_nmf_hals <- function(
   checkmate::qassert(eps, "N1(0,)")
   checkmate::qassert(check_every, "I1[1,)")
   checkmate::assertChoice(nmf_init, c("nndsvd", "svd", "random"))
+
+  tol <- .ints_to_dbl(tol)
+  eps <- .ints_to_dbl(eps)
 
   # Return
   list(
@@ -3014,6 +3134,8 @@ params_ppca <- function(
   checkmate::qassert(centre, "B1")
   checkmate::qassert(scale, "B1")
 
+  tol <- .ints_to_dbl(tol)
+
   # Return
   list(
     n_pcs = n_pcs,
@@ -3073,6 +3195,9 @@ params_sample_dm <- function(
   checkmate::qassert(alpha_norm, "N1[0,1]")
   checkmate::qassert(scale_max, "N1(0,)")
 
+  alpha_norm <- .ints_to_dbl(alpha_norm)
+  scale_max <- .ints_to_dbl(scale_max)
+
   # Return
   list(
     n_dcs = n_dcs,
@@ -3127,6 +3252,9 @@ params_sc_apr <- function(
   checkmate::qassert(clip_min, c("N1", "0"))
   checkmate::qassert(clip_max, c("N1", "0"))
 
+  theta <- .ints_to_dbl(theta)
+  clip_min <- .ints_to_dbl(clip_min)
+  clip_max <- .ints_to_dbl(clip_max)
   assert_clip_range(clip_min, clip_max)
 
   # Return
@@ -3213,9 +3341,8 @@ params_sc_aucell <- function(
   checkmate::qassert(standardise, "B1")
   checkmate::qassert(w_neg, "N1[0,)")
 
-  if (!is.null(max_rank)) {
-    max_rank <- as.double(max_rank)
-  }
+  max_rank <- .ints_to_dbl(max_rank)
+  w_neg <- .ints_to_dbl(w_neg)
 
   # Return
   list(
@@ -3292,6 +3419,10 @@ params_sc_bbknn <- function(
     ),
     keep.null = TRUE
   )
+
+  set_op_mix_ratio <- .ints_to_dbl(set_op_mix_ratio)
+  local_connectivity <- .ints_to_dbl(local_connectivity)
+  knn <- .list_ints_to_dbl(knn, c("delta", "diversify_prob", "epsilon"))
 
   # Return
   c(
@@ -3437,6 +3568,11 @@ params_sc_bonsai <- function(
   )
   checkmate::qassert(hyperbolic, "B1")
 
+  fixed_variance <- .ints_to_dbl(fixed_variance)
+  variance_min <- .ints_to_dbl(variance_min)
+  variance_max <- .ints_to_dbl(variance_max)
+  min_signal_to_noise <- .ints_to_dbl(min_signal_to_noise)
+
   # Return
   list(
     variance_rule = variance_rule,
@@ -3492,6 +3628,9 @@ params_sc_branch_selection <- function(
   checkmate::qassert(q, "N1[0,1]")
   checkmate::qassert(eps, "N1[0,)")
   checkmate::qassert(resolution, "I1[1,)")
+
+  q <- .ints_to_dbl(q)
+  eps <- .ints_to_dbl(eps)
 
   # Return
   list(
@@ -3555,6 +3694,8 @@ params_sc_bt_metacells <- function(
     keep.null = TRUE
   )
 
+  knn <- .list_ints_to_dbl(knn, c("delta", "diversify_prob", "epsilon"))
+
   # Return
   c(
     list(
@@ -3602,6 +3743,8 @@ params_sc_cellphonedb <- function(
   checkmate::qassert(threshold, "N1[0,1]")
   checkmate::qassert(seed, "I1[0,)")
   checkmate::qassert(perm_batch, c("I1[1,)", "0"))
+
+  threshold <- .ints_to_dbl(threshold)
 
   # Return
   list(
@@ -3767,6 +3910,20 @@ params_sc_cellsweep <- function(
   checkmate::qassert(norm_from_rounded, "B1")
   checkmate::qassert(seed, "I1[0,)")
 
+  init_alpha <- .ints_to_dbl(init_alpha)
+  init_beta <- .ints_to_dbl(init_beta)
+  alpha_cap <- .ints_to_dbl(alpha_cap)
+  repulsion_strength <- .ints_to_dbl(repulsion_strength)
+  max_frac_gene_repulsion <- .ints_to_dbl(max_frac_gene_repulsion)
+  celltype_lambda <- .ints_to_dbl(celltype_lambda)
+  ambient_lambda <- .ints_to_dbl(ambient_lambda)
+  bulk_lambda <- .ints_to_dbl(bulk_lambda)
+  eps <- .ints_to_dbl(eps)
+  log_eps <- .ints_to_dbl(log_eps)
+  del0_ll_tol <- .ints_to_dbl(del0_ll_tol)
+  min_ll_tol <- .ints_to_dbl(min_ll_tol)
+  tol_p <- .ints_to_dbl(tol_p)
+  tol_f <- .ints_to_dbl(tol_f)
   if (!isTRUE(freeze_empties)) {
     stop(paste(
       "`freeze_empties = FALSE` is not supported. The reference gives",
@@ -3906,6 +4063,14 @@ params_sc_cnv <- function(
   checkmate::qassert(p_multi, "N1[0,1]")
   checkmate::qassert(block_cells, "I1[1,)")
 
+  cap <- .ints_to_dbl(cap)
+  t <- .ints_to_dbl(t)
+  logphi_min <- .ints_to_dbl(logphi_min)
+  min_llr <- .ints_to_dbl(min_llr)
+  min_overlap <- .ints_to_dbl(min_overlap)
+  max_entropy <- .ints_to_dbl(max_entropy)
+  p_multi <- .ints_to_dbl(p_multi)
+
   # Return
   list(
     exclude = exclude,
@@ -3975,6 +4140,9 @@ params_sc_dsb <- function(
   checkmate::qassert(quantile_low, c("N1[0,1)", "0"))
   checkmate::qassert(quantile_high, c("N1(0,1]", "0"))
 
+  pseudocount <- .ints_to_dbl(pseudocount)
+  quantile_low <- .ints_to_dbl(quantile_low)
+  quantile_high <- .ints_to_dbl(quantile_high)
   if (xor(is.null(quantile_low), is.null(quantile_high))) {
     stop("quantile_low and quantile_high must both be provided or both NULL.")
   }
@@ -4248,6 +4416,16 @@ params_sc_fast_cluster <- function(
     keep.null = TRUE
   )
 
+  e_means_epochs <- .ints_to_dbl(e_means_epochs)
+  drift_threshold <- .ints_to_dbl(drift_threshold)
+  lr_alpha <- .ints_to_dbl(lr_alpha)
+  beta <- .ints_to_dbl(beta)
+  min_gain <- .ints_to_dbl(min_gain)
+  centroid_graph <- .list_ints_to_dbl(
+    centroid_graph,
+    c("pruning", "local_connectivity", "mix_ratio")
+  )
+
   # Return
   c(
     list(
@@ -4339,6 +4517,10 @@ params_sc_fastmnn <- function(
   )
   pca <- utils::modifyList(params_sc_pca(), pca, keep.null = TRUE)
 
+  ndist <- .ints_to_dbl(ndist)
+  knn <- .list_ints_to_dbl(knn, c("delta", "diversify_prob", "epsilon"))
+  pca <- .list_ints_to_dbl(pca, "size_factor")
+
   # Return
   c(
     list(
@@ -4422,6 +4604,10 @@ params_sc_gene_trends <- function(
   checkmate::qassert(jitter, "N1[0,)")
   checkmate::qassert(max_jitter_retries, "I1[0,)")
   checkmate::qassert(chunk_size, "I1[1,)")
+
+  length_scale <- .ints_to_dbl(length_scale)
+  sigma <- .ints_to_dbl(sigma)
+  jitter <- .ints_to_dbl(jitter)
 
   # Return
   list(
@@ -4534,6 +4720,14 @@ params_sc_harmony <- function(
     utils::modifyList(list(k_means_iter = 10L), kmeans, keep.null = TRUE),
     keep.null = TRUE
   )
+
+  sigma <- .ints_to_dbl(sigma)
+  theta <- .ints_to_dbl(theta)
+  lambda <- .ints_to_dbl(lambda)
+  block_size <- .ints_to_dbl(block_size)
+  epsilon_kmeans <- .ints_to_dbl(epsilon_kmeans)
+  epsilon_harmony <- .ints_to_dbl(epsilon_harmony)
+  kmeans <- .list_ints_to_dbl(kmeans, "e_means_epochs")
 
   # Return
   res <- c(
@@ -4684,6 +4878,17 @@ params_sc_harmony_v2 <- function(
     keep.null = TRUE
   )
 
+  sigma <- .ints_to_dbl(sigma)
+  theta <- .ints_to_dbl(theta)
+  lambda <- .ints_to_dbl(lambda)
+  block_size <- .ints_to_dbl(block_size)
+  epsilon_kmeans <- .ints_to_dbl(epsilon_kmeans)
+  epsilon_harmony <- .ints_to_dbl(epsilon_harmony)
+  alpha <- .ints_to_dbl(alpha)
+  tau <- .ints_to_dbl(tau)
+  batch_proportion_cutoff <- .ints_to_dbl(batch_proportion_cutoff)
+  kmeans <- .list_ints_to_dbl(kmeans, "e_means_epochs")
+
   # Return
   res <- c(
     list(
@@ -4765,6 +4970,9 @@ params_sc_hotspot <- function(
 
   # Merge
   knn <- utils::modifyList(params_knn_defaults(), knn, keep.null = TRUE)
+
+  neighborhood_factor <- .ints_to_dbl(neighborhood_factor)
+  knn <- .list_ints_to_dbl(knn, c("delta", "diversify_prob", "epsilon"))
 
   # Return
   c(
@@ -4848,6 +5056,9 @@ params_sc_hvg <- function(
     scran,
     keep.null = TRUE
   )
+
+  loess_span <- .ints_to_dbl(loess_span)
+  scran <- .list_ints_to_dbl(scran, c("min_mean", "min_width"))
 
   # Return
   c(
@@ -4991,6 +5202,10 @@ params_sc_knn <- function(
   checkmate::qassert(pipnn_r, c("I1[1,)", "0"))
   checkmate::qassert(pipnn_ef_search, "I1[1,)")
 
+  delta <- .ints_to_dbl(delta)
+  diversify_prob <- .ints_to_dbl(diversify_prob)
+  epsilon <- .ints_to_dbl(epsilon)
+
   # Return
   list(
     k = k,
@@ -5069,6 +5284,8 @@ params_sc_magic <- function(
   checkmate::qassert(gene_batch_size, "I1[1,)")
   checkmate::assertChoice(layer, c("norm", "raw"))
   checkmate::qassert(allow_large, "B1")
+
+  clip_threshold <- .ints_to_dbl(clip_threshold)
 
   # Return
   list(
@@ -5206,6 +5423,16 @@ params_sc_metacells2 <- function(
   checkmate::qassert(gap_skip_cells, "I1[0,2]")
   checkmate::qassert(min_robust_size_factor, "R1(0,)")
   checkmate::qassert(min_convincing_gene_fold_factor, "R1(0,)")
+
+  target_metacell_umis <- .ints_to_dbl(target_metacell_umis)
+  value_regularisation <- .ints_to_dbl(value_regularisation)
+  min_gene_relative_variance <- .ints_to_dbl(min_gene_relative_variance)
+  min_gene_fold_factor <- .ints_to_dbl(min_gene_fold_factor)
+  max_cell_fraction <- .ints_to_dbl(max_cell_fraction)
+  min_robust_size_factor <- .ints_to_dbl(min_robust_size_factor)
+  min_convincing_gene_fold_factor <- .ints_to_dbl(
+    min_convincing_gene_fold_factor
+  )
 
   # Return
   list(
@@ -5353,6 +5580,8 @@ params_sc_metacells2_dac <- function(
     c("ward", "complete", "average", "weighted")
   )
 
+  rare_max_gene_cell_fraction <- .ints_to_dbl(rare_max_gene_cell_fraction)
+
   # Return
   list(
     min_target_pile_size = min_target_pile_size,
@@ -5407,6 +5636,8 @@ params_sc_min_quality <- function(
   checkmate::qassert(min_lib_size, "I1")
   checkmate::qassert(min_cells, "I1")
   checkmate::qassert(target_size, "N1")
+
+  target_size <- .ints_to_dbl(target_size)
 
   # Return
   list(
@@ -5504,6 +5735,12 @@ params_sc_neighbours <- function(
     keep.null = TRUE
   )
   knn <- utils::modifyList(params_knn_defaults(), knn, keep.null = TRUE)
+
+  graph <- .list_ints_to_dbl(
+    graph,
+    c("pruning", "local_connectivity", "mix_ratio")
+  )
+  knn <- .list_ints_to_dbl(knn, c("delta", "diversify_prob", "epsilon"))
 
   # Return
   c(
@@ -5625,6 +5862,13 @@ params_sc_palantir <- function(
     keep.null = TRUE
   )
 
+  branch_prob_threshold <- .ints_to_dbl(branch_prob_threshold)
+  lanczos_tol <- .ints_to_dbl(lanczos_tol)
+  knn_params <- .list_ints_to_dbl(
+    knn_params,
+    c("delta", "diversify_prob", "epsilon")
+  )
+
   # Return
   c(
     list(
@@ -5705,6 +5949,8 @@ params_sc_pca <- function(
     c("auto", "covariance", "randomised", "exact")
   )
 
+  size_factor <- .ints_to_dbl(size_factor)
+
   # Return
   list(
     mean_center = mean_center,
@@ -5784,6 +6030,12 @@ params_sc_sctransform <- function(
   checkmate::qassert(clip_min, c("N1", "0"))
   checkmate::qassert(clip_max, c("N1", "0"))
 
+  bw_adjust <- .ints_to_dbl(bw_adjust)
+  gmean_eps <- .ints_to_dbl(gmean_eps)
+  outlier_th <- .ints_to_dbl(outlier_th)
+  poisson_diff_theta <- .ints_to_dbl(poisson_diff_theta)
+  clip_min <- .ints_to_dbl(clip_min)
+  clip_max <- .ints_to_dbl(clip_max)
   assert_clip_range(clip_min, clip_max)
 
   # Return
@@ -5885,6 +6137,10 @@ params_sc_seacells <- function(
     utils::modifyList(list(k = 25L), knn, keep.null = TRUE),
     keep.null = TRUE
   )
+
+  convergence_epsilon <- .ints_to_dbl(convergence_epsilon)
+  pruning_threshold <- .ints_to_dbl(pruning_threshold)
+  knn <- .list_ints_to_dbl(knn, c("delta", "diversify_prob", "epsilon"))
 
   # Return
   c(
@@ -5999,6 +6255,10 @@ params_sc_seurat_cca <- function(
   )
   pca <- utils::modifyList(params_sc_pca(), pca, keep.null = TRUE)
 
+  sd <- .ints_to_dbl(sd)
+  knn <- .list_ints_to_dbl(knn, c("delta", "diversify_prob", "epsilon"))
+  pca <- .list_ints_to_dbl(pca, "size_factor")
+
   # Return
   c(
     list(
@@ -6093,6 +6353,10 @@ params_sc_seurat_rpca <- function(
   )
   pca <- utils::modifyList(params_sc_pca(), pca, keep.null = TRUE)
 
+  sd <- .ints_to_dbl(sd)
+  knn <- .list_ints_to_dbl(knn, c("delta", "diversify_prob", "epsilon"))
+  pca <- .list_ints_to_dbl(pca, "size_factor")
+
   # Return
   c(
     list(
@@ -6165,6 +6429,10 @@ params_sc_seurat_transfer <- function(
 
   # Merge
   knn <- utils::modifyList(params_knn_defaults(), knn, keep.null = TRUE)
+
+  scale_max <- .ints_to_dbl(scale_max)
+  sd <- .ints_to_dbl(sd)
+  knn <- .list_ints_to_dbl(knn, c("delta", "diversify_prob", "epsilon"))
 
   # Return
   c(
@@ -6246,6 +6514,9 @@ params_sc_supercell <- function(
     utils::modifyList(list(k = 5L, ann_dist = "cosine"), knn, keep.null = TRUE),
     keep.null = TRUE
   )
+
+  graining_factor <- .ints_to_dbl(graining_factor)
+  knn <- .list_ints_to_dbl(knn, c("delta", "diversify_prob", "epsilon"))
 
   # Return
   c(
@@ -6348,6 +6619,10 @@ params_sc_synthetic_cellsweep <- function(
   checkmate::qassert(real_lib_size, "I1[1,)")
   checkmate::qassert(empty_lib_size, "I1[1,)")
 
+  marker_weight <- .ints_to_dbl(marker_weight)
+  ambient_dominance <- .ints_to_dbl(ambient_dominance)
+  alpha_mean <- .ints_to_dbl(alpha_mean)
+  alpha_sd <- .ints_to_dbl(alpha_sd)
   checkmate::assertTRUE(n_markers * n_celltypes <= n_genes)
 
   # Return
@@ -6662,6 +6937,8 @@ params_sc_ucell <- function(
   checkmate::qassert(w_neg, "N1[0,)")
   checkmate::assertChoice(missing_genes, c("impute", "skip"))
 
+  w_neg <- .ints_to_dbl(w_neg)
+
   # Return
   list(
     max_rank = max_rank,
@@ -6709,6 +6986,8 @@ params_sc_vision <- function(
     utils::modifyList(list(k = 15L), knn, keep.null = TRUE),
     keep.null = TRUE
   )
+
+  knn <- .list_ints_to_dbl(knn, c("delta", "diversify_prob", "epsilon"))
 
   # Return
   c(
@@ -6797,6 +7076,12 @@ params_sc_wnn <- function(
   # Merge
   knn <- utils::modifyList(params_knn_defaults(), knn, keep.null = TRUE)
 
+  sd_scale <- .ints_to_dbl(sd_scale)
+  kernel_power <- .ints_to_dbl(kernel_power)
+  cross_const <- .ints_to_dbl(cross_const)
+  sigma_floor <- .ints_to_dbl(sigma_floor)
+  knn <- .list_ints_to_dbl(knn, c("delta", "diversify_prob", "epsilon"))
+
   # Return
   c(
     list(
@@ -6852,8 +7137,8 @@ params_sc_wnn <- function(
 #' to `2L`.
 #' @param se_fraction Numeric. Multiplier on the standard error for the SE rule
 #' used in round selection. Defaults to `1.0`.
-#' @param include_pcs Any. Number of leading principal components to include as
-#' classifier features. Defaults to `19L`.
+#' @param include_pcs Integer. Number of leading principal components to include
+#' as classifier features. Defaults to `19L`.
 #' @param expected_doublet_rate Numeric or `NULL`. Expected doublet rate as a
 #' fraction, e.g. 0.12 for 12 %. If not provided, will be calculated internally.
 #' Defaults to `NULL`.
@@ -6921,8 +7206,8 @@ params_sc_wnn <- function(
 #'  to `2L`.
 #'  \item se_fraction - Numeric. Multiplier on the standard error for the SE
 #'  rule used in round selection. Defaults to `1.0`.
-#'  \item include_pcs - Any. Number of leading principal components to include
-#'  as classifier features. Defaults to `19L`.
+#'  \item include_pcs - Integer. Number of leading principal components to
+#'  include as classifier features. Defaults to `19L`.
 #'  \item expected_doublet_rate - Numeric or `NULL`. Expected doublet rate as a
 #'  fraction, e.g. 0.12 for 12 %. If not provided, will be calculated
 #'  internally. Defaults to `NULL`.
@@ -6974,6 +7259,7 @@ params_scdblfinder <- function(
   checkmate::qassert(cv_folds, "I1[2,)")
   checkmate::qassert(cv_early_stop, "I1[1,)")
   checkmate::qassert(se_fraction, "N1[0,)")
+  checkmate::qassert(include_pcs, "I1[1,)")
   checkmate::qassert(expected_doublet_rate, c("N1(0,1]", "0"))
   checkmate::qassert(cxds_genes, c("I1", "0"))
   checkmate::qassert(manual_threshold, c("N1[0,)", "0"))
@@ -6990,6 +7276,21 @@ params_scdblfinder <- function(
     params_fast_cluster_default(),
     fast_cluster_params,
     keep.null = TRUE
+  )
+
+  doublet_ratio <- .ints_to_dbl(doublet_ratio)
+  heterotypic_bias <- .ints_to_dbl(heterotypic_bias)
+  cluster_resolution <- .ints_to_dbl(cluster_resolution)
+  learning_rate <- .ints_to_dbl(learning_rate)
+  subsample_rate <- .ints_to_dbl(subsample_rate)
+  se_fraction <- .ints_to_dbl(se_fraction)
+  expected_doublet_rate <- .ints_to_dbl(expected_doublet_rate)
+  manual_threshold <- .ints_to_dbl(manual_threshold)
+  normalisation <- .list_ints_to_dbl(normalisation, "target_size")
+  knn <- .list_ints_to_dbl(knn, c("delta", "diversify_prob", "epsilon"))
+  fast_cluster_params <- .list_ints_to_dbl(
+    fast_cluster_params,
+    "e_means_epochs"
   )
 
   # Return
@@ -7113,6 +7414,12 @@ params_scenic <- function(
     keep.null = TRUE
   )
 
+  min_cells <- .ints_to_dbl(min_cells)
+  learner_params <- .list_ints_to_dbl(
+    learner_params,
+    c("learning_rate", "subsample_rate")
+  )
+
   # Return
   c(
     list(
@@ -7169,7 +7476,7 @@ params_scenic_binarise <- function(
   checkmate::qassert(n_grid, "I1[3,)")
   checkmate::qassert(n_bins, "I1[2,)")
 
-  bw_adjust <- as.double(bw_adjust)
+  bw_adjust <- .ints_to_dbl(bw_adjust)
   n_grid <- as.double(n_grid)
   n_bins <- as.double(n_bins)
 
@@ -7370,6 +7677,17 @@ params_scrublet <- function(
   pca <- utils::modifyList(params_pca_defaults(), pca, keep.null = TRUE)
   knn <- utils::modifyList(params_knn_defaults(), knn, keep.null = TRUE)
 
+  sim_doublet_ratio <- .ints_to_dbl(sim_doublet_ratio)
+  expected_doublet_rate <- .ints_to_dbl(expected_doublet_rate)
+  stdev_doublet_rate <- .ints_to_dbl(stdev_doublet_rate)
+  manual_threshold <- .ints_to_dbl(manual_threshold)
+  normalisation <- .list_ints_to_dbl(normalisation, "target_size")
+  hvg <- .list_ints_to_dbl(
+    hvg,
+    c("min_gene_var_pctl", "loess_span", "clip_max")
+  )
+  knn <- .list_ints_to_dbl(knn, c("delta", "diversify_prob", "epsilon"))
+
   # Return
   c(
     normalisation,
@@ -7513,6 +7831,12 @@ params_scslide <- function(
   # Merge
   knn <- utils::modifyList(params_knn_defaults(), knn, keep.null = TRUE)
 
+  cor_top_prop <- .ints_to_dbl(cor_top_prop)
+  cor_min_pct <- .ints_to_dbl(cor_min_pct)
+  scale_max <- .ints_to_dbl(scale_max)
+  modality_weights <- .ints_to_dbl(modality_weights)
+  leverage_eps <- .ints_to_dbl(leverage_eps)
+  knn <- .list_ints_to_dbl(knn, c("delta", "diversify_prob", "epsilon"))
   if (wnn_k > knn_range) {
     stop("`wnn_k` cannot exceed `knn_range`.")
   }
@@ -7607,6 +7931,11 @@ params_sctype_cells <- function(
   checkmate::qassert(score_floor, "N1[0,)")
   checkmate::qassert(purity_threshold, "N1[0,1]")
 
+  alpha <- .ints_to_dbl(alpha)
+  tolerance <- .ints_to_dbl(tolerance)
+  score_floor <- .ints_to_dbl(score_floor)
+  purity_threshold <- .ints_to_dbl(purity_threshold)
+
   # Return
   res <- list(
     alpha = alpha,
@@ -7675,6 +8004,9 @@ params_snf <- function(
     c("euclidean", "manhattan", "canberra", "cosine")
   )
 
+  mu <- .ints_to_dbl(mu)
+  alpha <- .ints_to_dbl(alpha)
+
   # Return
   list(
     k = k,
@@ -7721,6 +8053,8 @@ params_ssgsea <- function(
   checkmate::qassert(max_size, "I1[4,)")
   checkmate::qassert(normalise, "B1")
 
+  alpha <- .ints_to_dbl(alpha)
+
   # Return
   list(
     alpha = alpha,
@@ -7753,6 +8087,9 @@ params_symphony_map <- function(
   # Checks
   checkmate::qassert(sigma, "N1(0,)")
   checkmate::qassert(lambda, "N1[0,)")
+
+  sigma <- .ints_to_dbl(sigma)
+  lambda <- .ints_to_dbl(lambda)
 
   # Return
   res <- list(
@@ -7934,6 +8271,17 @@ params_synthetic_bulk_rnaseq <- function(
   checkmate::qassert(loading_sigma, "N1(0,)")
   checkmate::qassert(hub_percentile, "N1(0,1]")
 
+  mean_exp_gamma_shape <- .ints_to_dbl(mean_exp_gamma_shape)
+  mean_exp_gamma_scale <- .ints_to_dbl(mean_exp_gamma_scale)
+  disp_intercept <- .ints_to_dbl(disp_intercept)
+  disp_slope <- .ints_to_dbl(disp_slope)
+  noise_std <- .ints_to_dbl(noise_std)
+  factor_std <- .ints_to_dbl(factor_std)
+  factor_shape <- .ints_to_dbl(factor_shape)
+  factor_scale <- .ints_to_dbl(factor_scale)
+  loading_mu <- .ints_to_dbl(loading_mu)
+  loading_sigma <- .ints_to_dbl(loading_sigma)
+  hub_percentile <- .ints_to_dbl(hub_percentile)
   checkmate::assertTRUE(sum(module_sizes) <= num_genes)
 
   # Return
