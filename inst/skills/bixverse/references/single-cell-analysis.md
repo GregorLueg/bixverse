@@ -207,6 +207,8 @@ res <- pseudobulk_dge_sc(
 
 That is a wrapper over `get_pseudobulked_sc()` plus `run_edger_ql()`, see
 `bulk.md`. Call the two separately if you want the aggregate matrix back.
+`params_edger_ql(lfc = 1)` tests against a fold change threshold (UPSHOT, or TREAT
+with `upshot = FALSE`).
 Raw counts only: a negative binomial cannot model the mean of normalised counts
 over a group.
 
@@ -520,6 +522,7 @@ Constraints:
   `"atac"`, `"wnn"`.
   Passing `modality != "rna"` to a generic on a plain `SingleCells` errors.
 - `generate_wnn_graph_sc()` needs a PCA on **both** modalities.
+  `get_wnn_weights()` returns the modality weights per cell.
 
 Getters: `get_adt_names()`, `get_adt_feature_info()`, `get_adt_sample_info()`.
 

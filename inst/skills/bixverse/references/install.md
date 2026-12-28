@@ -7,7 +7,7 @@ The easy route is r-universe. Pre-built binary, no Rust toolchain, no compile:
 ```r
 install.packages(
   "bixverse",
-  repos = c("https://gregorlueg.r-universe.dev", "https://cloud.r-project.org")
+  repos = c("https://bixverse.r-universe.dev", "https://cloud.r-project.org")
 )
 ```
 
@@ -28,7 +28,7 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 install.packages("rextendr")
 ```
 
-3. bixverse, with the r-universe repo kept in the list:
+3. bixverse, with the r-universe repo that has `bixverse.plots` in the list:
 
 ```r
 options(repos = c("https://gregorlueg.r-universe.dev", getOption("repos")))
@@ -38,7 +38,7 @@ devtools::install_github("https://github.com/bixverse/bixverse")
 The first source install compiles the whole Rust dependency tree and takes a
 while. That's normal, not a hang.
 
-`SystemRequirements` is `Cargo`, `rustc >= 1.90` and `xz`. R 4.2 or newer.
+`SystemRequirements` is `Cargo`, `rustc >= 1.91` and `xz`. R 4.2 or newer.
 
 ## Windows
 
@@ -91,8 +91,8 @@ door.
 | [genewalkR](https://github.com/bixverse/genewalkR) | gene-gene interaction and regulatory network database | you need a network to diffuse over or to seed a GRN analysis |
 
 `manifoldsR` (an `Imports`) is on CRAN. `bixverse.plots` (a `Suggests`) lives on
-r-universe and there is no `Remotes` field, so keep the r-universe repo in
-`options(repos)` if you want the plots.
+`https://gregorlueg.r-universe.dev` and there is no `Remotes` field, so keep that
+repo in `options(repos)` if you want the plots.
 `bixverse.gpu` and `genewalkR` are separate installs.
 
 ## Checking an install

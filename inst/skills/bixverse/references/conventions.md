@@ -19,8 +19,9 @@ Naming:
 
 Each returns a plain named list and gets checked by a matching `assert*()` from
 the checkmate extensions, so a malformed bundle errors at the call site with a
-message naming the offending element. Guessing an element name is safe in the
-sense that it fails loudly rather than silently.
+message naming the offending element. Guess a top-level argument name wrong and
+it errors too. Inside a nested list (`knn = list(...)`, see below) it doesn't:
+unknown names are carried along and ignored.
 
 ### The nesting quirk
 
@@ -39,15 +40,19 @@ So you pass `knn = list(...)` but read `p$k`. Same pattern in
 
 `knn_method = "nndescent"` is graph-only: it hands back the graph the descent
 built, with no index and no query pass. `extract_knn` is gone from every kNN
-block and does nothing if you still pass it.
+block and does nothing if you still pass it. Neither does `ef_budget`, which is
+now `epsilon` with a different meaning: the relative slack of the search when
+new points query an NN-Descent index.
 
-A documented trap worth repeating: `pruning` in `params_sc_neighbours()` is a
-share of the neighbourhood, so it has to track `k`. The default `1/12` is tuned
-for the default `k = 15L`. Raise `k` without raising `pruning` and you prune
-harder. A cell that loses every edge keeps its strongest kNN edge, so it no
-longer becomes a one-cell cluster, but over-pruning still fails quietly: small
-groups of cells that only share neighbours with each other split off as tiny
-clusters.
+`knn_method = "pipnn"` is the low-memory option among the graph-based indices.
+`pipnn_ef_search` (beam width) is the recall knob, raise it with `k`.
+
+`pruning` in `params_sc_neighbours()` does not have to move with `k`. For the
+default Jaccard weights a threshold `p` asks two cells to share a fraction
+`2p / (1 + p)` of their neighbourhoods, whatever `k` is. The default is `1/16`,
+about 12%. Over-pruning fails quietly: small groups of cells that only share
+neighbours with each other split off as tiny clusters. `rescue = TRUE` (the
+default) reconnects them.
 
 ### Bundle or plain arguments?
 

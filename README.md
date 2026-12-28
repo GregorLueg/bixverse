@@ -1,7 +1,7 @@
 # bixverse package <img src="man/figures/logo.png" align="right" height="138" alt="bixverse logo" />
 
 [![r_package](https://img.shields.io/github/r-package/v/bixverse/bixverse?label=R_package&color=orange)](https://github.com/bixverse/bixverse/blob/main/DESCRIPTION)
-[![bixverse status badge](https://gregorlueg.r-universe.dev/bixverse/badges/version)](https://gregorlueg.r-universe.dev/bixverse)
+[![bixverse status badge](https://bixverse.r-universe.dev/bixverse/badges/version)](https://bixverse.r-universe.dev/bixverse)
 [![CI](https://github.com/bixverse/bixverse/actions/workflows/R-cmd-check.yml/badge.svg)](https://github.com/bixverse/bixverse/actions/workflows/R-cmd-check.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![pkgdown](https://img.shields.io/badge/pkgdown-website-1b5e9f?logo=github)](https://bixverse.github.io/bixverse/)
@@ -111,7 +111,7 @@ and no compile:
 ```r
 install.packages(
   "bixverse",
-  repos = c("https://gregorlueg.r-universe.dev", "https://cloud.r-project.org")
+  repos = c("https://bixverse.r-universe.dev", "https://cloud.r-project.org")
 )
 ```
 
@@ -136,7 +136,7 @@ install.packages("rextendr")
 ```
 
 3. Install bixverse. Keep the r-universe repo in the list: `bixverse.plots`
-lives there, not on CRAN.
+lives there, neither on CRAN nor (yet) in the bixverse r-universe.
 
 ```r
 options(repos = c("https://gregorlueg.r-universe.dev", getOption("repos")))

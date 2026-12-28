@@ -17,7 +17,10 @@ New stores are written in the v5 format (delta bit-packed chunks, plus header
 fields for the feature and norm kind, a cell-id hash and checksums). v4 stores
 still load, `load_existing()` warns; v3 stores no longer open. Convert either
 in place with `upgrade_sc_store()` (`codec = "lz4"` by default,
-`keep_backup = TRUE` leaves `<file>.v<n>.bak` copies you delete yourself). Do not run it while another session uses the files.
+`keep_backup = TRUE` leaves `<file>.v<n>.bak` copies you delete yourself). For
+stores too old to record their normalisation target, pass it as `target_size`. Do
+not run it while another session uses the
+files.
 
 Consequences you have to work with:
 
@@ -165,7 +168,9 @@ the cache and the HVG selection, and errors in a non-interactive session unless
 
 ### PCA solver
 
-`params_sc_pca(svd_solver = ...)` picks the solver. `"covariance"` (default)
+`params_sc_pca(svd_solver = ...)` picks the solver. The default
+`"auto"` uses Lanczos on the sparse path (the default path) and `"covariance"`
+on the dense one. `"covariance"`
 builds the gene x gene cross-product from the sparse data: exact, and the
 fastest for a few thousand HVGs. Its cost grows with the square of the gene
 count in memory and the cube in time, so with many more features, or for
@@ -272,9 +277,8 @@ Related: `obj[[...]]` is filtered, `get_sc_obs(obj)` defaults to
 
 ### Silent auto-switches
 
-`calculate_pca_sc()` flips to sparse SVD above 500k cells to keep memory down.
-`find_all_markers_sc()` downsamples the rest-group to 100k cells unless
-`downsampling = FALSE`. Both message, neither errors.
+`calculate_pca_sc()` runs the sparse SVD by default. With `sparse_svd = FALSE` it
+still flips to sparse above 500k cells to keep memory down, with a message.
 
 ### The neighbour graph stays in Rust
 
@@ -329,7 +333,8 @@ obj <- add_sc_new_obs(obj, obs_data = get_data(res))
 
 Markers: `find_all_markers_sc()` (each cluster vs rest),
 `find_markers_sc(cells_1, cells_2)` (an explicit contrast),
-`find_specific_markers_sc()` (genes specific to one group).
+`find_specific_markers_sc()` (genes specific to one group). The tables carry the
+group means next to the proportions, and `"wilcox"` takes `tie_correct`.
 
 ## Batch correction
 
@@ -485,8 +490,8 @@ clean_obj <- cellsweep_sc(
 - `params_sc_empty_droplets()` decides which barcodes are empty: `"supplied"`
   (an existing logical obs column via `is_empty_column`, the most trustworthy),
   `"umi_cutoff"`, `"expected_cells"` or `"knee"` (experimental).
-  `rs_sc_infer_empty_droplets()` lets you compare the inference methods on
-  `lib_size` before committing.
+  `infer_empty_droplets()` lets you compare the inference methods on `lib_size`
+  before committing.
 - Keep unlabelled barcodes `NA`. `sprintf("cluster_%s", NA)` gives
   `"cluster_NA"`, which CellSweep fits as one more cell type.
 - `sample_column` is required even for one emulsion. The ambient profile is per

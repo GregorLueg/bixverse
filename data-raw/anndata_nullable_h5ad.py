@@ -1,4 +1,4 @@
-# Writes the regression fixture for GregorLueg/bixverse#252: one obs column per
+# Writes the regression fixture for bixverse/bixverse#252: one obs column per
 # pandas column kind, as anndata >= 0.13 encodes them.
 # uv run --python 3.12 --with anndata==0.13.4 --with scipy \
 #   python data-raw/anndata_nullable_h5ad.py
