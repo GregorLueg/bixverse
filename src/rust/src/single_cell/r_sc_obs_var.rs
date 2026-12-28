@@ -26,7 +26,7 @@ extendr_module! {
 ///
 /// ### Params
 ///
-/// * `frame` - `"obs"` or `"var"`
+/// * `frame` - `"obs"`, `"var"` or `"raw/var"`
 ///
 /// ### Returns
 ///
@@ -34,7 +34,7 @@ extendr_module! {
 fn frame_from_r(frame: &str) -> extendr_api::Result<FrameKind> {
     parse_frame_kind(frame).ok_or_else(|| {
         Error::Other(format!(
-            "frame must be one of 'obs' or 'var', got '{frame}'."
+            "frame must be one of 'obs', 'var' or 'raw/var', got '{frame}'."
         ))
     })
 }
@@ -83,6 +83,7 @@ fn info_to_r(info: ParquetFrameInfo) -> List {
         .iter()
         .map(|c| match c.col_type {
             ParquetColumnType::Integer => "integer",
+            ParquetColumnType::BigInt => "bigint",
             ParquetColumnType::Double => "double",
             ParquetColumnType::Boolean => "boolean",
             ParquetColumnType::String => "string",
@@ -121,7 +122,8 @@ fn info_to_r(info: ParquetFrameInfo) -> List {
 /// levels come back for the caller to cast to an ENUM.
 ///
 /// @param h5_path String. Path to the h5ad file.
-/// @param frame String. One of `c("obs", "var")`.
+/// @param frame String. One of `c("obs", "var", "raw/var")`, the last for the
+/// genes of `raw.X`.
 /// @param keep Optional integer vector. 0-indexed(!) rows to keep, in output
 /// order. `NULL` keeps all.
 /// @param id_col Optional string. Column to use as identifier when the group

@@ -19,8 +19,8 @@ identifiers.}
 
 \item{gene_universe}{One of "intersection" or "union".}
 
-\item{var_index}{String. The name within the h5ad var part in which the
-variable names are stored. Defaults to \code{"_index"}.}
+\item{var_index}{String. The name within the h5ad var part (\code{raw/var} for
+\code{"raw.X"}) in which the variable names are stored. Defaults to \code{"_index"}.}
 
 \item{raw_count_slot}{Where raw counts live. \code{"auto"} detects per file via
 \code{\link[=detect_raw_count_slot]{detect_raw_count_slot()}}; otherwise one of \code{"X"}, \code{"raw.X"},

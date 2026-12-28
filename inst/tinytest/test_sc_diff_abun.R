@@ -650,11 +650,10 @@ pseudobulk <- function(cells) {
   res
 }
 
-# MiloDE's own chain. limma 4.0.1 fixed the robust squeezing, edge-rs follows
-# limma 4.0.0
+# MiloDE's own chain. limma 4.0.1 fixed the robust squeezing
 if (
   requireNamespace("edgeR", quietly = TRUE) &&
-    utils::packageVersion("edgeR") < "5.0.0"
+    utils::packageVersion("limma") >= "4.0.1"
 ) {
   tested <- milo_de$nhoods[status == "tested", Nhood][1]
   cells <- membership[, tested]

@@ -1099,20 +1099,23 @@ rs_synthetic_sc_cellsweep_data <- function(n_real, n_empty, n_genes, n_celltypes
 #' @export
 rs_h5ad_data <- function(f_path, cs_type, nrows, ncols, cell_quality, slot, verbose) .Call(wrap__rs_h5ad_data, f_path, cs_type, nrows, ncols, cell_quality, slot, verbose)
 
-#' Dimensions and storage layout of an h5ad file
+#' Dimensions and storage layout of a count slot of an h5ad file
 #'
 #' @description
 #' `r lifecycle::badge("experimental")`
-#' Reads the obs and var lengths and how `X` is stored, without touching the
-#' counts. Sparse `X` takes its layout from the `encoding-type` attribute,
-#' dense `X` from comparing its shape against the obs and var lengths.
+#' Reads the number of cells and genes of a count slot and how it is stored,
+#' without touching the counts. A sparse slot takes its layout from the
+#' `encoding-type` attribute, a dense one from comparing its shape against the
+#' number of cells and genes.
 #'
 #' @param f_path String. Path to the h5ad file.
+#' @param slot String. One of `c("X", "raw.X", "layers.counts")`. `raw.X` has
+#' its own genes, in `raw/var`.
 #'
 #' @returns A list with
 #' \itemize{
 #'   \item n_obs - Integer. Number of cells (rows of obs).
-#'   \item n_var - Integer. Number of genes (rows of var).
+#'   \item n_var - Integer. Number of genes of the slot.
 #'   \item format - String. One of `c("CSR", "CSC", "DENSE_ROW",
 #'   "DENSE_COL")`.
 #' }
@@ -1120,7 +1123,7 @@ rs_h5ad_data <- function(f_path, cs_type, nrows, ncols, cell_quality, slot, verb
 #' @export
 #'
 #' @keywords internal
-rs_h5ad_dimensions <- function(f_path) .Call(wrap__rs_h5ad_dimensions, f_path)
+rs_h5ad_dimensions <- function(f_path, slot) .Call(wrap__rs_h5ad_dimensions, f_path, slot)
 
 #' Detect which slot of an h5ad file holds raw integer counts
 #'
@@ -2430,7 +2433,7 @@ rs_split_cor_signs <- function(data) .Call(wrap__rs_split_cor_signs, data)
 #' `r lifecycle::badge("experimental")`
 #' Runs optional `filterByExpr` -> `calcNormFactors` -> `glmQLFit` ->
 #' `glmQLFTest`, implemented in Rust via the `edge-rs` crate and gated against
-#' edgeR 5.0.0. `legacy = TRUE` adds `estimateDisp` before the fit. The tested
+#' edgeR 5.0.1. `legacy = TRUE` adds `estimateDisp` before the fit. The tested
 #' axis does not have to be genes: Milo's neighbourhood counts are tested with
 #' the same call, with `filter = FALSE`.
 #'
@@ -2499,7 +2502,7 @@ rs_edger_binomial <- function(successes, failures, design, binomial_params) .Cal
 #' Runs optional `filterByExpr` -> `calcNormFactors` -> `voomLmFit` (or
 #' limma-trend) -> `contrasts.fit` -> `eBayes` -> `topTable` for one
 #' coefficient or contrast, implemented in Rust via the `edge-rs` crate and
-#' gated against limma 4.0.0.
+#' gated against limma 4.0.1.
 #'
 #' @param counts Integer or double matrix. Raw counts of genes x samples. Must
 #' not be normalised or log-transformed.
@@ -8648,7 +8651,8 @@ rs_wnn <- function(modality_emb_one, modality_emb_two, wnn_params, seed, verbose
 #' levels come back for the caller to cast to an ENUM.
 #'
 #' @param h5_path String. Path to the h5ad file.
-#' @param frame String. One of `c("obs", "var")`.
+#' @param frame String. One of `c("obs", "var", "raw/var")`, the last for the
+#' genes of `raw.X`.
 #' @param keep Optional integer vector. 0-indexed(!) rows to keep, in output
 #' order. `NULL` keeps all.
 #' @param id_col Optional string. Column to use as identifier when the group

@@ -2,6 +2,8 @@ use bixverse_r::core::math::matrix_helpers::scale_matrix_col;
 use bixverse_r::core::math::pca_missing::*;
 use bixverse_r::core::math::pca_svd::*;
 use bixverse_r::prelude::*;
+use bixverse_r::utils::faer_parallelism;
+use bixverse_r::utils::gemm::clear_upper_vector_state;
 use bixverse_r::utils::matrix_utils::nested_vector_to_faer_mat;
 use extendr_api::prelude::*;
 use faer::Mat;
@@ -60,6 +62,8 @@ fn rs_prcomp(
         .map_err(|e| CoreErrors::FaerSvdError(format!("{e:?}")))
         .to_extendr()?;
     let scores = x_scaled * svd_res.V();
+    // faer's x86 kernels leave vector state behind that slows plain loops
+    clear_upper_vector_state(faer_parallelism());
     let n = top_pcs.unwrap_or(scores.ncols());
     let sdev: Vec<f64> = svd_res
         .S()
@@ -180,6 +184,7 @@ fn rs_contrastive_pca(
     let c_pca_loadings = nested_vector_to_faer_mat(eigenvectors, true);
 
     let c_pca_factors = target_mat * c_pca_loadings.clone();
+    clear_upper_vector_state(faer_parallelism());
 
     if return_loadings {
         Ok(list!(

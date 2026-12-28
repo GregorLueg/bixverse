@@ -993,27 +993,33 @@ SingleCellDuckDB <- R6::R6Class(
     #' observation table.
     #' @param filter Optional integer. 1-indexed positions of the var rows to
     #' keep, in output order.
+    #' @param frame String. `"var"`, or `"raw/var"` for the genes of `raw.X`.
     #'
     #' @returns Returns invisible self. As a side effect, it will load in the
     #' var data from the h5ad file into the DuckDB.
-    populate_vars_from_h5ad = function(h5_path, filter = NULL) {
+    populate_vars_from_h5ad = function(
+      h5_path,
+      filter = NULL,
+      frame = "var"
+    ) {
       checkmate::assert(
         checkmate::checkFileExists(h5_path),
         checkmate::checkDirectoryExists(h5_path)
       )
       checkmate::qassert(filter, c("I+", "0"))
+      checkmate::assertChoice(frame, c("var", "raw/var"))
 
       parquet_path <- tempfile(fileext = ".parquet")
       on.exit(unlink(parquet_path), add = TRUE)
 
       info <- rs_h5ad_frame_to_parquet(
         h5_path = h5_path,
-        frame = "var",
+        frame = frame,
         keep = if (is.null(filter)) NULL else filter - 1L,
         id_col = NULL,
         out_path = parquet_path
       )
-      .warn_skipped_columns(info, "/var")
+      .warn_skipped_columns(info, paste0("/", frame))
 
       con <- private$connect_db()
       on.exit(

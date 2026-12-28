@@ -31,7 +31,7 @@ codegen-units = 4
 strip = true
 
 [dependencies]
-bixverse-r = { version = "0.15.2", default-features = false, features = [
+bixverse-r = { version = "0.16.0", default-features = false, features = [
     "single-cell",
     "multi-modal",
     "atac",
@@ -44,7 +44,7 @@ bixverse-r = { version = "0.15.2", default-features = false, features = [
     "zarr",
     "export",
 ] }
-edge-rs = "0.6.0"
+edge-rs = "0.6.1"
 extendr-api = "0.9.0"
 faer = { version = "0.24.4", default-features = false, features = ["std", "rayon", "sparse-linalg", "rand"] }
 rand = "0.10.5"
@@ -58,7 +58,7 @@ thousands = "*"
 # `export-zarr` goes too: scx-core switches on zarrs' blosc with it, so there is
 # no Zarr export on Windows (Zarr reading without Blosc stays).
 [target.'cfg(not(windows))'.dependencies]
-bixverse-r = { version = "0.15.2", default-features = false, features = [
+bixverse-r = { version = "0.16.0", default-features = false, features = [
     "hdf5-filters",
     "zarr-blosc",
     "export-zarr",

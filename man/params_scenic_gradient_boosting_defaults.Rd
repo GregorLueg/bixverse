@@ -24,8 +24,8 @@ to zero or below. Defaults to \code{25L}.
 \item subsample_rate - Any. Fraction of samples used to train each tree. The
 rest form the out-of-bag set for early stopping. Defaults to \code{0.9}.
 \item n_features_split - Any. Number of features evaluated per split. \code{0L}
-means all features (unlike the forest learners, where it means
-\code{sqrt(n_features)}). Defaults to \code{0L}.
+means a tenth of them, as in arboreto (unlike the forest learners, where it
+means \code{sqrt(n_features)}). Defaults to \code{0L}.
 }
 }
 \description{

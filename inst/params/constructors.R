@@ -2320,9 +2320,9 @@ spec_scenic_gradient_boosting_defaults <- param_defaults(
     n_features_split = p_free(
       0L,
       doc = paste(
-        "Number of features evaluated per split. `0L` means all",
-        "features (unlike the forest learners, where it means",
-        "`sqrt(n_features)`)."
+        "Number of features evaluated per split. `0L` means a tenth",
+        "of them, as in arboreto (unlike the forest learners, where",
+        "it means `sqrt(n_features)`)."
       )
     )
   )
@@ -3152,7 +3152,7 @@ spec_edger_ql <- param_spec(
   description = paste(
     "Parameters for the edgeR quasi-likelihood chain, implemented",
     "in Rust via the `edge-rs` crate and gated against edgeR",
-    "5.0.0. Defaults are edgeR's own. The `legacy` switch picks",
+    "5.0.1. Defaults are edgeR's own. The `legacy` switch picks",
     "between two genuinely different pipelines. The current route",
     "estimates its own dispersion from the most abundant genes",
     "and skips `estimateDisp()`, which is where most of the",
@@ -3276,7 +3276,7 @@ spec_limma_voom <- param_spec(
   title = "Wrapper function for parameters for the limma-voom workflow",
   description = paste(
     "Parameters for the limma linear model chain, implemented in",
-    "Rust via the `edge-rs` crate and gated against limma 4.0.0.",
+    "Rust via the `edge-rs` crate and gated against limma 4.0.1.",
     "Defaults are limma's own, except for `filter`: inside",
     "[bixverse::BulkDge()] the genes were already filtered by",
     "[bixverse::qc_bulk_dge()]. `route = \"voom\"` is",

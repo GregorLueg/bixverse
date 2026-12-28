@@ -4,17 +4,20 @@
 \alias{get_h5ad_dimensions}
 \title{Helper function to get the dimensions and storage format}
 \usage{
-get_h5ad_dimensions(f_path)
+get_h5ad_dimensions(f_path, slot = c("X", "raw.X", "layers.counts"))
 }
 \arguments{
 \item{f_path}{Path to the \code{.h5ad} file or AnnData Zarr store.}
+
+\item{slot}{String. The count slot to describe. \code{"raw.X"} has its own genes,
+which can be more than those of \code{"X"}.}
 }
 \value{
 A list with \code{dims} (named integer \code{c(obs, var)}) and \code{type} (one of
 \code{"CSR"}, \code{"CSC"}, \code{"DENSE_ROW"}, \code{"DENSE_COL"}).
 }
 \description{
-Distinguishes sparse (\code{CSR}/\code{CSC}) from dense storage. For dense \code{X} the
+Distinguishes sparse (\code{CSR}/\code{CSC}) from dense storage. For a dense slot the
 orientation is inferred by comparing the matrix dims against the obs and
 var lengths (\code{DENSE_ROW} = cells x genes, \code{DENSE_COL} = genes x cells).
 Ties (\code{no_obs == no_var}) fall back to the AnnData convention (\code{DENSE_ROW}).

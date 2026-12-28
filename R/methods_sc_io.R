@@ -963,7 +963,7 @@ S7::method(load_h5ad, SingleCells) <- function(
 
   h5_path <- path.expand(h5_path)
 
-  h5_meta <- get_h5ad_dimensions(f_path = h5_path)
+  h5_meta <- get_h5ad_dimensions(f_path = h5_path, slot = raw_count_slot)
 
   rust_con <- get_sc_rust_ptr(object)
 
@@ -1017,7 +1017,8 @@ S7::method(load_h5ad, SingleCells) <- function(
   }
   duckdb_con$populate_vars_from_h5ad(
     h5_path = h5_path,
-    filter = as.integer(file_res$gene_indices + 1)
+    filter = as.integer(file_res$gene_indices + 1),
+    frame = .h5ad_var_group(raw_count_slot)
   )
 
   cell_res_dt <- data.table::setDT(file_res[c("nnz", "lib_size")])

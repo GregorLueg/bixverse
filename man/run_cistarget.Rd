@@ -18,7 +18,7 @@ containing gene identifiers that must match row names in \code{rankings}.}
 
 \item{rankings}{Integer matrix. Motif rankings for genes. Row names are gene
 identifiers, column names are motif identifiers. Lower values indicate
-higher regulatory potential.}
+higher regulatory potential, the best gene has rank 0.}
 
 \item{annot_data}{data.table. Motif annotation database mapping motifs to
 transcription factors. Must contain columns: \code{motif}, \code{TF}, and

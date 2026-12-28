@@ -1046,6 +1046,81 @@ expect_identical(
   info = "anndata 0.13 - load_h5ad var nullable string column"
 )
 
+## counts in raw.X with more genes than X --------------------------------------
+
+# fixture from data-raw/anndata_raw_slot_h5ad.py; X is CSC with two genes
+f_path_raw <- path.expand("./synthetic_data/anndata_raw_slot.h5ad")
+raw_genes <- paste0("gene", 0:4)
+raw_expected <- matrix((0:199) %% 7, nrow = 40L, byrow = TRUE)
+raw_qc <- params_sc_min_quality(
+  min_unique_genes = 1L,
+  min_lib_size = 1L,
+  min_cells = 1L
+)
+
+expect_equal(
+  current = get_h5ad_dimensions(f_path_raw),
+  target = list(dims = c(obs = 40L, var = 2L), type = "CSC"),
+  info = "raw.X - dimensions default to X"
+)
+
+expect_equal(
+  current = get_h5ad_dimensions(f_path_raw, slot = "raw.X"),
+  target = list(dims = c(obs = 40L, var = 5L), type = "CSR"),
+  info = "raw.X - dimensions of the slot"
+)
+
+for (h5ad_streaming in c(TRUE, FALSE)) {
+  dir_raw <- file.path(test_temp_dir, sprintf("raw_slot_%s", h5ad_streaming))
+  dir.create(dir_raw)
+
+  sc_raw <- load_h5ad(
+    object = SingleCells(dir_data = dir_raw),
+    h5_path = f_path_raw,
+    sc_qc_param = raw_qc,
+    h5ad_streaming = h5ad_streaming,
+    .verbose = FALSE
+  )
+
+  expect_equal(
+    current = get_sc_var(sc_raw)[, c("gene_id", "symbol")],
+    target = data.table::data.table(
+      gene_id = raw_genes,
+      symbol = paste0("SYM", 0:4)
+    ),
+    info = "raw.X - genes come from raw/var"
+  )
+
+  expect_equivalent(
+    current = as.matrix(sc_raw[,, assay = "raw", return_format = "cell"]),
+    target = raw_expected,
+    info = "raw.X - counts of all genes"
+  )
+
+  expect_equal(
+    current = as.numeric(get_sc_obs(sc_raw)$big_id),
+    target = 2^40 + 0:39,
+    info = "raw.X - 64-bit integers in obs are kept"
+  )
+}
+
+raw_tasks <- prescan_h5ad_files(
+  h5_paths = c(a = f_path_raw, b = f_path_raw),
+  .verbose = FALSE
+)
+
+expect_equal(
+  current = raw_tasks$universe,
+  target = raw_genes,
+  info = "raw.X - prescan takes the genes of raw/var"
+)
+
+expect_equal(
+  current = raw_tasks$file_tasks$a[c("cs_type", "no_genes", "raw_slot")],
+  target = list(cs_type = "CSR", no_genes = 5L, raw_slot = "raw.X"),
+  info = "raw.X - prescan takes the layout of raw.X"
+)
+
 ## csc_mem_gb bounds the streamed csc transpose -------------------------------
 
 dir_csc_free <- file.path(test_temp_dir, "csc_free")

@@ -1444,7 +1444,7 @@ params_edger_binomial <- function(
 #' Wrapper function for parameters for the edgeR quasi-likelihood workflow
 #'
 #' @description Parameters for the edgeR quasi-likelihood chain, implemented in
-#' Rust via the `edge-rs` crate and gated against edgeR 5.0.0. Defaults are
+#' Rust via the `edge-rs` crate and gated against edgeR 5.0.1. Defaults are
 #' edgeR's own. The `legacy` switch picks between two genuinely different
 #' pipelines. The current route estimates its own dispersion from the most
 #' abundant genes and skips `estimateDisp()`, which is where most of the runtime
@@ -2329,7 +2329,7 @@ params_ligand_target <- function(
 #' Wrapper function for parameters for the limma-voom workflow
 #'
 #' @description Parameters for the limma linear model chain, implemented in Rust
-#' via the `edge-rs` crate and gated against limma 4.0.0. Defaults are limma's
+#' via the `edge-rs` crate and gated against limma 4.0.1. Defaults are limma's
 #' own, except for `filter`: inside [bixverse::BulkDge()] the genes were already
 #' filtered by [bixverse::qc_bulk_dge()]. `route = "voom"` is `voomLmFit()`:
 #' precision weights from the mean-variance trend, then weighted least squares.
@@ -7228,8 +7228,8 @@ params_scenic_extra_trees_defaults <- function() {
 #'  \item subsample_rate - Any. Fraction of samples used to train each tree. The
 #'  rest form the out-of-bag set for early stopping. Defaults to `0.9`.
 #'  \item n_features_split - Any. Number of features evaluated per split. `0L`
-#'  means all features (unlike the forest learners, where it means
-#'  `sqrt(n_features)`). Defaults to `0L`.
+#'  means a tenth of them, as in arboreto (unlike the forest learners, where it
+#'  means `sqrt(n_features)`). Defaults to `0L`.
 #' }
 #'
 #' @export

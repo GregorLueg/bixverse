@@ -78,7 +78,7 @@
 #'
 #' @description
 #' Runs `filterByExpr()` -> `calcNormFactors()` -> `glmQLFit()` ->
-#' `glmQLFTest()` in Rust via the `edge-rs` crate, gated against edgeR 5.0.0.
+#' `glmQLFTest()` in Rust via the `edge-rs` crate, gated against edgeR 5.0.1.
 #'
 #' The tested axis does not have to be genes. Anything with a counts matrix of
 #' features x samples goes through here, which is why the Milo neighbourhood

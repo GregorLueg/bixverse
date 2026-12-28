@@ -2,7 +2,8 @@
 
 ## Features
 
-* `bixverse-r` 0.15.2 under the hood. `manifoldsR` now comes from CRAN.
+* `bixverse-r` 0.16.0 under the hood. `manifoldsR` now comes from CRAN.
+* SCENIC is faster for all three learners, NMF on sparse data as well.
 * MiloDE: `get_miloR_abundances_sc(order = "second")`, `filter_nhoods()` and
   `de_nhoods_sc()` test expression within each neighbourhood.
 * `group_nhoods()` groups the differentially abundant neighbourhoods,
@@ -39,17 +40,28 @@
   * k-means and IVF with up to 200 centroids. HNSW can differ too.
   * NN-Descent queries against another data set: BBKNN, Symphony, fastMNN and
     the Seurat anchors.
-  * SCENIC importances, PCA and NMF on meta cells. NMF k sweeps.
+  * SCENIC importances for all three learners. A TF no longer predicts itself,
+    and GRNBoost2 tries a tenth of the TFs per split.
+  * cisTarget, which now counts the best-ranked gene of a motif.
+  * PCA and NMF on meta cells. NMF k sweeps.
   * The scDblFinder cxds scores, kBET with two batches and Hotspot's Bernoulli
     model.
   * Bonsai start trees above 4,096 cells.
   * edgeR's `filterByExpr()`, which now follows edgeR 5 and keeps more genes in
     designs with large groups.
+  * edgeR and limma with `robust = TRUE`, which follow limma 4.0.1.
+  * NEBULA's shrunken dispersions.
 * P-values of the Wilcoxon test, Hotspot, differential correlation, MANOVA and
   ANOVA differ in the far tail.
 
 ## Fixes
 
+* `load_h5ad()` and `prescan_h5ad_files()` read `raw.X` and the counts layer
+  with the slot's own genes and layout. `get_h5ad_dimensions()` takes `slot`.
+* Integer columns of obs and var beyond the 32-bit range are kept, they were
+  `NA` before.
+* Fractional or negative counts and damaged h5ad, mtx or store files now error.
+* SCENIC errors when there are too few cells for `min_samples_leaf`.
 * NMF errors for a rank above `min(m, n)`.
 * scDblFinder no longer hangs on cells without counts in the selected genes.
 * `Hotspot` no longer panics when every cell has the same library size.

@@ -69,7 +69,7 @@ genes, only used for the B-statistic. Defaults to \code{0.01}.
 }
 \description{
 Parameters for the limma linear model chain, implemented in Rust
-via the \code{edge-rs} crate and gated against limma 4.0.0. Defaults are limma's
+via the \code{edge-rs} crate and gated against limma 4.0.1. Defaults are limma's
 own, except for \code{filter}: inside \code{\link[=BulkDge]{BulkDge()}} the genes were already
 filtered by \code{\link[=qc_bulk_dge]{qc_bulk_dge()}}. \code{route = "voom"} is \code{voomLmFit()}:
 precision weights from the mean-variance trend, then weighted least squares.

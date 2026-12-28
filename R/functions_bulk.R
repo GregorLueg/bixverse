@@ -297,7 +297,7 @@ build_limma_contrasts <- function(
 #' @description
 #' Runs the limma-voom workflow (`calcNormFactors()` -> `voomLmFit()` ->
 #' `contrasts.fit()` -> `eBayes()` -> `topTable()`) in Rust via the `edge-rs`
-#' crate, gated against limma `4.0.0`. The design is
+#' crate, gated against limma `4.0.1`. The design is
 #' `~ 0 + main_contrast + co_variates` and every requested contrast is tested
 #' separately. limma and edgeR are not needed.
 #'

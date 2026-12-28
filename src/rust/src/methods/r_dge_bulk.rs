@@ -127,7 +127,7 @@ fn counts_to_row_major(counts: &Robj) -> Result<(Vec<f64>, usize, usize)> {
 /// `r lifecycle::badge("experimental")`
 /// Runs optional `filterByExpr` -> `calcNormFactors` -> `glmQLFit` ->
 /// `glmQLFTest`, implemented in Rust via the `edge-rs` crate and gated against
-/// edgeR 5.0.0. `legacy = TRUE` adds `estimateDisp` before the fit. The tested
+/// edgeR 5.0.1. `legacy = TRUE` adds `estimateDisp` before the fit. The tested
 /// axis does not have to be genes: Milo's neighbourhood counts are tested with
 /// the same call, with `filter = FALSE`.
 ///
@@ -258,7 +258,7 @@ fn rs_edger_binomial(
 /// Runs optional `filterByExpr` -> `calcNormFactors` -> `voomLmFit` (or
 /// limma-trend) -> `contrasts.fit` -> `eBayes` -> `topTable` for one
 /// coefficient or contrast, implemented in Rust via the `edge-rs` crate and
-/// gated against limma 4.0.0.
+/// gated against limma 4.0.1.
 ///
 /// @param counts Integer or double matrix. Raw counts of genes x samples. Must
 /// not be normalised or log-transformed.
