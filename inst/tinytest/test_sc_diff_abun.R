@@ -650,9 +650,11 @@ pseudobulk <- function(cells) {
   res
 }
 
-# MiloDE's own chain. limma 4.0.1 fixed the robust squeezing
+# MiloDE's own chain. limma 4.0.1 fixed the robust squeezing, edgeR 5.1 has new
+# quasi-likelihood weights
 if (
   requireNamespace("edgeR", quietly = TRUE) &&
+    utils::packageVersion("edgeR") < "5.1.0" &&
     utils::packageVersion("limma") >= "4.0.1"
 ) {
   tested <- milo_de$nhoods[status == "tested", Nhood][1]

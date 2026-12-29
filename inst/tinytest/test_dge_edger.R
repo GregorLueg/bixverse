@@ -244,9 +244,11 @@ expect_true(
   info = "a fold change threshold never makes a gene more significant"
 )
 
+# edgeR 5.1 has new quasi-likelihood weights, the port follows 5.0.1
 if (
   requireNamespace("edgeR", quietly = TRUE) &&
-    utils::packageVersion("edgeR") >= "5.0.0"
+    utils::packageVersion("edgeR") >= "5.0.0" &&
+    utils::packageVersion("edgeR") < "5.1.0"
 ) {
   y <- edgeR::normLibSizes(edgeR::DGEList(counts = counts))
   fit <- edgeR::glmQLFit(y, design)
