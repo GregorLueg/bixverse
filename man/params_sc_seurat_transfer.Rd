@@ -34,7 +34,8 @@ params_sc_seurat_transfer(
 \item{knn}{List. Optional overrides for kNN parameters. See
 \code{\link[=params_knn_defaults]{params_knn_defaults()}} for available parameters. Only the backend
 is used; the neighbour counts are \code{k_anchor}, \code{k_score} and \code{k_weight}. See
-\code{\link[=params_knn_defaults]{params_knn_defaults()}} for the available elements. Defaults to \code{list()}.}
+\code{\link[=params_knn_defaults]{params_knn_defaults()}} for the available elements. Unknown elements are an
+error. Defaults to \code{list()}.}
 }
 \value{
 A named list with the following elements:

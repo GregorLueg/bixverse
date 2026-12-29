@@ -38,7 +38,7 @@ PCA to then move onto the kNN searches...
 ```{r}
 #| label: load pbmc3k and quick QC
 # load in the data
-pbmc3k_path <- bixverse:::download_pbmc3k()
+pbmc3k_path <- download_pbmc3k()
 
 tempdir_pbmc <- tempdir()
 

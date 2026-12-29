@@ -21,32 +21,10 @@ nearest neighbour search. One of \code{c("euclidean", "cosine")}. Defaults to
 \item n_trees - Integer. Annoy param: number of trees to generate for Annoy.
 Defaults to \code{50L}.
 \item search_budget - Integer or \code{NULL}. Annoy param: optional search budget
-per tree for Annoy. If not provided, it will default to \code{n_tree * k * 20L}.
-Defaults to \code{NULL}.
-\item delta - Numeric. NNDescent param: early termination criterium for
-NNDescent. Defaults to \code{0.001}.
-\item diversify_prob - Numeric. NNDescent param: diversification
-probability. Only used where a query runs against an NN-Descent index, not
-for the graph of a self kNN. Defaults to \code{0.0}.
-\item epsilon - Numeric or \code{NULL}. NNDescent param: search bound relaxation.
-The query walk stops once no candidate lies within the current kth distance
-relaxed by \code{epsilon}; higher values buy recall for time. Only used where a
-query runs against an NN-Descent index, not for the graph of a self kNN.
-\code{NULL} uses the library default. Defaults to \code{NULL}.
-\item m - Integer. HNSW param: number of connections between layers for
-HNSW. Defaults to \code{16L}.
-\item ef_construction - Integer. HNSW param: size of dynamic candidate list
-during construction. Defaults to \code{200L}.
-\item ef_search - Integer. HNSW param: size of candidate list (higher =
-better recall, slower). Defaults to \code{100L}.
-\item n_list - Integer or \code{NULL}. IVF param: number of clusters/centroids to
-generate. \code{NULL} generates \code{sqrt(n)} lists. Defaults to \code{NULL}.
-\item n_probe - Integer or \code{NULL}. IVF param: number of clusters/centroids
-to query. \code{NULL} queries \code{sqrt(n_lists)} clusters. Defaults to \code{NULL}.
-\item pipnn_r - Integer or \code{NULL}. PiPNN param: maximum out-degree of the
-graph. \code{NULL} gives 32. Defaults to \code{NULL}.
-\item pipnn_ef_search - Integer. PiPNN param: beam width of the search, the
-recall knob. Defaults to \code{64L}.
+per query, over all trees. If not provided, it will default to `n_trees * k
+\itemize{
+\item 20L\verb{. Defaults to }NULL\verb{.  \\item delta - Numeric. NNDescent param: early termination criterium for  NNDescent. Defaults to }0.001\verb{.  \\item diversify_prob - Numeric. NNDescent param: diversification  probability. Only used where a query runs against an NN-Descent index, not  for the graph of a self kNN. Defaults to }0.0\verb{.  \\item epsilon - Numeric or }NULL\verb{. NNDescent param: search bound relaxation.  The query walk stops once no candidate lies within the current kth distance  relaxed by }epsilon\verb{; higher values buy recall for time. Only used where a  query runs against an NN-Descent index, not for the graph of a self kNN.  }NULL\verb{uses the library default. Defaults to}NULL\verb{.  \\item m - Integer. HNSW param: number of connections between layers for  HNSW. Defaults to }16L\verb{.  \\item ef_construction - Integer. HNSW param: size of dynamic candidate list  during construction. Defaults to }200L\verb{.  \\item ef_search - Integer. HNSW param: size of candidate list (higher =  better recall, slower). Defaults to }100L\verb{.  \\item n_list - Integer or }NULL\verb{. IVF and kMkNN param: number of  clusters/centroids to generate. }NULL\code{generates}sqrt(n)\verb{lists. Defaults  to}NULL\verb{.  \\item n_probe - Integer or }NULL\verb{. IVF param: number of clusters/centroids  to query. }NULL\code{queries}sqrt(n_lists)\verb{clusters. Defaults to}NULL\verb{.  \\item pipnn_r - Integer or }NULL\verb{. PiPNN param: maximum out-degree of the  graph. }NULL\verb{gives 32. Defaults to}NULL\verb{.  \\item pipnn_ef_search - Integer. PiPNN param: beam width of the search, the  recall knob. Defaults to }64L`.
+}
 }
 }
 \description{

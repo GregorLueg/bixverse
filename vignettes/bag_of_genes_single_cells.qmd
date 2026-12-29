@@ -19,11 +19,11 @@ author:
 This vignette demonstrates the gene set scoring, spatial autocorrelation, and
 gene regulatory network (GRN) inference methods available in `bixverse`. It
 picks up where the
-[PBMC vignette](https://gregorlueg.github.io/bixverse/articles/pbmc_single_cell.html)
+[PBMC vignette](https://bixverse.github.io/bixverse/articles/pbmc_single_cell.html)
 left off: QC, normalisation, PCA, nearest neighbours, clustering and UMAP
 are all assumed to be done already. If you have not read the
-[design choices](https://gregorlueg.github.io/bixverse/articles/design_single_cell.html)
-and the [introductory vignette](https://gregorlueg.github.io/bixverse/articles/thinking_single_cell.html),
+[design choices](https://bixverse.github.io/bixverse/articles/design_single_cell.html)
+and the [introductory vignette](https://bixverse.github.io/bixverse/articles/thinking_single_cell.html),
 please do so first.
 
 The methods fall into four broad categories:
@@ -52,12 +52,6 @@ library(ggplot2)
 library(data.table)
 library(magrittr)
 ```
-
-::: {.callout-note}
-The vignette was built on a GitHub runner which is a 2-core machine with ~8 GB
-of memory. That this works is incredible enough, but take this into account when 
-looking at this vignette.
-:::
 
 ### Rebuilding the processed object
 
@@ -434,7 +428,7 @@ scores spatially structured on the cell neighbourhood graph, or just noise?*
 [VISION](https://www.nature.com/articles/s41467-019-12235-0) provides a
 permutation-based test of spatial autocorrelation (Geary's C) on the kNN graph.
 Gene sets with significant autocorrelation are those whose activity varies
-smoothly across cell neighbourhoods -- a strong indication that the signal is
+smoothly across cell neighbourhoods, a strong indication that the signal is
 biologically meaningful rather than random.
 
 VISION expects gene sets in a signed format with `pos` and (optionally) `neg`

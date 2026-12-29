@@ -132,7 +132,7 @@ S7::method(generate_bt_meta_cells_sc, ScOrScSubset) <- function(
 
     if (!is.null(no_embd_to_use)) {
       to_take <- min(c(no_embd_to_use, ncol(embd)))
-      embd <- embd[, 1:to_take]
+      embd <- embd[, 1:to_take, drop = FALSE]
     }
     knn_data <- NULL
   } else {
@@ -174,7 +174,7 @@ S7::method(generate_bt_meta_cells_sc, ScOrScSubset) <- function(
 
     if (!is.null(no_embd_to_use)) {
       to_take <- min(c(no_embd_to_use, ncol(embd)))
-      embd <- embd[, 1:to_take]
+      embd <- embd[, 1:to_take, drop = FALSE]
     }
     knn_data <- NULL
   }
@@ -328,7 +328,7 @@ S7::method(generate_seacells_sc, ScOrScSubset) <- function(
 
   if (!is.null(no_embd_to_use)) {
     to_take <- min(c(no_embd_to_use, ncol(embd)))
-    embd <- embd[, 1:to_take]
+    embd <- embd[, 1:to_take, drop = FALSE]
   }
 
   if (!is.null(cells_to_use)) {
@@ -400,8 +400,10 @@ S7::method(generate_seacells_sc, ScOrScSubset) <- function(
 #'   number of single cells in the initial dataset to the number of metacells in
 #'   the final dataset)
 #'   \item use_kernel - Boolean. Shall a kernel be applied.
-#'   \item kith_neighbour - Optional integer. Which neighbour to use for the
-#'   sigma estimation.
+#'   \item k_ith - Optional integer. The k-ith neighbour to use for the
+#'   kernel.
+#'   \item max_support - Optional integer. Caps each cell's walk-probability
+#'   vector to its top entries. `NULL` keeps the walks exact.
 #'   \item knn - List of kNN parameters. See [bixverse::params_knn_defaults()]
 #'   for available parameters and their defaults.
 #' }
@@ -511,7 +513,7 @@ S7::method(generate_supercells_sc, ScOrScSubset) <- function(
 
     if (!is.null(no_embd_to_use)) {
       to_take <- min(c(no_embd_to_use, ncol(embd)))
-      embd <- embd[, 1:to_take]
+      embd <- embd[, 1:to_take, drop = FALSE]
     }
     knn_data <- NULL
   } else {
@@ -553,7 +555,7 @@ S7::method(generate_supercells_sc, ScOrScSubset) <- function(
 
     if (!is.null(no_embd_to_use)) {
       to_take <- min(c(no_embd_to_use, ncol(embd)))
-      embd <- embd[, 1:to_take]
+      embd <- embd[, 1:to_take, drop = FALSE]
     }
     knn_data <- NULL
   }

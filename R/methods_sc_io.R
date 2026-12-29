@@ -235,7 +235,7 @@ prescan_mtx_dirs <- function(
 #'   included.
 #'   \item min_cells - Integer. Minimum number of cells a gene needs to be
 #'   detected to be included.
-#'   \item target_size - Float. Target size to normalise to. Defaults to `1e5`.
+#'   \item target_size - Float. Target size to normalise to. Defaults to `1e4`.
 #' }
 #' @param csc_mem_gb Optional numeric. Memory in GB for the buffers of the
 #' cell-to-gene (CSR to CSC) conversion, at 10 bytes per non-zero. `NULL`
@@ -500,7 +500,7 @@ S7::method(load_seurat, SingleCells) <- function(
 #'   included.
 #'   \item min_cells - Integer. Minimum number of cells a gene needs to be
 #'   detected to be included.
-#'   \item target_size - Float. Target size to normalise to. Defaults to `1e5`.
+#'   \item target_size - Float. Target size to normalise to. Defaults to `1e4`.
 #' }
 #' @param csc_mem_gb Optional numeric. Memory in GB for the buffers of the
 #' cell-to-gene (CSR to CSC) conversion, at 10 bytes per non-zero. `NULL`
@@ -678,7 +678,7 @@ S7::method(load_sce, SingleCells) <- function(
 #'   included.
 #'   \item min_cells - Integer. Minimum number of cells a gene needs to be
 #'   detected to be included.
-#'   \item target_size - Float. Target size to normalise to. Defaults to `1e5`.
+#'   \item target_size - Float. Target size to normalise to. Defaults to `1e4`.
 #' }
 #' @param csc_mem_gb Optional numeric. Memory in GB for the buffers of the
 #' cell-to-gene (CSR to CSC) conversion, at 10 bytes per non-zero. `NULL`
@@ -847,7 +847,7 @@ S7::method(load_r_data, SingleCells) <- function(
 #'   included.
 #'   \item min_cells - Integer. Minimum number of cells a gene needs to be
 #'   detected to be included.
-#'   \item target_size - Float. Target size to normalise to. Defaults to `1e5`.
+#'   \item target_size - Float. Target size to normalise to. Defaults to `1e4`.
 #' }
 #' @param cell_id_col Optional string. If a specific column in the h5ad obs
 #' data is representing the cell identifiers, you can specify it here.
@@ -950,7 +950,7 @@ S7::method(load_h5ad, SingleCells) <- function(
 
   raw_count_slot <- if (raw_count_slot == "auto") {
     resolved_slot <- detect_raw_count_slot(h5_path)
-    if (is.na(resolved_slot)) {
+    if (is.null(resolved_slot)) {
       stop(paste(
         "No raw count slot could be found in the object!",
         "Please validate the h5ad file"

@@ -289,6 +289,27 @@ expect_false(
   info = "h5ad export - raw X does not"
 )
 
+h5_norm_only <- file.path(test_temp_dir, "export_norm_only.h5ad")
+save_h5ad(
+  object = sc_object,
+  h5_path = h5_norm_only,
+  layers = c(lognorm = "norm"),
+  .verbose = FALSE
+)
+
+dir_norm_only <- file.path(test_temp_dir, "norm_only")
+dir.create(dir_norm_only)
+
+expect_error(
+  current = load_h5ad(
+    object = SingleCells(dir_data = dir_norm_only),
+    h5_path = h5_norm_only,
+    .verbose = FALSE
+  ),
+  pattern = "No raw count slot",
+  info = "h5ad import - a file without raw counts says so"
+)
+
 h5_layers <- file.path(test_temp_dir, "export_layers.h5ad")
 save_h5ad(
   object = sc_object,

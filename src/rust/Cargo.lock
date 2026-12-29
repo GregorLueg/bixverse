@@ -590,9 +590,9 @@ dependencies = [
 
 [[package]]
 name = "bixverse-atac"
-version = "0.16.0"
+version = "0.16.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bf018a5cfc54efe5803857c65ce9b7ef0026f8a27279e4194397aa07b78e2656"
+checksum = "931134235bc8e28faeba849f5f921735e59f87f0d4afc56156601f44842a0140"
 dependencies = [
  "bixverse-core",
  "bixverse-sc",
@@ -610,9 +610,9 @@ dependencies = [
 
 [[package]]
 name = "bixverse-core"
-version = "0.16.0"
+version = "0.16.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fe0e4437101de0d4ff9b7c9adf56778b1cd42f7d4b93a3fd0c0a7ee5e10b0f56"
+checksum = "d2343a739c21a2fb5fd73234fac758bb2cf4a5d22ac062e065f49261c1e50b02"
 dependencies = [
  "ann-search-rs",
  "approx 0.7.0",
@@ -636,9 +636,9 @@ dependencies = [
 
 [[package]]
 name = "bixverse-gpu"
-version = "0.16.0"
+version = "0.16.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0ead8826325833d41efc98831b71bda97f56d28b0ee636eeff235c542e367936"
+checksum = "c701cb6292776764357bb58b48d34af944203a4280090fe32e365ec28dfdd905"
 dependencies = [
  "ann-search-rs",
  "bixverse-core",
@@ -657,9 +657,9 @@ dependencies = [
 
 [[package]]
 name = "bixverse-methods"
-version = "0.16.0"
+version = "0.16.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b41de72fa05a9260d852e1d54b5603da1fa6816a09ee6fde246b3b2d6b4fce24"
+checksum = "a2815c31ab3863248f8af494222585a2e8c1311fb2ad5f7d0b050eac09e8088d"
 dependencies = [
  "ann-search-rs",
  "approx 0.7.0",
@@ -681,9 +681,9 @@ dependencies = [
 
 [[package]]
 name = "bixverse-r"
-version = "0.16.0"
+version = "0.16.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1b32835c0bb536458575f78267002b5046fdac6d98873792793a9c4e031e11b4"
+checksum = "23025ba7ed45d9c471ddc88e641e986ef35338a44798d66efd089d6cccf19c7c"
 dependencies = [
  "ann-search-rs",
  "bixverse-rs",
@@ -701,9 +701,9 @@ dependencies = [
 
 [[package]]
 name = "bixverse-rs"
-version = "0.16.0"
+version = "0.16.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "78a6802b1c81cdbe6ef5a5529b96d7ddd8008df4ad6f61a9228c60a7b68e89aa"
+checksum = "acf07801ed38c0970e841df25bf7213c8ade7ce0411a12ed1947b5fe4bafb767"
 dependencies = [
  "bixverse-atac",
  "bixverse-core",
@@ -718,9 +718,9 @@ dependencies = [
 
 [[package]]
 name = "bixverse-sc"
-version = "0.16.0"
+version = "0.16.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d1269e3cda3271a1e72451941be90822133eb3f6ef709b9031e9818c75176bc4"
+checksum = "34f8836cf86c4cd0c3c74b4c5fec4ce32a049912b6d731e95c87872c24c7c2c6"
 dependencies = [
  "ann-search-rs",
  "approx 0.7.0",
@@ -747,9 +747,9 @@ dependencies = [
 
 [[package]]
 name = "bixverse-sc-data"
-version = "0.16.0"
+version = "0.16.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "549786dbef532231487e1129c4c08327d4bc599b916372d4841808813dd757d1"
+checksum = "9e83ffc44b20ca7bd27d4c6eb364f1fa764f9eb9d80a4a449ede7b6369459d01"
 dependencies = [
  "approx 0.7.0",
  "bincode",
@@ -786,9 +786,9 @@ dependencies = [
 
 [[package]]
 name = "bixverse-sc-export"
-version = "0.16.0"
+version = "0.16.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "562ea58464b67ad753b40243d3f2a0e2a05c4f63d44159791015f4667fc600bc"
+checksum = "abafc58f988168295e00b1607189ed64cf8913eaea9d6ccdeea89882e4a53216"
 dependencies = [
  "bixverse-sc-data",
  "document-features",
@@ -800,9 +800,9 @@ dependencies = [
 
 [[package]]
 name = "bixverse-sc-gpu"
-version = "0.16.0"
+version = "0.16.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4be66311f60340fd3aecb59fe7c5fcd9e4c0106f13861b9844a90fb39a9cc48a"
+checksum = "256ba4cea4b72d54e89c29281c50ada43c6110b659ce50ddac2e320250144b7b"
 dependencies = [
  "ann-search-rs",
  "approx 0.7.0",
@@ -829,9 +829,9 @@ dependencies = [
 
 [[package]]
 name = "bixverse-sparse"
-version = "0.16.0"
+version = "0.16.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "73decba0090ef1e5b0785f0f03819508a1637b482aaffb5d33d30dab26be7129"
+checksum = "3ee323df5b2a86580cd4eaf6cf3a4ac37a9a7973609dde84f7ebeb8bcbcf874c"
 dependencies = [
  "bincode",
  "num-traits",

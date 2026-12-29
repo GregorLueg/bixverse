@@ -25,14 +25,14 @@ arbitrary pieces, not naive versus memory CD4.
 
 The fix is to throw the global feature selection away and redo it on the cells
 you actually care about. That is what `SingleCellsSubset` is for. It gives you a
-view onto a subset of a [`SingleCells`](https://gregorlueg.github.io/bixverse/reference/SingleCells.html)
+view onto a subset of a [`SingleCells`](https://bixverse.github.io/bixverse/reference/SingleCells.html)
 object that shares the on-disk counts with the parent, but carries its own empty 
 cache, so HVG, PCA, neighbours and clusters all get recomputed from scratch on 
 the subset alone.
 
 This vignette assumes you have read the
-[design choices](https://gregorlueg.github.io/bixverse/articles/design_single_cell.html)
-and the [PBMC walkthrough](https://gregorlueg.github.io/bixverse/articles/pbmc_single_cell.html).
+[design choices](https://bixverse.github.io/bixverse/articles/design_single_cell.html)
+and the [PBMC walkthrough](https://bixverse.github.io/bixverse/articles/pbmc_single_cell.html).
 The standard chain is not re-explained here.
 
 ```{r}
@@ -350,7 +350,7 @@ sub_markers[fdr <= 0.05][order(grp, -lfc)][,
 
 S100A4, ANXA1 and IL32 on one side, CCR7, SELL and CD8B on the other. That is
 the memory versus naive split, and the global clustering had no way of seeing
-it. Cluster 2 is two cells, which is Leiden being Leiden at this resolution.
+it.
 
 The expression plots work on the subset too, so you can go straight to a dot
 plot without touching the parent.
@@ -476,8 +476,8 @@ b_cells
 Sizing matters here. PCA with 20 components needs more than 20 cells, so a rare
 population that the annotation happened to call will fall over and take the
 whole run with it. Restrict the groups explicitly rather than hoping for the
-best. On this data set the coarse annotation only returned four lineages and
-all of them clear the bar, so nothing gets dropped, but the guard costs nothing.
+best. On this data set the guard drops the dendritic cells: there are only a
+couple of dozen of them.
 
 ```{r}
 #| label: pick groups
@@ -614,7 +614,7 @@ runs on subsets too if aggregation is all you are after.
 
 Subsets are RNA only. If you hand `modality = "adt"` to a getter you get an
 error, so multi-modal work stays on
-[`SingleCellsMultiModal`](https://gregorlueg.github.io/bixverse/articles/multi_modal_single_cells.html).
+[`SingleCellsMultiModal`](https://bixverse.github.io/bixverse/articles/multi_modal_single_cells.html).
 
 Subsets nest conceptually but not in code: you cannot build a
 `SingleCellsSubset` from another `SingleCellsSubset`. If you want a third level,

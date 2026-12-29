@@ -1431,24 +1431,26 @@ calculate_pca_sc <- S7::new_generic(
 #' This function will generate the kNNs based on a given embedding. Available
 #' algorithms are:
 #' \itemize{
-#'   \item `kmknn` - An exact kNN search that leverages k-means clustering under
+#'   \item `kmknn` - An exact kNN search that uses k-means clustering under
 #'   the hood to prune out data points. The default setting.
 #'   \item `exhaustive` - An exhaustive, flat index. On smaller data sets often
 #'   faster than the approximate nearest neighbour search algorithms.
 #'   \item `hnsw` - Hierarchical Navigable Small World. A graph-based
 #'   approximate nearest neighbour search algorithm; works well on large data
-#'   sets. A benign race condition is leveraged during index build, making the
-#'   build non-deterministic. Bigger impact on smaller data sets.
-#'   \item `nndescent` - Nearest neighbour descent. Leverages concepts from
+#'   sets. A benign race condition during index build makes the build
+#'   non-deterministic. Bigger impact on smaller data sets.
+#'   \item `nndescent` - Nearest neighbour descent. Borrows from
 #'   `PyNNDescent`. Hands back the graph the descent built, with no index and
 #'   no query pass, and works well on very large data sets.
 #'   \item `ivf` - Inverted file index. Uses first k-means clustering to
-#'   identify Voronoi cells and leverages these during querying. Works well
+#'   identify Voronoi cells and only visits the closest ones. Works well
 #'   on large data sets with high dimensionality and when you need to return
 #'   large number of neighbours.
 #'   \item `annoy` - Approximate nearest neighbours Oh Yeah. Tree-based index,
 #'   used across different R single cell packages (Seurat, SCE). This version
 #'   is purely memory-based.
+#'   \item `pipnn` - A pruned graph-based index, searched with a beam. The
+#'   low-memory option among the graph-based methods.
 #' }
 #' Subsequently, the kNN is symmetrised into the neighbour graph the
 #' clustering methods run on: the shared nearest neighbour graph (default),

@@ -28,7 +28,7 @@ one of the established libraries? We have in R [Seurat](https://satijalab.org/se
 in the BioConductor universe [single cell experiments](https://bioconductor.org/books/release/OSCA/); 
 in Python [ScanPy](https://scanpy.readthedocs.io/en/stable/) and even now 
 GPU-accelerated [RAPIDS-singlecell](https://rapids-singlecell.readthedocs.io/en/latest/) 
-leveraging CUDA and Nvidia GPUs. In Rust, we have [SingleRust](https://singlerust.com) 
+running on CUDA and Nvidia GPUs. In Rust, we have [SingleRust](https://singlerust.com) 
 which is porting ScanPy over... What the hell is the point, you might ask? Well, 
 the design philosophy in this package is quite different from all of the above. 
 Whether better or worse you shall discover, but it *is* different. Let's start 
@@ -169,7 +169,7 @@ package up to more people and makes plotting (ggplot2 and its extensions for the
 win) much easier. From there we can make some design decisions.
 
 1. **_We do not keep data in memory if not needed!_** Most analyses 
-leveraging counts only need subsets of cells and genes. We can also avoid 
+using counts only need subsets of cells and genes. We can also avoid 
 holding metadata in memory via DuckDB. Data will be streamed from disk when 
 needed and Rust's compiler will free memory once it is no longer needed, 
 sometimes enforced explicitly with `drop()`. Raw counts? Nope. Normalised 
@@ -451,7 +451,7 @@ selecting subgroups of cells. In a standard workflow you might:
   None of which means you get to stop thinking about on-disk state. It only
   means you find out before the biology is wrong rather than after. The worked
   example lives in the
-  [thinking about single cells](https://gregorlueg.github.io/bixverse/articles/thinking_single_cell.html)
+  [thinking about single cells](https://bixverse.github.io/bixverse/articles/thinking_single_cell.html)
   vignette.
 
 - The "ecosystem" (quotation marks because at the moment it is just this R 
@@ -473,13 +473,15 @@ and gene trends along pseudotime), so is a decent spread of batch
 correction (Harmony, Harmony v2, fastMNN, BBKNN, Seurat CCA and rPCA, with
 kBET, ASW and LISI to score whether any of it worked), differential expression
 and abundance (Wilcoxon markers, pseudobulk into limma-voom and edgeR
-quasi-likelihood, NEBULA, Milo, MELD), the full SCENIC stack with cisTarget,
-meta cells via SEACells and SuperCell, DIALOGUE, Hotspot, VISION, NMF,
-multi-modal CITE-seq with WNN graphs, and Symphony reference mapping. The
+quasi-likelihood, NEBULA, Milo, MiloDE, MELD), the full SCENIC stack with
+cisTarget, meta cells via SEACells, SuperCell, MetaCells2 and hdWGCNA, DIALOGUE,
+Hotspot, VISION, AUCell, UCell, NMF, copy number inference, sample trajectories
+with scSLIDE, multi-modal CITE-seq with WNN graphs, single cell ATAC, and
+Symphony reference mapping. The
 plotting helpers moved out into
 [bixverse.plots](https://github.com/GregorLueg/bixverse.plots) rather than
 bloating the parent package further. The
-[reference index](https://gregorlueg.github.io/bixverse/reference/index.html)
+[reference index](https://bixverse.github.io/bixverse/reference/index.html)
 is the honest list.
 
 What is still ahead:
@@ -492,7 +494,7 @@ never got done and is still on the list.
 the largest single cell data sets most of the time. However, if you are
 analysing many Visium or similar data sets, it can become quite heavy, and a
 lot of current frameworks are built on top of single cell ones anyway. There
-are also some interesting methods that leverage the spatial grid information
+are also some interesting methods that use the spatial grid information
 directly, which I find genuinely exciting. None of it exists yet though, and
 to be clear about what does: the graph autocorrelation in VISION and Hotspot
 runs over the kNN graph, not over tissue coordinates. There are some prototype

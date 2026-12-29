@@ -1,10 +1,10 @@
 # bixverse package <img src="man/figures/logo.png" align="right" height="138" alt="bixverse logo" />
 
-[![r_package](https://img.shields.io/github/r-package/v/GregorLueg/bixverse?label=R_package&color=orange)](https://github.com/GregorLueg/bixverse/blob/main/DESCRIPTION)
-[![bixverse status badge](https://gregorlueg.r-universe.dev/bixverse/badges/version)](https://gregorlueg.r-universe.dev/bixverse)
-[![CI](https://github.com/GregorLueg/bixverse/actions/workflows/R-cmd-check.yml/badge.svg)](https://github.com/GregorLueg/bixverse/actions/workflows/R-cmd-check.yml)
+[![r_package](https://img.shields.io/github/r-package/v/bixverse/bixverse?label=R_package&color=orange)](https://github.com/bixverse/bixverse/blob/main/DESCRIPTION)
+[![bixverse status badge](https://bixverse.r-universe.dev/bixverse/badges/version)](https://bixverse.r-universe.dev/bixverse)
+[![CI](https://github.com/bixverse/bixverse/actions/workflows/R-cmd-check.yml/badge.svg)](https://github.com/bixverse/bixverse/actions/workflows/R-cmd-check.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![pkgdown](https://img.shields.io/badge/pkgdown-website-1b5e9f?logo=github)](https://gregorlueg.github.io/bixverse/)
+[![pkgdown](https://img.shields.io/badge/pkgdown-website-1b5e9f?logo=github)](https://bixverse.github.io/bixverse/)
 [![extendr](https://img.shields.io/badge/extendr-^0.9.0-276DC2)](https://extendr.github.io/extendr/extendr_api/)
 
 ## What this is
@@ -59,8 +59,8 @@ Pipelines are inert. Nothing runs until you apply one, and the same chain works
 on a `SingleCells`, on a `SingleCellsSubset`, or once per group via
 `apply_pipeline_per_group()` (useful for sub cell type analysis).
 
-Full walk-through: [scaling to millions of cells](https://gregorlueg.github.io/bixverse/articles/single_cell_big_data.html).
-What changed in each release: [the changelog](https://gregorlueg.github.io/bixverse/news/index.html).
+Full walk-through: [scaling to millions of cells](https://bixverse.github.io/bixverse/articles/single_cell_big_data.html).
+What changed in each release: [the changelog](https://bixverse.github.io/bixverse/news/index.html).
 How it compares to other frameworks? 
 [Check the benchmarks](https://github.com/bixverse/single-cell-benchmark/blob/main/docs/results.md)
 
@@ -68,18 +68,18 @@ How it compares to other frameworks?
 
 | Domain | What's in there | Read more |
 |---|---|---|
-| Gene set enrichment | Hypergeometric tests, fgsea, GSVA, ssGSEA, singscore, mitch, plus GO-aware elim methods | [GSE methods](https://gregorlueg.github.io/bixverse/articles/gse_methods.html), [pathway activity](https://gregorlueg.github.io/bixverse/articles/pathway_activity.html) |
-| (Single cell) Regulons | SCENIC, CisTarget motif enrichment, regulon binarisation | [bag of genes](https://gregorlueg.github.io/bixverse/articles/bag_of_genes_single_cells.html) |
-| Bulk co-expression | CoReMo, stabilised ICA, contrastive PCA, NMF and consensus NMF, DGRDL | [co-expression modules](https://gregorlueg.github.io/bixverse/articles/bulk_coexpression_modules.html), [contrastive PCA](https://gregorlueg.github.io/bixverse/articles/cpca.html) |
-| Bulk DGE | limma-voom via [edge-rs](https://crates.io/crates/edge-rs) (no limma or edgeR needed), Hedges' g effect sizes, batch correction, TPM and RPKM, structured handling of many contrasts | [bulk DGE](https://gregorlueg.github.io/bixverse/articles/bulk_dge.html) |
-| Ontologies | Resnik, Lin and Wang semantic similarities over disease, phenotype and gene ontologies | [semantic similarities](https://gregorlueg.github.io/bixverse/articles/ontologies.html) |
-| Graphs | Network diffusion, constrained page rank, reciprocal best hit graphs, similarity network fusion, community detection | [diffusions and communities](https://gregorlueg.github.io/bixverse/articles/genetic_diffusions.html) |
-| Single cell | Streaming i/o, QC, doublet detection, HVG, PCA, Harmony v1 and v2, fastMNN, BBKNN, Seurat CCA and rPCA, LISI and ASW integration metrics, kNN and clustering, markers (Wilcoxon or Seurat's logistic regression), pseudobulk DGE, differential abundance with Milo and MiloDE, sample trajectories with scSLIDE, copy number inference, AUCell, UCell, hotspot, VISION, NMF, LDA | [start here](https://gregorlueg.github.io/bixverse/articles/thinking_single_cell.html), then the Single Cells menu |
-| Single cell, counts | CellSweep ambient RNA removal, analytic Pearson residuals and scTransform v2 for HVG selection and PCA. Fit and HVG stream; residual PCA is dense, so it caps out before atlas scale | [CellSweep](https://gregorlueg.github.io/bixverse/articles/cell_sweep.html), [residuals](https://gregorlueg.github.io/bixverse/articles/single_cell_residuals.html) |
-| Single cell, advanced | Clustering, cell type annotation, Symphony and Seurat reference mapping, CellPhoneDB and NicheNet ligand receptor, DIALOGUE multicellular programmes, Palantir and PAGA trajectories | [clustering and annotation](https://gregorlueg.github.io/bixverse/articles/cell_type_annotation.html), [ligand receptor](https://gregorlueg.github.io/bixverse/articles/ligand_receptor.html), [DIALOGUE](https://gregorlueg.github.io/bixverse/articles/dialogue.html), [trajectories](https://gregorlueg.github.io/bixverse/articles/trajectory_inference.html) |
-| Meta cells | Generation, purity and entropy diagnostics, the full downstream analysis surface | [meta cells](https://gregorlueg.github.io/bixverse/articles/meta_cells.html) |
-| Single cell ATAC | ATAC on its own or as multiome: fragments or Cell Ranger output in, fragment QC, AMULET multiplets, peak calling, TF-IDF and LSI, gene activity, differential accessibility, peak to gene links, label transfer from RNA | [ATAC only](https://gregorlueg.github.io/bixverse/articles/atac_only.html), [multiome](https://gregorlueg.github.io/bixverse/articles/atac_multiome.html) |
-| Multi-modal | ADT counts, DSB normalisation, ATAC, WNN graphs | [multi-modal analysis](https://gregorlueg.github.io/bixverse/articles/multi_modal_single_cells.html) |
+| Gene set enrichment | Hypergeometric tests, fgsea, GSVA, ssGSEA, singscore, mitch, plus GO-aware elim methods | [GSE methods](https://bixverse.github.io/bixverse/articles/gse_methods.html), [pathway activity](https://bixverse.github.io/bixverse/articles/pathway_activity.html) |
+| (Single cell) Regulons | SCENIC, CisTarget motif enrichment, regulon binarisation | [bag of genes](https://bixverse.github.io/bixverse/articles/bag_of_genes_single_cells.html) |
+| Bulk co-expression | CoReMo, stabilised ICA, contrastive PCA, NMF and consensus NMF, DGRDL | [co-expression modules](https://bixverse.github.io/bixverse/articles/bulk_coexpression_modules.html), [contrastive PCA](https://bixverse.github.io/bixverse/articles/cpca.html) |
+| Bulk DGE | limma-voom via [edge-rs](https://crates.io/crates/edge-rs) (no limma or edgeR needed), Hedges' g effect sizes, batch correction, TPM and RPKM, structured handling of many contrasts | [bulk DGE](https://bixverse.github.io/bixverse/articles/bulk_dge.html) |
+| Ontologies | Resnik, Lin and Wang semantic similarities over disease, phenotype and gene ontologies | [semantic similarities](https://bixverse.github.io/bixverse/articles/ontologies.html) |
+| Graphs | Network diffusion, constrained page rank, reciprocal best hit graphs, similarity network fusion, community detection | [diffusions and communities](https://bixverse.github.io/bixverse/articles/genetic_diffusions.html) |
+| Single cell | Streaming i/o, QC, doublet detection, HVG, PCA, Harmony v1 and v2, fastMNN, BBKNN, Seurat CCA and rPCA, LISI and ASW integration metrics, kNN and clustering, markers (Wilcoxon or Seurat's logistic regression), pseudobulk DGE, differential abundance with Milo and MiloDE, sample trajectories with scSLIDE, copy number inference, AUCell, UCell, hotspot, VISION, NMF, LDA | [start here](https://bixverse.github.io/bixverse/articles/thinking_single_cell.html), then the Single Cells menu |
+| Single cell, counts | CellSweep ambient RNA removal, analytic Pearson residuals and scTransform v2 for HVG selection and PCA. Fit and HVG stream; residual PCA is dense, so it caps out before atlas scale | [CellSweep](https://bixverse.github.io/bixverse/articles/cell_sweep.html), [residuals](https://bixverse.github.io/bixverse/articles/single_cell_residuals.html) |
+| Single cell, advanced | Clustering, cell type annotation, Symphony and Seurat reference mapping, CellPhoneDB and NicheNet ligand receptor, DIALOGUE multicellular programmes, Palantir and PAGA trajectories | [clustering and annotation](https://bixverse.github.io/bixverse/articles/cell_type_annotation.html), [ligand receptor](https://bixverse.github.io/bixverse/articles/ligand_receptor.html), [DIALOGUE](https://bixverse.github.io/bixverse/articles/dialogue.html), [trajectories](https://bixverse.github.io/bixverse/articles/trajectory_inference.html) |
+| Meta cells | Generation, purity and entropy diagnostics, the full downstream analysis surface | [meta cells](https://bixverse.github.io/bixverse/articles/meta_cells.html) |
+| Single cell ATAC | ATAC on its own or as multiome: fragments or Cell Ranger output in, fragment QC, AMULET multiplets, peak calling, TF-IDF and LSI, gene activity, differential accessibility, peak to gene links, label transfer from RNA | [ATAC only](https://bixverse.github.io/bixverse/articles/atac_only.html), [multiome](https://bixverse.github.io/bixverse/articles/atac_multiome.html) |
+| Multi-modal | ADT counts, DSB normalisation, ATAC, WNN graphs | [multi-modal analysis](https://bixverse.github.io/bixverse/articles/multi_modal_single_cells.html) |
 
 ## The "bixverse ecosystem"
 
@@ -111,7 +111,7 @@ and no compile:
 ```r
 install.packages(
   "bixverse",
-  repos = c("https://gregorlueg.r-universe.dev", "https://cloud.r-project.org")
+  repos = c("https://bixverse.r-universe.dev", "https://cloud.r-project.org")
 )
 ```
 
@@ -136,11 +136,11 @@ install.packages("rextendr")
 ```
 
 3. Install bixverse. Keep the r-universe repo in the list: `bixverse.plots`
-lives there, not on CRAN.
+lives there, neither on CRAN nor (yet) in the bixverse r-universe.
 
 ```r
 options(repos = c("https://gregorlueg.r-universe.dev", getOption("repos")))
-devtools::install_github("https://github.com/GregorLueg/bixverse")
+devtools::install_github("https://github.com/bixverse/bixverse")
 ```
 
 ### Windows
@@ -156,17 +156,17 @@ enough to stay clear of it.
 
 ## Where to start
 
-The [package website](https://gregorlueg.github.io/bixverse/) is the main
+The [package website](https://bixverse.github.io/bixverse/) is the main
 entry point. Three routes depending on what you're after:
 
-- [Why Rust is here](https://gregorlueg.github.io/bixverse/articles/rust_functions.html).
+- [Why Rust is here](https://bixverse.github.io/bixverse/articles/rust_functions.html).
   A show case of how much faster Rust makes a lot of basic functions. If you
   want to integrate any of this into your own package, please feel free. MIT
   licence for the win.
-- [Design choices for single cell](https://gregorlueg.github.io/bixverse/articles/design_single_cell.html).
+- [Design choices for single cell](https://bixverse.github.io/bixverse/articles/design_single_cell.html).
   Read this before touching the single cell suite. It explains the on-disk
   layout, the trade-offs and why things are the way they are.
-- [The PBMC3k walkthrough](https://gregorlueg.github.io/bixverse/articles/pbmc_single_cell.html)
+- [The PBMC3k walkthrough](https://bixverse.github.io/bixverse/articles/pbmc_single_cell.html)
   for a first end-to-end run on a small data set.
 
 Working with an LLM coding agent? `install_agent_skill()` drops a bixverse

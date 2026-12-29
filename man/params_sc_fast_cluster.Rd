@@ -68,7 +68,7 @@ Only used if \code{cell_mediated = FALSE}. Defaults to \code{15L}.}
 \item{centroid_graph}{List. Optional overrides for how the centroid kNN is
 turned into a graph. See \code{\link[=params_knn_graph_defaults]{params_knn_graph_defaults()}}. Only used
 if \code{cell_mediated = FALSE}. See \code{\link[=params_knn_graph_defaults]{params_knn_graph_defaults()}} for the
-available elements. Defaults to \code{list()}.}
+available elements. Unknown elements are an error. Defaults to \code{list()}.}
 
 \item{algorithm}{String. Community detection on the centroid graph. One of
 \code{c("louvain", "leiden")}. Defaults to \code{"louvain"}.}

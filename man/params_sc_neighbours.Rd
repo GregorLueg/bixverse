@@ -11,14 +11,14 @@ params_sc_neighbours(graph = list(), knn = list())
 graph. See \code{\link[=params_knn_graph_defaults]{params_knn_graph_defaults()}} for available parameters:
 \code{knn_sym}, \code{snn_similarity}, \code{pruning}, \code{rescue}, \code{local_connectivity},
 \code{mix_ratio} and \code{binary}. See \code{\link[=params_knn_graph_defaults]{params_knn_graph_defaults()}} for the available
-elements. Defaults to \code{list()}.}
+elements. Unknown elements are an error. Defaults to \code{list()}.}
 
 \item{knn}{List. Optional overrides for kNN parameters. See
 \code{\link[=params_knn_defaults]{params_knn_defaults()}} for available parameters: \code{k},
 \code{knn_method}, \code{ann_dist}, \code{search_budget}, \code{n_trees}, \code{delta},
 \code{diversify_prob}, \code{epsilon}, \code{m}, \code{ef_construction}, \code{ef_search}, \code{n_list},
 \code{n_probe}, \code{pipnn_r} and \code{pipnn_ef_search}. See \code{\link[=params_knn_defaults]{params_knn_defaults()}} for
-the available elements. Defaults to \code{list()}.}
+the available elements. Unknown elements are an error. Defaults to \code{list()}.}
 }
 \value{
 A named list with the following elements:

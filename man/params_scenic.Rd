@@ -46,7 +46,8 @@ Defaults to \code{100000L}.}
 parameters. For \code{"randomforest"}, see
 \code{\link[=params_scenic_random_forest_defaults]{params_scenic_random_forest_defaults()}}. For \code{"extratrees"}, see
 \code{\link[=params_scenic_extra_trees_defaults]{params_scenic_extra_trees_defaults()}}. For \code{"grnboost2"}, see
-\code{\link[=params_scenic_gradient_boosting_defaults]{params_scenic_gradient_boosting_defaults()}}. Defaults to \code{list()}.}
+\code{\link[=params_scenic_gradient_boosting_defaults]{params_scenic_gradient_boosting_defaults()}}. Unknown elements are
+an error. Defaults to \code{list()}.}
 }
 \value{
 A named list with the following elements:

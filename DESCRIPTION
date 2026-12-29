@@ -36,7 +36,8 @@ Description:
     on local compute.
 License: MIT + file LICENSE
 Encoding: UTF-8
-URL: https://gregorlueg.github.io/bixverse
+URL: https://bixverse.github.io/bixverse/, https://github.com/bixverse/bixverse
+BugReports: https://github.com/bixverse/bixverse/issues
 Roxygen: list(markdown = TRUE)
 Config/rextendr/version: 0.5.0
 biocViews:
@@ -98,7 +99,7 @@ Suggests:
     furrr,
     future
 SystemRequirements: 
-    Cargo (Rust's package manager), rustc >= 1.90, xz
+    Cargo (Rust's package manager), rustc >= 1.91, xz
 Depends: 
     R (>= 4.2)
 LazyData: true

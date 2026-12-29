@@ -21,7 +21,7 @@ pathway are concordantly up- or down-regulated in each sample. Several
 algorithms tackle this by collapsing a gene-by-sample expression matrix into a
 pathway-by-sample score matrix, the most widely used being
 [GSVA](https://bmcbioinformatics.biomedcentral.com/articles/10.1186/1471-2105-14-7)
-and [ssGSEA](https://www.nature.com/articles/nature08460). `biverse` provides
+and [ssGSEA](https://www.nature.com/articles/nature08460). `bixverse` provides
 fast versions of both with some tricks under the hood to make them faster than
 the original implementations.
 Moreover, if you have multiple contrasts (different drugs vs. DMSO for example).
@@ -130,7 +130,7 @@ microbenchmark::microbenchmark(
 ### Poisson kernel
 
 For count data a Poisson kernel is more appropriate. The only change is
-setting `kernel = "poisson` (to note: prior to `"0.4.1"`, this was controlled
+setting `kernel = "poisson"` (to note: prior to `"0.4.1"`, this was controlled
 via a Boolean flag `gaussian = FALSE` - this still works, but will throw a
 deprecation warning now):
 

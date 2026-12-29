@@ -20,8 +20,8 @@ clustering. Defaults to \code{30L}.
 \item k_means_init - String. The initialisation. One of \code{c("parallel", "random")}. Defaults to \code{"parallel"}.
 \item gemm - Boolean or \code{NULL}. Controls which CPU implementation is used by
 the method. GEMM is faster with large dimensionality. Defaults to \code{FALSE}.
-\item hamerly - Boolean or \code{NULL}. Shall a faster exact method be used
-leveraging the triangle inequality. Faster on large data sets with large
+\item hamerly - Boolean or \code{NULL}. Shall a faster exact method be used,
+based on the triangle inequality. Faster on large data sets with large
 numbers of centroids. Defaults to \code{TRUE}.
 }
 }

@@ -43,7 +43,7 @@ densities comparable regardless of cells-per-condition. Defaults to \code{TRUE}.
 \code{knn_method}, \code{ann_dist}, \code{search_budget}, \code{n_trees}, \code{delta},
 \code{diversify_prob}, \code{epsilon}, \code{m}, \code{ef_construction}, \code{ef_search}, \code{n_list},
 \code{n_probe}, \code{pipnn_r} and \code{pipnn_ef_search}. See \code{\link[=params_knn_defaults]{params_knn_defaults()}} for
-the available elements. Defaults to \code{list()}.}
+the available elements. Unknown elements are an error. Defaults to \code{list()}.}
 }
 \value{
 A named list with the following elements:

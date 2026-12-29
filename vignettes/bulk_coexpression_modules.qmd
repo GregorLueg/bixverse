@@ -24,15 +24,15 @@ together across samples. `bixverse` ships five approaches for this on a shared
   hierarchical clustering on an RBF-transformed correlation matrix. Fast,
   deterministic, gives you signed modules and per-sample eigengenes.
 - **Graph-based Leiden** ([Barrio-Hernandez, et al.](https://www.nature.com/articles/s41588-023-01327-9))
-  — build a sparse affinity graph from correlations, then cluster with Leiden.
+  builds a sparse affinity graph from correlations, then clusters with Leiden.
   Great when you want tunable resolution and hierarchical sub-clustering.
-- **ICA** — independent component analysis with stability across random
+- **ICA**: independent component analysis with stability across random
   initialisations. Each component picks up an independent signal; the genes in
   the tails of a component's loading distribution define its module.
 - **DGRDL** ([Pan, et al.](https://doi.org/10.1016/j.cels.2022.09.005))
-  — dual graph-regularised dictionary learning. Sparse decomposition
+  is dual graph-regularised dictionary learning. Sparse decomposition
   regularised by feature- and sample-side Laplacians.
-- **NMF (HALS)** — non-negative matrix factorisation with hierarchical
+- **NMF (HALS)**: non-negative matrix factorisation with hierarchical
   alternating least squares. Non-negative loadings give a natural
   "parts-based" module interpretation and per-sample module activity. Comes in
   three flavours: one run, best-of-many restarts, or consensus across restarts
@@ -68,15 +68,15 @@ a module is built by putting its genes on a shared latent factor.
 matters most here is `generator`, which picks how loadings and factors are
 drawn:
 
-- **`hub_modular`** — LogNormal loadings on a Normal factor. Some genes end up
+- **`hub_modular`**: LogNormal loadings on a Normal factor. Some genes end up
   far more connected than others, which is the WGCNA-style default and our
   starting point.
-- **`modular`** — Beta(5, 2) loadings on a Normal factor. Homogeneous
+- **`modular`**: Beta(5, 2) loadings on a Normal factor. Homogeneous
   within-module correlation, no hubs.
-- **`non_negative_factor`** — LogNormal loadings on a Gamma factor. The activity
+- **`non_negative_factor`**: LogNormal loadings on a Gamma factor. The activity
   matrix is non-negative by construction, so NMF has a ground truth it can
   reach.
-- **`non_gaussian_factor`** — LogNormal loadings on a Laplace factor.
+- **`non_gaussian_factor`**: LogNormal loadings on a Laplace factor.
   Non-Gaussian sources satisfy ICA identifiability.
 
 We'll start with `hub_modular` for the head-to-head, then come back to the
@@ -165,7 +165,7 @@ as each method runs, so we'll make copies for each branch.
 CoReMo shrinks weak correlations via an RBF, hierarchically clusters the
 result, and picks the cut that maximises the within-module weighted median
 R². The epsilon parameter controls how aggressively the RBF suppresses weak
-correlations — you usually tune it against a scale-free topology fit.
+correlations. You usually tune it against a scale-free topology fit.
 
 ```{r}
 #| label: coremo-workflow
@@ -832,11 +832,12 @@ ggplot(grid_long, aes(x = generator, y = method, fill = score)) +
 
 Two things to read out of that.
 
-**ICA's factor recovery is best on `non_gaussian_factor`, exactly as 
-advertised.** The Laplace-factor generator is the one built for ICA and it wins
-on the metric identifiability is actually about. NMF's factor recovery sits 
-above 0.96 on all four, so that metric does not discriminate for NMF at all: it
-recovers per-sample activity almost perfectly regardless.
+**ICA's factor recovery is the lowest on every generator, `non_gaussian_factor`
+included.** That is the Laplace-factor generator, the one that should suit ICA,
+and at 0.67 it only comes third of its four. Satisfying the identifiability
+assumption is not enough on its own here. NMF's factor recovery sits above 0.96
+on all four, so that metric does not discriminate for NMF at all: it recovers
+per-sample activity almost perfectly regardless.
 
 **ICA's Jaccard on `modular` collapses, and the reason is instructive.**
 Membership for the factorisation methods comes from keeping the tails of each

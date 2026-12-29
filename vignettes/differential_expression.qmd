@@ -62,7 +62,7 @@ donor contributes to both arms, so the design is paired and the donor is a
 genuine random effect. Roughly 29k cells before quality control.
 
 The object is a Bioconductor `SingleCellExperiment`, which
-[`load_sce()`](https://gregorlueg.github.io/bixverse/reference/load_sce.html)
+[`load_sce()`](https://bixverse.github.io/bixverse/reference/load_sce.html)
 takes directly: `colData` becomes obs, `rowData` becomes var, and the counts go
 through the usual Rust quality control and normalisation.
 
@@ -434,7 +434,7 @@ genes takes far longer, which is fine for a considered analysis and painful in a
 loop over twenty cell types. Restrict the genes.
 
 `gene_batch_size` in
-[`params_nebula()`](https://gregorlueg.github.io/bixverse/reference/params_nebula.html)
+[`params_nebula()`](https://bixverse.github.io/bixverse/reference/params_nebula.html)
 bounds how much of the store is resident at once. It changes nothing about the
 answer, since NEBULA is gene-independent, so leave it alone unless memory is
 tight.
@@ -442,7 +442,7 @@ tight.
 ## Where next
 
 The differential *abundance* question is the other half of this, and it has its
-own [vignette](https://gregorlueg.github.io/bixverse/articles/differential_abundance.html):
+own [vignette](https://bixverse.github.io/bixverse/articles/differential_abundance.html):
 whether the treatment changed which cells are there, rather than what those
 cells are expressing. The same donor structure argument applies, and Milo
 handles it the same way. MiloDE sits in between and tests expression within

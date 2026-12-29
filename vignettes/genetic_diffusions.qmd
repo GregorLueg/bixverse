@@ -16,7 +16,7 @@ author:
 
 ## Genetic diffusion and community detections
 
-This vignette shows how to leverage networks to "diffuse" genetic information
+This vignette shows how to use networks to "diffuse" genetic information
 (to note, this could be any other type of seeding information) over these to 
 create ranks of genes based on "diffusion heat", calculate the predictive
 power of these genes against some gold standard genes, and also generate
@@ -139,7 +139,7 @@ par(mfrow = c(1, 1))
 ```
 
 We can appreciated that there is a tail of values receiving more 
-"diffuion heat" than expected just by topology properties of the network.
+"diffusion heat" than expected just by topology properties of the network.
 
 ### Assessing the recovery of gold standard genes
 
@@ -155,7 +155,7 @@ auc_results <- calculate_diffusion_auc(
 
 print(
   sprintf(
-    "The AUC of the diffuion is %.3f.",
+    "The AUC of the diffusion is %.3f.",
     auc_results$auc
   )
 )
@@ -181,7 +181,7 @@ provide two options to return the initial network:
 - Proportion of highest scoring nodes in the network (as in the intial paper).
 - p-value based, i.e., you need to have run the permutations.
 
-Verion 1 is run here:
+Version 1 is run here:
 
 ```{r}
 #| label: community detection - single diffusion, threshold based

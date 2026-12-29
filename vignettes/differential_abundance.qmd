@@ -77,7 +77,7 @@ changed.
 
 The object carries no gene names at all, with the identifiers sitting in the
 `rowData` instead.
-[`load_sce()`](https://gregorlueg.github.io/bixverse/reference/load_sce.html)
+[`load_sce()`](https://bixverse.github.io/bixverse/reference/load_sce.html)
 falls back to the first metadata column and tells you it did. 336 genes have no
 annotation whatsoever and get a generated identifier, which it also tells you.
 Both warnings are expected here.
@@ -608,6 +608,6 @@ the annotation is good and someone will ask for the cluster level answer.
 
 The other half of this is differential *expression* with the same donor
 structure, which has its own
-[vignette](https://gregorlueg.github.io/bixverse/articles/differential_expression.html).
+[vignette](https://bixverse.github.io/bixverse/articles/differential_expression.html).
 MiloDE above covers the neighbourhood level, the pseudobulk and NEBULA routes
 there the cell type level.

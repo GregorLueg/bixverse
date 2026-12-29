@@ -650,9 +650,11 @@ pseudobulk <- function(cells) {
   res
 }
 
-# MiloDE's own chain. limma 4.0.1 fixed the robust squeezing
+# MiloDE's own chain. limma 4.0.1 fixed the robust squeezing, edgeR 5.1 has new
+# quasi-likelihood weights
 if (
   requireNamespace("edgeR", quietly = TRUE) &&
+    utils::packageVersion("edgeR") < "5.1.0" &&
     utils::packageVersion("limma") >= "4.0.1"
 ) {
   tested <- milo_de$nhoods[status == "tested", Nhood][1]
@@ -697,6 +699,31 @@ expect_error(
 )
 
 milo_grouped <- group_nhoods(miloR_obj_index_v2)
+
+expect_equal(
+  current = group_nhoods(
+    miloR_obj_index_v2,
+    da_fdr = 1L,
+    max_lfc_delta = 0L
+  )$nhoods_info$NhoodGroup,
+  target = group_nhoods(
+    miloR_obj_index_v2,
+    da_fdr = 1,
+    max_lfc_delta = 0
+  )$nhoods_info$NhoodGroup,
+  info = "group_nhoods takes whole numbers"
+)
+
+expect_silent(
+  current = get_miloR_abundances_sc(
+    object = sc_object,
+    sample_id_col = "sample_id",
+    no_embd_to_use = 1L,
+    miloR_params = params_sc_miloR(k_refine = 1L),
+    .verbose = FALSE
+  ),
+  info = "miloR runs on a single embedding dimension"
+)
 group_info <- get_differential_abundance_res(milo_grouped)
 
 expect_equal(
@@ -822,6 +849,22 @@ expect_equal(
   ),
   target = props,
   info = "the row order of design_df does not matter"
+)
+
+expect_error(
+  current = test_proportions_sc(
+    object = SingleCellsSubset(
+      sc_object,
+      grouping_column = "cell_grp",
+      group = sc_object[[]]$cell_grp[1]
+    ),
+    sample_col = "sample_id_v2",
+    group_col = "cell_grp",
+    design = ~grps,
+    design_df = design_df
+  ),
+  pattern = "denominator_col",
+  info = "one population needs a denominator"
 )
 
 props_total <- test_proportions_sc(

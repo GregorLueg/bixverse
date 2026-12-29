@@ -611,10 +611,10 @@ metrics_dt[,
 
 Some differences are visible here. hdWGCNA has the worst separation and close to the
 best compactness (not unexpected given the bootstrapping method only sampling direct 
-neighbours). Of the three kNN-based methods, SEACells has the worst compactness (not
-unsurprising as the meta cells here capture more sparse regions of the
-manifold) and middling separation; SuperCells (version 2.0, the default setting
-here) is in the middle. MetaCells2 comes out least compact, mostly in the low
+neighbours). Of the three kNN-based methods, SEACells has the worst mean compactness (not
+surprising as the meta cells here capture more sparse regions of the manifold)
+and close to the best separation; SuperCells (version 2.0, the default setting
+here) comes out best on both. MetaCells2 comes out least compact, mostly in the low
 density regions. Keep in mind that it is judged on someone else's turf here:
 the diffusion map sits on the PCA kNN graph, while MetaCells2 never saw it and
 built its own graph from the raw counts of the genes it selected per pile.
@@ -690,7 +690,7 @@ ggplot(metrics_dt, aes(x = method, y = separation)) +
 ggplot(metrics_dt, aes(x = method, y = separation)) +
   geom_boxplot(aes(fill = region), outlier.size = 0.5) +
   theme_bw() +
-  labs(x = "Method", y = "Compactness") +
+  labs(x = "Method", y = "Separation") +
   scale_fill_manual(
     values = setNames(
       c("#2c2d54", "#969bc7", "#6f9954"),
@@ -845,7 +845,7 @@ sparsity.
 Meta cells compress information and reduce sparsity. That makes them ideal
 for co-expression module detection methods and we can use a SCENIC 
 implementation within bixverse 
-[akin to the single cell version](https://gregorlueg.github.io/bixverse/articles/bag_of_genes_single_cells.html#scenic)
+[akin to the single cell version](https://bixverse.github.io/bixverse/articles/bag_of_genes_single_cells.html#scenic)
 also on MetaCells.
 
 Let's run this quickly...
@@ -888,7 +888,7 @@ tf_to_gene_ls <- build_regulons(scenic_res, use_leading_edge = FALSE)
 
 In a proper situation we would filter down the TF to gene associations via
 motifs, please refer to the details in this
-[vignette](https://gregorlueg.github.io/bixverse/articles/bag_of_genes_single_cells.html#scenic).
+[vignette](https://bixverse.github.io/bixverse/articles/bag_of_genes_single_cells.html#scenic).
 We will skip this step for now and just run AUCell to show how it works. Which
 statistic you get is controlled by `params_sc_aucell()`. The default is
 `"recovery"`, the original AUCell recovery curve, which is what SCENIC uses.
@@ -962,14 +962,14 @@ The usual rule is to take the last `k` before stability falls away, while the
 error curve is still coming down. Here it does not fall away so much as bounce:
 stability stays high across the whole range and dips and recovers, which says
 the meta cells support several plausible ranks rather than one obvious answer.
-It peaks at 7 and 10 here. We will go with the smaller rank for this vignette,
-but in reality it might be worth exploring both.
+It recovers at 6 and again at 10 here. We will go with the smaller rank for this
+vignette, but in reality it might be worth exploring both.
 
 ```{r}
 #| label: consensus nmf on meta cells
 mc_nmf <- consensus_nmf_sc(
   object = seacells,
-  k = 7L,
+  k = 6L,
   n_runs = 10L,
   nmf_consensus_params = params_nmf_consensus(density_threshold = 2)
 )
@@ -988,7 +988,7 @@ mc_nmf_diag$stability
 mc_nmf_diag$cluster_sizes
 ```
 
-With 20 restarts, a cluster of 20 is a programme every run found. A thin one is
+With 10 restarts, a cluster of 10 is a programme every run found. A thin one is
 a programme only some initialisations saw.
 
 `W` (genes x k) and `H` (k x meta cells) come back in the same shape the

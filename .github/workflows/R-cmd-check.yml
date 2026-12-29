@@ -15,6 +15,9 @@ jobs:
     uses: bixverse/actions/.github/workflows/r-cmd-check.yml@v1
     with:
       rust: true
+      # The Windows job runs a gnu host, where 1.101 needs GNU ld 2.44 and
+      # Rtools45 has 2.43.1. Back to stable once Rtools moves.
+      rust-toolchain: '1.100.1'
       gpu: false
       windows: true
       windows-arm: true
@@ -22,5 +25,8 @@ jobs:
       # macos-x86_64 job trips test_ica.R and nothing of ours reproduces it.
       macos-x86: true
       extra-repositories: 'https://gregorlueg.r-universe.dev'
+      # pak still resolves R 4.6 to Bioconductor 3.23, whose BiocParallel does
+      # not compile against BH 1.93.
+      bioc-version: '3.24'
       rebuild-from-source: 'stringfish qs2'
     secrets: inherit

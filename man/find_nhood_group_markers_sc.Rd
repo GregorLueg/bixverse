@@ -24,7 +24,8 @@ find_nhood_group_markers_sc(
 \item{baseline}{Optional integer. The \code{NhoodGroup} to test against. \code{NULL}
 pools all other groups.}
 
-\item{gene_ids}{Optional character vector. The genes to test. \code{NULL} for all.}
+\item{gene_ids}{Optional character vector. The genes to test, which are also
+what the library sizes are taken over. \code{NULL} for all.}
 
 \item{edger_params}{A list, see \code{\link[=params_edger_ql]{params_edger_ql()}}.}
 

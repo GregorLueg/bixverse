@@ -6,7 +6,7 @@ TARGET = $(if $(CARGO_BUILD_TARGET),$(CARGO_BUILD_TARGET),$(subst 64,x86_64,$(su
 TARGET_DIR = @TARGET_DIR@
 LIBDIR = $(TARGET_DIR)/$(TARGET)/@LIBDIR@
 STATLIB = $(LIBDIR)/libbixverse.a
-PKG_LIBS = -L"$(LIBDIR)" -lbixverse @HDF5_LIBS@-lws2_32 -ladvapi32 -luserenv -lbcrypt -lntdll -lsynchronization
+PKG_LIBS = @LLD_FLAGS@-L"$(LIBDIR)" -lbixverse @HDF5_LIBS@-lws2_32 -ladvapi32 -luserenv -lbcrypt -lntdll -lsynchronization
 
 all: $(SHLIB) rust_clean
 
@@ -19,7 +19,7 @@ VENDOR_DIR = vendor
 
 $(STATLIB):
 	mkdir -p "$(TARGET_DIR)/libgcc_mock"
-	touch "$(TARGET_DIR)/libgcc_mock/libgcc_eh.a"
+	printf "!<arch>\n" > "$(TARGET_DIR)/libgcc_mock/libgcc_eh.a"
 
   # If a vendor directory exists, it is used for offline compilation. Otherwise if
   # vendor.tar.xz exists, it is unzipped and used for offline compilation.

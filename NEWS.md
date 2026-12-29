@@ -2,7 +2,8 @@
 
 ## Features
 
-* `bixverse-r` 0.16.0 under the hood. `manifoldsR` now comes from CRAN.
+* `bixverse-r` 0.16.1 under the hood. `manifoldsR` 0.8.0 now comes from CRAN.
+* Repository and website moved to the bixverse GitHub organisation.
 * SCENIC is faster for all three learners, NMF on sparse data as well.
 * MiloDE: `get_miloR_abundances_sc(order = "second")`, `filter_nhoods()` and
   `de_nhoods_sc()` test expression within each neighbourhood.
@@ -11,7 +12,8 @@
   expression between and within the groups.
 * `test_proportions_sc()`: edgeR's quasi-binomial test for cell type
   proportions.
-* `params_edger_ql()` takes a fold change threshold via `lfc` and `upshot`.
+* `params_edger_ql()` takes a fold change threshold via `lfc` and `upshot`,
+  `pseudobulk_dge_sc()` takes `modality = "atac"`.
 * `ucell_sc()` for UCell scores, `smooth_scores_sc()` to smooth any score over
   the kNN graph. `aucell_sc()` takes signed gene sets.
 * scSLIDE sample trajectories with `run_scslide_sc()`,
@@ -28,27 +30,38 @@
 
 ## Breaking changes
 
+* Needs rustc 1.91 to build from source.
 * `save_h5ad()` and `save_zarr()` put the normalised counts in `X` and the raw
   ones in `layers["counts"]`. `assay = "raw"` gives the previous file.
 * `ef_budget` in the kNN parameters is now `epsilon`, with a different meaning.
 * `mc_counts_to_list()` loses `assay`.
 * `miloR` objects from earlier versions need rebuilding for the new functions.
 * Several `rs_*` functions change their signature.
+* Unknown names in the nested lists of the `params_*()` functions error, e.g.
+  `knn = list(ef_budget = 50L)`. They were ignored before.
+* Wrong types or ranges in those lists error in the constructor, not later.
+* `include_pcs` in `params_scdblfinder()` must be an integer. A double was
+  ignored before.
 * Results that move at the same seed:
   * Leiden, which defaults to coloured local moving. `local_moving = "queue"`
-    gives the previous partitions.
-  * k-means and IVF with up to 200 centroids. HNSW can differ too.
+    gives the previous partitions. Louvain can differ on large graphs.
+  * The 2D embeddings, via `manifoldsR` 0.8.0.
+  * k-means and IVF with up to 200 centroids, so also Harmony and the fast
+    clustering. The other kNN searches can differ by rounding.
   * NN-Descent queries against another data set: BBKNN, Symphony, fastMNN and
-    the Seurat anchors.
+    the Seurat anchors, label transfer included.
   * SCENIC importances for all three learners. A TF no longer predicts itself,
     and GRNBoost2 tries a tenth of the TFs per split.
   * cisTarget, which now counts the best-ranked gene of a motif.
-  * PCA and NMF on meta cells. NMF k sweeps.
+  * PCA and NMF on meta cells. NMF k sweeps. The sparse PCA on single cells
+    differs by rounding.
   * The scDblFinder cxds scores, kBET with two batches and Hotspot's Bernoulli
     model.
+  * scDblFinder with `fast_cluster = TRUE` from 10,000 cells. `n_iterations` no
+    longer changes the clustering.
   * Bonsai start trees above 4,096 cells.
-  * edgeR's `filterByExpr()`, which now follows edgeR 5 and keeps more genes in
-    designs with large groups.
+  * edgeR's quasi-likelihood fits and `filterByExpr()`, which follow edgeR
+    5.0.1. The filter keeps more genes in designs with large groups.
   * edgeR and limma with `robust = TRUE`, which follow limma 4.0.1.
   * NEBULA's shrunken dispersions.
 * P-values of the Wilcoxon test, Hotspot, differential correlation, MANOVA and
@@ -56,11 +69,23 @@
 
 ## Fixes
 
+* Whole numbers given as integers to the numeric fields of the `params_*()`
+  functions are used. Many were ignored in favour of the default before, e.g.
+  `target_size = 10000L` or `theta = 5L`. Results differ if you passed any.
+* `get_data()` with `columns` on a score matrix returns the cell index, it was
+  `NA` before.
+* `no_embd_to_use = 1L` works.
+* Windows builds with Rust 1.101 and Rtools45 link with Rust's own LLD. The
+  package crashed R otherwise. A `-pc-windows-gnu` Rust host needs 1.100.
+* `load_h5ad()` says so when a file has no raw counts.
 * `load_h5ad()` and `prescan_h5ad_files()` read `raw.X` and the counts layer
   with the slot's own genes and layout. `get_h5ad_dimensions()` takes `slot`.
 * Integer columns of obs and var beyond the 32-bit range are kept, they were
   `NA` before.
-* Fractional or negative counts and damaged h5ad, mtx or store files now error.
+* Fractional or negative counts and damaged h5ad, mtx, fragment or store files
+  now error, as does `load_h5ad_norm()` when the values do not rebuild into
+  whole counts.
+* SEACells errors on duplicate cells or an impossible `n_sea_cells`.
 * SCENIC errors when there are too few cells for `min_samples_leaf`.
 * NMF errors for a rank above `min(m, n)`.
 * scDblFinder no longer hangs on cells without counts in the selected genes.
@@ -476,7 +501,7 @@ different, hence, major release.
   of UMAP and t-SNE ([Narayan et al.](https://doi.org/10.1038/s41587-020-00801-7)),
   and `forceatlas2_sc()` for ForceAtlas2 layouts of either the kNN or the sNN
   graph. See the updated
-  [plotting vignette](https://gregorlueg.github.io/bixverse/articles/single_cell_visualisation.html).
+  [plotting vignette](https://bixverse.github.io/bixverse/articles/single_cell_visualisation.html).
 * `tsne_sc()` and `densne_sc()` take `approx_type = "fft_3k"`, the
   three-kernel FFT optimiser (Unix only, like `"fft"`).
 
@@ -533,7 +558,7 @@ different, hence, major release.
 ## Features
 
 * Cellsweep implementation from [Caskey et al.](https://www.biorxiv.org/content/10.64898/2026.03.04.709349v1),
-  see [vignette](https://gregorlueg.github.io/bixverse/articles/cell_sweep.html).
+  see [vignette](https://bixverse.github.io/bixverse/articles/cell_sweep.html).
 * Wired in new single cell batch correction metrics (cell-type specific LISI
   and ASW).
 * Also wired in from [edge-rs](https://crates.io/crates/edge-rs) the limma-voom 
@@ -541,7 +566,7 @@ different, hence, major release.
 * Sweep over the Rust/rextendr documentation
 * Wired in scTransform v2 from 
   [Choudhary](https://pmc.ncbi.nlm.nih.gov/articles/PMC8764781/) and the
-  [vignette](https://gregorlueg.github.io/bixverse/articles/single_cell_residuals.html).
+  [vignette](https://bixverse.github.io/bixverse/articles/single_cell_residuals.html).
 
 ## Fixes
 

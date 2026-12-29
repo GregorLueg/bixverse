@@ -1316,7 +1316,7 @@ S7::method(bbknn_sc, ScOrScSubset) <- function(
 
   if (!is.null(no_embd_to_use)) {
     to_take <- min(c(no_embd_to_use, ncol(embd)))
-    embd <- embd[, 1:to_take]
+    embd <- embd[, 1:to_take, drop = FALSE]
   }
 
   batch_index <- .group_codes(object[[batch_column]][[1]], batch_column)
@@ -1413,13 +1413,12 @@ S7::method(bbknn_sc, ScOrScSubset) <- function(
 #' @param fastmnn_params A list, please see [bixverse::params_sc_fastmnn()]. The
 #' list has the following parameters:
 #' \itemize{
-#'   \item sigma - Numeric. Bandwidth of the Gaussian smoothing kernel (as
-#'   proportion of space radius).
+#'   \item ndist - Numeric. Number of median distances for the tricube kernel
+#'   bandwidth.
 #'   \item cos_norm - Logical. Apply cosine normalisation before computing
 #'   distances.
-#'   \item var_adj - Logical. Apply variance adjustment to avoid kissing
-#'   effects.
 #'   \item no_pcs - Integer. Number of PCs to use for MNN calculations.
+#'   \item sparse_svd - Boolean. Shall the sparse SVD be used.
 #'   \item knn - List of kNN parameters. See [bixverse::params_knn_defaults()]
 #'   for available parameters and their defaults.
 #'   \item pca - List of PCA parameters, see [bixverse::params_sc_pca()]

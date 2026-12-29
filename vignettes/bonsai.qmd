@@ -33,7 +33,7 @@ layout. Both are Rust ports under the hood,
 [`bonsai-rs`](https://github.com/bixverse/bonsai-rs).
 
 We use the PBMC3k data here. If you have not worked through the
-[PBMC vignette](https://gregorlueg.github.io/bixverse/articles/pbmc_single_cell.html),
+[PBMC vignette](https://bixverse.github.io/bixverse/articles/pbmc_single_cell.html),
 do that first; the preprocessing below is the same, just condensed.
 
 ```{r}
@@ -333,7 +333,7 @@ tree_mc <- bonsai_sc(supercells, .verbose = TRUE)
 tree_mc
 ```
 
-The same PBMCs as 100 metacells: a few seconds instead of the minutes the
+The same PBMCs as 120 metacells: about 5 seconds instead of the 24 the
 cell-level tree took, most of it Sanity. And the summed counts are deep enough
 that thousands of genes clear the signal-to-noise bar, against a few hundred
 for single cells, so the tree sees far more of the transcriptome.

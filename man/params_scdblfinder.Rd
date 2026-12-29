@@ -78,8 +78,8 @@ to \code{2L}.}
 \item{se_fraction}{Numeric. Multiplier on the standard error for the SE rule
 used in round selection. Defaults to \code{1.0}.}
 
-\item{include_pcs}{Any. Number of leading principal components to include as
-classifier features. Defaults to \code{19L}.}
+\item{include_pcs}{Integer. Number of leading principal components to include
+as classifier features. Defaults to \code{19L}.}
 
 \item{expected_doublet_rate}{Numeric or \code{NULL}. Expected doublet rate as a
 fraction, e.g. 0.12 for 12 \%. If not provided, will be calculated internally.
@@ -93,24 +93,24 @@ provided, defaults to \code{500L}. Defaults to \code{NULL}.}
 
 \item{normalisation}{List. Optional overrides for normalisation parameters.
 See \code{\link[=params_norm_doublets_defaults]{params_norm_doublets_defaults()}}. See
-\code{\link[=params_norm_doublets_defaults]{params_norm_doublets_defaults()}} for the available elements. Defaults to
-\code{list(mean_center = TRUE)}.}
+\code{\link[=params_norm_doublets_defaults]{params_norm_doublets_defaults()}} for the available elements. Unknown
+elements are an error. Defaults to \code{list(mean_center = TRUE)}.}
 
 \item{pca}{List. Optional overrides for PCA parameters. See
 \code{\link[=params_pca_defaults]{params_pca_defaults()}}. See \code{\link[=params_pca_defaults]{params_pca_defaults()}} for the
-available elements. Defaults to \code{list()}.}
+available elements. Unknown elements are an error. Defaults to \code{list()}.}
 
 \item{knn}{List. Optional overrides for kNN parameters. See
 \code{\link[=params_knn_defaults]{params_knn_defaults()}}. NNDescent works better for the larger
 k-values often used here. See \code{\link[=params_knn_defaults]{params_knn_defaults()}} for the available
-elements. Defaults to \code{list(k = 0L)}.}
+elements. Unknown elements are an error. Defaults to \code{list(k = 0L)}.}
 
 \item{fast_cluster_params}{List. Optional overrides for the fast clustering
 parameters. Only relevant if \code{fast_cluster = TRUE}. See
 \code{\link[=params_fast_cluster_default]{params_fast_cluster_default()}} for available parameters: \code{km_type},
 \code{e_means_epochs}, \code{n_centroids}, \code{k_means_iter} and \code{batch_size}. See
-\code{\link[=params_fast_cluster_default]{params_fast_cluster_default()}} for the available elements. Defaults to
-\code{list()}.}
+\code{\link[=params_fast_cluster_default]{params_fast_cluster_default()}} for the available elements. Unknown elements
+are an error. Defaults to \code{list()}.}
 }
 \value{
 A named list with the following elements:
@@ -155,8 +155,8 @@ round selection. Defaults to \code{5L}.
 to \code{2L}.
 \item se_fraction - Numeric. Multiplier on the standard error for the SE
 rule used in round selection. Defaults to \code{1.0}.
-\item include_pcs - Any. Number of leading principal components to include
-as classifier features. Defaults to \code{19L}.
+\item include_pcs - Integer. Number of leading principal components to
+include as classifier features. Defaults to \code{19L}.
 \item expected_doublet_rate - Numeric or \code{NULL}. Expected doublet rate as a
 fraction, e.g. 0.12 for 12 \%. If not provided, will be calculated
 internally. Defaults to \code{NULL}.
