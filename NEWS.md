@@ -2,7 +2,7 @@
 
 ## Features
 
-* `bixverse-r` 0.16.0 under the hood. `manifoldsR` 0.8.0 now comes from CRAN.
+* `bixverse-r` 0.16.1 under the hood. `manifoldsR` 0.8.0 now comes from CRAN.
 * Repository and website moved to the bixverse GitHub organisation.
 * SCENIC is faster for all three learners, NMF on sparse data as well.
 * MiloDE: `get_miloR_abundances_sc(order = "second")`, `filter_nhoods()` and
@@ -56,6 +56,8 @@
     differs by rounding.
   * The scDblFinder cxds scores, kBET with two batches and Hotspot's Bernoulli
     model.
+  * scDblFinder with `fast_cluster = TRUE` from 10,000 cells. `n_iterations` no
+    longer changes the clustering.
   * Bonsai start trees above 4,096 cells.
   * edgeR's quasi-likelihood fits and `filterByExpr()`, which follow edgeR
     5.0.1. The filter keeps more genes in designs with large groups.
