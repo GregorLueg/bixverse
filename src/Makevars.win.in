@@ -19,7 +19,7 @@ VENDOR_DIR = vendor
 
 $(STATLIB):
 	mkdir -p "$(TARGET_DIR)/libgcc_mock"
-	touch "$(TARGET_DIR)/libgcc_mock/libgcc_eh.a"
+	printf "!<arch>\n" > "$(TARGET_DIR)/libgcc_mock/libgcc_eh.a"
 
   # If a vendor directory exists, it is used for offline compilation. Otherwise if
   # vendor.tar.xz exists, it is unzipped and used for offline compilation.
