@@ -13,7 +13,8 @@ A named list with the following elements:
 \item knn_method - String. Which method to use for the approximate nearest
 neighbour search. \code{"nndescent"} hands back the graph the NN-Descent built,
 with no index and no query pass. Rows the descent left short are re-queried
-exactly. One of \code{c("kmknn", "hnsw", "annoy", "nndescent", "ivf", "exhaustive")}. Defaults to \code{"kmknn"}.
+exactly. \code{"pipnn"} is a low-memory pruned graph index. One of \code{c("kmknn", "hnsw", "annoy", "nndescent", "pipnn", "ivf", "exhaustive")}. Defaults to
+\code{"kmknn"}.
 \item ann_dist - String. Which distance metric to use for the approximate
 nearest neighbour search. One of \code{c("euclidean", "cosine")}. Defaults to
 \code{"euclidean"}.
@@ -27,9 +28,11 @@ NNDescent. Defaults to \code{0.001}.
 \item diversify_prob - Numeric. NNDescent param: diversification
 probability. Only used where a query runs against an NN-Descent index, not
 for the graph of a self kNN. Defaults to \code{0.0}.
-\item ef_budget - Integer or \code{NULL}. NNDescent param: optional query budget.
-Only used where a query runs against an NN-Descent index, not for the graph
-of a self kNN. Defaults to \code{NULL}.
+\item epsilon - Numeric or \code{NULL}. NNDescent param: search bound relaxation.
+The query walk stops once no candidate lies within the current kth distance
+relaxed by \code{epsilon}; higher values buy recall for time. Only used where a
+query runs against an NN-Descent index, not for the graph of a self kNN.
+\code{NULL} uses the library default. Defaults to \code{NULL}.
 \item m - Integer. HNSW param: number of connections between layers for
 HNSW. Defaults to \code{16L}.
 \item ef_construction - Integer. HNSW param: size of dynamic candidate list
@@ -40,6 +43,10 @@ better recall, slower). Defaults to \code{100L}.
 generate. \code{NULL} generates \code{sqrt(n)} lists. Defaults to \code{NULL}.
 \item n_probe - Integer or \code{NULL}. IVF param: number of clusters/centroids
 to query. \code{NULL} queries \code{sqrt(n_lists)} clusters. Defaults to \code{NULL}.
+\item pipnn_r - Integer or \code{NULL}. PiPNN param: maximum out-degree of the
+graph. \code{NULL} gives 32. Defaults to \code{NULL}.
+\item pipnn_ef_search - Integer. PiPNN param: beam width of the search, the
+recall knob. Defaults to \code{64L}.
 }
 }
 \description{

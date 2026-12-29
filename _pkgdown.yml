@@ -6,9 +6,13 @@ template:
   theme: atom-one-light
   theme-dark: atom-one-dark
   bslib:
-    primary: "#3C4B6D"
+    primary: "#356F97"
     border-radius: 0.5rem
     btn-border-radius: 0.25rem
+  includes:
+    in_header: >
+      <link rel="icon" type="image/png"
+      href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png">
 
 home:
   title: bixverse
@@ -69,12 +73,16 @@ navbar:
           href: articles/differential_expression.html
         - text: "Differential abundance in single cell"
           href: articles/differential_abundance.html
+        - text: "Sample-level trajectories with scSLIDE"
+          href: articles/sample_trajectories.html
         - text: "Sub-clustering and per-group pipelines"
           href: articles/single_cell_subsets.html
         - text: -------
         - text: "More advanced analysis methods"
         - text: "'Bag of genes' methods for single cell in bixverse"
           href: articles/bag_of_genes_single_cells.html
+        - text: "Copy number inference"
+          href: articles/copy_number_inference.html
         - text: "Ligand receptor analysis"
           href: articles/ligand_receptor.html
         - text: "Meta cells - generation and analysis"
@@ -149,6 +157,8 @@ articles:
       - dialogue
       - differential_expression
       - differential_abundance
+      - sample_trajectories
+      - copy_number_inference
       - trajectory_inference
       - bonsai
       - single_cell_big_data
@@ -305,6 +315,7 @@ reference:
       - run_edger_ql
       - pseudobulk_dge_sc
       - params_edger_ql
+      - params_edger_binomial
       - params_limma_voom
       - hedges_g_dge
       - get_dge_effect_sizes
@@ -445,6 +456,7 @@ reference:
       - get_adt_feature_info
       - get_adt_names
       - get_adt_sample_info
+      - get_wnn_weights
       - params_sc_dsb
       - read_multi_tenx_h5_adt
       - read_tenx_h5_adt
@@ -466,6 +478,8 @@ reference:
       - generate_seacells_sc
       - generate_metacells2_sc
       - merge_meta_cells
+      - save_meta_cells
+      - load_meta_cells
       - nebula_mc
       - params_sc_supercell
       - params_sc_bt_metacells
@@ -540,6 +554,7 @@ reference:
       - params_sc_magic
       - params_sc_cellsweep
       - params_sc_empty_droplets
+      - infer_empty_droplets
       - params_norm_doublets_defaults
       - params_boost
       - params_sc_hvg
@@ -589,6 +604,8 @@ reference:
       count extraction, miloR, Hotspot, VISION and SCENIC.
     contents:
       - aucell_sc
+      - ucell_sc
+      - smooth_scores_sc
       - module_scores_sc
       - fast_cluster_sc
       - find_clusters_sc
@@ -608,11 +625,21 @@ reference:
       - run_palantir_sc
       - run_paga_sc
       - run_gene_trends_sc
+      - run_scslide_sc
+      - scslide_landmark_counts_sc
+      - sample_diffusion_map
+      - infer_cnv_sc
       - bonsai_sc
       - relayout_bonsai
       - set_bonsai_embedding
       - get_index_cells
       - add_nhoods_info
+      - filter_nhoods
+      - group_nhoods
+      - find_nhood_group_markers_sc
+      - test_nhood_group_dge_sc
+      - de_nhoods_sc
+      - test_proportions_sc
       - test_nhoods
       - vision_sc
       - vision_w_autocor_sc
@@ -643,6 +670,7 @@ reference:
       - plot.NmfKSweepResult
       - plot.LdaKSweepResult
       - params_sc_aucell
+      - params_sc_ucell
       - params_sc_hotspot
       - params_sc_miloR
       - params_nebula
@@ -657,6 +685,9 @@ reference:
       - params_sc_palantir
       - params_sc_branch_selection
       - params_sc_gene_trends
+      - params_scslide
+      - params_sample_dm
+      - params_sc_cnv
       - params_sc_bonsai
       - params_nmf_hals
       - params_nmf_consensus
@@ -829,6 +860,7 @@ reference:
     desc: 
       Functions and helpers to download or generate synthetic data.
     contents:
+      - download_ahern_covid
       - download_cd34_data
       - download_dialogue_uc
       - download_kang_pbmc
@@ -933,6 +965,7 @@ reference:
       - rs_differential_cor
       - rs_dist
       - rs_dsb
+      - rs_edger_binomial
       - rs_edger_ql
       - rs_fast_auc
       - rs_fast_cluster_sc
@@ -957,6 +990,7 @@ reference:
       - rs_gse_geom_elim
       - rs_gse_geom_elim_list
       - rs_gsva
+      - rs_gtf_gene_loci
       - rs_h5_attrs
       - rs_h5_ls
       - rs_h5_read
@@ -990,6 +1024,7 @@ reference:
       - rs_mad_outlier
       - rs_make_milor_nhoods
       - rs_mc_aucell
+      - rs_mc_aucell_signed
       - rs_mc_bonsai
       - rs_mc_dialogue
       - rs_mc_fit_residuals
@@ -1001,12 +1036,15 @@ reference:
       - rs_mc_pca_residuals
       - rs_mc_residual_variance
       - rs_mc_scenic
+      - rs_mc_ucell
       - rs_mc_vision
       - rs_mc_vision_with_autocorrelation
       - rs_meld_sc
       - rs_metacell_compactness
       - rs_metacell_density
       - rs_metacell_separation
+      - rs_milo_filter_nhoods
+      - rs_milo_group_nhoods
       - rs_mitch_calc
       - rs_mutual_info
       - rs_nebula_mc
@@ -1056,6 +1094,8 @@ reference:
       - rs_sc_type_assign_cells
       - rs_sc_type_assign_cells_graph
       - rs_sc_type_cluster_assignment
+      - rs_scslide_diffusion_map
+      - rs_scslide_landmark_counts
       - rs_set_similarity
       - rs_set_similarity_list
       - rs_set_similarity_list2
@@ -1064,6 +1104,7 @@ reference:
       - rs_singscore_multi
       - rs_singscore_permutation_test
       - rs_singscore_single
+      - rs_smooth_scores_knn
       - rs_snf
       - rs_snf_affinity_cat
       - rs_snf_affinity_continuous

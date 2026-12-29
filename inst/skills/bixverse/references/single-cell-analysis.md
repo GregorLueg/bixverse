@@ -10,12 +10,17 @@ Most of these need a kNN, so `find_hvg_sc()` then `calculate_pca_sc()` then
 |---|---|---|
 | module scores (Seurat-style) | `module_scores_sc()` | plain args |
 | AUCell | `aucell_sc()` | `params_sc_aucell()` |
+| UCell | `ucell_sc()` | `params_sc_ucell()` |
 | VISION | `vision_sc()`, `vision_w_autocor_sc()` | `params_sc_vision()` |
 | top expressed gene fraction | `top_genes_perc_sc()` | plain args |
 | TF / pathway activity, ULM or MLM (decoupler-style) | `lm_activity_sc()` | `params_lm_activity()` |
 
 `vision_w_autocor_sc()` adds spatial autocorrelation of the signature over the
 kNN graph, which tells you whether a score is structured or noise.
+
+`ucell_sc()` and `aucell_sc()` also take signed sets, `list(pos = ..., neg =
+...)`, and return the delta score. `smooth_scores_sc(obj, scores)` averages any
+score matrix over the cached kNN and appends `_knn` to the column names.
 
 `lm_activity_sc(obj, net)` takes a weighted network in long format
 (`source`/`target`/`weight`, the CollecTRI / DoRothEA layout) with gene IDs of
@@ -147,6 +152,25 @@ The parameter bundle is `params_sc_miloR()`, with the capital R.
 `generate_sc_knn()` builds a standalone kNN if you need one outside the object's
 cache.
 
+After the test, `group_nhoods(milo)` clusters the significant neighbourhoods
+into `NhoodGroup`. `find_nhood_group_markers_sc()` finds what sets a group apart,
+`test_nhood_group_dge_sc()` tests the design within it. Both p-values are
+exploratory, the groups come from the same data.
+
+Expression within neighbourhoods (MiloDE) wants second order neighbourhoods:
+
+```r
+milo2 <- get_miloR_abundances_sc(obj, sample_id_col = "sample_id",
+                                 order = "second")
+res <- de_nhoods_sc(obj, milo2, design = ~ grp, design_df = design_df,
+                    nhoods = filter_nhoods(milo2), gene_ids = hvg_ids)
+res$results; res$nhoods   # filter on SpatialFDR; status says what was skipped
+```
+
+One edgeR fit per neighbourhood, so pass `gene_ids`. For the plain "did this
+cell type change its proportion" question use `test_proportions_sc(obj,
+sample_col, group_col, design, design_df)`.
+
 ## Pseudobulk
 
 ```r
@@ -240,6 +264,38 @@ tuned with `branch_params = params_sc_branch_selection()`.
 
 `meld_sc()` (with `params_meld()`) scores per-cell condition density over the
 graph, which is a different question from PAGA connectivity.
+
+## Sample trajectories (scSLIDE)
+
+A map of the samples rather than the cells. Needs HVGs and a PCA.
+
+```r
+res <- run_scslide_sc(obj, sample_id_col = "donor", phenotype = "disease",
+                      cell_type_col = "leiden",
+                      scslide_params = params_scslide(n_folds = 5L))
+dm <- sample_diffusion_map(res)
+dm$dcs   # one row per sample, DC_1 to DC_n
+```
+
+`n_folds = 1L` is Seurat's way and lets the PLS see the labels of the samples it
+embeds. Cross-fit when you report how well a component separates the phenotype.
+
+## Copy number inference
+
+numbat's expression path. Needs raw counts, gene loci and normal reference
+cells; no HVGs, PCA or kNN.
+
+```r
+res <- infer_cnv_sc(obj, reference_col = "cell_type",
+                    reference_groups = c("T cell", "myeloid"),
+                    gtf = "gencode.annotation.gtf.gz")
+res$segments[state_post != "neu"]
+obj <- add_sc_new_obs(obj, get_data(res))   # cnv_p_tumour, cnv_clone, ...
+```
+
+Give several normal cell types and leave `pool_reference = FALSE`. The default
+`init_k = 3L` in `params_sc_cnv()` can leave two subclones in one branch, raise
+it and compare. No altered segment gives a warning and `NA`.
 
 ## Bonsai trees
 
@@ -383,7 +439,8 @@ The important structural difference: unlike `SingleCells`, a `MetaCells` object
 DuckDB. It shares `ScCache` and dispatches through the `ScOrMc` S7 union, so the
 familiar generics work on it directly: `find_hvg_sc()`, `calculate_pca_sc()`,
 `find_neighbours_sc()`, `find_clusters_sc()`, `umap_sc()`, `aucell_sc()`,
-`vision_sc()`, `vision_w_autocor_sc()`, `dialogue_sc()`, `fit_residuals_sc()`,
+`ucell_sc()`, `smooth_scores_sc()`, `vision_sc()`, `vision_w_autocor_sc()`,
+`dialogue_sc()`, `fit_residuals_sc()`,
 `hotspot_gene_cor_sc()`, `run_gene_trends_sc()`, `get_cell_names()`,
 `get_gene_names()`. `get_hvg()` is 0-based there too.
 `find_hvg_sc()` ignores `streaming` there and `calculate_pca_sc()` ignores
@@ -399,10 +456,13 @@ mc  <- calc_meta_cell_purity(mc, original_cell_type = cell_labels)
 get_meta_cell_purity(mc)
 calc_manifold_metrics(mc)                   # compactness, separation
 merged <- merge_meta_cells(list(mc1, mc2))
-mc_counts_to_list(mc); mc_get_clr_offsets(mc)
+mc_get_clr_offsets(mc)
+save_meta_cells(mc, "mc.qs2"); mc <- load_meta_cells("mc.qs2")
 
 res <- nebula_mc(mc, subject_col = "donor_id", design = ~ condition)
 ```
+
+Plain `saveRDS()` loses the neighbour graph, use the pair above.
 
 `nebula_mc()` is `nebula_sc()` over the aggregated counts, same arguments, same
 `ScNebula` result. The offset defaults to the aggregated library sizes.

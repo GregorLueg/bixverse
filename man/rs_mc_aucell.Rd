@@ -7,8 +7,8 @@
 rs_mc_aucell(sparse_data, gs_list, aucell_params, verbose)
 }
 \arguments{
-\item{sparse_data}{A named list that needs to have \code{data}, \code{indptr},
-\code{indices}, \code{nrow}, \code{ncol} and \code{cs_type}. Shape is (metacells, genes).}
+\item{sparse_data}{List. The meta cell counts, see
+\code{\link[=mc_counts_to_list]{mc_counts_to_list()}}.}
 
 \item{gs_list}{List. List with the gene set indices (0-indexed!) of the
 genes of interest.}
@@ -30,6 +30,5 @@ calculate an AUCell type statistic. Three options here: the recovery-curve
 AUC of Aibar, et al. (the actual AUCell statistic), an AUC derived from the
 Mann-Whitney statistic, or average precision. This version works on
 MetaCell counts which are stored in memory directly. Genes are ranked
-within each meta cell on the second layer, an \code{f32} cast of the supplied
-counts.
+within each meta cell on the normalised counts.
 }

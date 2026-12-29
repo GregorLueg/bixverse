@@ -4,12 +4,7 @@
 \alias{mc_counts_to_list}
 \title{Transform the counts to a Rust-specific list}
 \usage{
-mc_counts_to_list(
-  object,
-  cell_indices = NULL,
-  gene_indices = NULL,
-  assay = c("raw", "norm")
-)
+mc_counts_to_list(object, cell_indices = NULL, gene_indices = NULL)
 }
 \arguments{
 \item{object}{\code{MetaCells} class.}
@@ -19,12 +14,15 @@ to extract.}
 
 \item{gene_indices}{Optional integer. Defines the indices of the genes to
 extract.}
-
-\item{assay}{String. One of \code{c("raw", "norm")}}
+}
+\value{
+A list with \code{indptr}, \code{indices} (both 0-indexed), \code{data} (raw
+counts), \code{data_2} (normalised counts), \code{cs_type}, \code{nrow} and \code{ncol}.
 }
 \description{
 Helper function to transform the counts from the \code{MetaCells} into a Rust
-specific list.
+specific list, holding the raw and the normalised counts over one CSR
+structure.
 }
 \examples{
 # the CSR representation Rust expects
@@ -34,7 +32,7 @@ mc <- generate_bt_meta_cells_sc(
   sc_meta_cell_params = params_sc_bt_metacells(target_no_metacells = 50L),
   .verbose = FALSE
 )
-names(mc_counts_to_list(mc, assay = "raw"))
+names(mc_counts_to_list(mc))
 
 unlink(sc@dir_data, recursive = TRUE, force = TRUE)
 }

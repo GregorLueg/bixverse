@@ -118,7 +118,7 @@ covariance matrices internally.
 #| label: process the background matrix
 cpca_obj <- contrastive_pca_processing(
   cpca_obj,
-  background_mat = background_mat
+  background_matrix = background_mat
 )
 ```
 

@@ -97,7 +97,7 @@ obs data from the h5ad file into the DuckDB.
   This populates the vars table from an h5 file (if found.)
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
-    \preformatted{SingleCellDuckDB$populate_vars_from_h5ad(h5_path, filter = NULL)}
+    \preformatted{SingleCellDuckDB$populate_vars_from_h5ad(h5_path, filter = NULL, frame = "var")}
     \if{html}{\out{</div>}}
   }
   \subsection{Arguments}{
@@ -107,6 +107,7 @@ obs data from the h5ad file into the DuckDB.
 observation table.}
       \item{\code{filter}}{Optional integer. 1-indexed positions of the var rows to
 keep, in output order.}
+      \item{\code{frame}}{String. \code{"var"}, or \code{"raw/var"} for the genes of \code{raw.X}.}
     }
     \if{html}{\out{</div>}}
   }

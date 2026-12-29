@@ -4,7 +4,17 @@
 \alias{.save_ad}
 \title{The shared body of \code{save_h5ad()} and \code{save_zarr()}}
 \usage{
-.save_ad(object, path, zarr, assay, genes, chunk_size, overwrite, .verbose)
+.save_ad(
+  object,
+  path,
+  zarr,
+  assay,
+  layers,
+  genes,
+  chunk_size,
+  overwrite,
+  .verbose
+)
 }
 \arguments{
 \item{object}{\code{SingleCells} class.}
@@ -13,7 +23,9 @@
 
 \item{zarr}{Boolean. Write an AnnData Zarr store instead of an h5ad file.}
 
-\item{assay}{String. One of \code{c("raw", "norm")}.}
+\item{assay}{String. One of \code{c("norm", "raw")}.}
+
+\item{layers}{Optional named character vector. The extra layers.}
 
 \item{genes}{Optional character vector of gene ids or integer vector of
 1-based gene indices.}

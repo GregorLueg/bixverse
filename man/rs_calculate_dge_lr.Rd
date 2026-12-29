@@ -41,6 +41,8 @@ A list with the following elements
 \item lfc - Log fold changes between the two groups.
 \item prop1 - Proportion of cells expressing the gene in group 1.
 \item prop2 - Proportion of cells expressing the gene in group 2.
+\item mean1 - Mean normalised value in group 1, zeros included.
+\item mean2 - Mean normalised value in group 2, zeros included.
 \item z_scores - Signed root of the likelihood ratio statistic.
 \item p_values - P-values of the likelihood ratio test.
 \item fdr - False discovery rate after BH adjustment

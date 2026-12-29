@@ -19,7 +19,9 @@ rs_save_h5ad(
   uns_json,
   chunk_size,
   zarr,
-  gene_indices
+  gene_indices,
+  layer_names,
+  layer_norm
 )
 }
 \arguments{
@@ -55,6 +57,11 @@ the order they shall appear in the file.}
 
 \item{gene_indices}{Optional integer vector. The genes to write
 (0-indexed!), in output order. \code{NULL} writes every gene.}
+
+\item{layer_names}{Character vector. Names of the extra layers.}
+
+\item{layer_norm}{Boolean vector. Whether each layer holds the normalised
+instead of the raw counts.}
 }
 \value{
 Invisible \code{NULL}.

@@ -242,7 +242,7 @@
 #' @param spread Numeric. Effective scale of embedded points. Defaults to `1.0`.
 #' @param knn_method String. Approximate nearest neighbour algorithm. One of
 #' `c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf",
-#' "exhaustive")`. Defaults to `"kmknn"`. Only used when neighbours are
+#' "pipnn", "exhaustive")`. Defaults to `"kmknn"`. Only used when neighbours are
 #' computed from the embedding.
 #' @param nn_params Named list. See [manifoldsR::params_nn()].
 #' @param umap_params Named list. See [manifoldsR::params_umap()].
@@ -283,6 +283,7 @@ umap_sc <- S7::new_generic(
       "nndescent",
       "balltree",
       "ivf",
+      "pipnn",
       "exhaustive"
     ),
     nn_params = manifoldsR::params_nn(),
@@ -312,6 +313,7 @@ S7::method(umap_sc, ScOrMc) <- function(
     "nndescent",
     "balltree",
     "ivf",
+    "pipnn",
     "exhaustive"
   ),
   nn_params = manifoldsR::params_nn(),
@@ -409,7 +411,7 @@ S7::method(umap_sc, ScOrMc) <- function(
 #' @param spread Numeric. Effective scale of embedded points. Defaults to `1.0`.
 #' @param knn_method String. Approximate nearest neighbour algorithm. One of
 #' `c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf",
-#' "exhaustive")`. Defaults to `"kmknn"`. Only used when neighbours are
+#' "pipnn", "exhaustive")`. Defaults to `"kmknn"`. Only used when neighbours are
 #' computed from the embedding.
 #' @param nn_params Named list. See [manifoldsR::params_nn()].
 #' @param umap_params Named list. See [manifoldsR::params_umap()].
@@ -452,6 +454,7 @@ densmap_sc <- S7::new_generic(
       "nndescent",
       "balltree",
       "ivf",
+      "pipnn",
       "exhaustive"
     ),
     nn_params = manifoldsR::params_nn(),
@@ -482,6 +485,7 @@ S7::method(densmap_sc, ScOrMc) <- function(
     "nndescent",
     "balltree",
     "ivf",
+    "pipnn",
     "exhaustive"
   ),
   nn_params = manifoldsR::params_nn(),
@@ -600,7 +604,7 @@ S7::method(densmap_sc, ScOrMc) <- function(
 #' `"bh"`.
 #' @param knn_method String. Approximate nearest neighbour algorithm. One of
 #' `c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf",
-#' "exhaustive")`. Defaults to `"kmknn"`. Only used when neighbours are
+#' "pipnn", "exhaustive")`. Defaults to `"kmknn"`. Only used when neighbours are
 #' computed from the embedding.
 #' @param nn_params Named list. See [manifoldsR::params_nn()].
 #' @param tsne_params Named list. See [manifoldsR::params_tsne()].
@@ -638,6 +642,7 @@ tsne_sc <- S7::new_generic(
       "nndescent",
       "balltree",
       "ivf",
+      "pipnn",
       "exhaustive"
     ),
     nn_params = manifoldsR::params_nn(),
@@ -666,6 +671,7 @@ S7::method(tsne_sc, ScOrMc) <- function(
     "nndescent",
     "balltree",
     "ivf",
+    "pipnn",
     "exhaustive"
   ),
   nn_params = manifoldsR::params_nn(),
@@ -760,7 +766,7 @@ S7::method(tsne_sc, ScOrMc) <- function(
 #' `"bh"`.
 #' @param knn_method String. Approximate nearest neighbour algorithm. One of
 #' `c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf",
-#' "exhaustive")`. Defaults to `"kmknn"`. Only used when neighbours are
+#' "pipnn", "exhaustive")`. Defaults to `"kmknn"`. Only used when neighbours are
 #' computed from the embedding.
 #' @param nn_params Named list. See [manifoldsR::params_nn()].
 #' @param tsne_params Named list. See [manifoldsR::params_tsne()].
@@ -802,6 +808,7 @@ densne_sc <- S7::new_generic(
       "nndescent",
       "balltree",
       "ivf",
+      "pipnn",
       "exhaustive"
     ),
     nn_params = manifoldsR::params_nn(),
@@ -831,6 +838,7 @@ S7::method(densne_sc, ScOrMc) <- function(
     "nndescent",
     "balltree",
     "ivf",
+    "pipnn",
     "exhaustive"
   ),
   nn_params = manifoldsR::params_nn(),
@@ -937,7 +945,7 @@ S7::method(densne_sc, ScOrMc) <- function(
 #' Defaults to `5L`.
 #' @param knn_method String. Approximate nearest neighbour algorithm. One of
 #' `c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf",
-#' "exhaustive")`. Defaults to `"kmknn"`. Only used when neighbours are
+#' "pipnn", "exhaustive")`. Defaults to `"kmknn"`. Only used when neighbours are
 #' computed from the embedding.
 #' @param nn_params Named list. See [manifoldsR::params_nn()].
 #' @param phate_params Named list. See [manifoldsR::params_phate()].
@@ -974,6 +982,7 @@ phate_sc <- S7::new_generic(
       "nndescent",
       "balltree",
       "ivf",
+      "pipnn",
       "exhaustive"
     ),
     nn_params = manifoldsR::params_nn(),
@@ -1001,6 +1010,7 @@ S7::method(phate_sc, ScOrMc) <- function(
     "nndescent",
     "balltree",
     "ivf",
+    "pipnn",
     "exhaustive"
   ),
   nn_params = manifoldsR::params_nn(),
@@ -1103,7 +1113,7 @@ S7::method(phate_sc, ScOrMc) <- function(
 #' only.
 #' @param knn_method String. Approximate nearest neighbour algorithm. One of
 #' `c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf",
-#' "exhaustive")`. Defaults to `"kmknn"`. Only used when neighbours are
+#' "pipnn", "exhaustive")`. Defaults to `"kmknn"`. Only used when neighbours are
 #' computed from the embedding.
 #' `"knn"` only.
 #' @param nn_params Named list. See [manifoldsR::params_nn()]. `"knn"` only.
@@ -1150,6 +1160,7 @@ forceatlas2_sc <- S7::new_generic(
       "nndescent",
       "balltree",
       "ivf",
+      "pipnn",
       "exhaustive"
     ),
     nn_params = manifoldsR::params_nn(),
@@ -1178,6 +1189,7 @@ S7::method(forceatlas2_sc, ScOrMc) <- function(
     "nndescent",
     "balltree",
     "ivf",
+    "pipnn",
     "exhaustive"
   ),
   nn_params = manifoldsR::params_nn(),

@@ -264,7 +264,7 @@ S7::method(bonsai_sc, MetaCells) <- function(
 
   started <- Sys.time()
   rs_res <- runner(
-    sparse_data = mc_counts_to_list(object, assay = "raw"),
+    sparse_data = mc_counts_to_list(object),
     gene_indices = genes_in,
     bonsai_params = bonsai_params,
     verbose = parse_verbosity(.verbose)

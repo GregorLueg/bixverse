@@ -13,9 +13,8 @@ rs_pairwise_gene_cors_mc(
 )
 }
 \arguments{
-\item{sparse_data}{A named list that needs to have \code{data}, \code{indptr},
-\code{indices}, \code{nrow}, \code{ncol} and \code{cs_type}. Shape is (metacells, genes),
-holding the normalised counts.}
+\item{sparse_data}{List. The meta cell counts, see
+\code{\link[=mc_counts_to_list]{mc_counts_to_list()}}.}
 
 \item{gene_indices_1}{Integer. The gene indices for the first set of genes.
 Must be 0-indexed!}

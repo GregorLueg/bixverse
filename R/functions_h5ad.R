@@ -63,8 +63,8 @@ detect_raw_count_slot <- function(
 #' stores. If names are provided, these will be used as experimental
 #' identifiers.
 #' @param gene_universe One of "intersection" or "union".
-#' @param var_index String. The name within the h5ad var part in which the
-#' variable names are stored. Defaults to `"_index"`.
+#' @param var_index String. The name within the h5ad var part (`raw/var` for
+#' `"raw.X"`) in which the variable names are stored. Defaults to `"_index"`.
 #' @param raw_count_slot Where raw counts live. `"auto"` detects per file via
 #' [detect_raw_count_slot()]; otherwise one of `"X"`, `"raw.X"`,
 #' `"layers.counts"`.
@@ -136,11 +136,6 @@ prescan_h5ad_files <- function(
       cli::cli_progress_update(status = exp_ids[[i]])
     }
 
-    meta <- get_h5ad_dimensions(h5_paths[[i]])
-    gene_names <- as.vector(
-      rs_h5_read(h5_paths[[i]], sprintf("var/%s", var_index))
-    )
-
     resolved_slot <- if (raw_count_slot == "auto") {
       detect_raw_count_slot(h5_paths[[i]])
     } else {
@@ -154,6 +149,16 @@ prescan_h5ad_files <- function(
       ))
       resolved_slot <- NA_character_
     }
+
+    # raw.X can hold more genes than X, so dimensions and names are the slot's
+    slot <- if (is.na(resolved_slot)) "X" else resolved_slot
+    meta <- get_h5ad_dimensions(h5_paths[[i]], slot = slot)
+    gene_names <- as.vector(
+      rs_h5_read(
+        h5_paths[[i]],
+        sprintf("%s/%s", .h5ad_var_group(slot), var_index)
+      )
+    )
 
     file_meta[[i]] <- list(
       exp_id = exp_ids[[i]],
@@ -209,14 +214,29 @@ prescan_h5ad_files <- function(
 
 ### dimensions -----------------------------------------------------------------
 
+#' Group with the genes of a count slot
+#'
+#' @param slot String. One of `c("X", "raw.X", "layers.counts")`.
+#'
+#' @returns `"raw/var"` for `raw.X`, otherwise `"var"`.
+#'
+#' @keywords internal
+.h5ad_var_group <- function(slot) {
+  checkmate::assertChoice(slot, c("X", "raw.X", "layers.counts"))
+
+  if (slot == "raw.X") "raw/var" else "var"
+}
+
 #' Helper function to get the dimensions and storage format
 #'
-#' Distinguishes sparse (`CSR`/`CSC`) from dense storage. For dense `X` the
+#' Distinguishes sparse (`CSR`/`CSC`) from dense storage. For a dense slot the
 #' orientation is inferred by comparing the matrix dims against the obs and
 #' var lengths (`DENSE_ROW` = cells x genes, `DENSE_COL` = genes x cells).
 #' Ties (`no_obs == no_var`) fall back to the AnnData convention (`DENSE_ROW`).
 #'
 #' @param f_path Path to the `.h5ad` file or AnnData Zarr store.
+#' @param slot String. The count slot to describe. `"raw.X"` has its own genes,
+#' which can be more than those of `"X"`.
 #'
 #' @returns A list with `dims` (named integer `c(obs, var)`) and `type` (one of
 #'   `"CSR"`, `"CSC"`, `"DENSE_ROW"`, `"DENSE_COL"`).
@@ -233,13 +253,17 @@ prescan_h5ad_files <- function(
 #' get_h5ad_dimensions(f_path)
 #'
 #' unlink(f_path)
-get_h5ad_dimensions <- function(f_path) {
+get_h5ad_dimensions <- function(
+  f_path,
+  slot = c("X", "raw.X", "layers.counts")
+) {
+  slot <- match.arg(slot)
   checkmate::assert(
     checkmate::checkFileExists(f_path),
     checkmate::checkDirectoryExists(f_path)
   )
 
-  res <- rs_h5ad_dimensions(f_path = f_path)
+  res <- rs_h5ad_dimensions(f_path = f_path, slot = slot)
 
   list(
     dims = c(obs = as.integer(res$n_obs), var = as.integer(res$n_var)),

@@ -550,10 +550,10 @@ params_blitzgsea <- function(
 #' @param knn List. Optional overrides for kNN parameters. See
 #' [bixverse::params_knn_defaults()] for available parameters: `k`,
 #' `knn_method`, `ann_dist`, `search_budget`, `n_trees`, `delta`,
-#' `diversify_prob`, `ef_budget`, `m`, `ef_construction`, `ef_search`, `n_list`
-#' and `n_probe`. Note: this function defaults to `k = 0L` (automatic neighbour
-#' detection). See [params_knn_defaults()] for the available elements. Defaults
-#' to `list(k = 0L)`.
+#' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,
+#' `n_probe`, `pipnn_r` and `pipnn_ef_search`. Note: this function defaults to
+#' `k = 0L` (automatic neighbour detection). See [params_knn_defaults()] for the
+#' available elements. Defaults to `list(k = 0L)`.
 #' @param fast_cluster_params List. Optional overrides for the fast clustering
 #' parameters. Only relevant if `fast_cluster = TRUE`. See
 #' [params_fast_cluster_default()] for available parameters: `km_type`,
@@ -1391,10 +1391,60 @@ params_dialogue_refine <- function(
   )
 }
 
+#' Wrapper function for parameters for the edgeR quasi-binomial test
+#'
+#' @description Parameters for edgeR 5.0's `binQLFit()` and `binQLFTest()`,
+#' implemented in Rust via the `edge-rs` crate, as used by
+#' [bixverse::test_proportions_sc()].
+#'
+#' @param lor Numeric. Log2 odds ratio threshold to test against. `0` is the
+#' usual test against no change. Defaults to `0.0`.
+#' @param upshot Boolean. Under a threshold, use UPSHOT (edgeR's default) rather
+#' than TREAT. Ignored when `lor = 0`. Defaults to `TRUE`.
+#' @param robust Boolean. Robust empirical Bayes squeezing. Defaults to `TRUE`.
+#' @param prior_count Numeric. Shrinks the reported log odds ratios. The test
+#' does not see it. Defaults to `1.0`.
+#'
+#' @returns A named list with the following elements:
+#' \itemize{
+#'  \item lor - Numeric. Log2 odds ratio threshold to test against. `0` is the
+#'  usual test against no change. Defaults to `0.0`.
+#'  \item upshot - Boolean. Under a threshold, use UPSHOT (edgeR's default)
+#'  rather than TREAT. Ignored when `lor = 0`. Defaults to `TRUE`.
+#'  \item robust - Boolean. Robust empirical Bayes squeezing. Defaults to
+#'  `TRUE`.
+#'  \item prior_count - Numeric. Shrinks the reported log odds ratios. The test
+#'  does not see it. Defaults to `1.0`.
+#' }
+#'
+#' @references McCarthy and Smyth, Bioinformatics, 2009
+#'
+#' @export
+params_edger_binomial <- function(
+  lor = 0.0,
+  upshot = TRUE,
+  robust = TRUE,
+  prior_count = 1.0
+) {
+  # Checks
+  checkmate::qassert(lor, "N1[0,)")
+  checkmate::qassert(upshot, "B1")
+  checkmate::qassert(robust, "B1")
+  checkmate::qassert(prior_count, "N1[0,)")
+
+  # Return
+  list(
+    lor = lor,
+    upshot = upshot,
+    robust = robust,
+    prior_count = prior_count
+  )
+}
+
 #' Wrapper function for parameters for the edgeR quasi-likelihood workflow
 #'
 #' @description Parameters for the edgeR quasi-likelihood chain, implemented in
-#' Rust via the `edge-rs` crate and gated against edgeR 4.8.2. Defaults are
+#' Rust via the `edge-rs` crate and gated against edgeR 5.0.1. Defaults are
 #' edgeR's own. The `legacy` switch picks between two genuinely different
 #' pipelines. The current route estimates its own dispersion from the most
 #' abundant genes and skips `estimateDisp()`, which is where most of the runtime
@@ -1414,6 +1464,11 @@ params_dialogue_refine <- function(
 #' features their own smaller prior degrees of freedom. Defaults to `FALSE`.
 #' @param legacy Boolean. Take edgeR's pre-4.0 quasi-likelihood pipeline.
 #' Defaults to `FALSE`.
+#' @param lfc Numeric. Log2 fold change threshold to test against, as in edgeR
+#' 5.0's `glmQLFTest(lfc = )`. `0` is the usual test against no change. Defaults
+#' to `0.0`.
+#' @param upshot Boolean. Under a threshold, use UPSHOT (edgeR's default) rather
+#' than TREAT. Ignored when `lfc = 0`. Defaults to `TRUE`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -1429,6 +1484,11 @@ params_dialogue_refine <- function(
 #'  features their own smaller prior degrees of freedom. Defaults to `FALSE`.
 #'  \item legacy - Boolean. Take edgeR's pre-4.0 quasi-likelihood pipeline.
 #'  Defaults to `FALSE`.
+#'  \item lfc - Numeric. Log2 fold change threshold to test against, as in edgeR
+#'  5.0's `glmQLFTest(lfc = )`. `0` is the usual test against no change.
+#'  Defaults to `0.0`.
+#'  \item upshot - Boolean. Under a threshold, use UPSHOT (edgeR's default)
+#'  rather than TREAT. Ignored when `lfc = 0`. Defaults to `TRUE`.
 #' }
 #'
 #' @references Chen, Lun and Smyth, F1000Research, 2016
@@ -1439,7 +1499,9 @@ params_edger_ql <- function(
   filter = TRUE,
   min_mean = 0.0,
   robust = FALSE,
-  legacy = FALSE
+  legacy = FALSE,
+  lfc = 0.0,
+  upshot = TRUE
 ) {
   norm_method <- match.arg(norm_method)
 
@@ -1452,6 +1514,8 @@ params_edger_ql <- function(
   checkmate::qassert(min_mean, "N1[0,)")
   checkmate::qassert(robust, "B1")
   checkmate::qassert(legacy, "B1")
+  checkmate::qassert(lfc, "N1[0,)")
+  checkmate::qassert(upshot, "B1")
 
   # Return
   list(
@@ -1459,7 +1523,9 @@ params_edger_ql <- function(
     filter = filter,
     min_mean = min_mean,
     robust = robust,
-    legacy = legacy
+    legacy = legacy,
+    lfc = lfc,
+    upshot = upshot
   )
 }
 
@@ -1876,8 +1942,9 @@ params_kmeans_defaults <- function() {
 #'  \item knn_method - String. Which method to use for the approximate nearest
 #'  neighbour search. `"nndescent"` hands back the graph the NN-Descent built,
 #'  with no index and no query pass. Rows the descent left short are re-queried
-#'  exactly. One of `c("kmknn", "hnsw", "annoy", "nndescent", "ivf",
-#'  "exhaustive")`. Defaults to `"kmknn"`.
+#'  exactly. `"pipnn"` is a low-memory pruned graph index. One of `c("kmknn",
+#'  "hnsw", "annoy", "nndescent", "pipnn", "ivf", "exhaustive")`. Defaults to
+#'  `"kmknn"`.
 #'  \item ann_dist - String. Which distance metric to use for the approximate
 #'  nearest neighbour search. One of `c("euclidean", "cosine")`. Defaults to
 #'  `"euclidean"`.
@@ -1891,9 +1958,11 @@ params_kmeans_defaults <- function() {
 #'  \item diversify_prob - Numeric. NNDescent param: diversification
 #'  probability. Only used where a query runs against an NN-Descent index, not
 #'  for the graph of a self kNN. Defaults to `0.0`.
-#'  \item ef_budget - Integer or `NULL`. NNDescent param: optional query budget.
-#'  Only used where a query runs against an NN-Descent index, not for the graph
-#'  of a self kNN. Defaults to `NULL`.
+#'  \item epsilon - Numeric or `NULL`. NNDescent param: search bound relaxation.
+#'  The query walk stops once no candidate lies within the current kth distance
+#'  relaxed by `epsilon`; higher values buy recall for time. Only used where a
+#'  query runs against an NN-Descent index, not for the graph of a self kNN.
+#'  `NULL` uses the library default. Defaults to `NULL`.
 #'  \item m - Integer. HNSW param: number of connections between layers for
 #'  HNSW. Defaults to `16L`.
 #'  \item ef_construction - Integer. HNSW param: size of dynamic candidate list
@@ -1904,6 +1973,10 @@ params_kmeans_defaults <- function() {
 #'  generate. `NULL` generates `sqrt(n)` lists. Defaults to `NULL`.
 #'  \item n_probe - Integer or `NULL`. IVF param: number of clusters/centroids
 #'  to query. `NULL` queries `sqrt(n_lists)` clusters. Defaults to `NULL`.
+#'  \item pipnn_r - Integer or `NULL`. PiPNN param: maximum out-degree of the
+#'  graph. `NULL` gives 32. Defaults to `NULL`.
+#'  \item pipnn_ef_search - Integer. PiPNN param: beam width of the search, the
+#'  recall knob. Defaults to `64L`.
 #' }
 #'
 #' @export
@@ -1916,12 +1989,14 @@ params_knn_defaults <- function() {
     search_budget = NULL,
     delta = 0.001,
     diversify_prob = 0.0,
-    ef_budget = NULL,
+    epsilon = NULL,
     m = 16L,
     ef_construction = 200L,
     ef_search = 100L,
     n_list = NULL,
-    n_probe = NULL
+    n_probe = NULL,
+    pipnn_r = NULL,
+    pipnn_ef_search = 64L
   )
 }
 
@@ -2254,7 +2329,7 @@ params_ligand_target <- function(
 #' Wrapper function for parameters for the limma-voom workflow
 #'
 #' @description Parameters for the limma linear model chain, implemented in Rust
-#' via the `edge-rs` crate and gated against limma 3.66.0. Defaults are limma's
+#' via the `edge-rs` crate and gated against limma 4.0.1. Defaults are limma's
 #' own, except for `filter`: inside [bixverse::BulkDge()] the genes were already
 #' filtered by [bixverse::qc_bulk_dge()]. `route = "voom"` is `voomLmFit()`:
 #' precision weights from the mean-variance trend, then weighted least squares.
@@ -2423,9 +2498,9 @@ params_lm_activity <- function(
 #' @param knn List. Optional overrides for kNN parameters. See
 #' [bixverse::params_knn_defaults()] for available parameters: `k`,
 #' `knn_method`, `ann_dist`, `search_budget`, `n_trees`, `delta`,
-#' `diversify_prob`, `ef_budget`, `m`, `ef_construction`, `ef_search`, `n_list`
-#' and `n_probe`. See [params_knn_defaults()] for the available elements.
-#' Defaults to `list()`.
+#' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,
+#' `n_probe`, `pipnn_r` and `pipnn_ef_search`. See [params_knn_defaults()] for
+#' the available elements. Defaults to `list()`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -2950,6 +3025,64 @@ params_ppca <- function(
   )
 }
 
+#' Wrapper function for the sample diffusion map parameters
+#'
+#' @description Parameters of [bixverse::sample_diffusion_map()].
+#'
+#' @param n_dcs Integer. Diffusion components. Must stay below the number of
+#' samples minus one. Defaults to `10L`.
+#' @param k Integer. Neighbours per sample in the kernel, the last of which sets
+#' the adaptive bandwidth. Must stay below the number of samples. Defaults to
+#' `10L`.
+#' @param t Integer. Diffusion time. The components are scaled by `lambda^t`.
+#' Defaults to `1L`.
+#' @param alpha_norm Numeric. Density normalisation exponent, 1 for
+#' Laplace-Beltrami. Defaults to `1.0`.
+#' @param scale_max Numeric. Upper clip of the per-landmark z-scores (Seurat's
+#' `scale.max`). Defaults to `10.0`.
+#'
+#' @returns A named list with the following elements:
+#' \itemize{
+#'  \item n_dcs - Integer. Diffusion components. Must stay below the number of
+#'  samples minus one. Defaults to `10L`.
+#'  \item k - Integer. Neighbours per sample in the kernel, the last of which
+#'  sets the adaptive bandwidth. Must stay below the number of samples. Defaults
+#'  to `10L`.
+#'  \item t - Integer. Diffusion time. The components are scaled by `lambda^t`.
+#'  Defaults to `1L`.
+#'  \item alpha_norm - Numeric. Density normalisation exponent, 1 for
+#'  Laplace-Beltrami. Defaults to `1.0`.
+#'  \item scale_max - Numeric. Upper clip of the per-landmark z-scores (Seurat's
+#'  `scale.max`). Defaults to `10.0`.
+#' }
+#'
+#' @references Coifman and Lafon, Appl Comput Harmon Anal, 2006.
+#'
+#' @export
+params_sample_dm <- function(
+  n_dcs = 10L,
+  k = 10L,
+  t = 1L,
+  alpha_norm = 1.0,
+  scale_max = 10.0
+) {
+  # Checks
+  checkmate::qassert(n_dcs, "I1[1,)")
+  checkmate::qassert(k, "I1[1,)")
+  checkmate::qassert(t, "I1[1,)")
+  checkmate::qassert(alpha_norm, "N1[0,1]")
+  checkmate::qassert(scale_max, "N1(0,)")
+
+  # Return
+  list(
+    n_dcs = n_dcs,
+    k = k,
+    t = t,
+    alpha_norm = alpha_norm,
+    scale_max = scale_max
+  )
+}
+
 #' Wrapper function for analytic Pearson residual parameters
 #'
 #' @description The closed-form alternative to scTransform: one shared
@@ -3037,6 +3170,9 @@ params_sc_apr <- function(
 #' @param standardise Boolean. Shall each gene set's scores be z-scored across
 #' the cells. This is what makes `"ap"` comparable across gene sets of different
 #' size. Defaults to `FALSE`.
+#' @param w_neg Numeric. Weight of the negative half of a signed gene set. The
+#' score is `max(0, auc(pos) - w_neg * auc(neg))`. Only read for signed gene
+#' sets, which do not work with `standardise`. Defaults to `1.0`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -3055,6 +3191,9 @@ params_sc_apr <- function(
 #'  \item standardise - Boolean. Shall each gene set's scores be z-scored across
 #'  the cells. This is what makes `"ap"` comparable across gene sets of
 #'  different size. Defaults to `FALSE`.
+#'  \item w_neg - Numeric. Weight of the negative half of a signed gene set. The
+#'  score is `max(0, auc(pos) - w_neg * auc(neg))`. Only read for signed gene
+#'  sets, which do not work with `standardise`. Defaults to `1.0`.
 #' }
 #'
 #' @references Aibar, et al., Nat Methods, 2017
@@ -3063,7 +3202,8 @@ params_sc_apr <- function(
 params_sc_aucell <- function(
   auc_type = c("recovery", "wilcox", "ap"),
   max_rank = NULL,
-  standardise = FALSE
+  standardise = FALSE,
+  w_neg = 1.0
 ) {
   auc_type <- match.arg(auc_type)
 
@@ -3071,6 +3211,7 @@ params_sc_aucell <- function(
   checkmate::assertChoice(auc_type, c("recovery", "wilcox", "ap"))
   checkmate::qassert(max_rank, c("N1[1,)", "0"))
   checkmate::qassert(standardise, "B1")
+  checkmate::qassert(w_neg, "N1[0,)")
 
   if (!is.null(max_rank)) {
     max_rank <- as.double(max_rank)
@@ -3080,7 +3221,8 @@ params_sc_aucell <- function(
   list(
     auc_type = auc_type,
     max_rank = max_rank,
-    standardise = standardise
+    standardise = standardise,
+    w_neg = w_neg
   )
 }
 
@@ -3101,9 +3243,9 @@ params_sc_aucell <- function(
 #' @param knn List. Optional overrides for kNN parameters. See
 #' [bixverse::params_knn_defaults()] for available parameters: `k`,
 #' `knn_method`, `ann_dist`, `search_budget`, `n_trees`, `delta`,
-#' `diversify_prob`, `ef_budget`, `m`, `ef_construction`, `ef_search`, `n_list`
-#' and `n_probe`. See [params_knn_defaults()] for the available elements.
-#' Defaults to `list()`.
+#' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,
+#' `n_probe`, `pipnn_r` and `pipnn_ef_search`. See [params_knn_defaults()] for
+#' the available elements. Defaults to `list()`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -3374,9 +3516,9 @@ params_sc_branch_selection <- function(
 #' @param knn List. Optional overrides for kNN parameters. See
 #' [bixverse::params_knn_defaults()] for available parameters: `k`,
 #' `knn_method`, `ann_dist`, `search_budget`, `n_trees`, `delta`,
-#' `diversify_prob`, `ef_budget`, `m`, `ef_construction`, `ef_search`, `n_list`
-#' and `n_probe`. See [params_knn_defaults()] for the available elements.
-#' Defaults to `list()`.
+#' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,
+#' `n_probe`, `pipnn_r` and `pipnn_ef_search`. See [params_knn_defaults()] for
+#' the available elements. Defaults to `list()`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -3659,6 +3801,130 @@ params_sc_cellsweep <- function(
   res
 }
 
+#' Wrapper function for the copy number inference parameters
+#'
+#' @description Parameters of [bixverse::infer_cnv_sc()]. The defaults are
+#' numbat's (`run_numbat()`), plus the binning of the smoothed signal.
+#'
+#' @param exclude String. Genome build whose MHC, IG and TR loci are left out,
+#' or `"none"` to keep them. One of `c("hg38", "hg19", "none")`. Defaults to
+#' `"hg38"`.
+#' @param window Integer. Running-mean window of the smoothed signal, in genes.
+#' Defaults to `101L`.
+#' @param cap Numeric. Symmetric cap on the per-gene log-ratio before smoothing.
+#' Defaults to `3.0`.
+#' @param bin_size Integer. Kept genes per bin of the smoothed signal. Defaults
+#' to `100L`.
+#' @param init_k Integer. Leaf clusters cut from the cell hierarchy. Defaults to
+#' `3L`.
+#' @param min_cells Integer. A pseudobulk needs more than this many cells.
+#' Defaults to `50L`.
+#' @param t Numeric. HMM transition probability between copy number states.
+#' Defaults to `1e-05`.
+#' @param logphi_min Numeric. `log2` fold change of a single-copy event.
+#' Defaults to `0.25`.
+#' @param min_genes Integer. Segments up to this many genes are smoothed away.
+#' Defaults to `10L`.
+#' @param min_llr Numeric. Segments with a lower log-likelihood ratio count as
+#' neutral. Defaults to `5.0`.
+#' @param min_overlap Numeric. Overlap fraction that links two segments in the
+#' consensus. Defaults to `0.45`.
+#' @param max_entropy Numeric. Segments with a higher mean entropy of the
+#' posterior are not confident. Defaults to `0.5`.
+#' @param p_multi Numeric. Probability threshold of the multi-state test.
+#' Defaults to `0.9999`.
+#' @param block_cells Integer. Cells read from the store per block. Bounds the
+#' counts held in memory at once. Defaults to `8192L`.
+#'
+#' @returns A named list with the following elements:
+#' \itemize{
+#'  \item exclude - String. Genome build whose MHC, IG and TR loci are left out,
+#'  or `"none"` to keep them. One of `c("hg38", "hg19", "none")`. Defaults to
+#'  `"hg38"`.
+#'  \item window - Integer. Running-mean window of the smoothed signal, in
+#'  genes. Defaults to `101L`.
+#'  \item cap - Numeric. Symmetric cap on the per-gene log-ratio before
+#'  smoothing. Defaults to `3.0`.
+#'  \item bin_size - Integer. Kept genes per bin of the smoothed signal.
+#'  Defaults to `100L`.
+#'  \item init_k - Integer. Leaf clusters cut from the cell hierarchy. Defaults
+#'  to `3L`.
+#'  \item min_cells - Integer. A pseudobulk needs more than this many cells.
+#'  Defaults to `50L`.
+#'  \item t - Numeric. HMM transition probability between copy number states.
+#'  Defaults to `1e-05`.
+#'  \item logphi_min - Numeric. `log2` fold change of a single-copy event.
+#'  Defaults to `0.25`.
+#'  \item min_genes - Integer. Segments up to this many genes are smoothed away.
+#'  Defaults to `10L`.
+#'  \item min_llr - Numeric. Segments with a lower log-likelihood ratio count as
+#'  neutral. Defaults to `5.0`.
+#'  \item min_overlap - Numeric. Overlap fraction that links two segments in the
+#'  consensus. Defaults to `0.45`.
+#'  \item max_entropy - Numeric. Segments with a higher mean entropy of the
+#'  posterior are not confident. Defaults to `0.5`.
+#'  \item p_multi - Numeric. Probability threshold of the multi-state test.
+#'  Defaults to `0.9999`.
+#'  \item block_cells - Integer. Cells read from the store per block. Bounds the
+#'  counts held in memory at once. Defaults to `8192L`.
+#' }
+#'
+#' @references Gao, et al., Nat Biotechnol, 2023.
+#'
+#' @export
+params_sc_cnv <- function(
+  exclude = c("hg38", "hg19", "none"),
+  window = 101L,
+  cap = 3.0,
+  bin_size = 100L,
+  init_k = 3L,
+  min_cells = 50L,
+  t = 1e-05,
+  logphi_min = 0.25,
+  min_genes = 10L,
+  min_llr = 5.0,
+  min_overlap = 0.45,
+  max_entropy = 0.5,
+  p_multi = 0.9999,
+  block_cells = 8192L
+) {
+  exclude <- match.arg(exclude)
+
+  # Checks
+  checkmate::assertChoice(exclude, c("hg38", "hg19", "none"))
+  checkmate::qassert(window, "I1[1,)")
+  checkmate::qassert(cap, "N1(0,)")
+  checkmate::qassert(bin_size, "I1[1,)")
+  checkmate::qassert(init_k, "I1[1,)")
+  checkmate::qassert(min_cells, "I1[0,)")
+  checkmate::qassert(t, "N1(0,1)")
+  checkmate::qassert(logphi_min, "N1(0,)")
+  checkmate::qassert(min_genes, "I1[0,)")
+  checkmate::qassert(min_llr, "N1")
+  checkmate::qassert(min_overlap, "N1[0,1]")
+  checkmate::qassert(max_entropy, "N1[0,)")
+  checkmate::qassert(p_multi, "N1[0,1]")
+  checkmate::qassert(block_cells, "I1[1,)")
+
+  # Return
+  list(
+    exclude = exclude,
+    window = window,
+    cap = cap,
+    bin_size = bin_size,
+    init_k = init_k,
+    min_cells = min_cells,
+    t = t,
+    logphi_min = logphi_min,
+    min_genes = min_genes,
+    min_llr = min_llr,
+    min_overlap = min_overlap,
+    max_entropy = max_entropy,
+    p_multi = p_multi,
+    block_cells = block_cells
+  )
+}
+
 #' Default parameters for DSB ADT normalisation
 #'
 #' @param denoise_counts Boolean. Run Step II (cell-to-cell technical noise
@@ -3861,8 +4127,8 @@ params_sc_empty_droplets <- function(
 #' iteration gains no more than this in modularity. Defaults to `0.0`.
 #' @param local_moving String or `NULL`. `"queue"` is Traag's sequential queue.
 #' `"coloured"` moves the nodes of one colour class in parallel, which only
-#' kicks in on larger levels of the graph. `NULL` is `"queue"` for Leiden and
-#' `"coloured"` for Louvain. Defaults to `NULL`.
+#' kicks in on larger levels of the graph. `NULL` is `"coloured"`. Defaults to
+#' `NULL`.
 #' @param node_order String or `NULL`. Visit order of the queue, `"bfs"` (sweep
 #' in BFS order from a random start) or `"shuffle"` (as igraph). `NULL` is
 #' `"bfs"` for Leiden and `"shuffle"` for Louvain. Defaults to `NULL`.
@@ -3914,8 +4180,8 @@ params_sc_empty_droplets <- function(
 #'  iteration gains no more than this in modularity. Defaults to `0.0`.
 #'  \item local_moving - String or `NULL`. `"queue"` is Traag's sequential
 #'  queue. `"coloured"` moves the nodes of one colour class in parallel, which
-#'  only kicks in on larger levels of the graph. `NULL` is `"queue"` for Leiden
-#'  and `"coloured"` for Louvain. Defaults to `NULL`.
+#'  only kicks in on larger levels of the graph. `NULL` is `"coloured"`.
+#'  Defaults to `NULL`.
 #'  \item node_order - String or `NULL`. Visit order of the queue, `"bfs"`
 #'  (sweep in BFS order from a random start) or `"shuffle"` (as igraph). `NULL`
 #'  is `"bfs"` for Leiden and `"shuffle"` for Louvain. Defaults to `NULL`.
@@ -4023,9 +4289,9 @@ params_sc_fast_cluster <- function(
 #' @param knn List. Optional overrides for kNN parameters. See
 #' [bixverse::params_knn_defaults()] for available parameters: `k`,
 #' `knn_method`, `ann_dist`, `search_budget`, `n_trees`, `delta`,
-#' `diversify_prob`, `ef_budget`, `m`, `ef_construction`, `ef_search`, `n_list`
-#' and `n_probe`. See [params_knn_defaults()] for the available elements.
-#' Defaults to `list(k = 20L)`.
+#' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,
+#' `n_probe`, `pipnn_r` and `pipnn_ef_search`. See [params_knn_defaults()] for
+#' the available elements. Defaults to `list(k = 20L)`.
 #' @param pca List. Parameters to feed through to the optional recalculation of
 #' the PCA, see [params_sc_pca()]. See [params_sc_pca()] for the available
 #' elements. Defaults to `params_sc_pca()`.
@@ -4461,9 +4727,9 @@ params_sc_harmony_v2 <- function(
 #' @param knn List. Optional overrides for kNN parameters. See
 #' [bixverse::params_knn_defaults()] for available parameters: `k`,
 #' `knn_method`, `ann_dist`, `search_budget`, `n_trees`, `delta`,
-#' `diversify_prob`, `ef_budget`, `m`, `ef_construction`, `ef_search`, `n_list`
-#' and `n_probe`. See [params_knn_defaults()] for the available elements.
-#' Defaults to `list()`.
+#' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,
+#' `n_probe`, `pipnn_r` and `pipnn_ef_search`. See [params_knn_defaults()] for
+#' the available elements. Defaults to `list()`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -4601,8 +4867,9 @@ params_sc_hvg <- function(
 #' @param knn_method String. Which method to use for the approximate nearest
 #' neighbour search. `"nndescent"` hands back the graph the NN-Descent built,
 #' with no index and no query pass. Rows the descent left short are re-queried
-#' exactly. One of `c("kmknn", "hnsw", "annoy", "nndescent", "ivf",
-#' "exhaustive")`. Defaults to `"kmknn"`.
+#' exactly. `"pipnn"` is a low-memory pruned graph index. One of `c("kmknn",
+#' "hnsw", "annoy", "nndescent", "pipnn", "ivf", "exhaustive")`. Defaults to
+#' `"kmknn"`.
 #' @param ann_dist String. Distance metric to use. One of `c("euclidean",
 #' "cosine")`. Defaults to `"euclidean"`.
 #' @param n_trees Integer. Annoy param: number of trees. Defaults to `50L`.
@@ -4614,9 +4881,11 @@ params_sc_hvg <- function(
 #' @param diversify_prob Numeric. NNDescent param: diversification probability.
 #' Only used where a query runs against an NN-Descent index, not for the graph
 #' of a self kNN. Defaults to `0.0`.
-#' @param ef_budget Integer or `NULL`. NNDescent param: optional query budget.
-#' Only used where a query runs against an NN-Descent index, not for the graph
-#' of a self kNN. Defaults to `NULL`.
+#' @param epsilon Numeric or `NULL`. NNDescent param: search bound relaxation.
+#' The query walk stops once no candidate lies within the current kth distance
+#' relaxed by `epsilon`; higher values buy recall for time. Only used where a
+#' query runs against an NN-Descent index, not for the graph of a self kNN.
+#' `NULL` uses the library default. Defaults to `NULL`.
 #' @param m Integer. HNSW param: number of connections between layers. Defaults
 #' to `16L`.
 #' @param ef_construction Integer. HNSW param: size of the dynamic candidate
@@ -4627,6 +4896,10 @@ params_sc_hvg <- function(
 #' If `NULL`, defaults to `sqrt(n)` internally. Defaults to `NULL`.
 #' @param n_probe Integer or `NULL`. IVF param: number of clusters to query. If
 #' `NULL`, defaults to `sqrt(n_list)` internally. Defaults to `NULL`.
+#' @param pipnn_r Integer or `NULL`. PiPNN param: maximum out-degree of the
+#' graph. `NULL` gives 32. Defaults to `NULL`.
+#' @param pipnn_ef_search Integer. PiPNN param: beam width of the search, the
+#' recall knob. Defaults to `64L`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -4634,8 +4907,9 @@ params_sc_hvg <- function(
 #'  \item knn_method - String. Which method to use for the approximate nearest
 #'  neighbour search. `"nndescent"` hands back the graph the NN-Descent built,
 #'  with no index and no query pass. Rows the descent left short are re-queried
-#'  exactly. One of `c("kmknn", "hnsw", "annoy", "nndescent", "ivf",
-#'  "exhaustive")`. Defaults to `"kmknn"`.
+#'  exactly. `"pipnn"` is a low-memory pruned graph index. One of `c("kmknn",
+#'  "hnsw", "annoy", "nndescent", "pipnn", "ivf", "exhaustive")`. Defaults to
+#'  `"kmknn"`.
 #'  \item ann_dist - String. Distance metric to use. One of `c("euclidean",
 #'  "cosine")`. Defaults to `"euclidean"`.
 #'  \item n_trees - Integer. Annoy param: number of trees. Defaults to `50L`.
@@ -4647,9 +4921,11 @@ params_sc_hvg <- function(
 #'  \item diversify_prob - Numeric. NNDescent param: diversification
 #'  probability. Only used where a query runs against an NN-Descent index, not
 #'  for the graph of a self kNN. Defaults to `0.0`.
-#'  \item ef_budget - Integer or `NULL`. NNDescent param: optional query budget.
-#'  Only used where a query runs against an NN-Descent index, not for the graph
-#'  of a self kNN. Defaults to `NULL`.
+#'  \item epsilon - Numeric or `NULL`. NNDescent param: search bound relaxation.
+#'  The query walk stops once no candidate lies within the current kth distance
+#'  relaxed by `epsilon`; higher values buy recall for time. Only used where a
+#'  query runs against an NN-Descent index, not for the graph of a self kNN.
+#'  `NULL` uses the library default. Defaults to `NULL`.
 #'  \item m - Integer. HNSW param: number of connections between layers.
 #'  Defaults to `16L`.
 #'  \item ef_construction - Integer. HNSW param: size of the dynamic candidate
@@ -4660,23 +4936,37 @@ params_sc_hvg <- function(
 #'  If `NULL`, defaults to `sqrt(n)` internally. Defaults to `NULL`.
 #'  \item n_probe - Integer or `NULL`. IVF param: number of clusters to query.
 #'  If `NULL`, defaults to `sqrt(n_list)` internally. Defaults to `NULL`.
+#'  \item pipnn_r - Integer or `NULL`. PiPNN param: maximum out-degree of the
+#'  graph. `NULL` gives 32. Defaults to `NULL`.
+#'  \item pipnn_ef_search - Integer. PiPNN param: beam width of the search, the
+#'  recall knob. Defaults to `64L`.
 #' }
 #'
 #' @export
 params_sc_knn <- function(
   k = 15L,
-  knn_method = c("kmknn", "hnsw", "annoy", "nndescent", "ivf", "exhaustive"),
+  knn_method = c(
+    "kmknn",
+    "hnsw",
+    "annoy",
+    "nndescent",
+    "pipnn",
+    "ivf",
+    "exhaustive"
+  ),
   ann_dist = c("euclidean", "cosine"),
   n_trees = 50L,
   search_budget = NULL,
   delta = 0.001,
   diversify_prob = 0.0,
-  ef_budget = NULL,
+  epsilon = NULL,
   m = 16L,
   ef_construction = 200L,
   ef_search = 100L,
   n_list = NULL,
-  n_probe = NULL
+  n_probe = NULL,
+  pipnn_r = NULL,
+  pipnn_ef_search = 64L
 ) {
   knn_method <- match.arg(knn_method)
   ann_dist <- match.arg(ann_dist)
@@ -4685,19 +4975,21 @@ params_sc_knn <- function(
   checkmate::qassert(k, "I1[1,)")
   checkmate::assertChoice(
     knn_method,
-    c("kmknn", "hnsw", "annoy", "nndescent", "ivf", "exhaustive")
+    c("kmknn", "hnsw", "annoy", "nndescent", "pipnn", "ivf", "exhaustive")
   )
   checkmate::assertChoice(ann_dist, c("euclidean", "cosine"))
   checkmate::qassert(n_trees, "I1[1,)")
   checkmate::qassert(search_budget, c("I1[1,)", "0"))
   checkmate::qassert(delta, "N1(0,)")
   checkmate::qassert(diversify_prob, "N1[0,1]")
-  checkmate::qassert(ef_budget, c("I1[1,)", "0"))
+  checkmate::qassert(epsilon, c("N1[0,)", "0"))
   checkmate::qassert(m, "I1[1,)")
   checkmate::qassert(ef_construction, "I1[1,)")
   checkmate::qassert(ef_search, "I1[1,)")
   checkmate::qassert(n_list, c("I1[1,)", "0"))
   checkmate::qassert(n_probe, c("I1[1,)", "0"))
+  checkmate::qassert(pipnn_r, c("I1[1,)", "0"))
+  checkmate::qassert(pipnn_ef_search, "I1[1,)")
 
   # Return
   list(
@@ -4708,12 +5000,14 @@ params_sc_knn <- function(
     search_budget = search_budget,
     delta = delta,
     diversify_prob = diversify_prob,
-    ef_budget = ef_budget,
+    epsilon = epsilon,
     m = m,
     ef_construction = ef_construction,
     ef_search = ef_search,
     n_list = n_list,
-    n_probe = n_probe
+    n_probe = n_probe,
+    pipnn_r = pipnn_r,
+    pipnn_ef_search = pipnn_ef_search
   )
 }
 
@@ -5184,9 +5478,9 @@ params_sc_mtx_io <- function(
 #' @param knn List. Optional overrides for kNN parameters. See
 #' [bixverse::params_knn_defaults()] for available parameters: `k`,
 #' `knn_method`, `ann_dist`, `search_budget`, `n_trees`, `delta`,
-#' `diversify_prob`, `ef_budget`, `m`, `ef_construction`, `ef_search`, `n_list`
-#' and `n_probe`. See [params_knn_defaults()] for the available elements.
-#' Defaults to `list()`.
+#' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,
+#' `n_probe`, `pipnn_r` and `pipnn_ef_search`. See [params_knn_defaults()] for
+#' the available elements. Defaults to `list()`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -5258,9 +5552,9 @@ params_sc_neighbours <- function(
 #' @param knn_params List. Optional overrides for the kNN parameters of the
 #' internal multiscale search. See [bixverse::params_knn_defaults()] for
 #' available parameters: `k`, `knn_method`, `ann_dist`, `search_budget`,
-#' `n_trees`, `delta`, `diversify_prob`, `ef_budget`, `m`, `ef_construction`,
-#' `ef_search`, `n_list` and `n_probe`. See [params_knn_defaults()] for the
-#' available elements. Defaults to `list()`.
+#' `n_trees`, `delta`, `diversify_prob`, `epsilon`, `m`, `ef_construction`,
+#' `ef_search`, `n_list`, `n_probe`, `pipnn_r` and `pipnn_ef_search`. See
+#' [params_knn_defaults()] for the available elements. Defaults to `list()`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -5530,9 +5824,9 @@ params_sc_sctransform <- function(
 #' @param knn List. Optional overrides for kNN parameters. See
 #' [bixverse::params_knn_defaults()] for available parameters: `k`,
 #' `knn_method`, `ann_dist`, `search_budget`, `n_trees`, `delta`,
-#' `diversify_prob`, `ef_budget`, `m`, `ef_construction`, `ef_search`, `n_list`
-#' and `n_probe`. See [params_knn_defaults()] for the available elements.
-#' Defaults to `list()`.
+#' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,
+#' `n_probe`, `pipnn_r` and `pipnn_ef_search`. See [params_knn_defaults()] for
+#' the available elements. Defaults to `list()`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -5634,10 +5928,11 @@ params_sc_seacells <- function(
 #' @param knn List. Optional overrides for kNN parameters. See
 #' [bixverse::params_knn_defaults()] for available parameters: `k`,
 #' `knn_method`, `ann_dist`, `search_budget`, `n_trees`, `delta`,
-#' `diversify_prob`, `ef_budget`, `m`, `ef_construction`, `ef_search`, `n_list`
-#' and `n_probe`. Note that `k` is unused here, the neighbourhood sizes come
-#' from `k_anchor`, `k_filter`, `k_score` and `k_weight`. See
-#' [params_knn_defaults()] for the available elements. Defaults to `list()`.
+#' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,
+#' `n_probe`, `pipnn_r` and `pipnn_ef_search`. Note that `k` is unused here, the
+#' neighbourhood sizes come from `k_anchor`, `k_filter`, `k_score` and
+#' `k_weight`. See [params_knn_defaults()] for the available elements. Defaults
+#' to `list()`.
 #' @param pca List. Parameters to feed through to the optional recalculation of
 #' the PCA, see [params_sc_pca()]. See [params_sc_pca()] for the available
 #' elements. Defaults to `params_sc_pca()`.
@@ -5740,10 +6035,10 @@ params_sc_seurat_cca <- function(
 #' @param knn List. Optional overrides for kNN parameters. See
 #' [bixverse::params_knn_defaults()] for available parameters: `k`,
 #' `knn_method`, `ann_dist`, `search_budget`, `n_trees`, `delta`,
-#' `diversify_prob`, `ef_budget`, `m`, `ef_construction`, `ef_search`, `n_list`
-#' and `n_probe`. Note that `k` is unused here, the neighbourhood sizes come
-#' from `k_anchor`, `k_score` and `k_weight`. See [params_knn_defaults()] for
-#' the available elements. Defaults to `list()`.
+#' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,
+#' `n_probe`, `pipnn_r` and `pipnn_ef_search`. Note that `k` is unused here, the
+#' neighbourhood sizes come from `k_anchor`, `k_score` and `k_weight`. See
+#' [params_knn_defaults()] for the available elements. Defaults to `list()`.
 #' @param pca List. Parameters to feed through to the optional recalculation of
 #' the PCA, see [params_sc_pca()]. See [params_sc_pca()] for the available
 #' elements. Defaults to `params_sc_pca()`.
@@ -5905,9 +6200,9 @@ params_sc_seurat_transfer <- function(
 #' @param knn List. Optional overrides for kNN parameters. See
 #' [bixverse::params_knn_defaults()] for available parameters: `k`,
 #' `knn_method`, `ann_dist`, `search_budget`, `n_trees`, `delta`,
-#' `diversify_prob`, `ef_budget`, `m`, `ef_construction`, `ef_search`, `n_list`
-#' and `n_probe`. See [params_knn_defaults()] for the available elements.
-#' Defaults to `list()`.
+#' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,
+#' `n_probe`, `pipnn_r` and `pipnn_ef_search`. See [params_knn_defaults()] for
+#' the available elements. Defaults to `list()`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -6320,6 +6615,61 @@ params_sc_synthetic_dialogue <- function(
   )
 }
 
+#' Wrapper function for parameters for UCell
+#'
+#' @description UCell is a Mann-Whitney U over the within-cell ranks, capped at
+#' `max_rank` and normalised to `[0, 1]`. Only detected genes are ranked, every
+#' undetected gene sits at the cap. Ties are averaged.
+#'
+#' @param max_rank Integer. The rank cap. Set it to about the median number of
+#' detected genes per cell. 1500 suits 10x Chromium, targeted panels and ADT
+#' data want it far lower. Keep it the same across samples you want to compare.
+#' Defaults to `1500L`.
+#' @param w_neg Numeric. Weight of the negative half of a signed gene set. The
+#' score is `max(0, ucell(pos) - w_neg * ucell(neg))`. Defaults to `1.0`.
+#' @param missing_genes String. Genes of a gene set that are not in the data.
+#' `"impute"` counts them as undetected, right if lowly detected genes were
+#' filtered out. `"skip"` drops them, right for targeted panels where the gene
+#' was never measured. One of `c("impute", "skip")`. Defaults to `"impute"`.
+#'
+#' @returns A named list with the following elements:
+#' \itemize{
+#'  \item max_rank - Integer. The rank cap. Set it to about the median number of
+#'  detected genes per cell. 1500 suits 10x Chromium, targeted panels and ADT
+#'  data want it far lower. Keep it the same across samples you want to compare.
+#'  Defaults to `1500L`.
+#'  \item w_neg - Numeric. Weight of the negative half of a signed gene set. The
+#'  score is `max(0, ucell(pos) - w_neg * ucell(neg))`. Defaults to `1.0`.
+#'  \item missing_genes - String. Genes of a gene set that are not in the data.
+#'  `"impute"` counts them as undetected, right if lowly detected genes were
+#'  filtered out. `"skip"` drops them, right for targeted panels where the gene
+#'  was never measured. One of `c("impute", "skip")`. Defaults to `"impute"`.
+#' }
+#'
+#' @references Andreatta and Carmona, Comput Struct Biotechnol J, 2021;
+#' Andreatta and Carmona, Bioinformatics, 2026
+#'
+#' @export
+params_sc_ucell <- function(
+  max_rank = 1500L,
+  w_neg = 1.0,
+  missing_genes = c("impute", "skip")
+) {
+  missing_genes <- match.arg(missing_genes)
+
+  # Checks
+  checkmate::qassert(max_rank, "I1[1,)")
+  checkmate::qassert(w_neg, "N1[0,)")
+  checkmate::assertChoice(missing_genes, c("impute", "skip"))
+
+  # Return
+  list(
+    max_rank = max_rank,
+    w_neg = w_neg,
+    missing_genes = missing_genes
+  )
+}
+
 #' Wrapper function for parameters for VISION with auto-correlation
 #'
 #' @param n_perm Integer. Number of random gene sets to generate per cluster.
@@ -6329,9 +6679,9 @@ params_sc_synthetic_dialogue <- function(
 #' @param knn List. Optional overrides for kNN parameters. See
 #' [bixverse::params_knn_defaults()] for available parameters: `k`,
 #' `knn_method`, `ann_dist`, `search_budget`, `n_trees`, `delta`,
-#' `diversify_prob`, `ef_budget`, `m`, `ef_construction`, `ef_search`, `n_list`
-#' and `n_probe`. See [params_knn_defaults()] for the available elements.
-#' Defaults to `list()`.
+#' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,
+#' `n_probe`, `pipnn_r` and `pipnn_ef_search`. See [params_knn_defaults()] for
+#' the available elements. Defaults to `list()`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -6391,10 +6741,10 @@ params_sc_vision <- function(
 #' @param knn List. Optional overrides for kNN parameters. See
 #' [bixverse::params_knn_defaults()] for available parameters: `k`,
 #' `knn_method`, `ann_dist`, `search_budget`, `n_trees`, `delta`,
-#' `diversify_prob`, `ef_budget`, `m`, `ef_construction`, `ef_search`, `n_list`
-#' and `n_probe`. Note that `k` is unused here, `knn_range` sets the neighbour
-#' pool. See [params_knn_defaults()] for the available elements. Defaults to
-#' `list()`.
+#' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,
+#' `n_probe`, `pipnn_r` and `pipnn_ef_search`. Note that `k` is unused here,
+#' `knn_range` sets the neighbour pool. See [params_knn_defaults()] for the
+#' available elements. Defaults to `list()`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -6878,8 +7228,8 @@ params_scenic_extra_trees_defaults <- function() {
 #'  \item subsample_rate - Any. Fraction of samples used to train each tree. The
 #'  rest form the out-of-bag set for early stopping. Defaults to `0.9`.
 #'  \item n_features_split - Any. Number of features evaluated per split. `0L`
-#'  means all features (unlike the forest learners, where it means
-#'  `sqrt(n_features)`). Defaults to `0L`.
+#'  means a tenth of them, as in arboreto (unlike the forest learners, where it
+#'  means `sqrt(n_features)`). Defaults to `0L`.
 #' }
 #'
 #' @export
@@ -6961,10 +7311,10 @@ params_scenic_random_forest_defaults <- function() {
 #' @param knn List. Optional overrides for kNN parameters. See
 #' [bixverse::params_knn_defaults()] for available parameters: `k`,
 #' `knn_method`, `ann_dist`, `search_budget`, `n_trees`, `delta`,
-#' `diversify_prob`, `ef_budget`, `m`, `ef_construction`, `ef_search`, `n_list`
-#' and `n_probe`. Note: this function defaults to `k = 0L` (automatic neighbour
-#' detection). See [params_knn_defaults()] for the available elements. Defaults
-#' to `list(k = 0L)`.
+#' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,
+#' `n_probe`, `pipnn_r` and `pipnn_ef_search`. Note: this function defaults to
+#' `k = 0L` (automatic neighbour detection). See [params_knn_defaults()] for the
+#' available elements. Defaults to `list(k = 0L)`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -7033,6 +7383,164 @@ params_scrublet <- function(
       n_bins_histogram = n_bins_histogram,
       manual_threshold = manual_threshold
     )
+  )
+}
+
+#' Wrapper function for the scSLIDE parameters
+#'
+#' @description Parameters of [bixverse::run_scslide_sc()]. The defaults follow
+#' Seurat's `PrepareSampleObject()`, bar `n_comp`, which takes the 20 of its
+#' vignette.
+#'
+#' @param n_cells_per_donor Integer. Training sketch, cells drawn uniformly per
+#' sample. Defaults to `1000L`.
+#' @param n_landmarks Integer. Landmark cells drawn from the sketch by leverage
+#' score. Defaults to `2000L`.
+#' @param n_comp Integer. PLS components. Defaults to `20L`.
+#' @param add_cor_genes Boolean. Add the genes most correlated with the
+#' phenotype per cell type to the HVGs (Seurat's `QuickCorTest()`). Defaults to
+#' `TRUE`.
+#' @param cor_top_prop Numeric. Share of the eligible genes kept per cell type
+#' and phenotype column. Defaults to `0.01`.
+#' @param cor_min_pct Numeric. A gene is eligible in a cell type when it is
+#' non-zero in this share of its cells. Defaults to `0.1`.
+#' @param cor_min_cells Integer. Cell types with fewer training cells are
+#' skipped. Defaults to `100L`.
+#' @param scale_max Numeric. Upper clip of the z-scores, in the PLS fit and in
+#' the projection of every cell. Defaults to `10.0`.
+#' @param n_folds Integer. Sample folds for cross-fitting the PLS. `1L` fits
+#' once on all samples, as the reference does. Above 1 every sample is embedded
+#' by a model, gene selection included, that never saw it. Defaults to `1L`.
+#' @param wnn_k Integer. Landmark neighbours the WNN keeps per cell. At most
+#' `knn_range`. Defaults to `20L`.
+#' @param knn_range Integer. Landmark candidates per cell and modality. Defaults
+#' to `200L`.
+#' @param sigma_k Integer. Self kNN size, self included, for the WNN bandwidths.
+#' Defaults to `20L`.
+#' @param modality_weights Numeric vector. Fixed weights of the cell embedding
+#' and the PLS. Defaults to `c(0.5, 0.5)`.
+#' @param k_count Integer. Landmarks each cell is counted against. At most
+#' `wnn_k` and `n_landmarks`. Defaults to `5L`.
+#' @param leverage_n_sketch Integer. CountSketch rows of the leverage scores.
+#' Defaults to `5000L`.
+#' @param leverage_eps Numeric. Johnson-Lindenstrauss distortion of the leverage
+#' scores. Defaults to `0.5`.
+#' @param knn List. Optional overrides for the two self kNN searches. See
+#' [bixverse::params_knn_defaults()] for available parameters. `k` and
+#' `ann_dist` are ignored: `sigma_k` sets the former and the distance is
+#' Euclidean on the L2-normalised embeddings. See [params_knn_defaults()] for
+#' the available elements. Defaults to `list()`.
+#'
+#' @returns A named list with the following elements:
+#' \itemize{
+#'  \item n_cells_per_donor - Integer. Training sketch, cells drawn uniformly
+#'  per sample. Defaults to `1000L`.
+#'  \item n_landmarks - Integer. Landmark cells drawn from the sketch by
+#'  leverage score. Defaults to `2000L`.
+#'  \item n_comp - Integer. PLS components. Defaults to `20L`.
+#'  \item add_cor_genes - Boolean. Add the genes most correlated with the
+#'  phenotype per cell type to the HVGs (Seurat's `QuickCorTest()`). Defaults to
+#'  `TRUE`.
+#'  \item cor_top_prop - Numeric. Share of the eligible genes kept per cell type
+#'  and phenotype column. Defaults to `0.01`.
+#'  \item cor_min_pct - Numeric. A gene is eligible in a cell type when it is
+#'  non-zero in this share of its cells. Defaults to `0.1`.
+#'  \item cor_min_cells - Integer. Cell types with fewer training cells are
+#'  skipped. Defaults to `100L`.
+#'  \item scale_max - Numeric. Upper clip of the z-scores, in the PLS fit and in
+#'  the projection of every cell. Defaults to `10.0`.
+#'  \item n_folds - Integer. Sample folds for cross-fitting the PLS. `1L` fits
+#'  once on all samples, as the reference does. Above 1 every sample is embedded
+#'  by a model, gene selection included, that never saw it. Defaults to `1L`.
+#'  \item wnn_k - Integer. Landmark neighbours the WNN keeps per cell. At most
+#'  `knn_range`. Defaults to `20L`.
+#'  \item knn_range - Integer. Landmark candidates per cell and modality.
+#'  Defaults to `200L`.
+#'  \item sigma_k - Integer. Self kNN size, self included, for the WNN
+#'  bandwidths. Defaults to `20L`.
+#'  \item modality_weights - Numeric vector. Fixed weights of the cell embedding
+#'  and the PLS. Defaults to `c(0.5, 0.5)`.
+#'  \item k_count - Integer. Landmarks each cell is counted against. At most
+#'  `wnn_k` and `n_landmarks`. Defaults to `5L`.
+#'  \item leverage_n_sketch - Integer. CountSketch rows of the leverage scores.
+#'  Defaults to `5000L`.
+#'  \item leverage_eps - Numeric. Johnson-Lindenstrauss distortion of the
+#'  leverage scores. Defaults to `0.5`.
+#'  \item The elements of [params_knn_defaults()], overridden by `knn`, spliced
+#'  in at this position.
+#' }
+#'
+#' @references Jiang, et al., Cell, 2026.
+#'
+#' @export
+params_scslide <- function(
+  n_cells_per_donor = 1000L,
+  n_landmarks = 2000L,
+  n_comp = 20L,
+  add_cor_genes = TRUE,
+  cor_top_prop = 0.01,
+  cor_min_pct = 0.1,
+  cor_min_cells = 100L,
+  scale_max = 10.0,
+  n_folds = 1L,
+  wnn_k = 20L,
+  knn_range = 200L,
+  sigma_k = 20L,
+  modality_weights = c(0.5, 0.5),
+  k_count = 5L,
+  leverage_n_sketch = 5000L,
+  leverage_eps = 0.5,
+  knn = list()
+) {
+  # Checks
+  checkmate::qassert(n_cells_per_donor, "I1[1,)")
+  checkmate::qassert(n_landmarks, "I1[2,)")
+  checkmate::qassert(n_comp, "I1[1,)")
+  checkmate::qassert(add_cor_genes, "B1")
+  checkmate::qassert(cor_top_prop, "N1(0,1)")
+  checkmate::qassert(cor_min_pct, "N1[0,1]")
+  checkmate::qassert(cor_min_cells, "I1[2,)")
+  checkmate::qassert(scale_max, "N1(0,)")
+  checkmate::qassert(n_folds, "I1[1,)")
+  checkmate::qassert(wnn_k, "I1[1,)")
+  checkmate::qassert(knn_range, "I1[1,)")
+  checkmate::qassert(sigma_k, "I1[2,)")
+  checkmate::qassert(modality_weights, "N2[0,)")
+  checkmate::qassert(k_count, "I1[1,)")
+  checkmate::qassert(leverage_n_sketch, "I1[2,)")
+  checkmate::qassert(leverage_eps, "N1(0,1)")
+
+  # Merge
+  knn <- utils::modifyList(params_knn_defaults(), knn, keep.null = TRUE)
+
+  if (wnn_k > knn_range) {
+    stop("`wnn_k` cannot exceed `knn_range`.")
+  }
+  if (k_count > min(wnn_k, n_landmarks)) {
+    stop("`k_count` cannot exceed `wnn_k` or `n_landmarks`.")
+  }
+
+  # Return
+  c(
+    list(
+      n_cells_per_donor = n_cells_per_donor,
+      n_landmarks = n_landmarks,
+      n_comp = n_comp,
+      add_cor_genes = add_cor_genes,
+      cor_top_prop = cor_top_prop,
+      cor_min_pct = cor_min_pct,
+      cor_min_cells = cor_min_cells,
+      scale_max = scale_max,
+      n_folds = n_folds,
+      wnn_k = wnn_k,
+      knn_range = knn_range,
+      sigma_k = sigma_k,
+      modality_weights = modality_weights,
+      k_count = k_count,
+      leverage_n_sketch = leverage_n_sketch,
+      leverage_eps = leverage_eps
+    ),
+    knn
   )
 }
 

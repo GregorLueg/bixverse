@@ -2,25 +2,29 @@
 % Please edit documentation in R/extendr-wrappers.R
 \name{rs_h5ad_dimensions}
 \alias{rs_h5ad_dimensions}
-\title{Dimensions and storage layout of an h5ad file}
+\title{Dimensions and storage layout of a count slot of an h5ad file}
 \usage{
-rs_h5ad_dimensions(f_path)
+rs_h5ad_dimensions(f_path, slot)
 }
 \arguments{
 \item{f_path}{String. Path to the h5ad file.}
+
+\item{slot}{String. One of \code{c("X", "raw.X", "layers.counts")}. \code{raw.X} has
+its own genes, in \code{raw/var}.}
 }
 \value{
 A list with
 \itemize{
 \item n_obs - Integer. Number of cells (rows of obs).
-\item n_var - Integer. Number of genes (rows of var).
+\item n_var - Integer. Number of genes of the slot.
 \item format - String. One of \code{c("CSR", "CSC", "DENSE_ROW", "DENSE_COL")}.
 }
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
-Reads the obs and var lengths and how \code{X} is stored, without touching the
-counts. Sparse \code{X} takes its layout from the \code{encoding-type} attribute,
-dense \code{X} from comparing its shape against the obs and var lengths.
+Reads the number of cells and genes of a count slot and how it is stored,
+without touching the counts. A sparse slot takes its layout from the
+\code{encoding-type} attribute, a dense one from comparing its shape against the
+number of cells and genes.
 }
 \keyword{internal}

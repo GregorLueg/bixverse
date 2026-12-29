@@ -15,14 +15,15 @@ rs_nmf_single_mc(
 )
 }
 \arguments{
-\item{sparse_data}{A named list with \code{data}, \code{indptr}, \code{indices}, \code{nrow},
-\code{ncol} and \code{cs_type}. Shape is (metacells, genes).}
+\item{sparse_data}{List. The meta cell counts, see
+\code{\link[=mc_counts_to_list]{mc_counts_to_list()}}.}
 
 \item{k}{Integer. Number of latent factors to return.}
 
 \item{preprocessing}{String. One of \code{c("none", "sd", "sqrt_sd")}.}
 
-\item{use_second_layer}{Boolean. Shall the second data layer be used.}
+\item{use_second_layer}{Boolean. Run on the normalised counts, else on the
+raw ones.}
 
 \item{nmf_hals_params}{Named list. Contains the NMF parameters, see
 \code{\link[=params_nmf_hals]{params_nmf_hals()}}.}
@@ -45,8 +46,6 @@ A list with the following items
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 Assumes that the sparse data is pre-filtered for the cells/genes you wish
-to include. Indices in the sparse data need to be 0-indexed. Both data
-layers hold the supplied values, so which assay NMF runs on is decided by
-what is passed in, not by \code{use_second_layer}.
+to include. Indices in the sparse data need to be 0-indexed.
 }
 \keyword{internal}

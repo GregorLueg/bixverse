@@ -159,6 +159,14 @@ rs_ivf_euc <- rs_sc_knn(
   seed = 42L
 )
 
+rs_pipnn_euc <- rs_sc_knn(
+  embd = pca_embd,
+  knn_params = list(knn_method = "pipnn", ann_dist = "euclidean"),
+  validate_index = FALSE,
+  verbose = 0L,
+  seed = 42L
+)
+
 ##### comparison against bioc --------------------------------------------------
 
 bioc_exhaustive_euc <- calc_recall_bioc(bioc_knn_euclidean, rs_exhaustive_euc)
@@ -187,6 +195,10 @@ expect_true(
 expect_true(
   current = bioc_nndescent_euc >= 0.98,
   info = "bioc <> NNDescent (euclidean dist) - high overlap"
+)
+expect_true(
+  current = calc_recall_bioc(bioc_knn_euclidean, rs_pipnn_euc) >= 0.98,
+  info = "bioc <> PiPNN (euclidean dist) - high overlap"
 )
 expect_true(
   current = bioc_ivf_euc >= 0.98,

@@ -78,7 +78,7 @@
 #'
 #' @description
 #' Runs `filterByExpr()` -> `calcNormFactors()` -> `glmQLFit()` ->
-#' `glmQLFTest()` in Rust via the `edge-rs` crate, gated against edgeR 4.8.2.
+#' `glmQLFTest()` in Rust via the `edge-rs` crate, gated against edgeR 5.0.1.
 #'
 #' The tested axis does not have to be genes. Anything with a counts matrix of
 #' features x samples goes through here, which is why the Milo neighbourhood
@@ -110,6 +110,8 @@
 #'   \item min_mean - Numeric. Minimum mean count across samples.
 #'   \item robust - Boolean. Robust empirical Bayes squeezing.
 #'   \item legacy - Boolean. Take edgeR's pre-4.0 pipeline.
+#'   \item lfc - Numeric. Log2 fold change threshold to test against.
+#'   \item upshot - Boolean. UPSHOT rather than TREAT under a threshold.
 #' }
 #'
 #' @returns A data.table with one row per feature that survived the filters:
@@ -214,6 +216,8 @@ run_edger_ql <- function(
 #' @param contrast Optional numeric vector or matrix. See
 #' [bixverse::run_edger_ql()].
 #' @param edger_params A list, see [bixverse::params_edger_ql()].
+#' @param modality String. One of `c("rna", "atac")`. Which counts to
+#' pseudo-bulk.
 #' @param .verbose Boolean or integer. Controls verbosity and returns run
 #' times. `FALSE` -> quiet, `TRUE` or `1L` -> normal verbosity, `2L` ->
 #' detailed verbosity.
@@ -246,9 +250,13 @@ pseudobulk_dge_sc <- function(
   coef = NULL,
   contrast = NULL,
   edger_params = params_edger_ql(),
+  modality = c("rna", "atac"),
   .verbose = TRUE
 ) {
+  modality <- match.arg(modality)
+
   # checks
+  checkmate::assertChoice(modality, c("rna", "atac"))
   checkmate::assertTRUE(
     S7::S7_inherits(object, SingleCells) ||
       S7::S7_inherits(object, SingleCellsSubset)
@@ -272,6 +280,7 @@ pseudobulk_dge_sc <- function(
     cell_list = cell_list,
     return_format = "dense",
     assay = "raw",
+    modality = modality,
     .verbose = .verbose
   )
 

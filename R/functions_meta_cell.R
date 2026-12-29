@@ -779,3 +779,93 @@ calc_meta_cell_separation <- function(dcs, assignment) {
     knn_data = if (use_knn) get_knn_obj(object) else NULL
   )
 }
+
+# persistence ------------------------------------------------------------------
+
+#' Save meta cells to disk
+#'
+#' @description
+#' Meta cells live fully in memory, but the neighbour graph sits in Rust behind
+#' a pointer that a plain `saveRDS()` loses. This stores the graph alongside the
+#' rest. Read the file back with [bixverse::load_meta_cells()].
+#'
+#' @param object `MetaCells` class.
+#' @param path String. The file to write, ending in `.qs2` or `.rds`. The former
+#' is faster and needs the qs2 package.
+#'
+#' @returns The path, invisibly.
+#'
+#' @export
+#'
+#' @examples
+#' sc <- demo_single_cells()
+#' mc <- generate_supercells_sc(sc, .verbose = FALSE)
+#'
+#' path <- save_meta_cells(mc, tempfile(fileext = ".rds"))
+#' load_meta_cells(path)
+#'
+#' unlink(path)
+#' unlink(sc@dir_data, recursive = TRUE, force = TRUE)
+save_meta_cells <- function(object, path) {
+  # checks
+  checkmate::assertTRUE(S7::S7_inherits(object, MetaCells))
+  checkmate::assertPathForOutput(path, overwrite = TRUE)
+  checkmate::assertChoice(tolower(tools::file_ext(path)), c("qs2", "rds"))
+
+  S7::prop(object, "sc_cache") <- .map_cache_connectivities(
+    S7::prop(object, "sc_cache"),
+    .connectivity_to_disk
+  )
+
+  if (tolower(tools::file_ext(path)) == "qs2") {
+    if (!requireNamespace("qs2", quietly = TRUE)) {
+      stop("Package 'qs2' is required to use qs2 format. Please install it.")
+    }
+    qs2::qs_save(object, file = path)
+  } else {
+    saveRDS(object, file = path)
+  }
+
+  invisible(path)
+}
+
+#' Load meta cells from disk
+#'
+#' @param path String. A file written by [bixverse::save_meta_cells()].
+#'
+#' @returns The `MetaCells` class.
+#'
+#' @export
+#'
+#' @examples
+#' sc <- demo_single_cells()
+#' mc <- generate_supercells_sc(sc, .verbose = FALSE)
+#'
+#' path <- save_meta_cells(mc, tempfile(fileext = ".rds"))
+#' load_meta_cells(path)
+#'
+#' unlink(path)
+#' unlink(sc@dir_data, recursive = TRUE, force = TRUE)
+load_meta_cells <- function(path) {
+  # checks
+  checkmate::assertFileExists(path)
+  checkmate::assertChoice(tolower(tools::file_ext(path)), c("qs2", "rds"))
+
+  object <- if (tolower(tools::file_ext(path)) == "qs2") {
+    if (!requireNamespace("qs2", quietly = TRUE)) {
+      stop("Package 'qs2' is required to use qs2 format. Please install it.")
+    }
+    qs2::qs_read(path)
+  } else {
+    readRDS(path)
+  }
+  if (!S7::S7_inherits(object, MetaCells)) {
+    stop("The file does not hold a `MetaCells` object.")
+  }
+
+  S7::prop(object, "sc_cache") <- .migrate_sc_cache(
+    S7::prop(object, "sc_cache")
+  )
+
+  object
+}

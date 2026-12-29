@@ -963,7 +963,7 @@ S7::method(load_h5ad, SingleCells) <- function(
 
   h5_path <- path.expand(h5_path)
 
-  h5_meta <- get_h5ad_dimensions(f_path = h5_path)
+  h5_meta <- get_h5ad_dimensions(f_path = h5_path, slot = raw_count_slot)
 
   rust_con <- get_sc_rust_ptr(object)
 
@@ -1017,7 +1017,8 @@ S7::method(load_h5ad, SingleCells) <- function(
   }
   duckdb_con$populate_vars_from_h5ad(
     h5_path = h5_path,
-    filter = as.integer(file_res$gene_indices + 1)
+    filter = as.integer(file_res$gene_indices + 1),
+    frame = .h5ad_var_group(raw_count_slot)
   )
 
   cell_res_dt <- data.table::setDT(file_res[c("nnz", "lib_size")])
@@ -1488,16 +1489,25 @@ S7::method(load_multi_h5ad, SingleCells) <- function(
 #' streamed cell batch by cell batch and never fully materialised in R.
 #'
 #' Only the cells that are currently kept are written, i.e. the export matches
-#' what `object[]` and `object[[]]` return. Counts are stored as `float32`,
-#' which is the ScanPy convention. A failed write leaves no file behind.
+#' what `object[]` and `object[[]]` return. Counts are stored as `float32`. A
+#' failed write leaves no file behind.
+#'
+#' The defaults follow the ScanPy convention: `X` holds the log-normalised
+#' counts, with the `uns/log1p` marker ScanPy looks for, and `layers/counts` the
+#' raw ones. On an ATAC store after [bixverse::run_tfidf_sc()] the normalised
+#' counts are the TF-IDF, and the marker is left out.
 #'
 #' A `SingleCellsMultiModal` object inherits this method and exports its RNA
 #' modality; the ADT and ATAC layers are not written.
 #'
 #' @param object `SingleCells` class.
 #' @param h5_path File path to write the h5ad file to.
-#' @param assay String. One of `c("raw", "norm")`. Which count assay to place
+#' @param assay String. One of `c("norm", "raw")`. Which count assay to place
 #' in `X`.
+#' @param layers Optional named character vector. Extra layers to write, the
+#' names being the layers and the values one of `c("raw", "norm")`. `NULL`
+#' writes `c(counts = "raw")` for `assay = "norm"` and no layers for
+#' `assay = "raw"`. `character()` writes none.
 #' @param genes Optional character vector of gene ids or integer vector of
 #' (1-based) gene indices to write, in the column order wanted. `NULL` writes
 #' every gene.
@@ -1516,7 +1526,8 @@ save_h5ad <- S7::new_generic(
   fun = function(
     object,
     h5_path,
-    assay = c("raw", "norm"),
+    assay = c("norm", "raw"),
+    layers = NULL,
     genes = NULL,
     chunk_size = 10000L,
     overwrite = TRUE,
@@ -1532,7 +1543,8 @@ save_h5ad <- S7::new_generic(
 S7::method(save_h5ad, SingleCells) <- function(
   object,
   h5_path,
-  assay = c("raw", "norm"),
+  assay = c("norm", "raw"),
+  layers = NULL,
   genes = NULL,
   chunk_size = 10000L,
   overwrite = TRUE,
@@ -1544,6 +1556,7 @@ S7::method(save_h5ad, SingleCells) <- function(
     path = h5_path,
     zarr = FALSE,
     assay = assay,
+    layers = layers,
     genes = genes,
     chunk_size = chunk_size,
     overwrite = overwrite,
@@ -1574,7 +1587,8 @@ save_zarr <- S7::new_generic(
   fun = function(
     object,
     zarr_path,
-    assay = c("raw", "norm"),
+    assay = c("norm", "raw"),
+    layers = NULL,
     genes = NULL,
     chunk_size = 10000L,
     overwrite = TRUE,
@@ -1590,7 +1604,8 @@ save_zarr <- S7::new_generic(
 S7::method(save_zarr, SingleCells) <- function(
   object,
   zarr_path,
-  assay = c("raw", "norm"),
+  assay = c("norm", "raw"),
+  layers = NULL,
   genes = NULL,
   chunk_size = 10000L,
   overwrite = TRUE,
@@ -1602,6 +1617,7 @@ S7::method(save_zarr, SingleCells) <- function(
     path = zarr_path,
     zarr = TRUE,
     assay = assay,
+    layers = layers,
     genes = genes,
     chunk_size = chunk_size,
     overwrite = overwrite,
@@ -1614,7 +1630,8 @@ S7::method(save_zarr, SingleCells) <- function(
 #' @param object `SingleCells` class.
 #' @param path String. The h5ad file or Zarr directory to write.
 #' @param zarr Boolean. Write an AnnData Zarr store instead of an h5ad file.
-#' @param assay String. One of `c("raw", "norm")`.
+#' @param assay String. One of `c("norm", "raw")`.
+#' @param layers Optional named character vector. The extra layers.
 #' @param genes Optional character vector of gene ids or integer vector of
 #' 1-based gene indices.
 #' @param chunk_size Integer. Number of cells per streaming batch.
@@ -1629,6 +1646,7 @@ S7::method(save_zarr, SingleCells) <- function(
   path,
   zarr,
   assay,
+  layers,
   genes,
   chunk_size,
   overwrite,
@@ -1639,10 +1657,17 @@ S7::method(save_zarr, SingleCells) <- function(
   checkmate::qassert(path, "S1")
   checkmate::qassert(zarr, "B1")
   checkmate::assertChoice(assay, c("raw", "norm"))
+  checkmate::assertCharacter(layers, null.ok = TRUE, any.missing = FALSE)
+  checkmate::assertSubset(layers, c("raw", "norm"))
+  if (length(layers) > 0) {
+    checkmate::assertNames(names(layers), type = "unique")
+  }
   checkmate::qassert(genes, c("0", "S+", "X+[1,)"))
   checkmate::qassert(chunk_size, "I1[1,)")
   checkmate::qassert(overwrite, "B1")
   checkmate::qassert(.verbose, "B1")
+
+  layers <- layers %||% if (assay == "norm") c(counts = "raw") else character()
 
   path <- path.expand(path)
   checkmate::assertPathForOutput(path, overwrite = TRUE)
@@ -1666,6 +1691,12 @@ S7::method(save_zarr, SingleCells) <- function(
   checkmate::assertTRUE(nrow(var) == S7::prop(object, "dims")[2L])
 
   cache <- .h5ad_export_cache(object = object, .verbose = .verbose)
+
+  # an empty list rather than `base = NULL`, which has no h5ad encoding
+  f_path_cells <- get_rust_count_cell_f_path(object)
+  if (assay == "norm" && rs_store_norm_kind(f_path_cells) == "log_cpm") {
+    cache$uns[["log1p"]] <- stats::setNames(list(), character())
+  }
 
   gene_idx <- NULL
   if (!is.null(genes)) {
@@ -1705,7 +1736,7 @@ S7::method(save_zarr, SingleCells) <- function(
   )
 
   rs_save_h5ad(
-    f_path_cells = get_rust_count_cell_f_path(object),
+    f_path_cells = f_path_cells,
     h5_path = path,
     cell_indices = as.integer(cell_indices),
     norm = assay == "norm",
@@ -1716,10 +1747,12 @@ S7::method(save_zarr, SingleCells) <- function(
     obsm = cache$obsm,
     varm = cache$varm,
     obsp = cache$obsp,
-    uns_json = cache$uns_json,
+    uns_json = as.character(jsonlite::toJSON(cache$uns, auto_unbox = TRUE)),
     chunk_size = chunk_size,
     zarr = zarr,
-    gene_indices = if (is.null(gene_idx)) NULL else as.integer(gene_idx - 1L)
+    gene_indices = if (is.null(gene_idx)) NULL else as.integer(gene_idx - 1L),
+    layer_names = as.character(names(layers)),
+    layer_norm = unname(layers) == "norm"
   )
   written <- TRUE
 
@@ -1841,7 +1874,7 @@ S7::method(save_zarr, SingleCells) <- function(
 #'
 #' @return A list with `obsm` and `varm` (named lists of double matrices),
 #' `obsp` (named list of CSR matrices as `indptr`, `indices`, `data`) and
-#' `uns_json` (string).
+#' `uns` (list).
 #'
 #' @keywords internal
 .h5ad_export_cache <- function(object, .verbose = TRUE) {
@@ -1939,7 +1972,7 @@ S7::method(save_zarr, SingleCells) <- function(
     obsm = obsm,
     varm = varm,
     obsp = obsp,
-    uns_json = as.character(jsonlite::toJSON(uns, auto_unbox = TRUE))
+    uns = uns
   )
 }
 
@@ -2742,6 +2775,7 @@ S7::method(upgrade_sc_store, SingleCells) <- function(
   object,
   codec = c("lz4", "zstd", "none"),
   keep_backup = TRUE,
+  target_size = NULL,
   .verbose = TRUE
 ) {
   codec <- match.arg(codec)
@@ -2749,6 +2783,7 @@ S7::method(upgrade_sc_store, SingleCells) <- function(
   checkmate::assertTRUE(S7::S7_inherits(object, SingleCells))
   checkmate::assertChoice(codec, c("lz4", "zstd", "none"))
   checkmate::qassert(keep_backup, "B1")
+  checkmate::qassert(target_size, c("0", "N1(0,)"))
   checkmate::qassert(.verbose, "B1")
 
   dir_data <- S7::prop(object, "dir_data")
@@ -2768,6 +2803,7 @@ S7::method(upgrade_sc_store, SingleCells) <- function(
   rust_con$upgrade_to_v5(
     codec = codec,
     keep_backup = keep_backup,
+    target_size = target_size,
     verbose = .verbose
   )
 

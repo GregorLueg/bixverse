@@ -7,22 +7,24 @@ use bixverse_r::methods::nmf_hals::consensus::ConsensusParams;
 use bixverse_r::methods::nmf_hals::HalsOpts;
 use bixverse_r::methods_r_wrapper::hals_opts_from_r_list;
 use bixverse_r::prelude::*;
-use bixverse_r::single_cell::mc_analysis::aucell::calculate_aucell_metacells;
-use bixverse_r::single_cell::mc_analysis::dialogue_mc::dialogue_metacells;
-use bixverse_r::single_cell::mc_analysis::hotspot_mc::*;
-use bixverse_r::single_cell::mc_analysis::lm_activity_mc::calculate_lm_activity_metacells;
-use bixverse_r::single_cell::mc_analysis::nebula_mc::nebula_metacells;
-use bixverse_r::single_cell::mc_analysis::nmf_mc::*;
-use bixverse_r::single_cell::mc_analysis::scenic_metacells::run_scenic_grn_in_memory;
-use bixverse_r::single_cell::mc_analysis::vision_mc::calculate_vision_metacells;
-use bixverse_r::single_cell::sc_analysis::dge_pathway_scores::AucellParams;
-use bixverse_r::single_cell::sc_analysis::dialogue::DialogueParams;
-use bixverse_r::single_cell::sc_analysis::hotspot::{
-    HotSpotGeneRes, HotSpotPairRes, HotSpotParams,
+use bixverse_r::single_cell::sc_analysis::dge_pathway_scores::{
+    calculate_aucell, calculate_aucell_signed, AucellParams,
 };
-use bixverse_r::single_cell::sc_analysis::nebula::NebulaScParams;
-use bixverse_r::single_cell::sc_analysis::scenic::ScenicParams;
-use bixverse_r::single_cell::sc_analysis::vision::{vision_with_autocorrelation, SignatureGenes};
+use bixverse_r::single_cell::sc_analysis::dialogue::{dialogue_run, DialogueParams};
+use bixverse_r::single_cell::sc_analysis::hotspot::{
+    HotSpotGeneRes, HotSpotPairRes, HotSpotParams, Hotspot,
+};
+use bixverse_r::single_cell::sc_analysis::lm_activity::calculate_lm_activity;
+use bixverse_r::single_cell::sc_analysis::nebula::{run_nebula, NebulaScParams};
+use bixverse_r::single_cell::sc_analysis::nmf_sc::{
+    nmf_consensus_run_sparse, nmf_k_sweep_run_sparse, nmf_multiple_run_sparse,
+    nmf_single_run_sparse,
+};
+use bixverse_r::single_cell::sc_analysis::scenic::{run_scenic_grn, ScenicParams};
+use bixverse_r::single_cell::sc_analysis::ucell::{calculate_ucell, UcellParams};
+use bixverse_r::single_cell::sc_analysis::vision::{
+    calculate_vision, vision_with_autocorrelation, SignatureGenes,
+};
 use extendr_api::*;
 use faer::{Mat, MatRef};
 
@@ -30,7 +32,7 @@ use crate::meta_cell::utils::*;
 use crate::methods::nmf_utils::{consensus_res_to_r_list, k_sweep_to_r_list};
 use crate::single_cell::utils::{
     dialogue_inputs_to_rust, dialogue_res_to_r_list, nebula_res_to_r_list, optional_knn,
-    random_sig_genes, vision_autocor_to_r_list,
+    random_sig_genes, scores_to_r_matrix, ucell_signatures, vision_autocor_to_r_list,
 };
 
 /////////////
@@ -43,6 +45,9 @@ extendr_module! {
     fn rs_mc_scenic;
     // aucell
     fn rs_mc_aucell;
+    fn rs_mc_aucell_signed;
+    // ucell
+    fn rs_mc_ucell;
     // hotspot
     fn rs_mc_hotspot_autocor;
     fn rs_mc_hotspot_gene_cor;
@@ -121,10 +126,10 @@ fn resolve_knn_graph(
 /// `r lifecycle::badge("experimental")`
 /// Assumes that the sparse data is pre-filtered for the cells and genes you
 /// wish to include: every column is a target gene. The regressors read the
-/// second layer, which here is an `f32` cast of the supplied counts.
+/// normalised counts, as on single cells.
 ///
-/// @param sparse_data A named list that needs to have `data`, `indptr`,
-/// `indices`, `nrow`, `ncol` and `cs_type`. Shape is (metacells, genes).
+/// @param sparse_data List. The meta cell counts, see
+/// [bixverse::mc_counts_to_list()].
 /// @param tf_indices Integer vector. 0-indexed(!) column positions of the
 /// transcription factors within `sparse_data`.
 /// @param scenic_params Named list. Contains all of the parameters needed for
@@ -146,11 +151,19 @@ fn rs_mc_scenic(
     verbose: usize,
 ) -> Result<RArray<f64, 2>> {
     let tf_indices = tf_indices.r_int_convert();
-    let sparse = mc_list_to_sparse_u32(sparse_data)?;
+    let mc = McCounts::from_r_list(sparse_data)?;
     let scenic_params = ScenicParams::from_r_list(scenic_params)?;
 
-    let grn_matrix = run_scenic_grn_in_memory(&sparse, &tf_indices, &scenic_params, seed, verbose)
-        .to_extendr()?;
+    let grn_matrix = run_scenic_grn(
+        &mc.counts()?.genes(),
+        &mc.all_cells(),
+        &mc.all_genes(),
+        &tf_indices,
+        &scenic_params,
+        seed,
+        verbose,
+    )
+    .to_extendr()?;
 
     Ok(faer_to_r_matrix(grn_matrix.as_ref()))
 }
@@ -168,11 +181,10 @@ fn rs_mc_scenic(
 /// AUC of Aibar, et al. (the actual AUCell statistic), an AUC derived from the
 /// Mann-Whitney statistic, or average precision. This version works on
 /// MetaCell counts which are stored in memory directly. Genes are ranked
-/// within each meta cell on the second layer, an `f32` cast of the supplied
-/// counts.
+/// within each meta cell on the normalised counts.
 ///
-/// @param sparse_data A named list that needs to have `data`, `indptr`,
-/// `indices`, `nrow`, `ncol` and `cs_type`. Shape is (metacells, genes).
+/// @param sparse_data List. The meta cell counts, see
+/// [bixverse::mc_counts_to_list()].
 /// @param gs_list List. List with the gene set indices (0-indexed!) of the
 /// genes of interest.
 /// @param aucell_params List. The AUCell parameters, see
@@ -205,13 +217,108 @@ fn rs_mc_aucell(
         gs_indices.push(int);
     }
 
-    let sparse = mc_list_to_sparse_u32(sparse_data)?;
+    let mc = McCounts::from_r_list(sparse_data)?;
 
-    let res = calculate_aucell_metacells(&sparse, &gs_indices, Some(aucell_params), verbose)
-        .to_extendr()?;
+    let res = calculate_aucell(
+        &mc.counts()?.cells(),
+        &gs_indices,
+        &mc.all_cells(),
+        Some(aucell_params),
+        verbose,
+    )
+    .to_extendr()?;
 
     let auc_mat = Mat::from_fn(res[0].len(), res.len(), |i, j| res[j][i] as f64);
     Ok(faer_to_r_matrix(auc_mat.as_ref()))
+}
+
+/// Calculate AUCell delta scores of signed signatures (for meta cells)
+///
+/// @description
+/// `r lifecycle::badge("experimental")`
+/// See [bixverse::rs_aucell_signed()]. This version works on MetaCell counts
+/// which are stored in memory directly.
+///
+/// @param sparse_data List. The meta cell counts, see
+/// [bixverse::mc_counts_to_list()].
+/// @param gs_list List of lists with `pos` and `neg`, the gene indices
+/// (0-indexed!) of the two halves.
+/// @param aucell_params List. The AUCell parameters, see
+/// [bixverse::params_sc_aucell()].
+/// @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
+/// detailed verbosity.
+///
+/// @returns A matrix of meta cells x signatures.
+///
+/// @export
+///
+/// @keywords internal
+#[extendr]
+fn rs_mc_aucell_signed(
+    sparse_data: List,
+    gs_list: List,
+    aucell_params: List,
+    verbose: usize,
+) -> Result<RMatrix<f64>> {
+    let params = AucellParams::from_r_list(aucell_params)?;
+    let mc = McCounts::from_r_list(sparse_data)?;
+    let res = calculate_aucell_signed(
+        &mc.counts()?.cells(),
+        &r_list_to_sig_genes(gs_list)?,
+        &mc.all_cells(),
+        Some(params),
+        false,
+        verbose,
+    )
+    .to_extendr()?;
+    Ok(scores_to_r_matrix(&res))
+}
+
+////////////////////
+// Metacell UCell //
+////////////////////
+
+/// Calculate UCell scores in Rust (for meta cells)
+///
+/// @description
+/// `r lifecycle::badge("experimental")`
+/// See [bixverse::rs_ucell()]. This version works on MetaCell counts which are
+/// stored in memory directly.
+///
+/// @param sparse_data List. The meta cell counts, see
+/// [bixverse::mc_counts_to_list()].
+/// @param gs_list List of lists, see [bixverse::rs_ucell()].
+/// @param ucell_params List. The UCell parameters, see
+/// [bixverse::params_sc_ucell()].
+/// @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
+/// detailed verbosity.
+///
+/// @returns A matrix of meta cells x signatures.
+///
+/// @references Andreatta and Carmona, Comput Struct Biotechnol J, 2021
+///
+/// @export
+///
+/// @keywords internal
+#[extendr]
+fn rs_mc_ucell(
+    sparse_data: List,
+    gs_list: List,
+    ucell_params: List,
+    verbose: usize,
+) -> Result<RMatrix<f64>> {
+    let params = UcellParams::from_r_list(ucell_params)?;
+    let mc = McCounts::from_r_list(sparse_data)?;
+    let res = calculate_ucell(
+        &mc.counts()?.cells(),
+        &ucell_signatures(gs_list)?,
+        &mc.all_cells(),
+        Some(params),
+        false,
+        verbose,
+    )
+    .to_extendr()?;
+    Ok(scores_to_r_matrix(&res))
 }
 
 /////////////////////
@@ -227,9 +334,8 @@ fn rs_mc_aucell(
 /// but it can be useful to classify the delta of two stats (EMT, Th1; Th2) etc.
 /// This version works on MetaCell counts which are stored in memory directly.
 ///
-/// @param sparse_data A named list that needs to have `data`, `indptr`,
-/// `indices`, `nrow`, `ncol` and `cs_type`. Shape is (metacells, genes) and the
-/// data need to be the **normalised** counts.
+/// @param sparse_data List. The meta cell counts, see
+/// [bixverse::mc_counts_to_list()].
 /// @param gs_list Nested list. Each sublist contains the (0-indexed!) positive
 /// and negative gene indices of that specific gene set.
 /// @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
@@ -244,9 +350,15 @@ fn rs_mc_aucell(
 fn rs_mc_vision(sparse_data: List, gs_list: List, verbose: usize) -> Result<RArray<f64, 2>> {
     let gene_signatures = r_list_to_sig_genes(gs_list)?;
 
-    let sparse = mc_list_to_sparse_f32(sparse_data)?;
+    let mc = McCounts::from_r_list(sparse_data)?;
 
-    let res = calculate_vision_metacells(&sparse, &gene_signatures, verbose).to_extendr()?;
+    let res = calculate_vision(
+        &mc.counts()?.cells(),
+        &gene_signatures,
+        &mc.all_cells(),
+        verbose,
+    )
+    .to_extendr()?;
 
     let vision_mat = Mat::from_fn(res.len(), res[0].len(), |i, j| res[i][j] as f64);
 
@@ -261,9 +373,8 @@ fn rs_mc_vision(sparse_data: List, gs_list: List, verbose: usize) -> Result<RArr
 /// activity scores per meta cell on the normalised counts, over all genes.
 /// This version works on MetaCell counts which are stored in memory directly.
 ///
-/// @param sparse_data A named list that needs to have `data`, `indptr`,
-/// `indices`, `nrow`, `ncol` and `cs_type`. Shape is (metacells, genes) and the
-/// data need to be the **normalised** counts.
+/// @param sparse_data List. The meta cell counts, see
+/// [bixverse::mc_counts_to_list()].
 /// @param gs_list List. One element per set, each a list with `idx` (integer,
 /// 0-indexed gene positions) and optionally `weight` (numeric, aligned with
 /// `idx`; absent means weight 1).
@@ -291,11 +402,18 @@ fn rs_mc_lm_activity(
     lm_params: List,
     verbose: usize,
 ) -> Result<List> {
-    let sparse = mc_list_to_sparse_f32(sparse_data)?;
-    let net = r_list_to_feature_set_weights(gs_list, sparse.shape.1)?;
+    let mc = McCounts::from_r_list(sparse_data)?;
+    let net = r_list_to_feature_set_weights(gs_list, mc.shape().1)?;
     let params = LmActivityParams::from_r_list(lm_params)?;
 
-    let res = calculate_lm_activity_metacells(&sparse, &net, Some(params), verbose).to_extendr()?;
+    let res = calculate_lm_activity(
+        &mc.counts()?.cells(),
+        &net,
+        &mc.all_cells(),
+        Some(params),
+        verbose,
+    )
+    .to_extendr()?;
 
     let to_r = |m: &Mat<f32>| {
         let m = Mat::from_fn(m.nrows(), m.ncols(), |i, j| m[(i, j)] as f64);
@@ -321,9 +439,8 @@ fn rs_mc_lm_activity(
 /// significant patterns on the kNN graph generated on the provided embedding.
 /// This version works on MetaCell counts which are stored in memory directly.
 ///
-/// @param sparse_data A named list that needs to have `data`, `indptr`,
-/// `indices`, `nrow`, `ncol` and `cs_type`. Shape is (metacells, genes) and the
-/// data need to be the **normalised** counts.
+/// @param sparse_data List. The meta cell counts, see
+/// [bixverse::mc_counts_to_list()].
 /// @param embd Numerical matrix. The embedding matrix to use to generate the
 /// kNN graph. Needs to be of the same order/length as the meta cells in
 /// `sparse_data`.
@@ -368,13 +485,14 @@ fn rs_mc_vision_with_autocorrelation(
     seed: usize,
 ) -> extendr_api::Result<List> {
     let verbosity = parse_verbosity_level(verbose);
-    let sparse = mc_list_to_sparse_f32(sparse_data)?;
+    let mc = McCounts::from_r_list(sparse_data)?;
+    let (n_metacells, _) = mc.shape();
 
-    if embd.nrows() != sparse.shape.0 {
+    if embd.nrows() != n_metacells {
         return Err(Error::Other(format!(
             "The embedding has {} rows but there are {} meta cells",
             embd.nrows(),
-            sparse.shape.0
+            n_metacells
         )));
     }
 
@@ -392,8 +510,10 @@ fn rs_mc_vision_with_autocorrelation(
     )
     .to_extendr()?;
 
+    let counts = mc.counts()?;
+    let all_cells = mc.all_cells();
     let res = vision_with_autocorrelation(
-        |sigs: &[SignatureGenes]| calculate_vision_metacells(&sparse, sigs, verbose),
+        |sigs: &[SignatureGenes]| calculate_vision(&counts.cells(), sigs, &all_cells, verbose),
         &signatures,
         &random_by_cluster,
         &cluster_membership.r_int_convert_shift(),
@@ -420,9 +540,8 @@ fn rs_mc_vision_with_autocorrelation(
 /// streaming variant: streaming bounds disk re-reads, which is not a problem
 /// an in-memory matrix has.
 ///
-/// @param sparse_data A named list that needs to have `data`, `indptr`,
-/// `indices`, `nrow`, `ncol` and `cs_type`. Shape is (metacells, genes) and
-/// the data are the raw counts.
+/// @param sparse_data List. The meta cell counts, see
+/// [bixverse::mc_counts_to_list()].
 /// @param embd Numerical matrix. The embedding matrix from which to generate
 /// the kNN graph. Needs one row per entry of `cells_to_keep`.
 /// @param knn_data Optional list. This contains pre-computed kNN data
@@ -485,17 +604,23 @@ fn rs_mc_hotspot_autocor(
         verbosity,
     )?;
 
-    // HotSpot only ever reads the raw counts and the per-cell library sizes,
-    // so the derived second layer goes unread here
-    let sparse = mc_list_to_sparse_u32(sparse_data)?;
+    let mc = McCounts::from_r_list(sparse_data)?;
+    let counts = mc.counts()?;
+    let (gene_reader, cell_reader) = (counts.genes(), counts.cells());
 
-    let res: HotSpotGeneRes = hotspot_autocor_metacells(
-        &sparse,
+    let res: HotSpotGeneRes = Hotspot::new(
+        &gene_reader,
+        &cell_reader,
+        &cells_to_keep,
         &knn_indices,
         &knn_dist,
-        &cells_to_keep,
+        Some(hotspot_params.graph_params),
+    )
+    .to_extendr()?
+    .compute_all_genes(
         &genes_to_use,
-        &hotspot_params,
+        &hotspot_params.model,
+        hotspot_params.normalise,
         verbose,
     )
     .to_extendr()?;
@@ -521,9 +646,8 @@ fn rs_mc_hotspot_autocor(
 /// `genes_to_use` to the panel actually of interest rather than the whole
 /// transcriptome.
 ///
-/// @param sparse_data A named list that needs to have `data`, `indptr`,
-/// `indices`, `nrow`, `ncol` and `cs_type`. Shape is (metacells, genes) and
-/// the data are the raw counts.
+/// @param sparse_data List. The meta cell counts, see
+/// [bixverse::mc_counts_to_list()].
 /// @param embd Numerical matrix. The embedding matrix from which to generate
 /// the kNN graph. Needs one row per entry of `cells_to_keep`.
 /// @param knn_data Optional list. This contains pre-computed kNN data
@@ -584,17 +708,20 @@ fn rs_mc_hotspot_gene_cor(
         verbosity,
     )?;
 
-    let sparse = mc_list_to_sparse_u32(sparse_data)?;
+    let mc = McCounts::from_r_list(sparse_data)?;
+    let counts = mc.counts()?;
+    let (gene_reader, cell_reader) = (counts.genes(), counts.cells());
 
-    let res: HotSpotPairRes = hotspot_gene_cor_metacells(
-        &sparse,
+    let res: HotSpotPairRes = Hotspot::new(
+        &gene_reader,
+        &cell_reader,
+        &cells_to_keep,
         &knn_indices,
         &knn_dist,
-        &cells_to_keep,
-        &genes_to_use,
-        &hotspot_params,
-        verbose,
+        Some(hotspot_params.graph_params),
     )
+    .to_extendr()?
+    .compute_gene_cor(&genes_to_use, &hotspot_params.model, verbose)
     .to_extendr()?;
 
     Ok(list!(
@@ -612,15 +739,14 @@ fn rs_mc_hotspot_gene_cor(
 /// @description
 /// `r lifecycle::badge("experimental")`
 /// Assumes that the sparse data is pre-filtered for the cells/genes you wish
-/// to include. Indices in the sparse data need to be 0-indexed. Both data
-/// layers hold the supplied values, so which assay NMF runs on is decided by
-/// what is passed in, not by `use_second_layer`.
+/// to include. Indices in the sparse data need to be 0-indexed.
 ///
-/// @param sparse_data A named list with `data`, `indptr`, `indices`, `nrow`,
-/// `ncol` and `cs_type`. Shape is (metacells, genes).
+/// @param sparse_data List. The meta cell counts, see
+/// [bixverse::mc_counts_to_list()].
 /// @param k Integer. Number of latent factors to return.
 /// @param preprocessing String. One of `c("none", "sd", "sqrt_sd")`.
-/// @param use_second_layer Boolean. Shall the second data layer be used.
+/// @param use_second_layer Boolean. Run on the normalised counts, else on the
+/// raw ones.
 /// @param nmf_hals_params Named list. Contains the NMF parameters, see
 /// [bixverse::params_nmf_hals()].
 /// @param seed Integer. Random seed for initialisation.
@@ -650,9 +776,9 @@ fn rs_nmf_single_mc(
     seed: usize,
     verbose: usize,
 ) -> Result<List> {
-    let sparse = mc_list_to_sparse_f32(sparse_data)?;
+    let sparse = McCounts::from_r_list(sparse_data)?.into_sparse()?;
     let nmf_hals_opt: HalsOpts<f32> = hals_opts_from_r_list(nmf_hals_params, seed)?;
-    let nmf_res = nmf_single_run_mc(
+    let nmf_res = nmf_single_run_sparse(
         sparse,
         k,
         preprocessing,
@@ -675,15 +801,14 @@ fn rs_nmf_single_mc(
 /// @description
 /// `r lifecycle::badge("experimental")`
 /// Assumes that the sparse data is pre-filtered for the cells/genes you wish
-/// to include. Indices in the sparse data need to be 0-indexed. Both data
-/// layers hold the supplied values, so which assay NMF runs on is decided by
-/// what is passed in, not by `use_second_layer`.
+/// to include. Indices in the sparse data need to be 0-indexed.
 ///
-/// @param sparse_data A named list with `data`, `indptr`, `indices`, `nrow`,
-/// `ncol` and `cs_type`. Shape is (metacells, genes).
+/// @param sparse_data List. The meta cell counts, see
+/// [bixverse::mc_counts_to_list()].
 /// @param k Integer. Number of latent factors per run.
 /// @param preprocessing String. One of `c("none", "sd", "sqrt_sd")`.
-/// @param use_second_layer Boolean. Shall the second data layer be used.
+/// @param use_second_layer Boolean. Run on the normalised counts, else on the
+/// raw ones.
 /// @param nmf_hals_params Named list. Contains the NMF parameters, see
 /// [bixverse::params_nmf_hals()]. The `nmf_init` field is ignored, restarts
 /// always use random initialisation.
@@ -718,10 +843,9 @@ fn rs_nmf_multi_mc(
     seed: usize,
     verbose: usize,
 ) -> Result<List> {
-    // CHECK: same caveat as rs_nmf_single_mc on the f32 conversion.
-    let sparse = mc_list_to_sparse_f32(sparse_data)?;
+    let sparse = McCounts::from_r_list(sparse_data)?.into_sparse()?;
     let nmf_hals_opt: HalsOpts<f32> = hals_opts_from_r_list(nmf_hals_params, seed)?;
-    let nmf_res = nmf_multiple_run_mc(
+    let nmf_res = nmf_multiple_run_sparse(
         sparse,
         k,
         preprocessing,
@@ -754,15 +878,14 @@ fn rs_nmf_multi_mc(
 /// ones by local density, k-means clusters the survivors and refits the
 /// partner factor against the per-cluster median. Assumes that the sparse data
 /// is pre-filtered for the cells/genes you wish to include. Indices in the
-/// sparse data need to be 0-indexed. Both data layers hold the supplied
-/// values, so which assay NMF runs on is decided by what is passed in, not by
-/// `use_second_layer`.
+/// sparse data need to be 0-indexed.
 ///
-/// @param sparse_data A named list with `data`, `indptr`, `indices`, `nrow`,
-/// `ncol` and `cs_type`. Shape is (metacells, genes).
+/// @param sparse_data List. The meta cell counts, see
+/// [bixverse::mc_counts_to_list()].
 /// @param k Integer. Number of latent factors. Must be at least 2.
 /// @param preprocessing String. One of `c("none", "sd", "sqrt_sd")`.
-/// @param use_second_layer Boolean. Shall the second data layer be used.
+/// @param use_second_layer Boolean. Run on the normalised counts, else on the
+/// raw ones.
 /// @param nmf_hals_params Named list. Contains the NMF parameters, see
 /// [bixverse::params_nmf_hals()]. The `nmf_init` field is ignored, restarts
 /// always use random initialisation.
@@ -811,10 +934,10 @@ fn rs_nmf_consensus_mc(
     seed: usize,
     verbose: usize,
 ) -> Result<List> {
-    let sparse = mc_list_to_sparse_f32(sparse_data)?;
+    let sparse = McCounts::from_r_list(sparse_data)?.into_sparse()?;
     let nmf_hals_opt: HalsOpts<f32> = hals_opts_from_r_list(nmf_hals_params, seed)?;
     let consensus_opt: ConsensusParams<f32> = ConsensusParams::from_r_list(nmf_consensus_params)?;
-    let nmf_res = nmf_consensus_run_mc(
+    let nmf_res = nmf_consensus_run_sparse(
         sparse,
         k,
         preprocessing,
@@ -838,15 +961,14 @@ fn rs_nmf_consensus_mc(
 /// memory. Pick the k where stability is high and the error curve has not yet
 /// flattened, then call [rs_nmf_consensus_mc()] there. Assumes that the sparse
 /// data is pre-filtered for the cells/genes you wish to include. Indices in the
-/// sparse data need to be 0-indexed. Both data layers hold the supplied
-/// values, so which assay NMF runs on is decided by what is passed in, not by
-/// `use_second_layer`.
+/// sparse data need to be 0-indexed.
 ///
-/// @param sparse_data A named list with `data`, `indptr`, `indices`, `nrow`,
-/// `ncol` and `cs_type`. Shape is (metacells, genes).
+/// @param sparse_data List. The meta cell counts, see
+/// [bixverse::mc_counts_to_list()].
 /// @param k_range Integer vector. Ranks to evaluate, every entry at least 2.
 /// @param preprocessing String. One of `c("none", "sd", "sqrt_sd")`.
-/// @param use_second_layer Boolean. Shall the second data layer be used.
+/// @param use_second_layer Boolean. Run on the normalised counts, else on the
+/// raw ones.
 /// @param nmf_hals_params Named list. Contains the NMF parameters, see
 /// [bixverse::params_nmf_hals()].
 /// @param nmf_consensus_params Named list. Contains the consensus parameters,
@@ -889,11 +1011,11 @@ fn rs_nmf_k_sweep_mc(
     seed: usize,
     verbose: usize,
 ) -> Result<List> {
-    let sparse = mc_list_to_sparse_f32(sparse_data)?;
+    let sparse = McCounts::from_r_list(sparse_data)?.into_sparse()?;
     let k_range = k_range.r_int_convert();
     let nmf_hals_opt: HalsOpts<f32> = hals_opts_from_r_list(nmf_hals_params, seed)?;
     let consensus_opt: ConsensusParams<f32> = ConsensusParams::from_r_list(nmf_consensus_params)?;
-    let sweep_res = nmf_k_sweep_run_mc(
+    let sweep_res = nmf_k_sweep_run_sparse(
         sparse,
         &k_range,
         preprocessing,
@@ -922,18 +1044,15 @@ fn rs_nmf_k_sweep_mc(
 /// DIALOGUE asks of the expression matrix is per-gene, so the in-memory matrix
 /// is wrapped as a gene-major reader and the same core runs.
 ///
-/// Only the normalised layer is ever read, so `sparse_data` has to carry the
-/// normalised counts. The `data` layer is cast to integers on the way in and
-/// then goes unused.
+/// Only the normalised counts are read.
 ///
 /// Meta cells are already aggregates, so the sample a meta cell belongs to has
 /// to be unambiguous: build them within samples, not across them. The random
 /// intercept in stage two is over samples, and a meta cell straddling two of
 /// them has no well-defined level.
 ///
-/// @param sparse_data A named list that needs to have `data`, `indptr`,
-/// `indices`, `cs_type`, `nrow` and `ncol`, holding the *normalised* meta cell
-/// counts with shape (metacells, genes).
+/// @param sparse_data List. The meta cell counts, see
+/// [bixverse::mc_counts_to_list()].
 /// @param cell_type_indices List of integer vectors. 0-indexed(!) positions of
 /// the meta cells belonging to each cell type. At least two cell types are
 /// needed.
@@ -975,10 +1094,10 @@ fn rs_mc_dialogue(
     let genes: Vec<usize> = gene_indices.r_int_convert();
     let params = DialogueParams::from_r_list(dialogue_params)?;
 
-    let sparse = mc_list_to_sparse_u32(sparse_data)?;
+    let mc = McCounts::from_r_list(sparse_data)?;
 
-    let res = dialogue_metacells(
-        &sparse,
+    let res = dialogue_run(
+        &mc.counts()?.genes(),
         &cells,
         &feature_refs,
         &sample_ids,
@@ -1007,9 +1126,8 @@ fn rs_mc_dialogue(
 /// aggregation smoothed away. The subject-level term keeps its meaning. Do not
 /// compare the two against a single cell run.
 ///
-/// @param sparse_data A named list that needs to have `data`, `indptr`,
-/// `indices`, `nrow`, `ncol` and `cs_type`. Shape (metacells, genes), holding
-/// the raw counts.
+/// @param sparse_data List. The meta cell counts, see
+/// [bixverse::mc_counts_to_list()].
 /// @param metacells_to_keep Integer vector. 0-indexed(!) positions of the
 /// meta cells to analyse, in any order. Must not hold duplicates.
 /// @param gene_indices Integer vector. 0-indexed(!) positions of the genes to
@@ -1049,19 +1167,21 @@ fn rs_nebula_mc(
     let subject_ids: Vec<usize> = subject_ids.r_int_convert();
 
     let n_coef = design.ncols();
-    // Column-major out of R, row-major into `nebula_metacells`.
+    // Column-major out of R, row-major into `run_nebula`.
     let design = mat_to_flat_row_major(r_matrix_to_faer(&design));
 
     let params = NebulaScParams::from_r_list(nebula_params)?;
-    let sparse = mc_list_to_sparse_u32(sparse_data)?;
+    let mc = McCounts::from_r_list(sparse_data)?;
+    let counts = mc.counts()?;
 
     let offset = match offset {
         Nullable::NotNull(o) => Some(o),
         Nullable::Null => None,
     };
 
-    let res = nebula_metacells(
-        &sparse,
+    let res = run_nebula(
+        &counts.genes(),
+        &counts.cells(),
         &metacells_to_keep,
         &gene_indices,
         &subject_ids,

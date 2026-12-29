@@ -140,6 +140,7 @@ Methods to help out with differential gene expression analyses in a structured w
 - `run_edger_ql`: Run the edgeR quasi-likelihood workflow
 - `pseudobulk_dge_sc`: Run the edgeR quasi-likelihood workflow on pseudo-bulked single cells
 - `params_edger_ql`: Wrapper function for parameters for the edgeR quasi-likelihood workflow
+- `params_edger_binomial`: Wrapper function for parameters for the edgeR quasi-binomial test
 - `params_limma_voom`: Wrapper function for parameters for the limma-voom workflow
 - `hedges_g_dge`: Calculate the effect size
 - `get_dge_effect_sizes`: Return the effect size results
@@ -276,6 +277,7 @@ This version allows you to also work ADT counts
 - `get_adt_feature_info`: Get the ADT feature info
 - `get_adt_names`: Get the ADT feature names
 - `get_adt_sample_info`: Get the ADT sample info
+- `get_wnn_weights`: Get the modality weights of a WNN integration
 - `params_sc_dsb`: Default parameters for DSB ADT normalisation
 - `read_multi_tenx_h5_adt`: Read in 10x h5 ADT data from multiple files
 - `read_tenx_h5_adt`: Read in 10x h5 ADT data
@@ -297,6 +299,8 @@ Generating meta cells.
 - `generate_seacells_sc`: Generate meta cells based on SEACells and return a MetaCells object
 - `generate_metacells2_sc`: Generate meta cells via MetaCells2 (divide and conquer)
 - `merge_meta_cells`: Merge meta cell objects into one
+- `save_meta_cells`: Save meta cells to disk
+- `load_meta_cells`: Load meta cells from disk
 - `nebula_mc`: Run NEBULA on meta cells
 - `params_sc_supercell`: Wrapper function for parameters for SuperCell generation
 - `params_sc_bt_metacells`: Wrapper function for parameters for bootstrapped meta cell generation
@@ -330,6 +334,7 @@ I/O functions for single cell. Load in h5ad, mtx, Seurat or R data into Rust and
 - `read_h5ad_x_summary`: Read summary statistics from the X slot of an h5ad file
 - `save_h5ad`: Write a SingleCells object to h5ad
 - `save_zarr`: Write a SingleCells object to an AnnData Zarr store
+- `write_tenx_h5_sc`: Helper function to write data to a 10x CellRanger-style h5 file
 - `save_sc_exp_to_disk`: Save memory-bound data to disk
 - `archive_sc_exp`: Archive the on-disk counts for cold storage
 - `upgrade_sc_store`: Upgrade the on-disk counts to the v5 file format
@@ -368,6 +373,7 @@ Helpers to process single cell data. Doublet detection, proportions of gene sets
 - `params_sc_magic`: Wrapper function for MAGIC imputation parameters
 - `params_sc_cellsweep`: Default parameters for CellSweep denoising
 - `params_sc_empty_droplets`: Parameters for identifying empty droplets
+- `infer_empty_droplets`: Call empty droplets from the library sizes
 - `params_norm_doublets_defaults`: Helper function to generate normalisation defaults for doublet detection.
 - `params_boost`: Wrapper function for Boost parameters
 - `params_sc_hvg`: Wrapper function for HVG detection parameters.
@@ -416,6 +422,8 @@ Batch correction methods and metrics for single cell
 A large number of different methods to extract insights from your single cell experiment. Gene set scoring, DGEs, kNN generations, pseudo-bulk count extraction, miloR, Hotspot, VISION and SCENIC.
 
 - `aucell_sc`: Calculate AUC scores (akin to AUCell)
+- `ucell_sc`: Calculate UCell scores
+- `smooth_scores_sc`: Smooth per-cell scores over the kNN graph
 - `module_scores_sc`: Calculate module activity scores
 - `fast_cluster_sc`: Run fast clustering on a SingleCells object
 - `find_clusters_sc`: Graph-based clustering of cells on the neighbour graph
@@ -435,11 +443,21 @@ A large number of different methods to extract insights from your single cell ex
 - `run_palantir_sc`: Run Palantir trajectory inference
 - `run_paga_sc`: Run PAGA graph abstraction
 - `run_gene_trends_sc`: Fit gene trends over Palantir pseudotime
+- `run_scslide_sc`: Landmark densities per sample with scSLIDE
+- `scslide_landmark_counts_sc`: Landmark densities per sample from two embeddings you already have
+- `sample_diffusion_map`: Sample coordinates from landmark densities
+- `infer_cnv_sc`: Infer copy numbers from expression
 - `bonsai_sc`: Build a Bonsai tree over the cells
 - `relayout_bonsai`: Recompute the layout of a Bonsai tree
 - `set_bonsai_embedding`: Store the leaf coordinates of a Bonsai tree as an embedding
 - `get_index_cells`: Get the index cells
 - `add_nhoods_info`: Add neighbourhood info on majority cell type
+- `filter_nhoods`: Find a redundancy-free subset of the neighbourhoods
+- `group_nhoods`: Group differentially abundant neighbourhoods
+- `find_nhood_group_markers_sc`: Find the markers of a neighbourhood group
+- `test_nhood_group_dge_sc`: Test differential expression within a neighbourhood group
+- `de_nhoods_sc`: Run MiloDE differential expression within each neighbourhood
+- `test_proportions_sc`: Test cell population proportions between samples
 - `test_nhoods`: Test neighbourhoods for differential abundance
 - `vision_sc`: Calculate VISION scores
 - `vision_w_autocor_sc`: Calculate VISION scores (with auto-correlation scores)
@@ -470,6 +488,7 @@ A large number of different methods to extract insights from your single cell ex
 - `plot.NmfKSweepResult`: Plot a consensus NMF k sweep
 - `plot.LdaKSweepResult`: Plot the LDA topic count sweep
 - `params_sc_aucell`: Wrapper function for parameters for AUCell
+- `params_sc_ucell`: Wrapper function for parameters for UCell
 - `params_sc_hotspot`: Wrapper function for parameters for HotSpot
 - `params_sc_miloR`: Wrapper function for parameters for MiloR
 - `params_nebula`: Wrapper function for parameters for NEBULA
@@ -484,6 +503,9 @@ A large number of different methods to extract insights from your single cell ex
 - `params_sc_palantir`: Wrapper function for Palantir parameters
 - `params_sc_branch_selection`: Wrapper function for the branch cell selection parameters
 - `params_sc_gene_trends`: Wrapper function for gene trend parameters
+- `params_scslide`: Wrapper function for the scSLIDE parameters
+- `params_sample_dm`: Wrapper function for the sample diffusion map parameters
+- `params_sc_cnv`: Wrapper function for the copy number inference parameters
 - `params_sc_bonsai`: Wrapper function for Bonsai parameters
 - `params_nmf_hals`: Wrapper function for NMF (HALS) parameters
 - `params_nmf_consensus`: Wrapper function for consensus NMF parameters
@@ -645,6 +667,7 @@ Some core plotting helpers in the package (usually for QC). The ones to plot dow
 
 Functions and helpers to download or generate synthetic data.
 
+- `download_ahern_covid`: Download the COVID-19 PBMC data of the scSLIDE vignette
 - `download_cd34_data`: Download the CD34 example data from SEACells
 - `download_dialogue_uc`: Download the ulcerative colitis example data for DIALOGUE
 - `download_kang_pbmc`: Download the Kang, et al. IFN-beta stimulated PBMC data
@@ -685,6 +708,8 @@ All types of other random helpers without a clear pattern
 - `AnnDataParser`: Class for Anndata
 - `find_threshold_otsu`: Find a threshold via the Otsu method
 - `install_agent_skill`: Install the bixverse agent skill
+- `agent_skill_status`: Installed bixverse agent skills and their versions
+- `skill_cli`: Manage the agent skill from a shell
 - `knn_graph_label_propagation`: kNN-based graph label propagation
 - `params_label_propagation`: Wrapper function to generate label propagation parameters
 - `upper_triangle_to_sparse`: Transform an upper triangle-stored matrix to a sparse one
@@ -695,7 +720,7 @@ All types of other random helpers without a clear pattern
 
 Everything Rusty - only use this if you know what you are doing... Maybe useful for your own package? Use with care and read the documentation! The ones exposed here are general enough to be useful in other packages. There is a lot more under the hood...
 
-118 `rs_*` functions are exposed here. They are the raw extendr bindings with no input validation. Use the R wrapper instead; only reach for these if you are building on top of bixverse and know exactly what you are doing.
+217 `rs_*` functions are exposed here. They are the raw extendr bindings with no input validation. Use the R wrapper instead; only reach for these if you are building on top of bixverse and know exactly what you are doing.
 
 ## Not on the package website
 
@@ -752,38 +777,16 @@ Exported but absent from `_pkgdown.yml`. Mostly internal constructors and `rs_*`
 - `remove_connectivities`: Remove the neighbour graph
 - `remove_knn`: Remove the KNN data
 - `remove_snn_graph`: sNN graph accessors (deprecated)
-- `rs_adt_clr`: Applies CLR normalisation on ADT counts
-- `rs_atac_amulet`: AMULET multiplet detection from fragment overlaps
-- `rs_atac_barcode_fragment_counts`: Fragments per barcode
-- `rs_atac_call_peaks`: Call peaks per group of cells
-- `rs_atac_closest_genes`: The closest gene body to every region
 - `rs_atac_feature_totals`: Total counts per feature and the top features
-- `rs_atac_fragment_profiles`: TSS profiles and fragment length histograms per group of cells
-- `rs_atac_fragment_qc`: Per-cell QC from a fragment file
 - `rs_atac_fragments_to_store`: Count fragments into features and write the store
-- `rs_atac_gene_activity_regions`: Gene body plus promoter regions from a GTF
-- `rs_atac_genome_tiles`: Fixed-width tiles over chromosomes
 - `rs_atac_lsi`: LSI of a TF-IDF store
-- `rs_atac_merge_fragments`: Merge fragment files into one indexed file
-- `rs_atac_overlaps_any`: Flag regions that overlap any of another set
-- `rs_atac_peak_to_gene`: Peak to gene links over groups of cells
 - `rs_atac_project_lsi`: Project cells of a TF-IDF store onto a fitted LSI
-- `rs_atac_read_bed`: Read a BED file
-- `rs_atac_reduce_regions`: Merge overlapping and abutting regions
 - `rs_atac_rlsi`: rLSI integration of an embedding over a peak or tile store
 - `rs_atac_set_tf_idf`: Switch a store to TF-IDF over a set of cells
 - `rs_atac_tenx_peaks_to_store`: The Peaks modality of a 10x multiome h5 into a peak store
-- `rs_atac_tss_positions`: TSS positions from a GTF
 - `rs_aucell`: Calculate AUCell in Rust
-- `rs_bbknn`: BBKNN implementation in Rust
-- `rs_bbknn_filtering`: Reduce BBKNN results to the k nearest neighbours
-- `rs_bonsai_layout`: Lay out an existing Bonsai tree
+- `rs_aucell_signed`: Calculate AUCell delta scores of signed signatures in Rust
 - `rs_build_symphony_ref`: Build a Symphony reference (Rust)
-- `rs_calc_es`: Calculates the traditional GSEA enrichment score
-- `rs_calc_gsea_stat_cumulative_batch`: Helper function to generate fgsea simple-based permutations
-- `rs_calc_gsea_stat_traditional_batch`: Helper function to generate traditional GSEA-based permutations
-- `rs_calc_gsea_stats`: Rust implementation of the fgsea::calcGseaStat() function
-- `rs_calc_multi_level`: Calculates p-values for pre-processed data
 - `rs_calculate_dge_lr`: Calculate DGEs between cells with a logistic regression test
 - `rs_calculate_dge_mann_whitney`: Calculate DGEs between cells based on Mann Whitney stats
 - `rs_calculate_dge_one_vs_many`: Calculate one-vs-many AUROC DGEs for specific markers
@@ -792,75 +795,31 @@ Exported but absent from `_pkgdown.yml`. Mostly internal constructors and `rs_*`
 - `rs_calculate_dge_one_vs_rest_lr`: Calculate one-vs-rest logistic regression DGEs for every cell group
 - `rs_cell_id_hash`: The cell-ID hash in a binary's header
 - `rs_check_store_pair`: Error unless a cell file and a gene file belong to the same store
+- `rs_cnv_sc`: Copy number inference from expression
 - `rs_compute_cluster_expr_stats`: Compute cluster statistics for NicheNet prioritisation
-- `rs_create_random_aucs`: Create random AUCs
-- `rs_critval`: Calculate the critical value
-- `rs_critval_mat`: Calculate the critical value
 - `rs_dialogue_sc`: Run DIALOGUE over a set of single cells
-- `rs_dsb`: Run DSB normalisation on raw ADT counts
 - `rs_extract_counts_plots`: Helper to extract single cell counts as a dense vector for plotting
 - `rs_extract_grouped_gene_stats`: Calculates the gene statistics for a set of cell groups and genes
 - `rs_extract_several_genes_plots`: Helper to extract single cell counts for several genes
-- `rs_fast_cluster_sc`: Runs fast clustering on the data
-- `rs_filter_onto_sim`: Filter the term similarities for a specific critical value
-- `rs_generate_bulk_rnaseq`: Generation of bulkRNAseq-like data with optional correlation structure
-- `rs_get_gs_indices`: Helper function to rapidly retrieve the indices of the gene set members
 - `rs_get_metacells_bootstrapped`: Generate meta cells (hdWGCNA method)
 - `rs_get_seacells`: Generate SEACells
-- `rs_graph_from_bytes`: Read a Rust neighbour graph back from bytes
-- `rs_graph_from_edges`: Build a Rust neighbour graph from an edge list
-- `rs_graph_info`: Summary of a Rust neighbour graph
-- `rs_graph_leiden`: Leiden and Louvain clustering on a Rust neighbour graph
-- `rs_graph_to_bytes`: Serialise a Rust neighbour graph to bytes
-- `rs_graph_to_csr`: Extract the CSR adjacency of a Rust neighbour graph
-- `rs_graph_to_edges`: Flatten a Rust neighbour graph into an edge list
-- `rs_h5_attrs`: Read the attributes of an HDF5 group or dataset into R
-- `rs_h5_ls`: List the members of an HDF5 group
-- `rs_h5_read`: Read one HDF5 dataset into R
-- `rs_h5ad_frame`: Read an h5ad dataframe group into R
-- `rs_h5ad_frame_to_parquet`: Write the obs or var dataframe of an h5ad file to Parquet
 - `rs_hotspot_autocor`: Calculate gene spatial auto-correlations
-- `rs_hotspot_cluster_genes`: Cluster the genes by Z-score together
 - `rs_hotspot_gene_cor`: Calculate gene to gene spatial correlations
-- `rs_importance_threshold`: SCENIC: Select TF-gene pairs by per-gene importance threshold
-- `rs_knn_mat_to_edge_pairs`: Flatten kNN matrix to edge pairs
-- `rs_lda`: Fit a latent Dirichlet allocation model to a document-term matrix
-- `rs_lda_k_sweep`: Fit LDA across a range of topic counts and score each fit
 - `rs_lm_activity_sc`: ULM / MLM activity scores per cell (decoupler-style)
 - `rs_magic_impute`: Impute a subset of genes with MAGIC
-- `rs_make_milor_nhoods`: Generate the neighbourhoods akin to the miloR approach
-- `rs_mc_bonsai`: Build a Bonsai tree from metacell counts
-- `rs_meld_sc`: Run MELD
-- `rs_metacell_compactness`: Calculates the compactness of the MetaCells based on diffusion map coordinates
-- `rs_metacell_density`: Calculates diffusion maps for density calculations for meta cells
-- `rs_metacell_separation`: Calculates the separation of the centroids of the MetaCells based on diffusion map coordinates.
 - `rs_metacells2`: Generate meta cells via MetaCells2 (divide and conquer)
+- `rs_milo_de`: MiloDE: edgeR within each neighbourhood
+- `rs_milo_group_dge`: edgeR on the pseudobulks of one Milo neighbourhood group
 - `rs_mnn`: FastMNN batch correction in Rust
 - `rs_module_scoring`: Calculate module activity scores in Rust
 - `rs_nebula_sc`: Fit the NEBULA negative binomial gamma mixed model over single cells
-- `rs_nmf_consensus_bulk`: Run consensus NMF on a bulk expression matrix
-- `rs_nmf_consensus_mc`: Run consensus NMF on MetaCells
 - `rs_nmf_consensus_sc`: Run consensus NMF over a set of single cells and genes
-- `rs_nmf_k_sweep_bulk`: Sweep k and report consensus stability against reconstruction error (bulk)
-- `rs_nmf_k_sweep_mc`: Sweep k and report consensus stability against reconstruction error
 - `rs_nmf_k_sweep_sc`: Sweep k and report consensus stability against reconstruction error
-- `rs_nmf_multi_bulk`: Run multiple NMF (HALS) restarts on a bulk expression matrix
-- `rs_nmf_multi_mc`: Run multiple NMF (HALS) restarts on MetaCells
 - `rs_nmf_multi_sc`: Run multiple NMF (HALS) restarts over a set of single cells and genes
-- `rs_nmf_single_bulk`: Run NMF (HALS) on a bulk expression matrix (single run)
-- `rs_nmf_single_mc`: Run NMF (HALS) on MetaCells
 - `rs_nmf_single_sc`: Run NMF (HALS) over a set of single cells and genes
-- `rs_paga`: Run PAGA over a kNN graph and a clustering
 - `rs_pairwise_gene_cors`: Calculates pairwise gene correlations in single cell
-- `rs_pairwise_gene_cors_mc`: Calculate the pairwise gene-correlation for meta cells
-- `rs_palantir`: Run Palantir trajectory inference over a kNN graph
-- `rs_prepare_gsva_gs`: Prepare a pathway list for GSVA
 - `rs_pseudobulk_cells_dense`: Pseudo-bulk a set of cells (dense)
 - `rs_pseudobulk_cells_sparse`: Pseudo-bulk a set of cells (sparse)
-- `rs_rbf_iterate_epsilons`: Helper to identify the right epsilon parameter
-- `rs_read_tenx_h5_modality`: Loads in a modality from a 10x h5 file
-- `rs_regulon_thresholds`: Derive the on/off threshold per regulon in Rust
-- `rs_sample_ids_for_cell_types`: Helper function to generate sample identifiers based on cells
 - `rs_save_h5ad`: Write a single cell experiment to h5ad or AnnData Zarr
 - `rs_sc_bonsai`: Build a Bonsai tree from single cell counts
 - `rs_sc_cellphonedb`: CellPhoneDB ligand/receptor analysis
@@ -871,8 +830,6 @@ Exported but absent from `_pkgdown.yml`. Mostly internal constructors and `rs_*`
 - `rs_sc_get_top_genes_perc`: Calculates the cumulative proportion of the top X genes
 - `rs_sc_hvg`: Calculate the highly variable genes
 - `rs_sc_hvg_batch_aware`: Calculate HVG per batch
-- `rs_sc_infer_empty_droplets`: Identify the empty droplets from the per-barcode library sizes
-- `rs_sc_otsu_method`: Run Otsu's method
 - `rs_sc_pca`: Calculates PCA for single cell
 - `rs_sc_pca_residuals`: Calculates PCA on Pearson residuals for single cell
 - `rs_sc_pca_sparse`: Calculates sparse PCA for single cell
@@ -880,41 +837,25 @@ Exported but absent from `_pkgdown.yml`. Mostly internal constructors and `rs_*`
 - `rs_sc_scdblfinder`: Run scDblFinder doublet detection
 - `rs_sc_scrublet`: Scrublet Rust interface
 - `rs_sc_type`: Run the ScType scoring approach
-- `rs_sc_type_assign_cells`: Per-cell ScType assignment with optional kNN smoothing
-- `rs_sc_type_assign_cells_graph`: Assign ScType cell types per cell, smoothing over a Rust neighbour graph
-- `rs_sc_type_cluster_assignment`: Score the individual clusters based on ScType
 - `rs_scenic_gene_filter`: Identifies genes to include into a SCENIC analysis
 - `rs_scenic_grn`: SCENIC: Generating gene-regulatory networks
 - `rs_scenic_grn_streaming`: SCENIC: Generating gene-regulatory networks (streaming version)
+- `rs_scslide`: Landmark densities per sample
 - `rs_sct_corrected_counts`: Writes scTransform-corrected counts to a new store
 - `rs_set_cell_ids`: Record the cell IDs of a v5 store in both headers
 - `rs_set_store_metadata`: Set caller metadata on both files of a v5 store
 - `rs_seurat_cca`: Seurat CCA batch correction in Rust
 - `rs_seurat_rpca`: Seurat rPCA batch correction in Rust
-- `rs_simple_and_multi_err`: Calculates the simple and multi error for fgsea multi level
-- `rs_simulate_dropouts`: Sparsify bulkRNAseq like data
-- `rs_snf_affinity_cat`: Calculate the SNF affinity matrix for categorical values
-- `rs_snf_affinity_continuous`: Calculate the SNF affinity matrix for continuous values
-- `rs_snf_affinity_mixed`: Calculate the SNF affinity matrix for mixed values
-- `rs_split_cor_signs`: Helper function to split correlation matrices by sign
 - `rs_store_feature_kind`: Read what the features of a store are
 - `rs_store_metadata`: Caller metadata of a store
 - `rs_store_norm_kind`: Read how the norm of a store derives
 - `rs_supercell`: Generate SuperCells.
 - `rs_symphony_map_query`: Map a query onto a Symphony reference (Rust)
-- `rs_synthetic_sc_adt_with_cell_types`: Generates synthetic ADT counts with defined cell types
-- `rs_synthetic_sc_cellsweep_data`: Generates synthetic single cell counts with a planted ambient profile
-- `rs_synthetic_sc_data_with_cell_types`: Generates synthetic data for single cell
-- `rs_synthetic_sc_dialogue_data`: Generates synthetic data with a planted multicellular programme
-- `rs_tenx_frame_to_parquet`: Write the barcodes or features of a 10x h5 file to Parquet
-- `rs_tenx_h5_metadata`: Version and dimensions of a 10x CellRanger h5 file
-- `rs_top_k_targets`: SCENIC: Select the Top TF <> Gene pairs
 - `rs_transfer_labels_seurat`: Seurat label transfer
-- `rs_transfer_labels_symphony`: Transfer labels from a Symphony reference to a query via kNN vote
+- `rs_ucell`: Calculate UCell scores in Rust
 - `rs_verify_store`: Check every chunk of a store file against its checksums
 - `rs_vision`: Calculate VISION pathway scores in Rust
 - `rs_vision_with_autocorrelation`: Calculate VISION pathway scores in Rust with auto-correlation
-- `rs_write_h5ad_plain`: Write a minimal h5ad file
 - `set_cell_mapping`: Set cell mapping
 - `set_cells_to_keep`: Set cells to keep
 - `set_connectivities`: Set/add the neighbour graph
@@ -931,5 +872,4 @@ Exported but absent from `_pkgdown.yml`. Mostly internal constructors and `rs_*`
 - `SingleCellDuckDBBase`: Base class for the single cell DuckDB connection
 - `snf`: Similarity network fusion (deprecated)
 - `sparse_list_to_mat`: Helper function to transform the Rust-exported sparse matrices into R ones
-- `write_tenx_h5_sc`: Helper function to write data to a 10x CellRanger-style h5 file
 

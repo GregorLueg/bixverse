@@ -9,7 +9,9 @@ params_edger_ql(
   filter = TRUE,
   min_mean = 0,
   robust = FALSE,
-  legacy = FALSE
+  legacy = FALSE,
+  lfc = 0,
+  upshot = TRUE
 )
 }
 \arguments{
@@ -28,6 +30,13 @@ features their own smaller prior degrees of freedom. Defaults to \code{FALSE}.}
 
 \item{legacy}{Boolean. Take edgeR's pre-4.0 quasi-likelihood pipeline.
 Defaults to \code{FALSE}.}
+
+\item{lfc}{Numeric. Log2 fold change threshold to test against, as in edgeR
+5.0's \code{glmQLFTest(lfc = )}. \code{0} is the usual test against no change. Defaults
+to \code{0.0}.}
+
+\item{upshot}{Boolean. Under a threshold, use UPSHOT (edgeR's default) rather
+than TREAT. Ignored when \code{lfc = 0}. Defaults to \code{TRUE}.}
 }
 \value{
 A named list with the following elements:
@@ -44,11 +53,16 @@ below this. Applied on top of \code{filter}. Defaults to \code{0.0}.
 features their own smaller prior degrees of freedom. Defaults to \code{FALSE}.
 \item legacy - Boolean. Take edgeR's pre-4.0 quasi-likelihood pipeline.
 Defaults to \code{FALSE}.
+\item lfc - Numeric. Log2 fold change threshold to test against, as in edgeR
+5.0's \code{glmQLFTest(lfc = )}. \code{0} is the usual test against no change.
+Defaults to \code{0.0}.
+\item upshot - Boolean. Under a threshold, use UPSHOT (edgeR's default)
+rather than TREAT. Ignored when \code{lfc = 0}. Defaults to \code{TRUE}.
 }
 }
 \description{
 Parameters for the edgeR quasi-likelihood chain, implemented in
-Rust via the \code{edge-rs} crate and gated against edgeR 4.8.2. Defaults are
+Rust via the \code{edge-rs} crate and gated against edgeR 5.0.1. Defaults are
 edgeR's own. The \code{legacy} switch picks between two genuinely different
 pipelines. The current route estimates its own dispersion from the most
 abundant genes and skips \code{estimateDisp()}, which is where most of the runtime

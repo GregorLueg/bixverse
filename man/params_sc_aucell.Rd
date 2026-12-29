@@ -7,7 +7,8 @@
 params_sc_aucell(
   auc_type = c("recovery", "wilcox", "ap"),
   max_rank = NULL,
-  standardise = FALSE
+  standardise = FALSE,
+  w_neg = 1
 )
 }
 \arguments{
@@ -27,6 +28,10 @@ Defaults to \code{NULL}.}
 \item{standardise}{Boolean. Shall each gene set's scores be z-scored across
 the cells. This is what makes \code{"ap"} comparable across gene sets of different
 size. Defaults to \code{FALSE}.}
+
+\item{w_neg}{Numeric. Weight of the negative half of a signed gene set. The
+score is \code{max(0, auc(pos) - w_neg * auc(neg))}. Only read for signed gene
+sets, which do not work with \code{standardise}. Defaults to \code{1.0}.}
 }
 \value{
 A named list with the following elements:
@@ -45,6 +50,9 @@ statistics. Defaults to \code{NULL}.
 \item standardise - Boolean. Shall each gene set's scores be z-scored across
 the cells. This is what makes \code{"ap"} comparable across gene sets of
 different size. Defaults to \code{FALSE}.
+\item w_neg - Numeric. Weight of the negative half of a signed gene set. The
+score is \code{max(0, auc(pos) - w_neg * auc(neg))}. Only read for signed gene
+sets, which do not work with \code{standardise}. Defaults to \code{1.0}.
 }
 }
 \description{

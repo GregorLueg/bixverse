@@ -1556,6 +1556,10 @@ generate_hotspot_membership.Hotspot <- function(
 #' @param nhood_overlap Numeric. The cells each neighbourhood shares with all
 #' the others, the `"graph-overlap"` weighting for the spatial FDR. Taken at
 #' construction because it is a function of the neighbourhood matrix alone.
+#' @param cell_idx Integer. 0-indexed position in the store of each row of
+#' `nhoods`.
+#' @param sample_codes Integer. 0-indexed sample (column of `sample_counts`) of
+#' each row of `nhoods`.
 #' @param params Named list. The parameters that were used to generate these
 #' results.
 #'
@@ -1570,6 +1574,8 @@ new_sc_miloR_res <- function(
   sample_counts,
   spatial_dist,
   nhood_overlap,
+  cell_idx,
+  sample_codes,
   params
 ) {
   # checks
@@ -1581,6 +1587,12 @@ new_sc_miloR_res <- function(
   )
   checkmate::qassert(spatial_dist, "N+")
   checkmate::qassert(nhood_overlap, "N+")
+  checkmate::assertInteger(cell_idx, any.missing = FALSE, len = nrow(nhoods))
+  checkmate::assertInteger(
+    sample_codes,
+    any.missing = FALSE,
+    len = nrow(nhoods)
+  )
   checkmate::assertList(params, names = "named")
 
   # function body
@@ -1589,6 +1601,8 @@ new_sc_miloR_res <- function(
     sample_counts = sample_counts,
     spatial_dist = spatial_dist,
     nhood_overlap = nhood_overlap,
+    cell_idx = cell_idx,
+    sample_codes = sample_codes,
     nhoods_info = NULL,
     params = params
   )
@@ -1739,6 +1753,98 @@ get_index_cells.miloR <- function(x) {
   x[["params"]]$index_cell
 }
 
+### helpers --------------------------------------------------------------------
+
+#' The membership of a `miloR` object as Rust reads it
+#'
+#' @param x `miloR` object.
+#'
+#' @returns A list with `cells` (store cell per membership row), `rows` and
+#' `cols` (the non-zeros, neighbourhood by neighbourhood), `index_cell` and
+#' `sample_codes`. All 0-indexed integers.
+#'
+#' @keywords internal
+.milo_membership <- function(x) {
+  checkmate::assertClass(x, "miloR")
+  if (is.null(x$cell_idx) || is.null(x$sample_codes)) {
+    stop(paste(
+      "This miloR object is from an older version.",
+      "Rebuild it with get_miloR_abundances_sc()."
+    ))
+  }
+
+  list(
+    cells = x$cell_idx,
+    rows = x$nhoods@i,
+    cols = rep(seq_len(ncol(x$nhoods)) - 1L, times = diff(x$nhoods@p)),
+    index_cell = as.integer(get_index_cells(x)),
+    sample_codes = x$sample_codes
+  )
+}
+
+#' Differential abundance statistics in neighbourhood order
+#'
+#' @param x `miloR` object after [bixverse::test_nhoods()].
+#'
+#' @returns A list with `log_fc` and `spatial_fdr`, one entry per
+#' neighbourhood and `NA` where it was not tested.
+#'
+#' @keywords internal
+.milo_da_stats <- function(x) {
+  checkmate::assertClass(x, "miloR")
+  info <- x$nhoods_info
+  if (is.null(info)) {
+    stop("No differential abundance results found. Run test_nhoods() first.")
+  }
+  if (all(is.na(info$SpatialFDR))) {
+    stop(paste(
+      "The neighbourhoods have no spatial FDR. Run test_nhoods() with",
+      "a `fdr_weighting` other than \"none\"."
+    ))
+  }
+
+  log_fc <- spatial_fdr <- rep(NA_real_, ncol(x$nhoods))
+  log_fc[info$Nhood] <- info$logFC
+  spatial_fdr[info$Nhood] <- info$SpatialFDR
+
+  list(log_fc = log_fc, spatial_fdr = spatial_fdr)
+}
+
+#' Design matrix over the samples of a `miloR` object
+#'
+#' @param x `miloR` object.
+#' @param design Formula for the experimental design.
+#' @param design_df data.frame with the sample names as rownames.
+#'
+#' @returns The model matrix, rows in the order of the sample counts.
+#'
+#' @keywords internal
+.milo_design <- function(x, design, design_df) {
+  checkmate::assertClass(x, "miloR")
+  checkmate::assertFormula(design)
+  checkmate::assertDataFrame(design_df, row.names = "named")
+
+  mm <- stats::model.matrix(design, data = design_df)
+
+  if (ncol(x$sample_counts) != nrow(mm)) {
+    stop(sprintf(
+      "Design matrix (%i) and sample counts (%i) dimensions don't match.",
+      nrow(mm),
+      ncol(x$sample_counts)
+    ))
+  }
+
+  if (any(colnames(x$sample_counts) != rownames(mm))) {
+    if (!all(colnames(x$sample_counts) %in% rownames(mm))) {
+      stop("Sample names in counts and design matrix don't match.")
+    }
+    warning("Reordering design matrix to match sample counts.")
+    mm <- mm[colnames(x$sample_counts), , drop = FALSE]
+  }
+
+  mm
+}
+
 ### methods --------------------------------------------------------------------
 
 #### neighbourhood testing -----------------------------------------------------
@@ -1850,8 +1956,6 @@ test_nhoods.miloR <- function(
 
   # checks
   checkmate::assertClass(x, "miloR")
-  checkmate::assertFormula(design)
-  checkmate::assertDataFrame(design_df, row.names = "named")
   checkmate::qassert(min_mean, "N1[0,)")
   checkmate::qassert(robust, "B1")
   checkmate::qassert(legacy, "B1")
@@ -1864,23 +1968,7 @@ test_nhoods.miloR <- function(
     c("k-distance", "graph-overlap", "none")
   )
 
-  mm <- stats::model.matrix(design, data = design_df)
-
-  if (ncol(x$sample_counts) != nrow(mm)) {
-    stop(sprintf(
-      "Design matrix (%i) and sample counts (%i) dimensions don't match.",
-      nrow(mm),
-      ncol(x$sample_counts)
-    ))
-  }
-
-  if (any(colnames(x$sample_counts) != rownames(mm))) {
-    if (!all(colnames(x$sample_counts) %in% rownames(mm))) {
-      stop("Sample names in counts and design matrix don't match.")
-    }
-    warning("Reordering design matrix to match sample counts.")
-    mm <- mm[colnames(x$sample_counts), , drop = FALSE]
-  }
+  mm <- .milo_design(x, design = design, design_df = design_df)
 
   # `filterByExpr` is a gene expression heuristic and means nothing for a
   # neighbourhood, so the filtering is left to `min_mean`. Milo's `logMS` is
@@ -1938,8 +2026,172 @@ test_nhoods.miloR <- function(
   )
 
   x[["nhoods_info"]] <- res
+  # any grouping belonged to the previous test
+  x[["params"]][["nhood_groups"]] <- NULL
 
   return(x)
+}
+
+#### neighbourhood filtering ---------------------------------------------------
+
+#' Find a redundancy-free subset of the neighbourhoods
+#'
+#' @description
+#' A greedy set cover: each round keeps the neighbourhood covering the most
+#' still uncovered cells, ties to the lowest index, until every cell in a
+#' neighbourhood is covered. MiloDE thins its neighbourhoods this way, so that
+#' no fit is spent on cells another one already has. The tie handling differs
+#' from RcppGreedySetCover, so tied inputs can keep a different cover.
+#'
+#' @param x `miloR` object.
+#'
+#' @returns Integer. The `Nhood` indices to keep, ascending. Pass them to
+#' [bixverse::de_nhoods_sc()].
+#'
+#' @references Missarova, et al., Genome Biol, 2024
+#'
+#' @export
+#'
+#' @examples
+#' # how many neighbourhoods are needed to cover all the cells
+#' sc <- demo_single_cells(
+#'   syn_data_params = params_sc_synthetic_data(
+#'     n_cells = 500L,
+#'     n_genes = 50L,
+#'     n_samples = 6L,
+#'     sample_bias = "even"
+#'   )
+#' )
+#' milo <- get_miloR_abundances_sc(
+#'   sc,
+#'   sample_id_col = "sample_id",
+#'   miloR_params = params_sc_miloR(k_refine = 10L),
+#'   order = "second",
+#'   .verbose = FALSE
+#' )
+#' length(filter_nhoods(milo))
+#' ncol(milo$nhoods)
+#'
+#' unlink(sc@dir_data, recursive = TRUE, force = TRUE)
+filter_nhoods <- function(x) {
+  UseMethod("filter_nhoods")
+}
+
+#' @rdname filter_nhoods
+#'
+#' @export
+filter_nhoods.miloR <- function(x) {
+  # checks
+  checkmate::assertClass(x, "miloR")
+
+  rs_milo_filter_nhoods(nhoods = .milo_membership(x)) + 1L
+}
+
+#### neighbourhood grouping ----------------------------------------------------
+
+#' Group differentially abundant neighbourhoods
+#'
+#' @description
+#' miloR's `groupNhoods()`. Neighbourhoods with a spatial FDR below `da_fdr` and
+#' a non-zero fold change are linked when they share at least `min_overlap`
+#' cells and change in the same direction. Seeded Louvain splits that graph. A
+#' significant neighbourhood without any link is a group of its own, the rest
+#' stay unassigned and cannot bridge two groups.
+#'
+#' @param x `miloR` object after [bixverse::test_nhoods()].
+#' @param da_fdr Numeric. Spatial FDR cut-off, exclusive.
+#' @param min_overlap Integer. Cells two neighbourhoods need to share for a
+#' link.
+#' @param max_lfc_delta Optional numeric. Largest absolute difference in log
+#' fold change along a link. `NULL` for no limit.
+#' @param seed Integer. Seed for the Louvain clustering.
+#'
+#' @returns The `miloR` object with an integer `NhoodGroup` column in its
+#' differential abundance results, `NA` where a neighbourhood is unassigned.
+#'
+#' @references Dann, et al., Nat Biotechnol, 2022
+#'
+#' @export
+#'
+#' @examples
+#' # communities of neighbourhoods that change together
+#' sc <- demo_single_cells(
+#'   syn_data_params = params_sc_synthetic_data(
+#'     n_cells = 500L,
+#'     n_genes = 50L,
+#'     n_samples = 6L,
+#'     sample_bias = "very_uneven"
+#'   )
+#' )
+#' milo <- get_miloR_abundances_sc(
+#'   sc,
+#'   sample_id_col = "sample_id",
+#'   miloR_params = params_sc_miloR(k_refine = 10L),
+#'   .verbose = FALSE
+#' )
+#' design_df <- data.frame(
+#'   grp = rep(c("a", "b"), each = 3),
+#'   row.names = sprintf("sample_%i", 1:6)
+#' )
+#' milo <- test_nhoods(milo, design = ~grp, design_df = design_df)
+#' milo <- group_nhoods(milo)
+#' table(get_differential_abundance_res(milo)$NhoodGroup, useNA = "ifany")
+#'
+#' unlink(sc@dir_data, recursive = TRUE, force = TRUE)
+group_nhoods <- function(
+  x,
+  da_fdr = 0.1,
+  min_overlap = 1L,
+  max_lfc_delta = NULL,
+  seed = 42L
+) {
+  UseMethod("group_nhoods")
+}
+
+#' @rdname group_nhoods
+#'
+#' @export
+group_nhoods.miloR <- function(
+  x,
+  da_fdr = 0.1,
+  min_overlap = 1L,
+  max_lfc_delta = NULL,
+  seed = 42L
+) {
+  NhoodGroup <- NULL
+
+  # checks
+  checkmate::assertClass(x, "miloR")
+  checkmate::qassert(da_fdr, "N1[0,1]")
+  checkmate::qassert(min_overlap, "I1[1,)")
+  checkmate::qassert(max_lfc_delta, c("0", "N1[0,)"))
+  checkmate::qassert(seed, "I1")
+
+  da <- .milo_da_stats(x)
+  group_params <- list(
+    da_fdr = da_fdr,
+    min_overlap = min_overlap,
+    max_lfc_delta = max_lfc_delta,
+    seed = seed
+  )
+
+  groups <- rs_milo_group_nhoods(
+    nhoods = .milo_membership(x),
+    log_fc = da$log_fc,
+    spatial_fdr = da$spatial_fdr,
+    group_params = group_params
+  ) +
+    1L
+  groups[groups == 0L] <- NA_integer_
+
+  # copy: `:=` on the stored table would also change the caller's object
+  info <- data.table::copy(x$nhoods_info)
+  info[, NhoodGroup := groups[info$Nhood]]
+  x[["nhoods_info"]] <- info
+  # the group tests rebuild the groups from these
+  x[["params"]][["nhood_groups"]] <- group_params
+
+  x
 }
 
 #### neighbourhood annotations -------------------------------------------------
@@ -2554,10 +2806,7 @@ identify_tf_to_genes.ScenicGrn <- function(
     rust_index = TRUE
   )
 
-  count_list <- mc_counts_to_list(
-    object = object,
-    assay = "norm"
-  )
+  count_list <- mc_counts_to_list(object = object)
 
   pairwise_cors <- rs_pairwise_gene_cors_mc(
     sparse_data = count_list,
@@ -5278,6 +5527,7 @@ set_bonsai_embedding <- function(object, tree, name = "bonsai") {
     ref_grp = grp_names[rs_res$summary_reference + 1L],
     gene_id = rep(genes_kept, times = no_refs),
     prop_ref = rs_res$prop_ref,
+    mean_ref = rs_res$mean_ref,
     median_auroc = rs_res$median_auroc,
     min_auroc = rs_res$min_auroc,
     mean_auroc = rs_res$mean_auroc,
@@ -5290,8 +5540,11 @@ set_bonsai_embedding <- function(object, tree, name = "bonsai") {
     max_p_fdr = rs_res$max_p_fdr
   )
 
-  # one column of reference proportions per reference, repeated per rival
-  prop_ref_mat <- matrix(rs_res$prop_ref, nrow = no_genes)
+  # one column per reference, repeated per rival
+  per_rival <- \(x) {
+    x <- matrix(x, nrow = no_genes)
+    as.vector(x[, rep(seq_len(no_refs), each = no_rivals), drop = FALSE])
+  }
 
   per_comparison_dt <- data.table::data.table(
     ref_grp = grp_names[rs_res$reference + 1L],
@@ -5299,10 +5552,10 @@ set_bonsai_embedding <- function(object, tree, name = "bonsai") {
     gene_id = rep(genes_kept, times = no_refs * no_rivals),
     auroc = rs_res$auroc,
     lfc = rs_res$lfc,
-    prop_ref = as.vector(
-      prop_ref_mat[, rep(seq_len(no_refs), each = no_rivals), drop = FALSE]
-    ),
+    prop_ref = per_rival(rs_res$prop_ref),
     prop_rival = rs_res$prop_other,
+    mean_ref = per_rival(rs_res$mean_ref),
+    mean_rival = rs_res$mean_other,
     z_scores = rs_res$z_scores,
     p_values = rs_res$p_values,
     fdr = rs_res$fdr

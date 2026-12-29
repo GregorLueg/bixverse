@@ -531,6 +531,337 @@ expect_true(
   info = "majority of the neighbourhoods are the same cell type"
 )
 
+## second order neighbourhoods -------------------------------------------------
+
+milo_second <- get_miloR_abundances_sc(
+  object = sc_object,
+  sample_id_col = "sample_id_v2",
+  order = "second",
+  .verbose = FALSE
+)
+
+expect_equal(
+  current = get_index_cells(milo_second),
+  target = get_index_cells(miloR_obj_index_v2),
+  info = "the order does not move the index cells"
+)
+
+adj <- as.matrix(knn_sym)
+
+expect_equal(
+  current = as.matrix(milo_second$nhoods) > 0,
+  target = ((adj %*% adj) > 0)[, get_index_cells(milo_second) + 1L],
+  check.attributes = FALSE,
+  info = "second order neighbourhoods reach two edges far"
+)
+
+## neighbourhood filtering -----------------------------------------------------
+
+# the greedy set cover, spelled out
+membership <- as.matrix(milo_second$nhoods) > 0
+uncovered <- rowSums(membership) > 0
+cover <- integer()
+while (any(uncovered)) {
+  best <- which.max(colSums(membership[uncovered, , drop = FALSE]))
+  cover <- c(cover, unname(best))
+  uncovered <- uncovered & !membership[, best]
+}
+
+nhoods_kept <- filter_nhoods(milo_second)
+
+expect_equal(
+  current = nhoods_kept,
+  target = sort(cover),
+  info = "filter_nhoods is the greedy set cover"
+)
+
+## miloDE ----------------------------------------------------------------------
+
+milo_de <- de_nhoods_sc(
+  object = sc_object,
+  milo_res = milo_second,
+  design = ~grps,
+  design_df = design_df,
+  nhoods = nhoods_kept
+)
+
+expect_equal(
+  current = milo_de$nhoods$Nhood,
+  target = nhoods_kept,
+  info = "miloDE reports every requested neighbourhood"
+)
+
+expect_true(
+  current = nrow(milo_de$results) > 0 &&
+    all(
+      milo_de$results$Nhood %in%
+        milo_de$nhoods[status == "tested", Nhood]
+    ),
+  info = "miloDE has results for the tested neighbourhoods only"
+)
+
+expect_equal(
+  current = milo_de$results[, stats::p.adjust(PValue, "BH"), by = Nhood]$V1,
+  target = milo_de$results$FDR,
+  tolerance = 1e-10,
+  info = "miloDE adjusts over the genes of a neighbourhood"
+)
+
+de_genes <- get_gene_names(sc_object)[c(5, 1, 12)]
+
+expect_true(
+  current = all(
+    de_nhoods_sc(
+      object = sc_object,
+      milo_res = milo_second,
+      design = ~grps,
+      design_df = design_df,
+      nhoods = nhoods_kept[1],
+      gene_ids = de_genes,
+      min_count = 0
+    )$results$gene_id %in%
+      de_genes
+  ),
+  info = "miloDE is restricted to the genes asked for"
+)
+
+expect_error(
+  current = de_nhoods_sc(
+    object = sc_object,
+    milo_res = milo_second,
+    design = ~grps,
+    design_df = design_df,
+    nhoods = ncol(milo_second$nhoods) + 1L
+  ),
+  info = "miloDE rejects a neighbourhood that does not exist"
+)
+
+raw_counts <- as.matrix(sc_object[,, assay = "raw", return_format = "cell"])
+cell_samples <- sc_object[[]]$sample_id_v2
+
+pseudobulk <- function(cells) {
+  ids <- sort(unique(cell_samples[cells]))
+  res <- vapply(
+    ids,
+    \(id) colSums(raw_counts[cells & cell_samples == id, , drop = FALSE]),
+    numeric(ncol(raw_counts))
+  )
+  colnames(res) <- ids
+  res
+}
+
+# MiloDE's own chain. limma 4.0.1 fixed the robust squeezing
+if (
+  requireNamespace("edgeR", quietly = TRUE) &&
+    utils::packageVersion("limma") >= "4.0.1"
+) {
+  tested <- milo_de$nhoods[status == "tested", Nhood][1]
+  cells <- membership[, tested]
+  n_cells <- table(cell_samples[cells])
+  cells <- cells & cell_samples %in% names(n_cells)[n_cells >= 3]
+  pb <- pseudobulk(cells)
+  mm <- stats::model.matrix(~grps, design_df)[colnames(pb), ]
+
+  y <- edgeR::DGEList(pb)
+  y <- y[
+    edgeR::filterByExpr(
+      y,
+      group = colnames(pb),
+      min.count = 3,
+      min.total.count = 5
+    ),
+  ]
+  y <- edgeR::estimateDisp(edgeR::normLibSizes(y), mm)
+  ref <- edgeR::glmQLFTest(edgeR::glmQLFit(y, mm, robust = TRUE), coef = 2)
+  ours <- milo_de$results[Nhood == tested]
+
+  expect_equal(
+    current = ours$gene_id,
+    target = rownames(ref$table),
+    info = "miloDE tests the genes edgeR keeps"
+  )
+  expect_equal(
+    current = ours$PValue,
+    target = ref$table$PValue,
+    tolerance = 1e-6,
+    info = "miloDE p-values match edgeR"
+  )
+}
+
+## neighbourhood groups --------------------------------------------------------
+
+expect_error(
+  current = group_nhoods(miloR_obj_index_small),
+  pattern = "test_nhoods",
+  info = "group_nhoods needs tested neighbourhoods"
+)
+
+milo_grouped <- group_nhoods(miloR_obj_index_v2)
+group_info <- get_differential_abundance_res(milo_grouped)
+
+expect_equal(
+  current = is.na(group_info$NhoodGroup),
+  target = !(group_info$SpatialFDR < 0.1 & group_info$logFC != 0),
+  info = "exactly the significant neighbourhoods have a group"
+)
+
+expect_true(
+  current = all(
+    group_info[
+      !is.na(NhoodGroup),
+      length(unique(sign(logFC))),
+      by = NhoodGroup
+    ]$V1 ==
+      1
+  ),
+  info = "the neighbourhoods of a group change in the same direction"
+)
+
+expect_null(
+  current = get_differential_abundance_res(miloR_obj_index_v2)$NhoodGroup,
+  info = "group_nhoods leaves its input alone"
+)
+
+expect_error(
+  current = find_nhood_group_markers_sc(
+    object = sc_object,
+    milo_res = test_nhoods(milo_grouped, ~grps, design_df),
+    group = 1L
+  ),
+  pattern = "group_nhoods",
+  info = "a new test drops the old grouping"
+)
+
+group_ids <- sort(unique(stats::na.omit(group_info$NhoodGroup)))
+first_order <- as.matrix(milo_grouped$nhoods) > 0
+group_cells <- vapply(
+  group_ids,
+  \(g) {
+    nhoods <- group_info[NhoodGroup == g, Nhood]
+    rowSums(first_order[, nhoods, drop = FALSE]) > 0
+  },
+  logical(nrow(first_order))
+)
+
+# the tests are run_edger_ql() on pseudobulks of the right cells
+exclusive <- rowSums(group_cells) == 1
+pb_ref <- pseudobulk(exclusive & !group_cells[, 1])
+pb_target <- pseudobulk(exclusive & group_cells[, 1])
+both <- intersect(colnames(pb_ref), colnames(pb_target))
+marker_design <- cbind(
+  rbind(diag(length(both)), diag(length(both))),
+  rep(c(0, 1), each = length(both))
+)
+
+expect_equal(
+  current = find_nhood_group_markers_sc(
+    object = sc_object,
+    milo_res = milo_grouped,
+    group = 1L,
+    .verbose = FALSE
+  ),
+  target = run_edger_ql(
+    counts = cbind(pb_ref[, both], pb_target[, both]),
+    design = marker_design
+  ),
+  check.attributes = FALSE,
+  info = "group markers: exclusive cells, paired by sample"
+)
+
+pb_group <- pseudobulk(group_cells[, 1])
+
+expect_equal(
+  current = test_nhood_group_dge_sc(
+    object = sc_object,
+    milo_res = milo_grouped,
+    group = 1L,
+    design = ~grps,
+    design_df = design_df,
+    .verbose = FALSE
+  ),
+  target = run_edger_ql(
+    counts = pb_group,
+    design = stats::model.matrix(~grps, design_df)[colnames(pb_group), ]
+  ),
+  check.attributes = FALSE,
+  info = "group DGE: all cells of the group, summed per sample"
+)
+
+expect_error(
+  current = find_nhood_group_markers_sc(
+    object = sc_object,
+    milo_res = milo_grouped,
+    group = max(group_ids) + 1L
+  ),
+  info = "group markers reject an unknown group"
+)
+
+## proportions -----------------------------------------------------------------
+
+props <- test_proportions_sc(
+  object = sc_object,
+  sample_col = "sample_id_v2",
+  group_col = "cell_grp",
+  design = ~grps,
+  design_df = design_df
+)
+
+expect_equal(
+  current = props$prop,
+  target = as.vector(prop.table(table(sc_object[[]]$cell_grp))),
+  info = "the pooled proportions are those of the obs table"
+)
+
+expect_equal(
+  current = test_proportions_sc(
+    object = sc_object,
+    sample_col = "sample_id_v2",
+    group_col = "cell_grp",
+    design = ~grps,
+    design_df = design_df[6:1, , drop = FALSE]
+  ),
+  target = props,
+  info = "the row order of design_df does not matter"
+)
+
+props_total <- test_proportions_sc(
+  object = sc_object,
+  sample_col = "sample_id_v2",
+  group_col = "cell_grp",
+  design = ~grps,
+  design_df = cbind(design_df, total = 1e4),
+  denominator_col = "total"
+)
+
+expect_equal(
+  current = props_total$prop,
+  target = as.vector(table(sc_object[[]]$cell_grp)) / 6e4,
+  info = "a denominator replaces the cells counted"
+)
+
+expect_error(
+  current = test_proportions_sc(
+    object = sc_object,
+    sample_col = "sample_id_v2",
+    group_col = "cell_grp",
+    design = ~cell_grp
+  ),
+  pattern = "not constant",
+  info = "a design column from obs has to be constant within a sample"
+)
+
+expect_error(
+  current = test_proportions_sc(
+    object = sc_object,
+    sample_col = "sample_id_v2",
+    group_col = "cell_grp",
+    design = ~grps,
+    design_df = design_df[1:5, , drop = FALSE]
+  ),
+  pattern = "sample_6",
+  info = "a sample missing from design_df is named"
+)
+
 ## meld ------------------------------------------------------------------------
 
 ### distributions --------------------------------------------------------------

@@ -479,7 +479,7 @@ print.ScResidualFit <- function(x, ...) {
   fit <- .assert_fit_usable_mc(object)
 
   res <- rs_mc_residual_variance(
-    sparse_data = mc_counts_to_list(object = object, assay = "raw"),
+    sparse_data = mc_counts_to_list(object = object),
     residual_fit = fit,
     n_hvg = hvg_no,
     verbose = parse_verbosity(.verbose)
@@ -537,7 +537,7 @@ print.ScResidualFit <- function(x, ...) {
 
   # the full matrix goes over, since the fit is indexed against every gene
   res <- rs_mc_pca_residuals(
-    sparse_data = mc_counts_to_list(object = object, assay = "raw"),
+    sparse_data = mc_counts_to_list(object = object),
     residual_fit = fit,
     no_pcs = no_pcs,
     pca_params = pca_params,

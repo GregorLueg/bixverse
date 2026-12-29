@@ -19,7 +19,7 @@ author:
 This vignette demonstrates the gene set scoring, spatial autocorrelation, and
 gene regulatory network (GRN) inference methods available in `bixverse`. It
 picks up where the
-[PBMC vignette](https://gregorlueg.github.io/bixverse/articles/single_cell_pbmc.html)
+[PBMC vignette](https://gregorlueg.github.io/bixverse/articles/pbmc_single_cell.html)
 left off: QC, normalisation, PCA, nearest neighbours, clustering and UMAP
 are all assumed to be done already. If you have not read the
 [design choices](https://gregorlueg.github.io/bixverse/articles/design_single_cell.html)
@@ -28,7 +28,7 @@ please do so first.
 
 The methods fall into four broad categories:
 
-- The first, module scores, AUCell, and VISION, takes *pre-defined* gene sets
+- The first, module scores, AUCell, UCell and VISION, takes *pre-defined* gene sets
   and scores them per cell. ULM and MLM do the same for signed networks and
   show up after SCENIC, scoring its TF-to-gene links.
 - The second, Hotspot and SCENIC, *discovers* gene programmes and regulatory
@@ -312,6 +312,119 @@ ggplot(auc_long, aes(x = umap_1, y = umap_2)) +
   facet_wrap(~phase) +
   theme_bw() +
   labs(colour = "AUC")
+```
+
+### UCell
+
+[UCell](https://doi.org/10.1093/bioinformatics/btag055) is a close cousin of the
+`"wilcox"` AUC: a Mann-Whitney U over the within-cell gene ranks, scaled to
+`[0, 1]`. The twist is the rank cap `max_rank`. Only detected genes get a rank;
+anything past the cap, and every undetected gene, sits at the cap. So the long
+tail of zeros can't wash out the signal, and the score of a cell doesn't depend
+on what else is in the data. The authors suggest setting `max_rank` to about the
+median number of detected genes per cell.
+
+```{r}
+#| label: ucell
+#| fig-width: 10
+#| fig-height: 7
+#| fig-cap: "UCell scores for lineage genes projected onto UMAP"
+plot_scores <- function(scores, label) {
+  dt <- as.data.table(unclass(scores), keep.rownames = "cell_id")
+  dt <- melt(
+    merge(dt, umap_dt, by = "cell_id"),
+    id.vars = c("cell_id", "umap_1", "umap_2"),
+    measure.vars = colnames(scores),
+    variable.name = "gene_set",
+    value.name = "score"
+  )
+
+  ggplot(dt, aes(x = umap_1, y = umap_2)) +
+    geom_point(aes(colour = score), size = 0.3) +
+    scale_colour_viridis_c() +
+    facet_wrap(~gene_set) +
+    theme_bw() +
+    labs(colour = label)
+}
+
+median_nnz <- as.integer(median(qc_df[cell_id %in% cells_to_keep, nnz]))
+ucell_params <- params_sc_ucell(max_rank = median_nnz)
+
+ucell_scores <- ucell_sc(
+  object = sc_object,
+  gs_list = lineage_sets,
+  ucell_params = ucell_params,
+  .verbose = FALSE
+)
+
+plot_scores(ucell_scores, "UCell")
+```
+
+#### Signed gene sets
+
+UCell also takes positive and negative genes in one signature and returns
+`max(0, score(pos) - w_neg * score(neg))`. Handy when two populations share a
+programme: the cytotoxic NK markers also pick up cytotoxic T cells, and
+subtracting the T cell genes should leave the NK cells. The same `pos`/`neg`
+shape works in `aucell_sc()`, as long as `standardise` stays off.
+
+```{r}
+#| label: ucell-signed
+#| fig-width: 10
+#| fig-height: 4
+#| fig-cap: "UCell scores with and without the T cell genes as negatives"
+signed_sets <- list(
+  `Cytotoxic NK` = list(pos = lineage_sets[["Cytotoxic NK"]]),
+  `Cytotoxic NK, not T` = list(
+    pos = lineage_sets[["Cytotoxic NK"]],
+    neg = lineage_sets[["T cell"]]
+  )
+)
+
+signed_scores <- ucell_sc(
+  object = sc_object,
+  gs_list = signed_sets,
+  ucell_params = ucell_params,
+  .verbose = FALSE
+)
+
+plot_scores(signed_scores, "UCell")
+```
+
+### Smoothing scores over the kNN
+
+Single cell data are sparse, so per-cell scores are noisy and small marker sets
+leave plenty of cells at exactly zero. `smooth_scores_sc()` turns each cell into
+the weighted mean of itself and its neighbours, the r-th neighbour weighted
+`(1 - decay)^r`. `decay = 0` is the plain neighbourhood mean, `decay = 1` does
+nothing. It takes any score matrix (UCell, AUCell, module scores) and uses the
+kNN that `find_neighbours_sc()` cached. The columns come back with a `_knn`
+suffix, so both versions can sit in obs.
+
+```{r}
+#| label: ucell-smoothed
+#| fig-width: 10
+#| fig-height: 7
+#| fig-cap: "UCell scores smoothed over the kNN graph"
+ucell_smoothed <- smooth_scores_sc(
+  object = sc_object,
+  scores = ucell_scores,
+  k = 10L,
+  decay = 0.1
+)
+
+plot_scores(ucell_smoothed, "UCell\n(smoothed)")
+```
+
+How many cells sit at exactly zero, before and after:
+
+```{r}
+#| label: ucell-zeros
+data.table(
+  gene_set = colnames(ucell_scores),
+  zero_raw = colMeans(unclass(ucell_scores) == 0),
+  zero_smoothed = colMeans(unclass(ucell_smoothed) == 0)
+)
 ```
 
 ### VISION with spatial autocorrelation

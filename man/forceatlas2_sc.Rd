@@ -14,7 +14,8 @@ forceatlas2_sc(
   init_embd = NULL,
   modality = c("rna", "adt", "atac", "wnn"),
   k = 15L,
-  knn_method = c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf", "exhaustive"),
+  knn_method = c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf", "pipnn",
+    "exhaustive"),
   nn_params = manifoldsR::params_nn(),
   fa2_params = manifoldsR::params_fa2(),
   seed = 42L,
@@ -51,7 +52,7 @@ multi-modal versions with the added data.}
 only.}
 
 \item{knn_method}{String. Approximate nearest neighbour algorithm. One of
-\code{c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf", "exhaustive")}. Defaults to \code{"kmknn"}. Only used when neighbours are
+\code{c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf", "pipnn", "exhaustive")}. Defaults to \code{"kmknn"}. Only used when neighbours are
 computed from the embedding.
 \code{"knn"} only.}
 

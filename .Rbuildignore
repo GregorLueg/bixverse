@@ -30,3 +30,5 @@
 ^vignettes/.*_files$
 ^vignettes/_freeze$
 ^vignettes/_quarto\.yaml$
+^AGENTS\.md$
+^CLAUDE\.md$

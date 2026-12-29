@@ -11,6 +11,7 @@ pseudobulk_dge_sc(
   coef = NULL,
   contrast = NULL,
   edger_params = params_edger_ql(),
+  modality = c("rna", "atac"),
   .verbose = TRUE
 )
 }
@@ -30,6 +31,9 @@ including the intercept. Rows aligned to \code{cell_list}.}
 \code{\link[=run_edger_ql]{run_edger_ql()}}.}
 
 \item{edger_params}{A list, see \code{\link[=params_edger_ql]{params_edger_ql()}}.}
+
+\item{modality}{String. One of \code{c("rna", "atac")}. Which counts to
+pseudo-bulk.}
 
 \item{.verbose}{Boolean or integer. Controls verbosity and returns run
 times. \code{FALSE} -> quiet, \code{TRUE} or \code{1L} -> normal verbosity, \code{2L} ->

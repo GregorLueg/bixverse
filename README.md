@@ -62,7 +62,7 @@ on a `SingleCells`, on a `SingleCellsSubset`, or once per group via
 Full walk-through: [scaling to millions of cells](https://gregorlueg.github.io/bixverse/articles/single_cell_big_data.html).
 What changed in each release: [the changelog](https://gregorlueg.github.io/bixverse/news/index.html).
 How it compares to other frameworks? 
-[Check the benchmarks](https://github.com/GregorLueg/single-cell-benchmark/blob/main/docs/results.md)
+[Check the benchmarks](https://github.com/bixverse/single-cell-benchmark/blob/main/docs/results.md)
 
 ## What's in it
 
@@ -74,7 +74,7 @@ How it compares to other frameworks?
 | Bulk DGE | limma-voom via [edge-rs](https://crates.io/crates/edge-rs) (no limma or edgeR needed), Hedges' g effect sizes, batch correction, TPM and RPKM, structured handling of many contrasts | [bulk DGE](https://gregorlueg.github.io/bixverse/articles/bulk_dge.html) |
 | Ontologies | Resnik, Lin and Wang semantic similarities over disease, phenotype and gene ontologies | [semantic similarities](https://gregorlueg.github.io/bixverse/articles/ontologies.html) |
 | Graphs | Network diffusion, constrained page rank, reciprocal best hit graphs, similarity network fusion, community detection | [diffusions and communities](https://gregorlueg.github.io/bixverse/articles/genetic_diffusions.html) |
-| Single cell | Streaming i/o, QC, doublet detection, HVG, PCA, Harmony v1 and v2, fastMNN, BBKNN, Seurat CCA and rPCA, LISI and ASW integration metrics, kNN and clustering, markers (Wilcoxon or Seurat's logistic regression), pseudobulk DGE, AUCell, hotspot, VISION, NMF, LDA | [start here](https://gregorlueg.github.io/bixverse/articles/thinking_single_cell.html), then the Single Cells menu |
+| Single cell | Streaming i/o, QC, doublet detection, HVG, PCA, Harmony v1 and v2, fastMNN, BBKNN, Seurat CCA and rPCA, LISI and ASW integration metrics, kNN and clustering, markers (Wilcoxon or Seurat's logistic regression), pseudobulk DGE, differential abundance with Milo and MiloDE, sample trajectories with scSLIDE, copy number inference, AUCell, UCell, hotspot, VISION, NMF, LDA | [start here](https://gregorlueg.github.io/bixverse/articles/thinking_single_cell.html), then the Single Cells menu |
 | Single cell, counts | CellSweep ambient RNA removal, analytic Pearson residuals and scTransform v2 for HVG selection and PCA. Fit and HVG stream; residual PCA is dense, so it caps out before atlas scale | [CellSweep](https://gregorlueg.github.io/bixverse/articles/cell_sweep.html), [residuals](https://gregorlueg.github.io/bixverse/articles/single_cell_residuals.html) |
 | Single cell, advanced | Clustering, cell type annotation, Symphony and Seurat reference mapping, CellPhoneDB and NicheNet ligand receptor, DIALOGUE multicellular programmes, Palantir and PAGA trajectories | [clustering and annotation](https://gregorlueg.github.io/bixverse/articles/cell_type_annotation.html), [ligand receptor](https://gregorlueg.github.io/bixverse/articles/ligand_receptor.html), [DIALOGUE](https://gregorlueg.github.io/bixverse/articles/dialogue.html), [trajectories](https://gregorlueg.github.io/bixverse/articles/trajectory_inference.html) |
 | Meta cells | Generation, purity and entropy diagnostics, the full downstream analysis surface | [meta cells](https://gregorlueg.github.io/bixverse/articles/meta_cells.html) |
@@ -92,14 +92,14 @@ How it compares to other frameworks?
   wgpu backends, so it works on (theoretically) any GPU. If you do single cell
   stuff, have a look. Some of the implementations in there make everything
   substantially faster.
-- [manifoldsR](https://github.com/GregorLueg/manifoldsR) for manifold learning:
+- [manifoldsR](https://github.com/bixverse/manifoldsR) for manifold learning:
   UMAP, tSNE, diffusion maps, and a cool clustering method called
   [EVoC](https://github.com/TutteInstitute/evoc). Every 2D visualisation in the
   single cell suite goes through it.
-- [genewalkR](https://github.com/GregorLueg/genewalkR) is the graph-heavy one.
+- [genewalkR](https://github.com/bixverse/genewalkR) is the graph-heavy one.
   Ships a database of gene to gene interaction and regulatory networks. Useful
   across a lot of computational biology workflows.
-- [bixverse for Python](https://gregorlueg.github.io/bixverse-rs/): the single
+- [bixverse for Python](https://bixverse.github.io/bixverse-rs/): the single
   cell suite now has a full Python wrapper over the same Rust core
   (`uv pip install bixverse`). Not a fan of R? You are covered.
 
@@ -135,8 +135,8 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 install.packages("rextendr")
 ```
 
-3. Install bixverse. Keep the r-universe repo in the list: `manifoldsR` and
-`bixverse.plots` live there, not on CRAN.
+3. Install bixverse. Keep the r-universe repo in the list: `bixverse.plots`
+lives there, not on CRAN.
 
 ```r
 options(repos = c("https://gregorlueg.r-universe.dev", getOption("repos")))
@@ -189,14 +189,14 @@ you when the installed skill is older than the package.
 
 **Implemented**
 
-- [x] Wire up [edge-rs](https://github.com/GregorLueg/edge-rs) to have 
+- [x] Wire up [edge-rs](https://github.com/bixverse/edge-rs) to have 
   [NEBULA](https://www.nature.com/articles/s42003-021-02146-6) directly 
   integrated into the single cell framework. (Done in `"0.4.11"`).
 - [x] Read and save h5ad and AnnData Zarr for easier interoperability with
   Python. (Solved thanks to [scx-core](https://crates.io/crates/scx-core))
 - [x] Easy interoperability that chunks of data can be read in for neural
   network training in the corresponding deep learning frameworks, see 
-  [Python bindings](https://gregorlueg.github.io/bixverse-rs/).
+  [Python bindings](https://bixverse.github.io/bixverse-rs/).
 
 ### Cross integration
 
@@ -212,4 +212,17 @@ any vignettes for now.
 
 ## For developers
 
-If you wish to contribute, please read the [Code Style](/info/code_style.md).
+Contributions are welcome! Point your agent at [AGENTS.md](/AGENTS.md), it has
+the build commands, the architecture and the style guides. Still writing code by
+hand? Respect. There is a [short version for humans](/info/code_style.md).
+
+---
+
+<p align="center">
+  <a href="https://github.com/bixverse">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bixverse/.github/main/profile/assets/bixverse-dark.png">
+      <img alt="Part of bixverse" src="https://raw.githubusercontent.com/bixverse/.github/main/profile/assets/bixverse-light.png" width="240">
+    </picture>
+  </a>
+</p>

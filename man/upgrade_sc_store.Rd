@@ -8,6 +8,7 @@ upgrade_sc_store(
   object,
   codec = c("lz4", "zstd", "none"),
   keep_backup = TRUE,
+  target_size = NULL,
   .verbose = TRUE
 )
 }
@@ -21,6 +22,11 @@ upgrade_sc_store(
 \code{n} being their version.
 They are as large as the original store, delete them yourself once you are
 happy with the result.}
+
+\item{target_size}{Optional numeric. The log-CPM target the store was
+normalised to, for files old enough to not record it. The normalised counts
+are then recomputed on the fly instead of being stored. Errors if the store
+records another target.}
 
 \item{.verbose}{Boolean. Controls verbosity of the function.}
 }

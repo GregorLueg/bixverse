@@ -845,7 +845,7 @@ sparsity.
 Meta cells compress information and reduce sparsity. That makes them ideal
 for co-expression module detection methods and we can use a SCENIC 
 implementation within bixverse 
-[akin to the single cell version](https://gregorlueg.github.io/bixverse/articles/analysis_single_cell.html#scenic)
+[akin to the single cell version](https://gregorlueg.github.io/bixverse/articles/bag_of_genes_single_cells.html#scenic)
 also on MetaCells.
 
 Let's run this quickly...
@@ -888,7 +888,7 @@ tf_to_gene_ls <- build_regulons(scenic_res, use_leading_edge = FALSE)
 
 In a proper situation we would filter down the TF to gene associations via
 motifs, please refer to the details in this
-[vignette](https://gregorlueg.github.io/bixverse/articles/analysis_single_cell.html#scenic).
+[vignette](https://gregorlueg.github.io/bixverse/articles/bag_of_genes_single_cells.html#scenic).
 We will skip this step for now and just run AUCell to show how it works. Which
 statistic you get is controlled by `params_sc_aucell()`. The default is
 `"recovery"`, the original AUCell recovery curve, which is what SCENIC uses.

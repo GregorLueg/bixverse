@@ -89,7 +89,7 @@ higher-level package functionality. This vignette covers:
 * Covariance to correlation (via `rs_cov2cor()`).
 * Distance calculations (via `rs_dist()`).
 * Correlations between two matrices (via `rs_cor2()`).
-* Mutual information between columns (via `rs_mutual_information()`).
+* Mutual information between columns (via `rs_mutual_info()`).
 * Set similarities (via `rs_set_similarity_list()` or `rs_set_similarity()`).
 
 These may be useful for your own package development.

@@ -497,7 +497,7 @@ of the data will be recovered in the same way.
 ```{r}
 #| label: harmony gpu
 #| eval: false
-sce <- harmony_v2_gpu_sc(object = sce, batch_column = "sample")
+sce <- harmony_gpu_sc(object = sce, batch_column = "sample")
 ```
 
 Let's overwrite the kNN graph with the now batch-corrected embedding:

@@ -9,7 +9,8 @@ rs_h5ad_frame_to_parquet(h5_path, frame, keep, id_col, out_path)
 \arguments{
 \item{h5_path}{String. Path to the h5ad file.}
 
-\item{frame}{String. One of \code{c("obs", "var")}.}
+\item{frame}{String. One of \code{c("obs", "var", "raw/var")}, the last for the
+genes of \code{raw.X}.}
 
 \item{keep}{Optional integer vector. 0-indexed(!) rows to keep, in output
 order. \code{NULL} keeps all.}

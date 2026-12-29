@@ -54,6 +54,7 @@ extendr_module! {
     fn rs_atac_genome_tiles;
     fn rs_atac_reduce_regions;
     fn rs_atac_overlaps_any;
+    fn rs_gtf_gene_loci;
     fn rs_atac_tss_positions;
     fn rs_atac_gene_activity_regions;
     fn rs_atac_closest_genes;
@@ -365,6 +366,35 @@ fn rs_atac_overlaps_any(
 ////////////////
 // Annotation //
 ////////////////
+
+/// Gene loci from a GTF
+///
+/// @description
+/// `r lifecycle::badge("experimental")`
+/// One entry per gene of the annotation.
+///
+/// @param path String. The GTF.
+///
+/// @returns A list with `gene_id`, `gene_name`, `biotype`, `chrom`, `start`
+/// (0-based) and `end` (exclusive).
+///
+/// @export
+///
+/// @keywords internal
+#[extendr]
+fn rs_gtf_gene_loci(path: &str) -> Result<List> {
+    let genes = read_gtf_genes(Path::new(path)).map_err(atac_err)?;
+    let strings =
+        |f: fn(&GeneRecord) -> &String| genes.iter().map(|g| f(g).clone()).collect::<Vec<_>>();
+    Ok(list!(
+        gene_id = strings(|g| &g.gene_id),
+        gene_name = strings(|g| &g.gene_name),
+        biotype = strings(|g| &g.biotype),
+        chrom = strings(|g| &g.chrom),
+        start = genes.iter().map(|g| g.start as i32).collect::<Vec<i32>>(),
+        end = genes.iter().map(|g| g.end as i32).collect::<Vec<i32>>()
+    ))
+}
 
 /// TSS positions from a GTF
 ///

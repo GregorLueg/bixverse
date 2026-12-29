@@ -7,9 +7,8 @@
 rs_mc_vision(sparse_data, gs_list, verbose)
 }
 \arguments{
-\item{sparse_data}{A named list that needs to have \code{data}, \code{indptr},
-\code{indices}, \code{nrow}, \code{ncol} and \code{cs_type}. Shape is (metacells, genes) and the
-data need to be the \strong{normalised} counts.}
+\item{sparse_data}{List. The meta cell counts, see
+\code{\link[=mc_counts_to_list]{mc_counts_to_list()}}.}
 
 \item{gs_list}{Nested list. Each sublist contains the (0-indexed!) positive
 and negative gene indices of that specific gene set.}

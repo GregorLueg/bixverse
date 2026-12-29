@@ -6,18 +6,20 @@
 \usage{
 params_sc_knn(
   k = 15L,
-  knn_method = c("kmknn", "hnsw", "annoy", "nndescent", "ivf", "exhaustive"),
+  knn_method = c("kmknn", "hnsw", "annoy", "nndescent", "pipnn", "ivf", "exhaustive"),
   ann_dist = c("euclidean", "cosine"),
   n_trees = 50L,
   search_budget = NULL,
   delta = 0.001,
   diversify_prob = 0,
-  ef_budget = NULL,
+  epsilon = NULL,
   m = 16L,
   ef_construction = 200L,
   ef_search = 100L,
   n_list = NULL,
-  n_probe = NULL
+  n_probe = NULL,
+  pipnn_r = NULL,
+  pipnn_ef_search = 64L
 )
 }
 \arguments{
@@ -26,7 +28,8 @@ params_sc_knn(
 \item{knn_method}{String. Which method to use for the approximate nearest
 neighbour search. \code{"nndescent"} hands back the graph the NN-Descent built,
 with no index and no query pass. Rows the descent left short are re-queried
-exactly. One of \code{c("kmknn", "hnsw", "annoy", "nndescent", "ivf", "exhaustive")}. Defaults to \code{"kmknn"}.}
+exactly. \code{"pipnn"} is a low-memory pruned graph index. One of \code{c("kmknn", "hnsw", "annoy", "nndescent", "pipnn", "ivf", "exhaustive")}. Defaults to
+\code{"kmknn"}.}
 
 \item{ann_dist}{String. Distance metric to use. One of \code{c("euclidean", "cosine")}. Defaults to \code{"euclidean"}.}
 
@@ -43,9 +46,11 @@ to \code{0.001}.}
 Only used where a query runs against an NN-Descent index, not for the graph
 of a self kNN. Defaults to \code{0.0}.}
 
-\item{ef_budget}{Integer or \code{NULL}. NNDescent param: optional query budget.
-Only used where a query runs against an NN-Descent index, not for the graph
-of a self kNN. Defaults to \code{NULL}.}
+\item{epsilon}{Numeric or \code{NULL}. NNDescent param: search bound relaxation.
+The query walk stops once no candidate lies within the current kth distance
+relaxed by \code{epsilon}; higher values buy recall for time. Only used where a
+query runs against an NN-Descent index, not for the graph of a self kNN.
+\code{NULL} uses the library default. Defaults to \code{NULL}.}
 
 \item{m}{Integer. HNSW param: number of connections between layers. Defaults
 to \code{16L}.}
@@ -61,6 +66,12 @@ If \code{NULL}, defaults to \code{sqrt(n)} internally. Defaults to \code{NULL}.}
 
 \item{n_probe}{Integer or \code{NULL}. IVF param: number of clusters to query. If
 \code{NULL}, defaults to \code{sqrt(n_list)} internally. Defaults to \code{NULL}.}
+
+\item{pipnn_r}{Integer or \code{NULL}. PiPNN param: maximum out-degree of the
+graph. \code{NULL} gives 32. Defaults to \code{NULL}.}
+
+\item{pipnn_ef_search}{Integer. PiPNN param: beam width of the search, the
+recall knob. Defaults to \code{64L}.}
 }
 \value{
 A named list with the following elements:
@@ -69,7 +80,8 @@ A named list with the following elements:
 \item knn_method - String. Which method to use for the approximate nearest
 neighbour search. \code{"nndescent"} hands back the graph the NN-Descent built,
 with no index and no query pass. Rows the descent left short are re-queried
-exactly. One of \code{c("kmknn", "hnsw", "annoy", "nndescent", "ivf", "exhaustive")}. Defaults to \code{"kmknn"}.
+exactly. \code{"pipnn"} is a low-memory pruned graph index. One of \code{c("kmknn", "hnsw", "annoy", "nndescent", "pipnn", "ivf", "exhaustive")}. Defaults to
+\code{"kmknn"}.
 \item ann_dist - String. Distance metric to use. One of \code{c("euclidean", "cosine")}. Defaults to \code{"euclidean"}.
 \item n_trees - Integer. Annoy param: number of trees. Defaults to \code{50L}.
 \item search_budget - Integer or \code{NULL}. Annoy param: optional search budget
@@ -80,9 +92,11 @@ Defaults to \code{0.001}.
 \item diversify_prob - Numeric. NNDescent param: diversification
 probability. Only used where a query runs against an NN-Descent index, not
 for the graph of a self kNN. Defaults to \code{0.0}.
-\item ef_budget - Integer or \code{NULL}. NNDescent param: optional query budget.
-Only used where a query runs against an NN-Descent index, not for the graph
-of a self kNN. Defaults to \code{NULL}.
+\item epsilon - Numeric or \code{NULL}. NNDescent param: search bound relaxation.
+The query walk stops once no candidate lies within the current kth distance
+relaxed by \code{epsilon}; higher values buy recall for time. Only used where a
+query runs against an NN-Descent index, not for the graph of a self kNN.
+\code{NULL} uses the library default. Defaults to \code{NULL}.
 \item m - Integer. HNSW param: number of connections between layers.
 Defaults to \code{16L}.
 \item ef_construction - Integer. HNSW param: size of the dynamic candidate
@@ -93,6 +107,10 @@ time. Higher values improve recall at the cost of speed. Defaults to \code{100L}
 If \code{NULL}, defaults to \code{sqrt(n)} internally. Defaults to \code{NULL}.
 \item n_probe - Integer or \code{NULL}. IVF param: number of clusters to query.
 If \code{NULL}, defaults to \code{sqrt(n_list)} internally. Defaults to \code{NULL}.
+\item pipnn_r - Integer or \code{NULL}. PiPNN param: maximum out-degree of the
+graph. \code{NULL} gives 32. Defaults to \code{NULL}.
+\item pipnn_ef_search - Integer. PiPNN param: beam width of the search, the
+recall knob. Defaults to \code{64L}.
 }
 }
 \description{

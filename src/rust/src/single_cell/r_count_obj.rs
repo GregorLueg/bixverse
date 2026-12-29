@@ -11,8 +11,12 @@ use bixverse_r::single_cell::sc_data::{
     mtx::{multifile::*, *},
     r_obj::*,
     store::{
-        archive::*, convert::upgrade_store_to_v5, gene_file::*, merge::*,
-        reader::peek_file_version, v4::ChunkCodec,
+        archive::*,
+        convert::{upgrade_store_to_v5, upgrade_store_to_v5_with_target},
+        gene_file::*,
+        merge::*,
+        reader::peek_file_version,
+        v4::ChunkCodec,
     },
 };
 use bixverse_r::single_cell::sc_processing::cellsweep::{
@@ -1092,7 +1096,14 @@ impl SingleCellCountData {
     ) -> Result<(), extendr_api::Error> {
         let max_nnz = max_nnz(max_mem_gb);
 
-        write_gene_file(&self.f_path_cells, &self.f_path_genes, max_nnz, verbose).to_extendr()
+        write_gene_file(
+            &self.f_path_cells,
+            &self.f_path_genes,
+            max_nnz,
+            ChunkCodec::Lz4,
+            verbose,
+        )
+        .to_extendr()
     }
 
     /////////////
@@ -1195,6 +1206,9 @@ impl SingleCellCountData {
     /// One of `"lz4"`, `"zstd"` or `"none"`.
     /// @param keep_backup (`logical`)\cr
     /// Keep the original files as `<path>.v<n>.bak`, `n` their version.
+    /// @param target_size (`numeric`)\cr
+    /// Optional. The log-CPM target the store was normalised to, for a store
+    /// whose header lacks it.
     /// @param verbose (`logical`)\cr
     /// Controls verbosity of the function.
     ///
@@ -1203,6 +1217,7 @@ impl SingleCellCountData {
         &self,
         codec: &str,
         keep_backup: bool,
+        target_size: Option<f64>,
         verbose: bool,
     ) -> Result<(), extendr_api::Error> {
         let codec = match codec {
@@ -1216,13 +1231,18 @@ impl SingleCellCountData {
             }
         };
 
-        upgrade_store_to_v5(
-            &self.f_path_cells,
-            Some(&self.f_path_genes),
-            codec,
-            keep_backup,
-            verbose,
-        )
+        let (cells, genes) = (&self.f_path_cells, Some(self.f_path_genes.as_str()));
+        match target_size {
+            Some(target) => upgrade_store_to_v5_with_target(
+                cells,
+                genes,
+                codec,
+                keep_backup,
+                target as f32,
+                verbose,
+            ),
+            None => upgrade_store_to_v5(cells, genes, codec, keep_backup, verbose),
+        }
         .to_extendr()
     }
 

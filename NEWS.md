@@ -1,3 +1,71 @@
+# bixverse 0.11.0
+
+## Features
+
+* `bixverse-r` 0.16.0 under the hood. `manifoldsR` now comes from CRAN.
+* SCENIC is faster for all three learners, NMF on sparse data as well.
+* MiloDE: `get_miloR_abundances_sc(order = "second")`, `filter_nhoods()` and
+  `de_nhoods_sc()` test expression within each neighbourhood.
+* `group_nhoods()` groups the differentially abundant neighbourhoods,
+  `find_nhood_group_markers_sc()` and `test_nhood_group_dge_sc()` test
+  expression between and within the groups.
+* `test_proportions_sc()`: edgeR's quasi-binomial test for cell type
+  proportions.
+* `params_edger_ql()` takes a fold change threshold via `lfc` and `upshot`.
+* `ucell_sc()` for UCell scores, `smooth_scores_sc()` to smooth any score over
+  the kNN graph. `aucell_sc()` takes signed gene sets.
+* scSLIDE sample trajectories with `run_scslide_sc()`,
+  `scslide_landmark_counts_sc()` and `sample_diffusion_map()`. New vignette.
+* `infer_cnv_sc()`: copy number inference from expression, after numbat. New
+  vignette.
+* `knn_method = "pipnn"` for the kNN searches and the 2D embeddings.
+* The Wilcoxon markers take `tie_correct` and return the group means.
+* `save_h5ad()` and `save_zarr()` write extra `layers`.
+* `save_meta_cells()` and `load_meta_cells()`, `infer_empty_droplets()` and
+  `get_wnn_weights()`.
+* `step_harmony_sc()` and `step_harmony_v1_sc()` take `embd_to_use`,
+  `upgrade_sc_store()` takes `target_size`.
+
+## Breaking changes
+
+* `save_h5ad()` and `save_zarr()` put the normalised counts in `X` and the raw
+  ones in `layers["counts"]`. `assay = "raw"` gives the previous file.
+* `ef_budget` in the kNN parameters is now `epsilon`, with a different meaning.
+* `mc_counts_to_list()` loses `assay`.
+* `miloR` objects from earlier versions need rebuilding for the new functions.
+* Several `rs_*` functions change their signature.
+* Results that move at the same seed:
+  * Leiden, which defaults to coloured local moving. `local_moving = "queue"`
+    gives the previous partitions.
+  * k-means and IVF with up to 200 centroids. HNSW can differ too.
+  * NN-Descent queries against another data set: BBKNN, Symphony, fastMNN and
+    the Seurat anchors.
+  * SCENIC importances for all three learners. A TF no longer predicts itself,
+    and GRNBoost2 tries a tenth of the TFs per split.
+  * cisTarget, which now counts the best-ranked gene of a motif.
+  * PCA and NMF on meta cells. NMF k sweeps.
+  * The scDblFinder cxds scores, kBET with two batches and Hotspot's Bernoulli
+    model.
+  * Bonsai start trees above 4,096 cells.
+  * edgeR's `filterByExpr()`, which now follows edgeR 5 and keeps more genes in
+    designs with large groups.
+  * edgeR and limma with `robust = TRUE`, which follow limma 4.0.1.
+  * NEBULA's shrunken dispersions.
+* P-values of the Wilcoxon test, Hotspot, differential correlation, MANOVA and
+  ANOVA differ in the far tail.
+
+## Fixes
+
+* `load_h5ad()` and `prescan_h5ad_files()` read `raw.X` and the counts layer
+  with the slot's own genes and layout. `get_h5ad_dimensions()` takes `slot`.
+* Integer columns of obs and var beyond the 32-bit range are kept, they were
+  `NA` before.
+* Fractional or negative counts and damaged h5ad, mtx or store files now error.
+* SCENIC errors when there are too few cells for `min_samples_leaf`.
+* NMF errors for a rank above `min(m, n)`.
+* scDblFinder no longer hangs on cells without counts in the selected genes.
+* `Hotspot` no longer panics when every cell has the same library size.
+
 # bixverse 0.10.0
 
 ## Features
@@ -403,7 +471,7 @@ different, hence, major release.
   counts into the cell-based binary in batches instead of materialising the
   filtered matrix first. `stream_h5ad()` is now an alias for
   `load_h5ad(h5ad_streaming = TRUE)`.
-* More 2D embeddings from [manifoldsR](https://github.com/GregorLueg/manifoldsR)
+* More 2D embeddings from [manifoldsR](https://github.com/bixverse/manifoldsR)
   0.3.5: `densmap_sc()` and `densne_sc()` for the density-preserving versions
   of UMAP and t-SNE ([Narayan et al.](https://doi.org/10.1038/s41587-020-00801-7)),
   and `forceatlas2_sc()` for ForceAtlas2 layouts of either the kNN or the sNN
@@ -861,7 +929,7 @@ suite. See below for more details.
   - Large number of convenience functions.
 * Sister package started with [plotting functions](https://github.com/GregorLueg/bixverse.plots).
 * Package with very fast 2D embedding methods also ready as a sister package –
-  check out [manifoldsR](https://github.com/GregorLueg/manifoldsR).
+  check out [manifoldsR](https://github.com/bixverse/manifoldsR).
 
 # bixverse 0.0.2.3
 

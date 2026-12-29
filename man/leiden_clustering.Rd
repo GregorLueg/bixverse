@@ -41,7 +41,7 @@ iteration gains no more than this in modularity.}
 \item{local_moving}{Optional string. One of \code{c("queue", "coloured")}.
 \code{"queue"} is Traag's sequential queue. \code{"coloured"} moves the nodes of one
 colour class in parallel, which only kicks in on larger levels of the graph.
-\code{NULL} is \code{"queue"} for Leiden and \code{"coloured"} for Louvain.}
+\code{NULL} is \code{"coloured"}.}
 
 \item{node_order}{Optional string. Visit order of the queue, \code{"bfs"} (sweep
 in BFS order from a random start) or \code{"shuffle"} (as igraph). \code{NULL} is

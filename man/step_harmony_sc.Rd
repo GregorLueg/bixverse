@@ -7,6 +7,7 @@
 step_harmony_sc(
   batch_column,
   additional_batch_columns = NULL,
+  embd_to_use = "pca",
   modality = c("rna", "adt", "atac"),
   harmony_params = params_sc_harmony_v2(),
   seed = 42L,
@@ -19,6 +20,10 @@ batch labels.}
 
 \item{additional_batch_columns}{Optional character vector. Additional batch
 columns to regress out. If \code{NULL}, only the primary batch column is used.}
+
+\item{embd_to_use}{String. The embedding to correct. \code{"pca"} (default) or
+another cached embedding of the modality, e.g. \code{"lsi"} with
+\code{modality = "atac"}.}
 
 \item{modality}{String. One of \code{c("rna", "adt", "atac")}. \code{"adt"} needs a
 \code{SingleCellsMultiModal}, \code{"atac"} a \code{SingleCellsMultiModal} or a

@@ -1099,20 +1099,23 @@ rs_synthetic_sc_cellsweep_data <- function(n_real, n_empty, n_genes, n_celltypes
 #' @export
 rs_h5ad_data <- function(f_path, cs_type, nrows, ncols, cell_quality, slot, verbose) .Call(wrap__rs_h5ad_data, f_path, cs_type, nrows, ncols, cell_quality, slot, verbose)
 
-#' Dimensions and storage layout of an h5ad file
+#' Dimensions and storage layout of a count slot of an h5ad file
 #'
 #' @description
 #' `r lifecycle::badge("experimental")`
-#' Reads the obs and var lengths and how `X` is stored, without touching the
-#' counts. Sparse `X` takes its layout from the `encoding-type` attribute,
-#' dense `X` from comparing its shape against the obs and var lengths.
+#' Reads the number of cells and genes of a count slot and how it is stored,
+#' without touching the counts. A sparse slot takes its layout from the
+#' `encoding-type` attribute, a dense one from comparing its shape against the
+#' number of cells and genes.
 #'
 #' @param f_path String. Path to the h5ad file.
+#' @param slot String. One of `c("X", "raw.X", "layers.counts")`. `raw.X` has
+#' its own genes, in `raw/var`.
 #'
 #' @returns A list with
 #' \itemize{
 #'   \item n_obs - Integer. Number of cells (rows of obs).
-#'   \item n_var - Integer. Number of genes (rows of var).
+#'   \item n_var - Integer. Number of genes of the slot.
 #'   \item format - String. One of `c("CSR", "CSC", "DENSE_ROW",
 #'   "DENSE_COL")`.
 #' }
@@ -1120,7 +1123,7 @@ rs_h5ad_data <- function(f_path, cs_type, nrows, ncols, cell_quality, slot, verb
 #' @export
 #'
 #' @keywords internal
-rs_h5ad_dimensions <- function(f_path) .Call(wrap__rs_h5ad_dimensions, f_path)
+rs_h5ad_dimensions <- function(f_path, slot) .Call(wrap__rs_h5ad_dimensions, f_path, slot)
 
 #' Detect which slot of an h5ad file holds raw integer counts
 #'
@@ -2430,7 +2433,7 @@ rs_split_cor_signs <- function(data) .Call(wrap__rs_split_cor_signs, data)
 #' `r lifecycle::badge("experimental")`
 #' Runs optional `filterByExpr` -> `calcNormFactors` -> `glmQLFit` ->
 #' `glmQLFTest`, implemented in Rust via the `edge-rs` crate and gated against
-#' edgeR 4.8.2. `legacy = TRUE` adds `estimateDisp` before the fit. The tested
+#' edgeR 5.0.1. `legacy = TRUE` adds `estimateDisp` before the fit. The tested
 #' axis does not have to be genes: Milo's neighbourhood counts are tested with
 #' the same call, with `filter = FALSE`.
 #'
@@ -2461,6 +2464,37 @@ rs_split_cor_signs <- function(data) .Call(wrap__rs_split_cor_signs, data)
 #' @export
 rs_edger_ql <- function(counts, design, edger_params) .Call(wrap__rs_edger_ql, counts, design, edger_params)
 
+#' Run the edgeR quasi-binomial chain on pairs of counts
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#' edgeR 5.0's `binQLFit` -> `binQLFTest`, implemented in Rust via the
+#' `edge-rs` crate. Tests proportions: the coverage of a pair is the binomial
+#' weight, so nothing is normalised.
+#'
+#' @param successes Numeric matrix. First count of each pair, features x
+#' samples.
+#' @param failures Numeric matrix. Second count of each pair, same shape.
+#' @param design Numeric matrix. The design matrix of samples x coefficients,
+#' including the intercept.
+#' @param binomial_params Named list, see [bixverse::params_edger_binomial()],
+#' plus either `coef` (0-indexed(!)) or `contrast` and `n_contrasts`.
+#'
+#' @returns A list with the following elements
+#' \itemize{
+#'   \item log_or - Numeric matrix. Log2 odds ratios, features x tested
+#'   coefficients.
+#'   \item prop - Pooled proportion per feature.
+#'   \item f_stat - The quasi-likelihood F statistic.
+#'   \item p_values - Raw p-values.
+#'   \item fdr - Benjamini-Hochberg adjusted p-values.
+#' }
+#'
+#' @references McCarthy and Smyth, Bioinformatics, 2009
+#'
+#' @export
+rs_edger_binomial <- function(successes, failures, design, binomial_params) .Call(wrap__rs_edger_binomial, successes, failures, design, binomial_params)
+
 #' Run the limma linear model chain on a count matrix
 #'
 #' @description
@@ -2468,7 +2502,7 @@ rs_edger_ql <- function(counts, design, edger_params) .Call(wrap__rs_edger_ql, c
 #' Runs optional `filterByExpr` -> `calcNormFactors` -> `voomLmFit` (or
 #' limma-trend) -> `contrasts.fit` -> `eBayes` -> `topTable` for one
 #' coefficient or contrast, implemented in Rust via the `edge-rs` crate and
-#' gated against limma 3.66.0.
+#' gated against limma 4.0.1.
 #'
 #' @param counts Integer or double matrix. Raw counts of genes x samples. Must
 #' not be normalised or log-transformed.
@@ -4179,8 +4213,8 @@ rs_sc_bonsai <- function(f_path_gene, f_path_cell, cell_indices, gene_indices, b
 #' from memory in place of the binary files. Each metacell is a leaf, and its
 #' total counts over all genes are its library size.
 #'
-#' @param sparse_data List. The raw metacell counts, see
-#' [bixverse::mc_counts_to_list()] with `assay = "raw"`.
+#' @param sparse_data List. The metacell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param gene_indices Integer. The candidate genes. (0-indexed!)
 #' @param bonsai_params List. Parameter list, see
 #' [bixverse::params_sc_bonsai()].
@@ -4224,6 +4258,45 @@ rs_mc_bonsai <- function(sparse_data, gene_indices, bonsai_params, verbose) .Cal
 #' @keywords internal
 rs_bonsai_layout <- function(parent, branch, n_leaves, layout, hyperbolic) .Call(wrap__rs_bonsai_layout, parent, branch, n_leaves, layout, hyperbolic)
 
+#' Copy number inference from expression
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#' numbat's expression path over the counts on disk, streamed in blocks of
+#' cells.
+#'
+#' @param f_path String. Path to the `counts_cells.bin` file.
+#' @param cells_to_keep Integer. The cells to use (0-indexed!).
+#' @param gene_indices Integer. The genes with a locus (0-indexed!).
+#' @param chrom Integer. Chromosome (1 to 22) per gene.
+#' @param start,end Integer. Position per gene in bp.
+#' @param ref_cells Integer. The normal reference cells as positions into
+#' `cells_to_keep` (0-indexed!).
+#' @param ref_groups Optional integer. Reference profile per entry of
+#' `ref_cells` (0-indexed!). `NULL` pools them into one.
+#' @param cnv_params List. See [bixverse::params_sc_cnv()].
+#' @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
+#' detailed verbosity.
+#'
+#' @returns A list with
+#' \itemize{
+#'   \item used - Integer. Cells that went through (0-indexed).
+#'   \item reference - Integer. Profile per cell (0-indexed), `NA` for dropped
+#'   cells.
+#'   \item leaf - Integer. Leaf cluster per cell, `NA` for none.
+#'   \item bins - List. The smoothed signal and the bin positions.
+#'   \item segments - List. The columns of the consensus segment table.
+#'   \item posteriors - List or `NULL`. Per-cell posteriors of the used cells.
+#'   \item clones - List or `NULL`. Genotype posterior of the used cells.
+#' }
+#'
+#' @references Gao, et al., Nat Biotechnol, 2023
+#'
+#' @export
+#'
+#' @keywords internal
+rs_cnv_sc <- function(f_path, cells_to_keep, gene_indices, chrom, start, end, ref_cells, ref_groups, cnv_params, verbose) .Call(wrap__rs_cnv_sc, f_path, cells_to_keep, gene_indices, chrom, start, end, ref_cells, ref_groups, cnv_params, verbose)
+
 #' Write a single cell experiment to h5ad or AnnData Zarr
 #'
 #' @description
@@ -4251,13 +4324,16 @@ rs_bonsai_layout <- function(parent, branch, n_leaves, layout, hyperbolic) .Call
 #' @param zarr Boolean. Write an AnnData Zarr store instead of an h5ad file.
 #' @param gene_indices Optional integer vector. The genes to write
 #' (0-indexed!), in output order. `NULL` writes every gene.
+#' @param layer_names Character vector. Names of the extra layers.
+#' @param layer_norm Boolean vector. Whether each layer holds the normalised
+#' instead of the raw counts.
 #'
 #' @returns Invisible `NULL`.
 #'
 #' @export
 #'
 #' @keywords internal
-rs_save_h5ad <- function(f_path_cells, h5_path, cell_indices, norm, obs_index, obs, var_index, var, obsm, varm, obsp, uns_json, chunk_size, zarr, gene_indices) .Call(wrap__rs_save_h5ad, f_path_cells, h5_path, cell_indices, norm, obs_index, obs, var_index, var, obsm, varm, obsp, uns_json, chunk_size, zarr, gene_indices)
+rs_save_h5ad <- function(f_path_cells, h5_path, cell_indices, norm, obs_index, obs, var_index, var, obsm, varm, obsp, uns_json, chunk_size, zarr, gene_indices, layer_names, layer_norm) .Call(wrap__rs_save_h5ad, f_path_cells, h5_path, cell_indices, norm, obs_index, obs, var_index, var, obsm, varm, obsp, uns_json, chunk_size, zarr, gene_indices, layer_names, layer_norm)
 
 #' Scrublet Rust interface
 #'
@@ -5080,6 +5156,84 @@ rs_sct_corrected_counts <- function(f_path_gene, residual_fit, cell_indices, f_p
 #' @keywords internal
 rs_sc_gene_store_to_cell_store <- function(f_path_in, f_path_out, cells_per_phase, gene_batch_size, verbose) .Call(wrap__rs_sc_gene_store_to_cell_store, f_path_in, f_path_out, cells_per_phase, gene_batch_size, verbose)
 
+#' Landmark densities per sample
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#' Sketches the samples, fits a PLS against the phenotype, draws landmark
+#' cells and counts each cell against its nearest landmarks.
+#'
+#' @param f_path String. Path to the `counts_cells.bin` file.
+#' @param cells_to_keep Integer. The cells to use (0-indexed!).
+#' @param samples Integer. Sample per cell (0-indexed!).
+#' @param y_sample Numeric matrix of samples x phenotype columns.
+#' @param cell_types Optional integer. Cell type per cell (0-indexed!).
+#' @param hvg Integer. The highly variable genes (0-indexed!).
+#' @param embd Numeric matrix. The cell embedding.
+#' @param scslide_params List. See [bixverse::params_scslide()].
+#' @param seed Integer. Seed.
+#' @param verbose Boolean. Controls verbosity.
+#'
+#' @returns A list with `landmarks` (positions into the cells), `counts`
+#' (landmarks x samples), `cell_landmarks` (cells x k_count), `pls_embedding`,
+#' `sample_folds`, `training_cells` and `pls_genes` (one vector per fold). All
+#' indices are 0-indexed.
+#'
+#' @references Jiang, et al., Cell, 2026
+#'
+#' @export
+#'
+#' @keywords internal
+rs_scslide <- function(f_path, cells_to_keep, samples, y_sample, cell_types, hvg, embd, scslide_params, seed, verbose) .Call(wrap__rs_scslide, f_path, cells_to_keep, samples, y_sample, cell_types, hvg, embd, scslide_params, seed, verbose)
+
+#' Landmark densities per sample from two embeddings
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#' The counting step of [bixverse::rs_scslide()] on its own.
+#'
+#' @param embd_one Numeric matrix. First modality, cells x dimensions.
+#' @param embd_two Numeric matrix. Second modality, cells x dimensions.
+#' @param landmarks Integer. The landmarks as rows (0-indexed!).
+#' @param samples Integer. Sample per cell (0-indexed!).
+#' @param n_samples Integer. Number of samples.
+#' @param scslide_params List. See [bixverse::params_scslide()].
+#' @param seed Integer. Seed.
+#'
+#' @returns A list with `counts` (landmarks x samples) and `cell_landmarks`
+#' (cells x k_count, 0-indexed).
+#'
+#' @references Jiang, et al., Cell, 2026
+#'
+#' @export
+#'
+#' @keywords internal
+rs_scslide_landmark_counts <- function(embd_one, embd_two, landmarks, samples, n_samples, scslide_params, seed) .Call(wrap__rs_scslide_landmark_counts, embd_one, embd_two, landmarks, samples, n_samples, scslide_params, seed)
+
+#' Diffusion map over the samples
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#' Chi-squared residuals of the landmark x sample counts, scaled per landmark,
+#' then a diffusion map over the samples with cosine distance.
+#'
+#' @param counts Numeric matrix of landmarks x samples.
+#' @param dm_params List. See [bixverse::params_sample_dm()].
+#' @param seed Integer. Seed.
+#' @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
+#' detailed verbosity.
+#'
+#' @returns A list with `residuals` (landmarks x samples) and `dcs` (samples x
+#' components).
+#'
+#' @references Coifman and Lafon, Appl Comput Harmon Anal, 2006; Jiang, et
+#' al., Cell, 2026
+#'
+#' @export
+#'
+#' @keywords internal
+rs_scslide_diffusion_map <- function(counts, dm_params, seed, verbose) .Call(wrap__rs_scslide_diffusion_map, counts, dm_params, seed, verbose)
+
 #' Calculate DGEs between cells based on Mann Whitney stats
 #'
 #' @description
@@ -5097,6 +5251,7 @@ rs_sc_gene_store_to_cell_store <- function(f_path_in, f_path_out, cells_per_phas
 #' of the two groups to be tested.
 #' @param alternative String. One of `c("twosided", "greater", "less")`. Null
 #' hypothesis.
+#' @param tie_correct Boolean. Correct the variance of the rank sum for ties.
 #' @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
 #' detailed verbosity.
 #'
@@ -5105,6 +5260,8 @@ rs_sc_gene_store_to_cell_store <- function(f_path_in, f_path_out, cells_per_phas
 #'   \item lfc - Log fold changes between the two groups.
 #'   \item prop1 - Proportion of cells expressing the gene in group 1.
 #'   \item prop2 - Proportion of cells expressing the gene in group 2.
+#'   \item mean1 - Mean normalised value in group 1, zeros included.
+#'   \item mean2 - Mean normalised value in group 2, zeros included.
 #'   \item z_scores - Z-scores based on the Mann Whitney statistic.
 #'   \item p_values - P-values of the Mann Whitney statistic.
 #'   \item fdr - False discovery rate after BH adjustment
@@ -5114,7 +5271,7 @@ rs_sc_gene_store_to_cell_store <- function(f_path_in, f_path_out, cells_per_phas
 #' @export
 #'
 #' @keywords internal
-rs_calculate_dge_mann_whitney <- function(f_path, cell_indices_1, cell_indices_2, min_prop, alternative, verbose) .Call(wrap__rs_calculate_dge_mann_whitney, f_path, cell_indices_1, cell_indices_2, min_prop, alternative, verbose)
+rs_calculate_dge_mann_whitney <- function(f_path, cell_indices_1, cell_indices_2, min_prop, alternative, tie_correct, verbose) .Call(wrap__rs_calculate_dge_mann_whitney, f_path, cell_indices_1, cell_indices_2, min_prop, alternative, tie_correct, verbose)
 
 #' Calculate one-vs-rest Mann Whitney DGEs for every cell group
 #'
@@ -5133,6 +5290,7 @@ rs_calculate_dge_mann_whitney <- function(f_path, cell_indices_1, cell_indices_2
 #' the rest to be tested.
 #' @param alternative String. One of `c("twosided", "greater", "less")`. Null
 #' hypothesis.
+#' @param tie_correct Boolean. Correct the variance of the rank sum for ties.
 #' @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
 #' detailed verbosity.
 #'
@@ -5144,6 +5302,8 @@ rs_calculate_dge_mann_whitney <- function(f_path, cell_indices_1, cell_indices_2
 #'   \item lfc - Log fold change of the group against the rest.
 #'   \item prop1 - Proportion of cells expressing the gene in the group.
 #'   \item prop2 - Proportion of cells expressing the gene in the rest.
+#'   \item mean1 - Mean normalised value in the group, zeros included.
+#'   \item mean2 - Mean normalised value in the rest, zeros included.
 #'   \item auroc - AUROC of the group against the rest.
 #'   \item z_scores - Z-scores based on the Mann Whitney statistic.
 #'   \item p_values - P-values of the Mann Whitney statistic.
@@ -5153,7 +5313,7 @@ rs_calculate_dge_mann_whitney <- function(f_path, cell_indices_1, cell_indices_2
 #' @export
 #'
 #' @keywords internal
-rs_calculate_dge_one_vs_rest <- function(f_path, cell_groups, min_prop, alternative, verbose) .Call(wrap__rs_calculate_dge_one_vs_rest, f_path, cell_groups, min_prop, alternative, verbose)
+rs_calculate_dge_one_vs_rest <- function(f_path, cell_groups, min_prop, alternative, tie_correct, verbose) .Call(wrap__rs_calculate_dge_one_vs_rest, f_path, cell_groups, min_prop, alternative, tie_correct, verbose)
 
 #' Calculate one-vs-many AUROC DGEs for specific markers
 #'
@@ -5178,6 +5338,7 @@ rs_calculate_dge_one_vs_rest <- function(f_path, cell_groups, min_prop, alternat
 #' of the groups to be tested.
 #' @param alternative String. One of `c("twosided", "greater", "less")`. Null
 #' hypothesis.
+#' @param tie_correct Boolean. Correct the variance of the rank sum for ties.
 #' @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
 #' detailed verbosity.
 #'
@@ -5191,12 +5352,14 @@ rs_calculate_dge_one_vs_rest <- function(f_path, cell_groups, min_prop, alternat
 #'   \item auroc - AUROC of the reference against the rival.
 #'   \item lfc - Log fold change of the reference against the rival.
 #'   \item prop_other - Proportion of cells expressing the gene in the rival.
+#'   \item mean_other - Mean normalised value in the rival, zeros included.
 #'   \item z_scores - Z-scores based on the Mann Whitney statistic.
 #'   \item p_values - P-values of the Mann Whitney statistic.
 #'   \item fdr - False discovery rate after BH adjustment, per comparison.
 #'   \item summary_reference - Index (0-indexed) of the reference group, per
 #'   summary row.
 #'   \item prop_ref - Proportion of reference cells expressing the gene.
+#'   \item mean_ref - Mean normalised value in the reference, zeros included.
 #'   \item median_auroc - Median AUROC across the rivals.
 #'   \item min_auroc - Worst AUROC across the rivals.
 #'   \item mean_auroc - Mean AUROC across the rivals.
@@ -5215,7 +5378,7 @@ rs_calculate_dge_one_vs_rest <- function(f_path, cell_groups, min_prop, alternat
 #' @export
 #'
 #' @keywords internal
-rs_calculate_dge_one_vs_many <- function(f_path, cell_groups, references, min_prop, alternative, verbose) .Call(wrap__rs_calculate_dge_one_vs_many, f_path, cell_groups, references, min_prop, alternative, verbose)
+rs_calculate_dge_one_vs_many <- function(f_path, cell_groups, references, min_prop, alternative, tie_correct, verbose) .Call(wrap__rs_calculate_dge_one_vs_many, f_path, cell_groups, references, min_prop, alternative, tie_correct, verbose)
 
 #' Calculate DGEs between cells with a logistic regression test
 #'
@@ -5245,6 +5408,8 @@ rs_calculate_dge_one_vs_many <- function(f_path, cell_groups, references, min_pr
 #'   \item lfc - Log fold changes between the two groups.
 #'   \item prop1 - Proportion of cells expressing the gene in group 1.
 #'   \item prop2 - Proportion of cells expressing the gene in group 2.
+#'   \item mean1 - Mean normalised value in group 1, zeros included.
+#'   \item mean2 - Mean normalised value in group 2, zeros included.
 #'   \item z_scores - Signed root of the likelihood ratio statistic.
 #'   \item p_values - P-values of the likelihood ratio test.
 #'   \item fdr - False discovery rate after BH adjustment
@@ -5277,8 +5442,8 @@ rs_calculate_dge_lr <- function(f_path_cell, f_path_gene, cell_indices_1, cell_i
 #' detailed verbosity.
 #'
 #' @returns A list with `group`, `gene_idx` (both 0-indexed), `lfc`,
-#' `prop1`, `prop2`, `z_scores`, `p_values` and `fdr`, one entry per tested
-#' gene and group, flattened group-major.
+#' `prop1`, `prop2`, `mean1`, `mean2`, `z_scores`, `p_values` and `fdr`, one
+#' entry per tested gene and group, flattened group-major.
 #'
 #' @export
 #'
@@ -5341,6 +5506,85 @@ rs_calculate_dge_one_vs_many_lr <- function(f_path_cell, f_path_gene, cell_group
 #'
 #' @keywords internal
 rs_aucell <- function(f_path, gs_list, cells_to_keep, aucell_params, streaming, verbose) .Call(wrap__rs_aucell, f_path, gs_list, cells_to_keep, aucell_params, streaming, verbose)
+
+#' Calculate AUCell delta scores of signed signatures in Rust
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#' Scores both halves of a signature as in [bixverse::rs_aucell()] and
+#' combines them as `max(0, pos - w_neg * neg)`.
+#'
+#' @param f_path String. Path to the `counts_cells.bin` file.
+#' @param gs_list List of lists with `pos` and `neg`, the gene indices
+#' (0-indexed!) of the two halves.
+#' @param cells_to_keep Integer. Vector of indices (0-indexed) of the cells to
+#' keep.
+#' @param aucell_params List. The AUCell parameters, see
+#' [bixverse::params_sc_aucell()].
+#' @param streaming Boolean. Shall the data be streamed.
+#' @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
+#' detailed verbosity.
+#'
+#' @returns A matrix of cells x signatures.
+#'
+#' @references Aibar, et al., Nat Methods, 2017
+#'
+#' @export
+#'
+#' @keywords internal
+rs_aucell_signed <- function(f_path, gs_list, cells_to_keep, aucell_params, streaming, verbose) .Call(wrap__rs_aucell_signed, f_path, gs_list, cells_to_keep, aucell_params, streaming, verbose)
+
+#' Calculate UCell scores in Rust
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#' Mann-Whitney U over the within-cell ranks of the raw counts, capped at
+#' `max_rank` and normalised to `[0, 1]`.
+#'
+#' @param f_path String. Path to the `counts_cells.bin` file.
+#' @param gs_list List of lists with `pos` and `neg` (gene indices,
+#' 0-indexed!), `n_missing_pos` and `n_missing_neg` (integer, genes of the
+#' signature that are not in the data).
+#' @param cells_to_keep Integer. Vector of indices (0-indexed) of the cells to
+#' keep.
+#' @param ucell_params List. The UCell parameters, see
+#' [bixverse::params_sc_ucell()].
+#' @param streaming Boolean. Shall the data be streamed.
+#' @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
+#' detailed verbosity.
+#'
+#' @returns A matrix of cells x signatures.
+#'
+#' @references Andreatta and Carmona, Comput Struct Biotechnol J, 2021
+#'
+#' @export
+#'
+#' @keywords internal
+rs_ucell <- function(f_path, gs_list, cells_to_keep, ucell_params, streaming, verbose) .Call(wrap__rs_ucell, f_path, gs_list, cells_to_keep, ucell_params, streaming, verbose)
+
+#' Smooth per-cell scores over a kNN graph
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#' Weighted mean of each cell and its first `k` neighbours, the r-th neighbour
+#' weighted `(1 - decay)^r` and the cell itself `1`.
+#'
+#' @param scores Numeric matrix of cells x scores.
+#' @param knn_mat Integer matrix of cells x neighbours (0-indexed!), nearest
+#' first, without the cell itself.
+#' @param k Integer. Neighbours to use, at most `ncol(knn_mat)`.
+#' @param decay Numeric. Weight decay per neighbour rank, in `[0, 1]`.
+#' @param up_only Boolean. Keep the larger of the original and the smoothed
+#' score.
+#'
+#' @returns A matrix with the shape of `scores`.
+#'
+#' @references Andreatta and Carmona, Bioinformatics, 2026
+#'
+#' @export
+#'
+#' @keywords internal
+rs_smooth_scores_knn <- function(scores, knn_mat, k, decay, up_only) .Call(wrap__rs_smooth_scores_knn, scores, knn_mat, k, decay, up_only)
 
 #' Derive the on/off threshold per regulon in Rust
 #'
@@ -5512,70 +5756,6 @@ rs_hotspot_gene_cor <- function(f_path_genes, f_path_cells, embd, knn_data, hots
 #'
 #' @keywords internal
 rs_module_scoring <- function(f_path_cells, f_path_genes, gs_list, cells_to_keep, nbin, ctrl, seed, streaming, verbose) .Call(wrap__rs_module_scoring, f_path_cells, f_path_genes, gs_list, cells_to_keep, nbin, ctrl, seed, streaming, verbose)
-
-#' Generate the neighbourhoods akin to the miloR approach
-#'
-#' @description
-#' `r lifecycle::badge("experimental")`
-#'
-#' @param embd Numeric matrix. Represents the matrix used to generate the kNN
-#' graph and will be used to refine the neighbourhoods.
-#' @param knn_indices Integer matrix. Each row represents a given cell and
-#' the columns the neighbours. (0-indexed!)
-#' @param sample_ids Integer vector. 0-indexed(!) sample label per cell, in
-#' `0..n_samples`. One entry per row of `embd`.
-#' @param n_samples Integer. Number of distinct samples.
-#' @param milor_params Named list. Contains the parameters for running the
-#' miloR approach.
-#' @param seed Integer. Seed for reproducibility.
-#' @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
-#' detailed verbosity.
-#'
-#' @returns A list with the following elements:
-#' \itemize{
-#'  \item index_cell - Integer. 0-indexed positions of the cells defining the
-#'  neighbourhood.
-#'  \item nhoods_i - Integer. 0-indexed positions of the cells in the
-#'  neighbourhood, the index cell included.
-#'  \item nhoods_j - Integer. 0-indexed neighbourhood the cell belongs to.
-#'  \item nhoods_x - Numeric. The x-value of the COO type matrix, always
-#'  `1.0`.
-#'  \item nrows - Integer. Number of cells in the matrix
-#'  \item ncols - Integer. Number of refined neighbourhoods.
-#'  \item kth_distances - Numeric. Distance of each index cell to its last
-#'  kNN neighbour, for the spatial FDR.
-#'  \item sample_counts - Numeric matrix of neighbourhoods x samples. The
-#'  cells of each sample found in each neighbourhood.
-#'  \item nhood_overlap - Numeric. Cells each neighbourhood shares with all
-#'  the others, the `"graph-overlap"` weighting for the spatial FDR.
-#' }
-#'
-#' @export
-#'
-#' @keywords internal
-rs_make_milor_nhoods <- function(embd, knn_indices, sample_ids, n_samples, milor_params, seed, verbose) .Call(wrap__rs_make_milor_nhoods, embd, knn_indices, sample_ids, n_samples, milor_params, seed, verbose)
-
-#' Weighted Benjamini-Hochberg over overlapping neighbourhoods
-#'
-#' @description
-#' `r lifecycle::badge("experimental")`
-#' Milo's spatial FDR. Neighbourhoods overlap, so the tests are not
-#' independent and a plain BH is anti-conservative. Each p-value is weighted
-#' by the reciprocal of its connectivity and the step-up runs on those
-#' weights. Non-finite p-values are carried through untouched and take no part
-#' in the adjustment.
-#'
-#' @param p_values Numeric vector. One raw p-value per tested neighbourhood.
-#' @param connectivity Numeric vector. The matching connectivity per
-#' neighbourhood, either the k-th neighbour distances or the neighbourhood
-#' overlaps. A zero connectivity gets a weight of one, as in the upstream.
-#'
-#' @returns The adjusted p-values, in the input order.
-#'
-#' @references Dann, et al., Nat Biotechnol, 2022
-#'
-#' @export
-rs_spatial_fdr <- function(p_values, connectivity) .Call(wrap__rs_spatial_fdr, p_values, connectivity)
 
 #' Fit the NEBULA negative binomial gamma mixed model over single cells
 #'
@@ -6264,6 +6444,189 @@ rs_compute_cluster_expr_stats <- function(f_path_gene, gene_indices, clusters) .
 #' @keywords internal
 rs_sc_cellphonedb <- function(f_path_gene, partner_a, partner_b, clusters, pair_a, pair_b, deg_genes, statistical, params, verbose) .Call(wrap__rs_sc_cellphonedb, f_path_gene, partner_a, partner_b, clusters, pair_a, pair_b, deg_genes, statistical, params, verbose)
 
+#' Generate the neighbourhoods akin to the miloR approach
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#'
+#' @param embd Numeric matrix. Represents the matrix used to generate the kNN
+#' graph and will be used to refine the neighbourhoods.
+#' @param knn_indices Integer matrix. Each row represents a given cell and
+#' the columns the neighbours. (0-indexed!)
+#' @param sample_ids Integer vector. 0-indexed(!) sample label per cell, in
+#' `0..n_samples`. One entry per row of `embd`.
+#' @param n_samples Integer. Number of distinct samples.
+#' @param milor_params Named list. Contains the parameters for running the
+#' miloR approach.
+#' @param order String. One of `c("first", "second")`. `"second"` reaches
+#' every cell within two edges of the index cell, as MiloDE does.
+#' @param seed Integer. Seed for reproducibility.
+#' @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
+#' detailed verbosity.
+#'
+#' @returns A list with the following elements:
+#' \itemize{
+#'  \item index_cell - Integer. 0-indexed positions of the cells defining the
+#'  neighbourhood.
+#'  \item nhoods_i - Integer. 0-indexed positions of the cells in the
+#'  neighbourhood, the index cell included.
+#'  \item nhoods_j - Integer. 0-indexed neighbourhood the cell belongs to.
+#'  \item nhoods_x - Numeric. The x-value of the COO type matrix, always
+#'  `1.0`.
+#'  \item nrows - Integer. Number of cells in the matrix
+#'  \item ncols - Integer. Number of refined neighbourhoods.
+#'  \item kth_distances - Numeric. Distance of each index cell to its last
+#'  kNN neighbour, for the spatial FDR.
+#'  \item sample_counts - Numeric matrix of neighbourhoods x samples. The
+#'  cells of each sample found in each neighbourhood.
+#'  \item nhood_overlap - Numeric. Cells each neighbourhood shares with all
+#'  the others, the `"graph-overlap"` weighting for the spatial FDR.
+#' }
+#'
+#' @export
+#'
+#' @keywords internal
+rs_make_milor_nhoods <- function(embd, knn_indices, sample_ids, n_samples, milor_params, order, seed, verbose) .Call(wrap__rs_make_milor_nhoods, embd, knn_indices, sample_ids, n_samples, milor_params, order, seed, verbose)
+
+#' Weighted Benjamini-Hochberg over overlapping neighbourhoods
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#' Milo's spatial FDR. Neighbourhoods overlap, so the tests are not
+#' independent and a plain BH is anti-conservative. Each p-value is weighted
+#' by the reciprocal of its connectivity and the step-up runs on those
+#' weights. Non-finite p-values are carried through untouched and take no part
+#' in the adjustment.
+#'
+#' @param p_values Numeric vector. One raw p-value per tested neighbourhood.
+#' @param connectivity Numeric vector. The matching connectivity per
+#' neighbourhood, either the k-th neighbour distances or the neighbourhood
+#' overlaps. A zero connectivity gets a weight of one, as in the upstream.
+#'
+#' @returns The adjusted p-values, in the input order.
+#'
+#' @references Dann, et al., Nat Biotechnol, 2022
+#'
+#' @export
+rs_spatial_fdr <- function(p_values, connectivity) .Call(wrap__rs_spatial_fdr, p_values, connectivity)
+
+#' Greedy set cover of the cells by the Milo neighbourhoods
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#' Each round keeps the neighbourhood covering the most still uncovered
+#' cells, ties to the lowest index.
+#'
+#' @param nhoods Named list with the membership, from
+#' `bixverse:::.milo_membership()`.
+#'
+#' @returns The 0-indexed(!) neighbourhoods to keep, ascending.
+#'
+#' @export
+#'
+#' @keywords internal
+rs_milo_filter_nhoods <- function(nhoods) .Call(wrap__rs_milo_filter_nhoods, nhoods)
+
+#' Group differentially abundant Milo neighbourhoods
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#' Seeded Louvain over the overlap graph of the significant neighbourhoods
+#' that change in the same direction.
+#'
+#' @param nhoods Named list with the membership, from
+#' `bixverse:::.milo_membership()`.
+#' @param log_fc Numeric vector. Log2 fold change per neighbourhood, `NaN`
+#' where untested.
+#' @param spatial_fdr Numeric vector. Spatial FDR per neighbourhood, `NaN`
+#' where untested.
+#' @param group_params Named list with `da_fdr`, `min_overlap`,
+#' `max_lfc_delta` (or `NULL`) and `seed`.
+#'
+#' @returns Integer vector with the 0-indexed(!) group per neighbourhood, `-1`
+#' where unassigned.
+#'
+#' @references Dann, et al., Nat Biotechnol, 2022
+#'
+#' @export
+#'
+#' @keywords internal
+rs_milo_group_nhoods <- function(nhoods, log_fc, spatial_fdr, group_params) .Call(wrap__rs_milo_group_nhoods, nhoods, log_fc, spatial_fdr, group_params)
+
+#' edgeR on the pseudobulks of one Milo neighbourhood group
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#' Regroups the neighbourhoods with the same settings and seed, then tests one
+#' group: against other groups within each sample if `design` is `NULL`,
+#' between the samples otherwise.
+#'
+#' @param f_path_gene String. Path to the `counts_genes.bin` file.
+#' @param nhoods Named list with the membership, from
+#' `bixverse:::.milo_membership()`.
+#' @param log_fc Numeric vector. See [bixverse::rs_milo_group_nhoods()].
+#' @param spatial_fdr Numeric vector. See [bixverse::rs_milo_group_nhoods()].
+#' @param group_params Named list. See [bixverse::rs_milo_group_nhoods()].
+#' @param gene_indices Integer. 0-indexed(!) genes to test.
+#' @param group Integer. The 0-indexed(!) group to test.
+#' @param baseline Integer or `NULL`. The 0-indexed(!) reference group. `NULL`
+#' pools the other groups. Ignored with a `design`.
+#' @param design Numeric matrix of samples x coefficients, or `NULL`.
+#' @param edger_params Named list, see [bixverse::params_edger_ql()]. With a
+#' `design` also `coef` (0-indexed) or `contrast` and `n_contrasts`.
+#' @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
+#' detailed verbosity.
+#'
+#' @returns A list, see [bixverse::rs_edger_ql()]. `features_to_keep` spans
+#' `gene_indices`.
+#'
+#' @references Dann, et al., Nat Biotechnol, 2022
+#'
+#' @export
+#'
+#' @keywords internal
+rs_milo_group_dge <- function(f_path_gene, nhoods, log_fc, spatial_fdr, group_params, gene_indices, group, baseline, design, edger_params, verbose) .Call(wrap__rs_milo_group_dge, f_path_gene, nhoods, log_fc, spatial_fdr, group_params, gene_indices, group, baseline, design, edger_params, verbose)
+
+#' MiloDE: edgeR within each neighbourhood
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#' Pseudobulks the cells of each neighbourhood per sample and tests the design
+#' with edgeR's quasi-likelihood chain, after `estimateDisp`.
+#'
+#' @param f_path_cell String. Path to the `counts_cells.bin` file.
+#' @param nhoods Named list with the membership, from
+#' `bixverse:::.milo_membership()`.
+#' @param selected Integer or `NULL`. The 0-indexed(!) neighbourhoods to
+#' test. `NULL` tests all.
+#' @param gene_indices Integer. 0-indexed(!) genes, which are also the library
+#' sizes.
+#' @param design Numeric matrix of samples x coefficients.
+#' @param milo_de_params Named list. The elements of
+#' [bixverse::params_edger_ql()] plus `min_cells_per_sample`, `min_count` and
+#' `coef` (0-indexed) or `contrast` and `n_contrasts`.
+#'
+#' @returns A list with the following elements:
+#' \itemize{
+#'   \item nhood - Integer. The 0-indexed requested neighbourhoods.
+#'   \item status - String. The outcome of each fit.
+#'   \item n_samples - Integer. Samples left in each fit.
+#'   \item gene_nhood - Integer. 0-indexed neighbourhood per tested gene.
+#'   \item gene - Integer. 0-indexed gene per tested gene.
+#'   \item log_fc - Log2 fold changes.
+#'   \item f_stat - Quasi-likelihood F statistics.
+#'   \item p_values - Raw p-values.
+#'   \item fdr - FDR over the genes of the neighbourhood.
+#'   \item spatial_fdr - FDR over the neighbourhoods that tested the gene.
+#' }
+#'
+#' @references Missarova, et al., Genome Biol, 2024
+#'
+#' @export
+#'
+#' @keywords internal
+rs_milo_de <- function(f_path_cell, nhoods, selected, gene_indices, design, milo_de_params) .Call(wrap__rs_milo_de, f_path_cell, nhoods, selected, gene_indices, design, milo_de_params)
+
 #' Read a BED file
 #'
 #' @description
@@ -6326,6 +6689,22 @@ rs_atac_reduce_regions <- function(chrom, start, end) .Call(wrap__rs_atac_reduce
 #'
 #' @keywords internal
 rs_atac_overlaps_any <- function(chrom, start, end, other_chrom, other_start, other_end) .Call(wrap__rs_atac_overlaps_any, chrom, start, end, other_chrom, other_start, other_end)
+
+#' Gene loci from a GTF
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#' One entry per gene of the annotation.
+#'
+#' @param path String. The GTF.
+#'
+#' @returns A list with `gene_id`, `gene_name`, `biotype`, `chrom`, `start`
+#' (0-based) and `end` (exclusive).
+#'
+#' @export
+#'
+#' @keywords internal
+rs_gtf_gene_loci <- function(path) .Call(wrap__rs_gtf_gene_loci, path)
 
 #' TSS positions from a GTF
 #'
@@ -7396,9 +7775,8 @@ rs_gene_trends <- function(expression, pseudotime, branch_probs, branch_params, 
 #' `"dispersion"` compute the same statistics; they differ only in how the R
 #' side selects from them.
 #'
-#' @param sparse_data A named list that needs to have `data`, `indptr`,
-#' `indices`, `nrow`, `ncol` and `cs_type`. Shape is (metacells, genes). Pass
-#' raw counts for `"vst"` and log1p-normalised counts otherwise.
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param hvg_method String. Which HVG detection method to use. Options
 #' are `c("vst", "meanvarbin", "dispersion", "scran")`.
 #' @param loess_span Numeric. The span parameter for the loess function
@@ -7450,9 +7828,8 @@ rs_mc_hvg <- function(sparse_data, hvg_method, loess_span, binning, n_bins, clip
 #' single cell data sets. The matrix is densified, optionally CLR transformed
 #' and scaled according to `pca_params` before the SVD.
 #'
-#' @param sparse_data A named list that needs to have `data`, `indptr`,
-#' `indices`, `nrow`, `ncol` and `cs_type`. Shape is (metacells, genes),
-#' holding the normalised counts of the genes to use.
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param no_pcs Integer. Number of PCs to return.
 #' @param pca_params Named list. Contains the parameters to use for this PCA
 #' run, see [bixverse::params_sc_pca()].
@@ -7486,9 +7863,8 @@ rs_mc_pca <- function(sparse_data, no_pcs, pca_params, clr_offsets, seed, verbos
 #' summed UMIs, so the negative binomial the residual models describe is still
 #' defined; it just sits at a much greater depth than a single cell.
 #'
-#' @param sparse_data A named list that needs to have `data`, `indptr`,
-#' `indices`, `nrow`, `ncol` and `cs_type`. Shape is (metacells, genes). Pass
-#' raw counts.
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param method String. One of `c("sctransform", "analytic_pearson")`.
 #' @param group_of_cell Integer vector or `NULL`. Group label per meta cell.
 #' (0-indexed, dense!) `NULL` fits one model.
@@ -7513,9 +7889,8 @@ rs_mc_fit_residuals <- function(sparse_data, method, group_of_cell, covariates, 
 #' `r lifecycle::badge("experimental")`
 #' In-memory version of [bixverse::rs_sc_residual_variance()].
 #'
-#' @param sparse_data A named list that needs to have `data`, `indptr`,
-#' `indices`, `nrow`, `ncol` and `cs_type`. Shape is (metacells, genes). Pass
-#' raw counts.
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param residual_fit List. A fit from [bixverse::rs_mc_fit_residuals()].
 #' @param n_hvg Integer. Variable features to take from each group.
 #' @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
@@ -7540,9 +7915,8 @@ rs_mc_residual_variance <- function(sparse_data, residual_fit, n_hvg, verbose) .
 #' In-memory version of [bixverse::rs_sc_pca_residuals()]. As there, `clr` and
 #' `normalise_variance` must both be `FALSE`.
 #'
-#' @param sparse_data A named list that needs to have `data`, `indptr`,
-#' `indices`, `nrow`, `ncol` and `cs_type`. Shape is (metacells, genes). Pass
-#' raw counts.
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param residual_fit List. A fit from [bixverse::rs_mc_fit_residuals()].
 #' @param no_pcs Integer. Number of PCs to calculate.
 #' @param pca_params Named list. Contains the parameters to use for this PCA
@@ -7571,9 +7945,8 @@ rs_mc_pca_residuals <- function(sparse_data, residual_fit, no_pcs, pca_params, g
 #' Correlates `gene_indices_1[i]` against `gene_indices_2[i]` over the meta
 #' cells, in memory.
 #'
-#' @param sparse_data A named list that needs to have `data`, `indptr`,
-#' `indices`, `nrow`, `ncol` and `cs_type`. Shape is (metacells, genes),
-#' holding the normalised counts.
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param gene_indices_1 Integer. The gene indices for the first set of genes.
 #' Must be 0-indexed!
 #' @param gene_indices_2 Integer. The gene indices for the second set of
@@ -7596,10 +7969,10 @@ rs_pairwise_gene_cors_mc <- function(sparse_data, gene_indices_1, gene_indices_2
 #' `r lifecycle::badge("experimental")`
 #' Assumes that the sparse data is pre-filtered for the cells and genes you
 #' wish to include: every column is a target gene. The regressors read the
-#' second layer, which here is an `f32` cast of the supplied counts.
+#' normalised counts, as on single cells.
 #'
-#' @param sparse_data A named list that needs to have `data`, `indptr`,
-#' `indices`, `nrow`, `ncol` and `cs_type`. Shape is (metacells, genes).
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param tf_indices Integer vector. 0-indexed(!) column positions of the
 #' transcription factors within `sparse_data`.
 #' @param scenic_params Named list. Contains all of the parameters needed for
@@ -7623,11 +7996,10 @@ rs_mc_scenic <- function(sparse_data, tf_indices, scenic_params, seed, verbose) 
 #' AUC of Aibar, et al. (the actual AUCell statistic), an AUC derived from the
 #' Mann-Whitney statistic, or average precision. This version works on
 #' MetaCell counts which are stored in memory directly. Genes are ranked
-#' within each meta cell on the second layer, an `f32` cast of the supplied
-#' counts.
+#' within each meta cell on the normalised counts.
 #'
-#' @param sparse_data A named list that needs to have `data`, `indptr`,
-#' `indices`, `nrow`, `ncol` and `cs_type`. Shape is (metacells, genes).
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param gs_list List. List with the gene set indices (0-indexed!) of the
 #' genes of interest.
 #' @param aucell_params List. The AUCell parameters, see
@@ -7641,6 +8013,53 @@ rs_mc_scenic <- function(sparse_data, tf_indices, scenic_params, seed, verbose) 
 #' @export
 rs_mc_aucell <- function(sparse_data, gs_list, aucell_params, verbose) .Call(wrap__rs_mc_aucell, sparse_data, gs_list, aucell_params, verbose)
 
+#' Calculate AUCell delta scores of signed signatures (for meta cells)
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#' See [bixverse::rs_aucell_signed()]. This version works on MetaCell counts
+#' which are stored in memory directly.
+#'
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
+#' @param gs_list List of lists with `pos` and `neg`, the gene indices
+#' (0-indexed!) of the two halves.
+#' @param aucell_params List. The AUCell parameters, see
+#' [bixverse::params_sc_aucell()].
+#' @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
+#' detailed verbosity.
+#'
+#' @returns A matrix of meta cells x signatures.
+#'
+#' @export
+#'
+#' @keywords internal
+rs_mc_aucell_signed <- function(sparse_data, gs_list, aucell_params, verbose) .Call(wrap__rs_mc_aucell_signed, sparse_data, gs_list, aucell_params, verbose)
+
+#' Calculate UCell scores in Rust (for meta cells)
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#' See [bixverse::rs_ucell()]. This version works on MetaCell counts which are
+#' stored in memory directly.
+#'
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
+#' @param gs_list List of lists, see [bixverse::rs_ucell()].
+#' @param ucell_params List. The UCell parameters, see
+#' [bixverse::params_sc_ucell()].
+#' @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
+#' detailed verbosity.
+#'
+#' @returns A matrix of meta cells x signatures.
+#'
+#' @references Andreatta and Carmona, Comput Struct Biotechnol J, 2021
+#'
+#' @export
+#'
+#' @keywords internal
+rs_mc_ucell <- function(sparse_data, gs_list, ucell_params, verbose) .Call(wrap__rs_mc_ucell, sparse_data, gs_list, ucell_params, verbose)
+
 #' Calculate gene spatial auto-correlations (for meta cells)
 #'
 #' @description
@@ -7652,9 +8071,8 @@ rs_mc_aucell <- function(sparse_data, gs_list, aucell_params, verbose) .Call(wra
 #' streaming variant: streaming bounds disk re-reads, which is not a problem
 #' an in-memory matrix has.
 #'
-#' @param sparse_data A named list that needs to have `data`, `indptr`,
-#' `indices`, `nrow`, `ncol` and `cs_type`. Shape is (metacells, genes) and
-#' the data are the raw counts.
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param embd Numerical matrix. The embedding matrix from which to generate
 #' the kNN graph. Needs one row per entry of `cells_to_keep`.
 #' @param knn_data Optional list. This contains pre-computed kNN data
@@ -7699,9 +8117,8 @@ rs_mc_hotspot_autocor <- function(sparse_data, embd, knn_data, hotspot_params, c
 #' `genes_to_use` to the panel actually of interest rather than the whole
 #' transcriptome.
 #'
-#' @param sparse_data A named list that needs to have `data`, `indptr`,
-#' `indices`, `nrow`, `ncol` and `cs_type`. Shape is (metacells, genes) and
-#' the data are the raw counts.
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param embd Numerical matrix. The embedding matrix from which to generate
 #' the kNN graph. Needs one row per entry of `cells_to_keep`.
 #' @param knn_data Optional list. This contains pre-computed kNN data
@@ -7741,9 +8158,8 @@ rs_mc_hotspot_gene_cor <- function(sparse_data, embd, knn_data, hotspot_params, 
 #' but it can be useful to classify the delta of two stats (EMT, Th1; Th2) etc.
 #' This version works on MetaCell counts which are stored in memory directly.
 #'
-#' @param sparse_data A named list that needs to have `data`, `indptr`,
-#' `indices`, `nrow`, `ncol` and `cs_type`. Shape is (metacells, genes) and the
-#' data need to be the **normalised** counts.
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param gs_list Nested list. Each sublist contains the (0-indexed!) positive
 #' and negative gene indices of that specific gene set.
 #' @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
@@ -7768,9 +8184,8 @@ rs_mc_vision <- function(sparse_data, gs_list, verbose) .Call(wrap__rs_mc_vision
 #' significant patterns on the kNN graph generated on the provided embedding.
 #' This version works on MetaCell counts which are stored in memory directly.
 #'
-#' @param sparse_data A named list that needs to have `data`, `indptr`,
-#' `indices`, `nrow`, `ncol` and `cs_type`. Shape is (metacells, genes) and the
-#' data need to be the **normalised** counts.
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param embd Numerical matrix. The embedding matrix to use to generate the
 #' kNN graph. Needs to be of the same order/length as the meta cells in
 #' `sparse_data`.
@@ -7811,9 +8226,8 @@ rs_mc_vision_with_autocorrelation <- function(sparse_data, embd, knn_data, gs_li
 #' activity scores per meta cell on the normalised counts, over all genes.
 #' This version works on MetaCell counts which are stored in memory directly.
 #'
-#' @param sparse_data A named list that needs to have `data`, `indptr`,
-#' `indices`, `nrow`, `ncol` and `cs_type`. Shape is (metacells, genes) and the
-#' data need to be the **normalised** counts.
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param gs_list List. One element per set, each a list with `idx` (integer,
 #' 0-indexed gene positions) and optionally `weight` (numeric, aligned with
 #' `idx`; absent means weight 1).
@@ -7845,18 +8259,15 @@ rs_mc_lm_activity <- function(sparse_data, gs_list, lm_params, verbose) .Call(wr
 #' DIALOGUE asks of the expression matrix is per-gene, so the in-memory matrix
 #' is wrapped as a gene-major reader and the same core runs.
 #'
-#' Only the normalised layer is ever read, so `sparse_data` has to carry the
-#' normalised counts. The `data` layer is cast to integers on the way in and
-#' then goes unused.
+#' Only the normalised counts are read.
 #'
 #' Meta cells are already aggregates, so the sample a meta cell belongs to has
 #' to be unambiguous: build them within samples, not across them. The random
 #' intercept in stage two is over samples, and a meta cell straddling two of
 #' them has no well-defined level.
 #'
-#' @param sparse_data A named list that needs to have `data`, `indptr`,
-#' `indices`, `cs_type`, `nrow` and `ncol`, holding the *normalised* meta cell
-#' counts with shape (metacells, genes).
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param cell_type_indices List of integer vectors. 0-indexed(!) positions of
 #' the meta cells belonging to each cell type. At least two cell types are
 #' needed.
@@ -7893,9 +8304,8 @@ rs_mc_dialogue <- function(sparse_data, cell_type_indices, features, sample_ids,
 #' aggregation smoothed away. The subject-level term keeps its meaning. Do not
 #' compare the two against a single cell run.
 #'
-#' @param sparse_data A named list that needs to have `data`, `indptr`,
-#' `indices`, `nrow`, `ncol` and `cs_type`. Shape (metacells, genes), holding
-#' the raw counts.
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param metacells_to_keep Integer vector. 0-indexed(!) positions of the
 #' meta cells to analyse, in any order. Must not hold duplicates.
 #' @param gene_indices Integer vector. 0-indexed(!) positions of the genes to
@@ -7925,15 +8335,14 @@ rs_nebula_mc <- function(sparse_data, metacells_to_keep, gene_indices, subject_i
 #' @description
 #' `r lifecycle::badge("experimental")`
 #' Assumes that the sparse data is pre-filtered for the cells/genes you wish
-#' to include. Indices in the sparse data need to be 0-indexed. Both data
-#' layers hold the supplied values, so which assay NMF runs on is decided by
-#' what is passed in, not by `use_second_layer`.
+#' to include. Indices in the sparse data need to be 0-indexed.
 #'
-#' @param sparse_data A named list with `data`, `indptr`, `indices`, `nrow`,
-#' `ncol` and `cs_type`. Shape is (metacells, genes).
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param k Integer. Number of latent factors to return.
 #' @param preprocessing String. One of `c("none", "sd", "sqrt_sd")`.
-#' @param use_second_layer Boolean. Shall the second data layer be used.
+#' @param use_second_layer Boolean. Run on the normalised counts, else on the
+#' raw ones.
 #' @param nmf_hals_params Named list. Contains the NMF parameters, see
 #' [bixverse::params_nmf_hals()].
 #' @param seed Integer. Random seed for initialisation.
@@ -7959,15 +8368,14 @@ rs_nmf_single_mc <- function(sparse_data, k, preprocessing, use_second_layer, nm
 #' @description
 #' `r lifecycle::badge("experimental")`
 #' Assumes that the sparse data is pre-filtered for the cells/genes you wish
-#' to include. Indices in the sparse data need to be 0-indexed. Both data
-#' layers hold the supplied values, so which assay NMF runs on is decided by
-#' what is passed in, not by `use_second_layer`.
+#' to include. Indices in the sparse data need to be 0-indexed.
 #'
-#' @param sparse_data A named list with `data`, `indptr`, `indices`, `nrow`,
-#' `ncol` and `cs_type`. Shape is (metacells, genes).
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param k Integer. Number of latent factors per run.
 #' @param preprocessing String. One of `c("none", "sd", "sqrt_sd")`.
-#' @param use_second_layer Boolean. Shall the second data layer be used.
+#' @param use_second_layer Boolean. Run on the normalised counts, else on the
+#' raw ones.
 #' @param nmf_hals_params Named list. Contains the NMF parameters, see
 #' [bixverse::params_nmf_hals()]. The `nmf_init` field is ignored, restarts
 #' always use random initialisation.
@@ -8000,15 +8408,14 @@ rs_nmf_multi_mc <- function(sparse_data, k, preprocessing, use_second_layer, nmf
 #' ones by local density, k-means clusters the survivors and refits the
 #' partner factor against the per-cluster median. Assumes that the sparse data
 #' is pre-filtered for the cells/genes you wish to include. Indices in the
-#' sparse data need to be 0-indexed. Both data layers hold the supplied
-#' values, so which assay NMF runs on is decided by what is passed in, not by
-#' `use_second_layer`.
+#' sparse data need to be 0-indexed.
 #'
-#' @param sparse_data A named list with `data`, `indptr`, `indices`, `nrow`,
-#' `ncol` and `cs_type`. Shape is (metacells, genes).
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param k Integer. Number of latent factors. Must be at least 2.
 #' @param preprocessing String. One of `c("none", "sd", "sqrt_sd")`.
-#' @param use_second_layer Boolean. Shall the second data layer be used.
+#' @param use_second_layer Boolean. Run on the normalised counts, else on the
+#' raw ones.
 #' @param nmf_hals_params Named list. Contains the NMF parameters, see
 #' [bixverse::params_nmf_hals()]. The `nmf_init` field is ignored, restarts
 #' always use random initialisation.
@@ -8054,15 +8461,14 @@ rs_nmf_consensus_mc <- function(sparse_data, k, preprocessing, use_second_layer,
 #' memory. Pick the k where stability is high and the error curve has not yet
 #' flattened, then call [rs_nmf_consensus_mc()] there. Assumes that the sparse
 #' data is pre-filtered for the cells/genes you wish to include. Indices in the
-#' sparse data need to be 0-indexed. Both data layers hold the supplied
-#' values, so which assay NMF runs on is decided by what is passed in, not by
-#' `use_second_layer`.
+#' sparse data need to be 0-indexed.
 #'
-#' @param sparse_data A named list with `data`, `indptr`, `indices`, `nrow`,
-#' `ncol` and `cs_type`. Shape is (metacells, genes).
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param k_range Integer vector. Ranks to evaluate, every entry at least 2.
 #' @param preprocessing String. One of `c("none", "sd", "sqrt_sd")`.
-#' @param use_second_layer Boolean. Shall the second data layer be used.
+#' @param use_second_layer Boolean. Run on the normalised counts, else on the
+#' raw ones.
 #' @param nmf_hals_params Named list. Contains the NMF parameters, see
 #' [bixverse::params_nmf_hals()].
 #' @param nmf_consensus_params Named list. Contains the consensus parameters,
@@ -8245,7 +8651,8 @@ rs_wnn <- function(modality_emb_one, modality_emb_two, wnn_params, seed, verbose
 #' levels come back for the caller to cast to an ENUM.
 #'
 #' @param h5_path String. Path to the h5ad file.
-#' @param frame String. One of `c("obs", "var")`.
+#' @param frame String. One of `c("obs", "var", "raw/var")`, the last for the
+#' genes of `raw.X`.
 #' @param keep Optional integer vector. 0-indexed(!) rows to keep, in output
 #' order. `NULL` keeps all.
 #' @param id_col Optional string. Column to use as identifier when the group
@@ -8672,6 +9079,7 @@ rs_tenx_frame_to_parquet <- function(h5_path, version, frame, keep, out_path) .C
 #'\describe{
 #'\item{`codec`}{(`character`)\cr One of `"lz4"`, `"zstd"` or `"none"`.}
 #'\item{`keep_backup`}{(`logical`)\cr Keep the original files as `<path>.v<n>.bak`, `n` their version.}
+#'\item{`target_size`}{(`numeric`)\cr Optional. The log-CPM target the store was normalised to, for a store whose header lacks it.}
 #'\item{`verbose`}{(`logical`)\cr Controls verbosity of the function. }
 #'}}
 #' \subsection{description}{
@@ -8801,7 +9209,7 @@ SingleCellCountData$restore_archive <- function(f_path_archive, max_mem_gb, verb
 
 SingleCellCountData$get_file_versions <- function() .Call(wrap__SingleCellCountData__get_file_versions, self)
 
-SingleCellCountData$upgrade_to_v5 <- function(codec, keep_backup, verbose) .Call(wrap__SingleCellCountData__upgrade_to_v5, self, codec, keep_backup, verbose)
+SingleCellCountData$upgrade_to_v5 <- function(codec, keep_backup, target_size, verbose) .Call(wrap__SingleCellCountData__upgrade_to_v5, self, codec, keep_backup, target_size, verbose)
 
 SingleCellCountData$get_genes_by_indices <- function(indices, assay) .Call(wrap__SingleCellCountData__get_genes_by_indices, self, indices, assay)
 

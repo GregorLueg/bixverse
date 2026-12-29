@@ -7,7 +7,8 @@
 save_zarr(
   object,
   zarr_path,
-  assay = c("raw", "norm"),
+  assay = c("norm", "raw"),
+  layers = NULL,
   genes = NULL,
   chunk_size = 10000L,
   overwrite = TRUE,
@@ -19,8 +20,13 @@ save_zarr(
 
 \item{zarr_path}{Directory to write the Zarr store to.}
 
-\item{assay}{String. One of \code{c("raw", "norm")}. Which count assay to place
+\item{assay}{String. One of \code{c("norm", "raw")}. Which count assay to place
 in \code{X}.}
+
+\item{layers}{Optional named character vector. Extra layers to write, the
+names being the layers and the values one of \code{c("raw", "norm")}. \code{NULL}
+writes \code{c(counts = "raw")} for \code{assay = "norm"} and no layers for
+\code{assay = "raw"}. \code{character()} writes none.}
 
 \item{genes}{Optional character vector of gene ids or integer vector of
 (1-based) gene indices to write, in the column order wanted. \code{NULL} writes

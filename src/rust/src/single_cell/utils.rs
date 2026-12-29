@@ -4,6 +4,7 @@
 use bixverse_r::prelude::*;
 use bixverse_r::single_cell::sc_analysis::dialogue::{DialogueResult, ProgrammeSignature};
 use bixverse_r::single_cell::sc_analysis::nebula::NebulaScRes;
+use bixverse_r::single_cell::sc_analysis::ucell::UcellSignature;
 use bixverse_r::single_cell::sc_analysis::vision::{SignatureGenes, VisionAutocorRes};
 use bixverse_r::single_cell::sc_annotation::sc_type::CellTypeMarkers;
 use bixverse_r::single_cell::sc_data::store::gene_file::GENE_FILE_BYTES_PER_NNZ;
@@ -11,6 +12,59 @@ use bixverse_r::single_cell::sc_processing::hvg::{HvgDispersionRes, HvgRes, HvgS
 use std::collections::HashMap;
 
 use extendr_api::*;
+
+/////////////
+// Scoring //
+/////////////
+
+/// Per-set score vectors as an R matrix of cells x sets
+///
+/// ### Params
+///
+/// * `res` - One vector of cell scores per set
+///
+/// ### Returns
+///
+/// The matrix.
+pub fn scores_to_r_matrix(res: &[Vec<f32>]) -> RMatrix<f64> {
+    let n_cells = res.first().map_or(0, Vec::len);
+    RMatrix::new_matrix(n_cells, res.len(), |i, j| res[j][i] as f64)
+}
+
+/// UCell signatures from the list `.signature_indices()` builds in R
+///
+/// ### Params
+///
+/// * `r_list` - One list per signature with `pos`, `neg` (0-indexed genes),
+///   `n_missing_pos` and `n_missing_neg`
+///
+/// ### Returns
+///
+/// The signatures, or an error on a missing element.
+pub fn ucell_signatures(r_list: List) -> Result<Vec<UcellSignature>> {
+    r_list
+        .values()
+        .map(|sig| {
+            let map: HashMap<&str, Robj> = sig
+                .as_list()
+                .ok_or_else(|| Error::Other("Each signature must be a list.".into()))?
+                .try_into()?;
+            let ints = |key: &str| -> Result<Vec<usize>> {
+                map.get(key)
+                    .and_then(|v| v.as_integer_vector())
+                    .map(|v| v.r_int_convert())
+                    .ok_or_else(|| Error::Other(format!("A signature has no integer `{key}`.")))
+            };
+            let count = |key: &str| ints(key).map(|v| v.first().copied().unwrap_or(0));
+            Ok(UcellSignature {
+                positive: ints("pos")?,
+                negative: ints("neg")?,
+                n_missing_pos: count("n_missing_pos")?,
+                n_missing_neg: count("n_missing_neg")?,
+            })
+        })
+        .collect()
+}
 
 /////////////
 // Helpers //

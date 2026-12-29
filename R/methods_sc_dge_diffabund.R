@@ -44,17 +44,24 @@
 #'
 #' @param store List. Output of `.de_store()`.
 #' @param method Optional string.
+#' @param tie_correct Boolean. Only `"wilcox"` takes `FALSE`.
 #'
 #' @returns String.
 #'
 #' @keywords internal
-.marker_method <- function(store, method) {
+.marker_method <- function(store, method, tie_correct) {
   checkmate::qassert(method, c("0", "S1"))
-  if (!is.null(method)) {
-    return(method)
+  checkmate::qassert(tie_correct, "B1")
+  if (is.null(method)) {
+    method <- if (store$atac) "lr" else "wilcox"
+  }
+  if (method == "lr" && !tie_correct) {
+    stop(
+      "`tie_correct = FALSE` needs `method = \"wilcox\"`, \"lr\" has no ties."
+    )
   }
 
-  if (store$atac) "lr" else "wilcox"
+  method
 }
 
 #' Error unless an object carries an ATAC store
@@ -75,8 +82,7 @@
 #'
 #' @description
 #' This function can be used to calculate differentially expressed genes
-#' between two groups in the single cell data. At the moment, it has only
-#' an implementation for the Wilcox-based rank statistic.
+#' between two groups in the single cell data.
 #'
 #' @param object `SingleCells` or `SingleCellsSubset` class.
 #' @param cells_1 String. The names of the cells in group 1. Need to be part
@@ -91,6 +97,8 @@
 #' `c("twosided", "greater", "less")`. Function will default to `"twosided"`.
 #' @param min_prop Numeric. The minimum proportion of cells that need to express
 #' the gene to be tested in any of the two groups.
+#' @param tie_correct Boolean. Correct the Wilcoxon variance for ties. `FALSE`
+#' gives scanpy's default, with smaller absolute `z_scores`. `"lr"` refuses it.
 #' @param modality String. One of `c("rna", "atac")`. `"atac"` tests the
 #' features of the ATAC store of a `SingleCellsMultiModal`; on a
 #' `SingleCellsAtac` both name its own store. Results are then keyed by
@@ -99,7 +107,8 @@
 #' `FALSE` -> quiet, `TRUE` or `1L` -> normal verbosity, `2L` -> detailed
 #' verbosity.
 #'
-#' @returns data.table with the DGE results from the test.
+#' @returns data.table with the DGE results from the test. `mean1` and `mean2`
+#' are the mean normalised values of the two groups, zeros included.
 #'
 #' @export
 #'
@@ -126,6 +135,7 @@ find_markers_sc <- S7::new_generic(
     method = NULL,
     alternative = c("twosided", "greater", "less"),
     min_prop = 0.05,
+    tie_correct = TRUE,
     modality = c("rna", "atac"),
     .verbose = TRUE
   ) {
@@ -144,13 +154,14 @@ S7::method(find_markers_sc, ScOrScSubset) <- function(
   method = NULL,
   alternative = c("twosided", "greater", "less"),
   min_prop = 0.05,
+  tie_correct = TRUE,
   modality = c("rna", "atac"),
   .verbose = TRUE
 ) {
   alternative <- match.arg(alternative)
   modality <- match.arg(modality)
   store <- .de_store(object, modality)
-  method <- .marker_method(store, method)
+  method <- .marker_method(store, method, tie_correct)
 
   # checks
   checkmate::assertTRUE(
@@ -182,6 +193,7 @@ S7::method(find_markers_sc, ScOrScSubset) <- function(
       cell_indices_2 = cell_indices_2,
       min_prop = min_prop,
       alternative = alternative,
+      tie_correct = tie_correct,
       verbose = parse_verbosity(.verbose)
     ),
     "lr" = rs_calculate_dge_lr(
@@ -199,6 +211,8 @@ S7::method(find_markers_sc, ScOrScSubset) <- function(
     "lfc",
     "prop1",
     "prop2",
+    "mean1",
+    "mean2",
     "z_scores",
     "p_values",
     "fdr"
@@ -213,6 +227,8 @@ S7::method(find_markers_sc, ScOrScSubset) <- function(
       "lfc",
       "prop1",
       "prop2",
+      "mean1",
+      "mean2",
       "z_scores",
       "p_values",
       "fdr"
@@ -247,6 +263,8 @@ S7::method(find_markers_sc, ScOrScSubset) <- function(
 #' `"greater"`, i.e., genes upregulated in the group.
 #' @param min_prop Numeric. The minimum proportion of cells that need to express
 #' the gene to be tested in the group or in the rest.
+#' @param tie_correct Boolean. Correct the Wilcoxon variance for ties. `FALSE`
+#' gives scanpy's default, with smaller absolute `z_scores`. `"lr"` refuses it.
 #' @param modality String. One of `c("rna", "atac")`. `"atac"` tests the
 #' features of the ATAC store of a `SingleCellsMultiModal`; on a
 #' `SingleCellsAtac` both name its own store. Results are then keyed by
@@ -255,7 +273,8 @@ S7::method(find_markers_sc, ScOrScSubset) <- function(
 #' `FALSE` -> quiet, `TRUE` or `1L` -> normal verbosity, `2L` -> detailed
 #' verbosity.
 #'
-#' @returns data.table with the DGE results from the test.
+#' @returns data.table with the DGE results from the test. `mean1` and `mean2`
+#' are the mean normalised values of the two groups, zeros included.
 #'
 #' @export
 #'
@@ -280,6 +299,7 @@ find_all_markers_sc <- S7::new_generic(
     method = NULL,
     alternative = c("greater", "less", "twosided"),
     min_prop = 0.05,
+    tie_correct = TRUE,
     modality = c("rna", "atac"),
     .verbose = TRUE
   ) {
@@ -296,13 +316,14 @@ S7::method(find_all_markers_sc, ScOrScSubset) <- function(
   method = NULL,
   alternative = c("greater", "less", "twosided"),
   min_prop = 0.05,
+  tie_correct = TRUE,
   modality = c("rna", "atac"),
   .verbose = TRUE
 ) {
   alternative <- match.arg(alternative)
   modality <- match.arg(modality)
   store <- .de_store(object, modality)
-  method <- .marker_method(store, method)
+  method <- .marker_method(store, method, tie_correct)
 
   # checks
   checkmate::assertTRUE(
@@ -336,6 +357,7 @@ S7::method(find_all_markers_sc, ScOrScSubset) <- function(
       cell_groups = cell_groups,
       min_prop = min_prop,
       alternative = alternative,
+      tie_correct = tie_correct,
       verbose = parse_verbosity(.verbose)
     ),
     "lr" = rs_calculate_dge_one_vs_rest_lr(
@@ -353,6 +375,8 @@ S7::method(find_all_markers_sc, ScOrScSubset) <- function(
     "lfc",
     "prop1",
     "prop2",
+    "mean1",
+    "mean2",
     "z_scores",
     "p_values",
     "fdr"
@@ -371,6 +395,8 @@ S7::method(find_all_markers_sc, ScOrScSubset) <- function(
       "lfc",
       "prop1",
       "prop2",
+      "mean1",
+      "mean2",
       "z_scores",
       "p_values",
       "fdr"
@@ -417,6 +443,8 @@ S7::method(find_all_markers_sc, ScOrScSubset) <- function(
 #' @param min_prop Numeric. The minimum proportion of cells that need to express
 #' the gene in at least one of the groups. Applied once, globally, so every
 #' comparison's FDR is calculated over the same gene set.
+#' @param tie_correct Boolean. Correct the Wilcoxon variance for ties. `FALSE`
+#' gives scanpy's default, with smaller absolute `z_scores`. `"lr"` refuses it.
 #' @param modality String. One of `c("rna", "atac")`. `"atac"` tests the
 #' features of the ATAC store of a `SingleCellsMultiModal`; on a
 #' `SingleCellsAtac` both name its own store. Results are then keyed by
@@ -428,13 +456,14 @@ S7::method(find_all_markers_sc, ScOrScSubset) <- function(
 #' @returns A `ScSpecificMarkers` class with the following elements
 #' \itemize{
 #'   \item summary - data.table. Per gene and reference group, the summaries
-#'   across all rivals: `prop_ref`, `median_auroc`, `min_auroc`, `mean_auroc`,
-#'   `max_auroc`, `worst_rival` (the rival achieving `min_auroc`), `min_rank`
-#'   (best AUROC rank the gene reaches against any single rival), the
-#'   Simes-combined p-value with its FDR, and the maximum p-value with its FDR.
+#'   across all rivals: `prop_ref`, `mean_ref`, `median_auroc`, `min_auroc`,
+#'   `mean_auroc`, `max_auroc`, `worst_rival` (the rival achieving
+#'   `min_auroc`), `min_rank` (best AUROC rank the gene reaches against any
+#'   single rival), the Simes-combined p-value with its FDR, and the maximum
+#'   p-value with its FDR.
 #'   \item per_comparison - data.table. Per gene, reference group and rival, the
-#'   underlying `auroc`, `lfc`, `prop_ref`, `prop_rival`, `z_scores`, `p_values`
-#'   and `fdr`.
+#'   underlying `auroc`, `lfc`, `prop_ref`, `prop_rival`, `mean_ref`,
+#'   `mean_rival`, `z_scores`, `p_values` and `fdr`.
 #'   \item params - List. The parameters the run used.
 #' }
 #'
@@ -464,6 +493,7 @@ find_specific_markers_sc <- S7::new_generic(
     method = NULL,
     alternative = c("greater", "less", "twosided"),
     min_prop = 0.05,
+    tie_correct = TRUE,
     modality = c("rna", "atac"),
     .verbose = TRUE
   ) {
@@ -479,13 +509,14 @@ S7::method(find_specific_markers_sc, ScOrScSubset) <- function(
   method = NULL,
   alternative = c("greater", "less", "twosided"),
   min_prop = 0.05,
+  tie_correct = TRUE,
   modality = c("rna", "atac"),
   .verbose = TRUE
 ) {
   alternative <- match.arg(alternative)
   modality <- match.arg(modality)
   store <- .de_store(object, modality)
-  method <- .marker_method(store, method)
+  method <- .marker_method(store, method, tie_correct)
 
   # checks
   checkmate::assertTRUE(
@@ -560,6 +591,7 @@ S7::method(find_specific_markers_sc, ScOrScSubset) <- function(
       references = match(ref_groups, grp_names) - 1L,
       min_prop = min_prop,
       alternative = alternative,
+      tie_correct = tie_correct,
       verbose = parse_verbosity(.verbose)
     ),
     "lr" = rs_calculate_dge_one_vs_many_lr(
@@ -594,6 +626,7 @@ S7::method(find_specific_markers_sc, ScOrScSubset) <- function(
     method = method,
     alternative = alternative,
     min_prop = min_prop,
+    tie_correct = tie_correct,
     column_of_interest = column_of_interest,
     reference_group = reference_group
   )
@@ -642,6 +675,11 @@ S7::method(find_specific_markers_sc, ScOrScSubset) <- function(
 #'   \item knn - List of kNN parameters. See [bixverse::params_knn_defaults()]
 #'   for available parameters and their defaults.
 #' }
+#' @param order String. One of `c("first", "second")`. `"first"` is Milo: an
+#' index cell and its neighbours. `"second"` is MiloDE: every cell within two
+#' edges of the index cell. Bigger and more overlapping neighbourhoods, so more
+#' cells per sample for [bixverse::de_nhoods_sc()]. The index cells are the
+#' same.
 #' @param seed Integer. Seed for reproducibility
 #' @param .verbose Boolean or integer. Controls verbosity and returns run times.
 #' `FALSE` -> quiet, `TRUE` or `1L` -> normal verbosity, `2L` -> detailed
@@ -655,11 +693,14 @@ S7::method(find_specific_markers_sc, ScOrScSubset) <- function(
 #'   \item spatial_dist - Numeric. The kth nearest neighbour distance per
 #'   neighbourhood index cell.
 #'   \item nhood_overlap - The overlap between the neighbourhoods.
+#'   \item cell_idx - Integer. 0-indexed store position of each cell.
+#'   \item sample_codes - Integer. 0-indexed sample of each cell.
 #'   \item params - List. The parameters used, plus the embedding and the
 #'   index cells.
 #' }
 #'
-#' @references Dann, et al., Nat Biotechnol, 2022
+#' @references Dann, et al., Nat Biotechnol, 2022; Missarova, et al., Genome
+#' Biol, 2024
 #'
 #' @export
 #'
@@ -691,6 +732,7 @@ get_miloR_abundances_sc <- S7::new_generic(
     embd_to_use = "pca",
     no_embd_to_use = NULL,
     miloR_params = params_sc_miloR(),
+    order = c("first", "second"),
     seed = 42L,
     .verbose = TRUE
   ) {
@@ -707,10 +749,14 @@ S7::method(get_miloR_abundances_sc, SingleCells) <- function(
   embd_to_use = "pca",
   no_embd_to_use = NULL,
   miloR_params = params_sc_miloR(),
+  order = c("first", "second"),
   seed = 42L,
   .verbose = TRUE
 ) {
+  order <- match.arg(order)
+
   # checks
+  checkmate::assertChoice(order, c("first", "second"))
   checkmate::assertTRUE(S7::S7_inherits(object, SingleCells))
   checkmate::qassert(sample_id_col, "S1")
   assertScMiloR(miloR_params)
@@ -771,6 +817,7 @@ S7::method(get_miloR_abundances_sc, SingleCells) <- function(
     sample_ids = as.integer(samples) - 1L,
     n_samples = nlevels(samples),
     milor_params = miloR_params,
+    order = order,
     seed = seed,
     verbose = parse_verbosity(.verbose)
   )
@@ -793,6 +840,7 @@ S7::method(get_miloR_abundances_sc, SingleCells) <- function(
   params <- miloR_params
   params[["used_emb"]] <- embd_to_use
   params[["no_embd_to_use"]] <- no_embd_to_use
+  params[["order"]] <- order
   params[["index_cell"]] <- milor_res$index_cell
 
   miloR_obj <- new_sc_miloR_res(
@@ -800,10 +848,611 @@ S7::method(get_miloR_abundances_sc, SingleCells) <- function(
     sample_counts = sample_counts,
     spatial_dist = milor_res$kth_distances,
     nhood_overlap = milor_res$nhood_overlap,
+    cell_idx = as.integer(get_cells_to_keep(object)),
+    sample_codes = as.integer(samples) - 1L,
     params = params
   )
 
   miloR_obj
+}
+
+### miloR groups ---------------------------------------------------------------
+
+#' Resolve gene identifiers to 0-indexed store positions
+#'
+#' @param object `SingleCells` class.
+#' @param gene_ids Optional character vector. `NULL` for all genes.
+#'
+#' @returns Integer vector. An identifier the object does not have is an
+#' error.
+#'
+#' @keywords internal
+.milo_gene_idx <- function(object, gene_ids) {
+  checkmate::qassert(gene_ids, c("0", "S+"))
+  all_genes <- get_gene_names(object)
+  if (is.null(gene_ids)) {
+    return(seq_along(all_genes) - 1L)
+  }
+  checkmate::assertSubset(gene_ids, all_genes)
+  checkmate::assertCharacter(gene_ids, unique = TRUE)
+  match(gene_ids, all_genes) - 1L
+}
+
+#' Test one neighbourhood group
+#'
+#' @description The shared body of [bixverse::find_nhood_group_markers_sc()]
+#' and [bixverse::test_nhood_group_dge_sc()].
+#'
+#' @param object `SingleCells` class.
+#' @param milo_res `miloR` object after [bixverse::group_nhoods()].
+#' @param group Integer. The group to test.
+#' @param baseline Optional integer. The reference group.
+#' @param design Optional model matrix. `NULL` runs the marker test.
+#' @param gene_ids Optional character vector.
+#' @param edger_params List. Includes the tested coefficient if there is a
+#' `design`.
+#' @param .verbose Boolean or integer.
+#'
+#' @returns A data.table, see [bixverse::run_edger_ql()].
+#'
+#' @keywords internal
+.milo_group_dge <- function(
+  object,
+  milo_res,
+  group,
+  baseline,
+  design,
+  gene_ids,
+  edger_params,
+  .verbose
+) {
+  checkmate::assertTRUE(S7::S7_inherits(object, SingleCells))
+  checkmate::assertClass(milo_res, "miloR")
+  checkmate::qassert(.verbose, c("B1", "I1[0,2]"))
+
+  group_params <- milo_res$params$nhood_groups
+  if (is.null(group_params)) {
+    stop("No neighbourhood groups found. Run group_nhoods() first.")
+  }
+  groups <- unique(stats::na.omit(milo_res$nhoods_info$NhoodGroup))
+  checkmate::qassert(group, "X1")
+  checkmate::assertChoice(as.integer(group), groups)
+  checkmate::qassert(baseline, c("0", "X1"))
+  if (!is.null(baseline)) {
+    checkmate::assertChoice(as.integer(baseline), setdiff(groups, group))
+    baseline <- as.integer(baseline) - 1L
+  }
+
+  da <- .milo_da_stats(milo_res)
+  gene_idx <- .milo_gene_idx(object, gene_ids)
+
+  res <- rs_milo_group_dge(
+    f_path_gene = get_rust_count_gene_f_path(object),
+    nhoods = .milo_membership(milo_res),
+    log_fc = da$log_fc,
+    spatial_fdr = da$spatial_fdr,
+    group_params = group_params,
+    gene_indices = gene_idx,
+    group = as.integer(group) - 1L,
+    baseline = baseline,
+    design = design,
+    edger_params = edger_params,
+    verbose = parse_verbosity(.verbose)
+  )
+
+  data.table::data.table(
+    gene_id = get_gene_names(object)[gene_idx[res$features_to_keep] + 1L],
+    log_fc = res$log_fc,
+    log_cpm = res$log_cpm,
+    f_stat = res$f_stat,
+    p_value = res$p_values,
+    fdr = res$fdr
+  )
+}
+
+#' Find the markers of a neighbourhood group
+#'
+#' @description
+#' miloR's `findNhoodGroupMarkers()`. Within each sample, the cells that only
+#' `group` holds are summed against those of `baseline`, or of all other
+#' groups, and edgeR's quasi-likelihood test runs with a fixed effect per
+#' sample. That absorbs anything that varies between samples. Cells in more
+#' than one group sit on neither side, and only samples with cells on both
+#' sides count.
+#'
+#' The groups came from differential abundance on the same data, so treat the
+#' p-values as exploratory.
+#'
+#' @param object `SingleCells` class. The one `milo_res` was built on.
+#' @param milo_res `miloR` object after [bixverse::group_nhoods()].
+#' @param group Integer. The `NhoodGroup` to test.
+#' @param baseline Optional integer. The `NhoodGroup` to test against. `NULL`
+#' pools all other groups.
+#' @param gene_ids Optional character vector. The genes to test. `NULL` for all.
+#' @param edger_params A list, see [bixverse::params_edger_ql()].
+#' @param .verbose Boolean or integer. Controls verbosity and returns run
+#' times. `FALSE` -> quiet, `TRUE` or `1L` -> normal verbosity, `2L` ->
+#' detailed verbosity.
+#'
+#' @returns A data.table with `gene_id`, `log_fc` (positive favours `group`),
+#' `log_cpm`, `f_stat`, `p_value` and `fdr`.
+#'
+#' @references Dann, et al., Nat Biotechnol, 2022
+#'
+#' @export
+#'
+#' @examples
+#' # markers of the first neighbourhood group
+#' sc <- demo_single_cells(
+#'   syn_data_params = params_sc_synthetic_data(
+#'     n_cells = 500L,
+#'     n_genes = 50L,
+#'     n_samples = 6L,
+#'     sample_bias = "very_uneven"
+#'   )
+#' )
+#' design_df <- data.frame(
+#'   grp = rep(c("a", "b"), each = 3),
+#'   row.names = sprintf("sample_%i", 1:6)
+#' )
+#' milo <- get_miloR_abundances_sc(
+#'   sc,
+#'   sample_id_col = "sample_id",
+#'   miloR_params = params_sc_miloR(k_refine = 10L),
+#'   .verbose = FALSE
+#' )
+#' milo <- test_nhoods(milo, design = ~grp, design_df = design_df)
+#' milo <- group_nhoods(milo)
+#' res <- find_nhood_group_markers_sc(sc, milo, group = 1L, .verbose = FALSE)
+#' head(res)
+#'
+#' unlink(sc@dir_data, recursive = TRUE, force = TRUE)
+find_nhood_group_markers_sc <- function(
+  object,
+  milo_res,
+  group,
+  baseline = NULL,
+  gene_ids = NULL,
+  edger_params = params_edger_ql(),
+  .verbose = TRUE
+) {
+  # checks
+  assertEdgeRQlParams(edger_params)
+
+  .milo_group_dge(
+    object = object,
+    milo_res = milo_res,
+    group = group,
+    baseline = baseline,
+    design = NULL,
+    gene_ids = gene_ids,
+    edger_params = edger_params,
+    .verbose = .verbose
+  )
+}
+
+#' Test differential expression within a neighbourhood group
+#'
+#' @description
+#' Sums the cells of one neighbourhood group per sample and tests the design
+#' with edgeR's quasi-likelihood chain. Samples without a cell in the group are
+#' dropped. Put blocking terms into the design.
+#'
+#' The groups came from differential abundance on the same data, so treat the
+#' p-values as exploratory.
+#'
+#' @param object `SingleCells` class. The one `milo_res` was built on.
+#' @param milo_res `miloR` object after [bixverse::group_nhoods()].
+#' @param group Integer. The `NhoodGroup` to test.
+#' @param design Formula for the experimental design, e.g. `~ grps`.
+#' @param design_df data.frame. One row per sample, with the sample names as
+#' rownames.
+#' @param coef Optional integer or character. See [bixverse::run_edger_ql()].
+#' @param contrast Optional numeric vector or matrix. See
+#' [bixverse::run_edger_ql()].
+#' @param gene_ids Optional character vector. The genes to test. `NULL` for all.
+#' @param edger_params A list, see [bixverse::params_edger_ql()].
+#' @param .verbose Boolean or integer. Controls verbosity and returns run
+#' times. `FALSE` -> quiet, `TRUE` or `1L` -> normal verbosity, `2L` ->
+#' detailed verbosity.
+#'
+#' @returns A data.table with `gene_id`, `log_fc`, `log_cpm`, `f_stat`,
+#' `p_value` and `fdr`.
+#'
+#' @references Dann, et al., Nat Biotechnol, 2022
+#'
+#' @export
+#'
+#' @examples
+#' # condition effect within the first neighbourhood group
+#' sc <- demo_single_cells(
+#'   syn_data_params = params_sc_synthetic_data(
+#'     n_cells = 500L,
+#'     n_genes = 50L,
+#'     n_samples = 6L,
+#'     sample_bias = "very_uneven"
+#'   )
+#' )
+#' design_df <- data.frame(
+#'   grp = rep(c("a", "b"), each = 3),
+#'   row.names = sprintf("sample_%i", 1:6)
+#' )
+#' milo <- get_miloR_abundances_sc(
+#'   sc,
+#'   sample_id_col = "sample_id",
+#'   miloR_params = params_sc_miloR(k_refine = 10L),
+#'   .verbose = FALSE
+#' )
+#' milo <- test_nhoods(milo, design = ~grp, design_df = design_df)
+#' milo <- group_nhoods(milo)
+#' res <- test_nhood_group_dge_sc(
+#'   sc,
+#'   milo,
+#'   group = 1L,
+#'   design = ~grp,
+#'   design_df = design_df,
+#'   .verbose = FALSE
+#' )
+#' head(res)
+#'
+#' unlink(sc@dir_data, recursive = TRUE, force = TRUE)
+test_nhood_group_dge_sc <- function(
+  object,
+  milo_res,
+  group,
+  design,
+  design_df,
+  coef = NULL,
+  contrast = NULL,
+  gene_ids = NULL,
+  edger_params = params_edger_ql(),
+  .verbose = TRUE
+) {
+  # checks
+  assertEdgeRQlParams(edger_params)
+
+  mm <- .milo_design(milo_res, design = design, design_df = design_df)
+  tested <- .resolve_tested(design = mm, coef = coef, contrast = contrast)
+
+  .milo_group_dge(
+    object = object,
+    milo_res = milo_res,
+    group = group,
+    baseline = NULL,
+    design = mm,
+    gene_ids = gene_ids,
+    edger_params = c(edger_params, tested),
+    .verbose = .verbose
+  )
+}
+
+### miloDE ---------------------------------------------------------------------
+
+#' Run MiloDE differential expression within each neighbourhood
+#'
+#' @description
+#' For every neighbourhood the cells are summed per sample, samples with fewer
+#' than `min_cells_per_sample` cells are dropped, and edgeR's quasi-likelihood
+#' test runs on what is left. Every gene gets an FDR within its neighbourhood
+#' and a spatial FDR over the neighbourhoods that tested it.
+#'
+#' Build the neighbourhoods with `order = "second"` and thin them with
+#' [bixverse::filter_nhoods()] first, as MiloDE does. The fits run one
+#' neighbourhood at a time, so hand over `gene_ids` on large data.
+#'
+#' @param object `SingleCells` class. The one `milo_res` was built on.
+#' @param milo_res `miloR` object, see [bixverse::get_miloR_abundances_sc()].
+#' @param design Formula for the experimental design, e.g. `~ grps`.
+#' @param design_df data.frame. One row per sample, with the sample names as
+#' rownames.
+#' @param nhoods Optional integer. The `Nhood` indices to test, e.g. from
+#' [bixverse::filter_nhoods()]. `NULL` for all.
+#' @param coef Optional integer or character. See [bixverse::run_edger_ql()].
+#' @param contrast Optional numeric vector or matrix. See
+#' [bixverse::run_edger_ql()].
+#' @param gene_ids Optional character vector. The genes to test, which are also
+#' what the library sizes are taken over. `NULL` for all.
+#' @param min_cells_per_sample Integer. Cells a sample needs in a neighbourhood
+#' to stay in its fit.
+#' @param min_count Numeric. Minimum count for `filterByExpr()`, which treats
+#' every sample as its own group here. `0` turns the filter off.
+#' @param edger_params A list, see [bixverse::params_edger_ql()]. Its `filter`
+#' and `min_mean` apply on top of `min_count`.
+#'
+#' @returns A list with two data.tables:
+#' \itemize{
+#'   \item results - One row per neighbourhood and tested gene, with `Nhood`,
+#'   `gene_id`, `logFC`, `F`, `PValue`, `FDR` and `SpatialFDR`.
+#'   \item nhoods - One row per requested neighbourhood, with `Nhood`,
+#'   `status` and `n_samples`. `status` says why a neighbourhood has no
+#'   results: one of `c("tested", "empty", "insufficient_samples",
+#'   "rank_deficient", "zero_library", "no_genes")`.
+#' }
+#'
+#' @references Missarova, et al., Genome Biol, 2024
+#'
+#' @export
+#'
+#' @examples
+#' # expression changes in second order neighbourhoods
+#' sc <- demo_single_cells(
+#'   syn_data_params = params_sc_synthetic_data(
+#'     n_cells = 500L,
+#'     n_genes = 50L,
+#'     n_samples = 6L,
+#'     sample_bias = "very_uneven"
+#'   )
+#' )
+#' design_df <- data.frame(
+#'   grp = rep(c("a", "b"), each = 3),
+#'   row.names = sprintf("sample_%i", 1:6)
+#' )
+#' milo <- get_miloR_abundances_sc(
+#'   sc,
+#'   sample_id_col = "sample_id",
+#'   miloR_params = params_sc_miloR(k_refine = 10L),
+#'   order = "second",
+#'   .verbose = FALSE
+#' )
+#' res <- de_nhoods_sc(
+#'   sc,
+#'   milo,
+#'   design = ~grp,
+#'   design_df = design_df,
+#'   nhoods = filter_nhoods(milo)
+#' )
+#' head(res$results)
+#' res$nhoods
+#'
+#' unlink(sc@dir_data, recursive = TRUE, force = TRUE)
+de_nhoods_sc <- function(
+  object,
+  milo_res,
+  design,
+  design_df,
+  nhoods = NULL,
+  coef = NULL,
+  contrast = NULL,
+  gene_ids = NULL,
+  min_cells_per_sample = 3L,
+  min_count = 3,
+  edger_params = params_edger_ql(robust = TRUE)
+) {
+  # checks
+  checkmate::assertTRUE(S7::S7_inherits(object, SingleCells))
+  checkmate::assertClass(milo_res, "miloR")
+  checkmate::assertIntegerish(
+    nhoods,
+    lower = 1L,
+    upper = ncol(milo_res$nhoods),
+    any.missing = FALSE,
+    unique = TRUE,
+    min.len = 1L,
+    null.ok = TRUE
+  )
+  checkmate::qassert(min_cells_per_sample, "I1[1,)")
+  checkmate::qassert(min_count, "N1[0,)")
+  assertEdgeRQlParams(edger_params)
+
+  mm <- .milo_design(milo_res, design = design, design_df = design_df)
+  tested <- .resolve_tested(design = mm, coef = coef, contrast = contrast)
+
+  res <- rs_milo_de(
+    f_path_cell = get_rust_count_cell_f_path(object),
+    nhoods = .milo_membership(milo_res),
+    selected = if (is.null(nhoods)) NULL else as.integer(nhoods) - 1L,
+    gene_indices = .milo_gene_idx(object, gene_ids),
+    design = mm,
+    milo_de_params = c(
+      edger_params,
+      tested,
+      list(
+        min_cells_per_sample = min_cells_per_sample,
+        min_count = min_count
+      )
+    )
+  )
+
+  list(
+    results = data.table::data.table(
+      Nhood = res$gene_nhood + 1L,
+      gene_id = get_gene_names(object)[res$gene + 1L],
+      logFC = res$log_fc,
+      F = res$f_stat,
+      PValue = res$p_values,
+      FDR = res$fdr,
+      SpatialFDR = res$spatial_fdr
+    ),
+    nhoods = data.table::data.table(
+      Nhood = res$nhood + 1L,
+      status = res$status,
+      n_samples = res$n_samples
+    )
+  )
+}
+
+### proportions ----------------------------------------------------------------
+
+#' Test cell population proportions between samples
+#'
+#' @description
+#' edgeR's quasi-binomial test: per sample, the cells of each population out of
+#' all its cells, with the samples as replicates. Nothing is normalised, the
+#' totals are the binomial weights. Proportions are compositional: when one
+#' population grows the others shrink, so a hit is relative to the total of the
+#' sample.
+#'
+#' @param object `SingleCells` or `SingleCellsSubset` class.
+#' @param sample_col String. The obs column with the sample per cell.
+#' @param group_col String. The obs column with the population per cell.
+#' @param design Formula for the experimental design, e.g. `~ grps`.
+#' @param design_df Optional data.frame. One row per sample, with the sample
+#' names as rownames. `NULL` takes the design columns from the obs table, where
+#' they have to be constant within a sample.
+#' @param denominator_col Optional string. Column with the total per sample,
+#' e.g. all cells before QC. Looked up in `design_df` first, then in the obs
+#' table. `NULL` uses the cells counted.
+#' @param coef Optional integer or character. See [bixverse::run_edger_ql()].
+#' @param contrast Optional numeric vector or matrix. See
+#' [bixverse::run_edger_ql()].
+#' @param binomial_params A list, see [bixverse::params_edger_binomial()]. The
+#' list has the following parameters:
+#' \itemize{
+#'   \item lor - Numeric. Log2 odds ratio threshold to test against.
+#'   \item upshot - Boolean. UPSHOT rather than TREAT under a threshold.
+#'   \item robust - Boolean. Robust empirical Bayes squeezing.
+#'   \item prior_count - Numeric. Shrinks the reported log odds ratios.
+#' }
+#'
+#' @returns A data.table with one row per population: `group`, `log_or` (log2
+#' odds ratio, or `log_or_1`, `log_or_2`, ... if several coefficients are
+#' tested), `prop` (the pooled proportion), `f_stat`, `p_value` and `fdr`.
+#'
+#' @references McCarthy and Smyth, Bioinformatics, 2009
+#'
+#' @export
+#'
+#' @examples
+#' # cell type proportions between two groups of samples
+#' sc <- demo_single_cells(
+#'   syn_data_params = params_sc_synthetic_data(
+#'     n_cells = 500L,
+#'     n_genes = 50L,
+#'     n_samples = 6L,
+#'     sample_bias = "very_uneven"
+#'   )
+#' )
+#' design_df <- data.frame(
+#'   grp = rep(c("a", "b"), each = 3),
+#'   row.names = sprintf("sample_%i", 1:6)
+#' )
+#' test_proportions_sc(
+#'   sc,
+#'   sample_col = "sample_id",
+#'   group_col = "cell_grp",
+#'   design = ~grp,
+#'   design_df = design_df
+#' )
+#'
+#' unlink(sc@dir_data, recursive = TRUE, force = TRUE)
+test_proportions_sc <- function(
+  object,
+  sample_col,
+  group_col,
+  design,
+  design_df = NULL,
+  denominator_col = NULL,
+  coef = NULL,
+  contrast = NULL,
+  binomial_params = params_edger_binomial()
+) {
+  # checks
+  checkmate::assertTRUE(
+    S7::S7_inherits(object, SingleCells) ||
+      S7::S7_inherits(object, SingleCellsSubset)
+  )
+  checkmate::qassert(sample_col, "S1")
+  checkmate::qassert(group_col, "S1")
+  checkmate::assertFormula(design)
+  checkmate::assertDataFrame(design_df, row.names = "named", null.ok = TRUE)
+  checkmate::qassert(denominator_col, c("0", "S1"))
+  assertEdgeRBinomialParams(binomial_params)
+
+  from_obs <- if (is.null(design_df)) all.vars(design) else character()
+  if (!is.null(denominator_col) && !denominator_col %in% names(design_df)) {
+    from_obs <- union(from_obs, denominator_col)
+  }
+
+  obs <- object[[unique(c(sample_col, group_col, from_obs))]]
+  if (anyNA(obs[[sample_col]]) || anyNA(obs[[group_col]])) {
+    stop("`sample_col` and `group_col` cannot hold missing values.")
+  }
+  sample_ids <- as.character(obs[[sample_col]])
+  group_ids <- as.character(obs[[group_col]])
+  samples <- sort(unique(sample_ids), method = "radix")
+  groups <- sort(unique(group_ids), method = "radix")
+
+  counts <- matrix(
+    as.numeric(table(
+      factor(group_ids, levels = groups),
+      factor(sample_ids, levels = samples)
+    )),
+    nrow = length(groups)
+  )
+
+  # one row per sample, in the order of `samples`
+  varying <- purrr::keep(from_obs, \(col) {
+    nrow(unique(data.table::data.table(sample_ids, obs[[col]]))) >
+      length(samples)
+  })
+  if (length(varying) > 0) {
+    stop(sprintf(
+      "%s: not constant within a sample.",
+      paste(varying, collapse = ", ")
+    ))
+  }
+  sample_df <- as.data.frame(obs)[
+    match(samples, sample_ids),
+    from_obs,
+    drop = FALSE
+  ]
+  rownames(sample_df) <- samples
+  if (!is.null(design_df)) {
+    missing_samples <- setdiff(samples, rownames(design_df))
+    if (length(missing_samples) > 0) {
+      stop(sprintf(
+        "Samples missing from `design_df`: %s.",
+        paste(missing_samples, collapse = ", ")
+      ))
+    }
+    design_df <- as.data.frame(design_df)[samples, , drop = FALSE]
+    sample_df[names(design_df)] <- design_df
+  }
+
+  # samples dropped from `design_df` can leave factor levels behind
+  mm <- stats::model.matrix(design, data = droplevels(sample_df))
+  if (nrow(mm) != length(samples)) {
+    stop("The design has missing values.")
+  }
+
+  total <- if (is.null(denominator_col)) {
+    colSums(counts)
+  } else {
+    as.numeric(sample_df[[denominator_col]])
+  }
+  if (anyNA(total) || any(total < colSums(counts))) {
+    stop("The denominator is missing or below the cells counted for a sample.")
+  }
+
+  # every population shares the sample totals, so there is no abundance to
+  # trend the dispersion on
+  res <- rs_edger_binomial(
+    successes = counts,
+    failures = rep(total, each = nrow(counts)) - counts,
+    design = mm,
+    binomial_params = c(
+      binomial_params,
+      list(abundance_trend = FALSE),
+      .resolve_tested(design = mm, coef = coef, contrast = contrast)
+    )
+  )
+
+  log_or <- data.table::as.data.table(res$log_or)
+  data.table::setnames(
+    log_or,
+    if (ncol(log_or) == 1L) "log_or" else paste0("log_or_", seq_along(log_or))
+  )
+
+  cbind(
+    data.table::data.table(group = groups),
+    log_or,
+    data.table::data.table(
+      prop = res$prop,
+      f_stat = res$f_stat,
+      p_value = res$p_values,
+      fdr = res$fdr
+    )
+  )
 }
 
 ### meld -----------------------------------------------------------------------

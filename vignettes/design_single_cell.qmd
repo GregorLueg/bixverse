@@ -355,7 +355,7 @@ A few tricks make it fast:
   problem becomes something closer to 10 GB.
 
 - Of course there is also a library for everyone's favourite 2D embedding 
-  generation: [manifoldsR](https://github.com/GregorLueg/manifoldsR). Same 
+  generation: [manifoldsR](https://github.com/bixverse/manifoldsR). Same 
   philosophy: parallelise what can be parallelised, use CPU-friendly memory 
   layouts, avoid round trips to the interpreter. Million-cell UMAP? Done in 
   minutes on a laptop. Even good old tSNE, infamous for being slow has two 
@@ -518,7 +518,7 @@ RandomForest learners, and Pearson/Spearman correlation.
 - **Deep learning integration:** I like R as a bit of a quirky underdog stats
 language, but it cannot compete with the Deep Learning support in Python. So
 there is now a first stab at a Python package,
-[`bixverse`](https://gregorlueg.github.io/bixverse-rs/), living in the
+[`bixverse`](https://bixverse.github.io/bixverse-rs/), living in the
 `bixverse-rs` repo. It opens the same binary files the R package writes and
 streams shuffled minibatches out of them, raw, normalised or both, sparse by
 default. Decoding never leaves Rust and the GIL is released while it happens,

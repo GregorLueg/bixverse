@@ -7,9 +7,8 @@
 rs_mc_pca(sparse_data, no_pcs, pca_params, clr_offsets, seed, verbose)
 }
 \arguments{
-\item{sparse_data}{A named list that needs to have \code{data}, \code{indptr},
-\code{indices}, \code{nrow}, \code{ncol} and \code{cs_type}. Shape is (metacells, genes),
-holding the normalised counts of the genes to use.}
+\item{sparse_data}{List. The meta cell counts, see
+\code{\link[=mc_counts_to_list]{mc_counts_to_list()}}.}
 
 \item{no_pcs}{Integer. Number of PCs to return.}
 

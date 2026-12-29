@@ -15,9 +15,8 @@ rs_mc_fit_residuals(
 )
 }
 \arguments{
-\item{sparse_data}{A named list that needs to have \code{data}, \code{indptr},
-\code{indices}, \code{nrow}, \code{ncol} and \code{cs_type}. Shape is (metacells, genes). Pass
-raw counts.}
+\item{sparse_data}{List. The meta cell counts, see
+\code{\link[=mc_counts_to_list]{mc_counts_to_list()}}.}
 
 \item{method}{String. One of \code{c("sctransform", "analytic_pearson")}.}
 

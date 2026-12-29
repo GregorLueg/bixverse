@@ -9,6 +9,7 @@ rs_calculate_dge_one_vs_rest(
   cell_groups,
   min_prop,
   alternative,
+  tie_correct,
   verbose
 )
 }
@@ -24,6 +25,8 @@ the rest to be tested.}
 \item{alternative}{String. One of \code{c("twosided", "greater", "less")}. Null
 hypothesis.}
 
+\item{tie_correct}{Boolean. Correct the variance of the rank sum for ties.}
+
 \item{verbose}{Integer. \code{0L} - quiet; \code{1L} - normal verbosity; \code{2L} -
 detailed verbosity.}
 }
@@ -36,6 +39,8 @@ group, flattened group-major.
 \item lfc - Log fold change of the group against the rest.
 \item prop1 - Proportion of cells expressing the gene in the group.
 \item prop2 - Proportion of cells expressing the gene in the rest.
+\item mean1 - Mean normalised value in the group, zeros included.
+\item mean2 - Mean normalised value in the rest, zeros included.
 \item auroc - AUROC of the group against the rest.
 \item z_scores - Z-scores based on the Mann Whitney statistic.
 \item p_values - P-values of the Mann Whitney statistic.

@@ -284,6 +284,12 @@ expect_true(
   ),
   info = "mm: wnn snn graph returned as SingleCellConnectivity"
 )
+expect_equal(
+  current = get_wnn_weights(sc_mm)[, weight_modality_1 + weight_modality_2],
+  target = rep(1, nrow(sc_mm)),
+  tolerance = 1e-5,
+  info = "mm: wnn modality weights sum to one per cell"
+)
 
 # the integration test: clustering on the fused graph recovers cell types
 sc_mm <- find_clusters_sc(

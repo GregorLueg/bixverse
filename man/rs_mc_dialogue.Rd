@@ -16,9 +16,8 @@ rs_mc_dialogue(
 )
 }
 \arguments{
-\item{sparse_data}{A named list that needs to have \code{data}, \code{indptr},
-\code{indices}, \code{cs_type}, \code{nrow} and \code{ncol}, holding the \emph{normalised} meta cell
-counts with shape (metacells, genes).}
+\item{sparse_data}{List. The meta cell counts, see
+\code{\link[=mc_counts_to_list]{mc_counts_to_list()}}.}
 
 \item{cell_type_indices}{List of integer vectors. 0-indexed(!) positions of
 the meta cells belonging to each cell type. At least two cell types are
@@ -54,9 +53,7 @@ method does. This is a shim rather than a second implementation: everything
 DIALOGUE asks of the expression matrix is per-gene, so the in-memory matrix
 is wrapped as a gene-major reader and the same core runs.
 
-Only the normalised layer is ever read, so \code{sparse_data} has to carry the
-normalised counts. The \code{data} layer is cast to integers on the way in and
-then goes unused.
+Only the normalised counts are read.
 
 Meta cells are already aggregates, so the sample a meta cell belongs to has
 to be unambiguous: build them within samples, not across them. The random

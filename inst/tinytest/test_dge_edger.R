@@ -225,6 +225,116 @@ expect_true(
   info = "min_mean drops the low-count features"
 )
 
+## fold change threshold -------------------------------------------------------
+
+res_lfc <- run_edger_ql(
+  counts = counts,
+  design = design,
+  edger_params = params_edger_ql(filter = FALSE, lfc = 0.5)
+)
+
+expect_equal(
+  current = res_lfc$log_fc,
+  target = res_nofilter$log_fc,
+  info = "a fold change threshold leaves the estimates alone"
+)
+
+expect_true(
+  current = all(res_lfc$p_value >= res_nofilter$p_value - 1e-12),
+  info = "a fold change threshold never makes a gene more significant"
+)
+
+if (
+  requireNamespace("edgeR", quietly = TRUE) &&
+    utils::packageVersion("edgeR") >= "5.0.0"
+) {
+  y <- edgeR::normLibSizes(edgeR::DGEList(counts = counts))
+  fit <- edgeR::glmQLFit(y, design)
+  for (upshot in c(TRUE, FALSE)) {
+    expect_equal(
+      current = run_edger_ql(
+        counts = counts,
+        design = design,
+        edger_params = params_edger_ql(
+          filter = FALSE,
+          lfc = 0.5,
+          upshot = upshot
+        )
+      )$p_value,
+      target = edgeR::glmQLFTest(
+        fit,
+        coef = 2,
+        lfc = 0.5,
+        upshot = upshot
+      )$table$PValue,
+      tolerance = 1e-6,
+      info = sprintf("p-values match edgeR at lfc = 0.5, upshot = %s", upshot)
+    )
+  }
+}
+
+## quasi-binomial test ---------------------------------------------------------
+
+# three populations over six samples. Reference from edgeR 5.0.1:
+# binQLFit(robust = FALSE, abundance.trend = FALSE, prior.count = 1), then
+# binQLFTest(coef = 2)
+bin_counts <- rbind(
+  c(120, 95, 133, 210, 188, 240),
+  c(300, 280, 310, 250, 260, 245),
+  c(80, 75, 90, 82, 79, 95)
+)
+bin_total <- rep(colSums(bin_counts), each = 3)
+
+run_binomial <- function(...) {
+  rs_edger_binomial(
+    successes = bin_counts,
+    failures = bin_total - bin_counts,
+    design = cbind(1, rep(c(0, 1), each = 3)),
+    binomial_params = c(
+      params_edger_binomial(...),
+      list(abundance_trend = FALSE, coef = 1L)
+    )
+  )
+}
+
+res_bin <- run_binomial(robust = FALSE)
+
+expect_equal(
+  current = as.vector(res_bin$log_or),
+  target = c(1.0383276796647, -0.827911337648563, -0.107004877248921),
+  tolerance = 1e-10,
+  info = "quasi-binomial log odds ratios match edgeR"
+)
+
+expect_equal(
+  current = res_bin$f_stat,
+  target = c(84.8872350691107, 63.5943314111377, 0.576048257278977),
+  tolerance = 1e-10,
+  info = "quasi-binomial F statistics match edgeR"
+)
+
+expect_equal(
+  current = res_bin$p_values,
+  target = c(8.61425403595071e-07, 3.88423711253957e-06, 0.462513900753308),
+  tolerance = 1e-10,
+  info = "quasi-binomial p-values match edgeR"
+)
+
+expect_equal(
+  current = run_binomial(lor = 0.4, robust = FALSE)$p_values,
+  target = c(2.0079891484439e-05, 0.000215117816769864, 0.917430644596966),
+  tolerance = 1e-10,
+  info = "quasi-binomial p-values match edgeR under a threshold"
+)
+
+# the robust prior degrees of freedom come from a numerical search
+expect_equal(
+  current = run_binomial(robust = TRUE)$f_stat,
+  target = c(51.2712738473873, 38.4130051243998, 0.347839147170646),
+  tolerance = 1e-3,
+  info = "robust quasi-binomial F statistics match edgeR"
+)
+
 ## parity against edgeR --------------------------------------------------------
 
 # The legacy pipeline is the like-for-like comparison: it runs estimateDisp and

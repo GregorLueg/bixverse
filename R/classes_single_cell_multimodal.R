@@ -412,6 +412,22 @@ get_adt_names.ADTCounts <- function(x) {
   res
 }
 
+#' Get the modality weights of a WNN integration
+#'
+#' @param object `SingleCellsMultiModal` class after
+#' [bixverse::generate_wnn_graph_sc()].
+#'
+#' @returns A data.table with one row per cell: the cell and the weight of each
+#' modality.
+#'
+#' @export
+get_wnn_weights <- function(object) {
+  # checks
+  checkmate::assertTRUE(S7::S7_inherits(object, SingleCellsMultiModal))
+
+  .integration_slot(object, "wnn")[["weights"]]
+}
+
 #' Helper to get the ADT feature names
 #'
 #' @param x The class from which to extract the ADT feature names.

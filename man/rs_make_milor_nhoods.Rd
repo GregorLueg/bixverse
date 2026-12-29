@@ -10,6 +10,7 @@ rs_make_milor_nhoods(
   sample_ids,
   n_samples,
   milor_params,
+  order,
   seed,
   verbose
 )
@@ -28,6 +29,9 @@ the columns the neighbours. (0-indexed!)}
 
 \item{milor_params}{Named list. Contains the parameters for running the
 miloR approach.}
+
+\item{order}{String. One of \code{c("first", "second")}. \code{"second"} reaches
+every cell within two edges of the index cell, as MiloDE does.}
 
 \item{seed}{Integer. Seed for reproducibility.}
 

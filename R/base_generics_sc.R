@@ -1576,7 +1576,9 @@ find_clusters_sc <- S7::new_generic(
 #'
 #' @param object `SingleCells`, `MetaCells` (or potentially other) class.
 #' @param gs_list Named list. The elements have the gene identifiers of the
-#' respective gene sets.
+#' respective gene sets. An element can also be a list with `"pos"` and
+#' `"neg"` (either can be left out), which gives the delta score
+#' `max(0, score(pos) - w_neg * score(neg))`.
 #' @param aucell_params List with the AUCell parameters, see
 #' [bixverse::params_sc_aucell()] with the following elements:
 #' \itemize{
@@ -1586,6 +1588,7 @@ find_clusters_sc <- S7::new_generic(
 #'   the top 5% of the gene universe is used. Ignored by the other statistics.
 #'   \item standardise - Boolean. Shall each gene set's scores be z-scored
 #'   across the cells.
+#'   \item w_neg - Numeric. Weight of the negative half of a signed gene set.
 #' }
 #' @param streaming Optional Boolean. Shall the data be streamed in. Useful for
 #' larger data sets where you wish to avoid loading in the whole data. If
@@ -1619,6 +1622,75 @@ aucell_sc <- S7::new_generic(
     object,
     gs_list,
     aucell_params = params_sc_aucell(),
+    streaming = NULL,
+    .verbose = TRUE
+  ) {
+    S7::S7_dispatch()
+  }
+)
+
+#### ucell ---------------------------------------------------------------------
+
+#' Calculate UCell scores
+#'
+#' @description
+#' A Mann-Whitney U over the within-cell gene ranks, capped at `max_rank` and
+#' normalised to `[0, 1]`. The scores only depend on the ranks within a cell,
+#' so they do not change with the other cells in the data. Ranks the raw
+#' counts, which order the genes of a cell as the normalised ones do.
+#'
+#' @param object `SingleCells`, `MetaCells` (or potentially other) class.
+#' @param gs_list Named list. The elements have the gene identifiers of the
+#' respective gene sets. An element can also be a list with `"pos"` and
+#' `"neg"` (either can be left out), which gives the delta score
+#' `max(0, score(pos) - w_neg * score(neg))`.
+#' @param ucell_params List with the UCell parameters, see
+#' [bixverse::params_sc_ucell()] with the following elements:
+#' \itemize{
+#'   \item max_rank - Integer. The rank cap.
+#'   \item w_neg - Numeric. Weight of the negative half of a signed gene set.
+#'   \item missing_genes - String. One of `c("impute", "skip")`. What to do with
+#'   genes that are not in the data.
+#' }
+#' @param streaming Optional Boolean. Shall the data be streamed in. Useful for
+#' larger data sets where you wish to avoid loading in the whole data. If
+#' `NULL`, will automatically detect. Ignored when applied to `MetaCells`.
+#' @param .verbose Boolean or integer. Controls verbosity and returns run times.
+#' `FALSE` -> quiet, `TRUE` or `1L` -> normal verbosity, `2L` -> detailed
+#' verbosity.
+#'
+#' @returns UCell results in form of a matrix that is cells x gene sets or as
+#' `ScMatrixRes` pending the input.
+#'
+#' @export
+#'
+#' @references Andreatta and Carmona, Comput Struct Biotechnol J, 2021;
+#' Andreatta and Carmona, Bioinformatics, 2026
+#'
+#' @examples
+#' # one plain and one signed gene set
+#' sc <- demo_single_cells()
+#' genes <- get_gene_names(sc)
+#' gs_list <- list(
+#'   type_1 = genes[1:10],
+#'   type_1_not_2 = list(pos = genes[1:10], neg = genes[11:20])
+#' )
+#' res <- ucell_sc(
+#'   sc,
+#'   gs_list = gs_list,
+#'   ucell_params = params_sc_ucell(max_rank = 50L),
+#'   .verbose = FALSE
+#' )
+#' head(get_data(res))
+#'
+#' unlink(sc@dir_data, recursive = TRUE, force = TRUE)
+ucell_sc <- S7::new_generic(
+  name = "ucell_sc",
+  dispatch_args = "object",
+  fun = function(
+    object,
+    gs_list,
+    ucell_params = params_sc_ucell(),
     streaming = NULL,
     .verbose = TRUE
   ) {
@@ -2120,6 +2192,10 @@ archive_sc_exp <- S7::new_generic(
 #' `n` being their version.
 #' They are as large as the original store, delete them yourself once you are
 #' happy with the result.
+#' @param target_size Optional numeric. The log-CPM target the store was
+#' normalised to, for files old enough to not record it. The normalised counts
+#' are then recomputed on the fly instead of being stored. Errors if the store
+#' records another target.
 #' @param .verbose Boolean. Controls verbosity of the function.
 #'
 #' @returns The object, invisibly.
@@ -2139,6 +2215,7 @@ upgrade_sc_store <- S7::new_generic(
     object,
     codec = c("lz4", "zstd", "none"),
     keep_backup = TRUE,
+    target_size = NULL,
     .verbose = TRUE
   ) {
     S7::S7_dispatch()

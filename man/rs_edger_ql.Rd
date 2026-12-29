@@ -36,7 +36,7 @@ Spans the full feature axis of \code{counts}.
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 Runs optional \code{filterByExpr} -> \code{calcNormFactors} -> \code{glmQLFit} ->
 \code{glmQLFTest}, implemented in Rust via the \code{edge-rs} crate and gated against
-edgeR 4.8.2. \code{legacy = TRUE} adds \code{estimateDisp} before the fit. The tested
+edgeR 5.0.1. \code{legacy = TRUE} adds \code{estimateDisp} before the fit. The tested
 axis does not have to be genes: Milo's neighbourhood counts are tested with
 the same call, with \code{filter = FALSE}.
 }

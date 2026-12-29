@@ -8,7 +8,7 @@ use bixverse_r::single_cell::sc_data::h5::h5ad_frame::{
     list_h5_group, read_h5_attrs, read_h5_column, read_h5_matrix, read_h5ad_frame,
     write_h5ad_plain, ColumnData, PlainX,
 };
-use bixverse_r::single_cell::sc_data::h5::scan::{detect_raw_count_slot, get_h5ad_dimensions};
+use bixverse_r::single_cell::sc_data::h5::scan::{detect_raw_count_slot, get_h5ad_slot_dimensions};
 use bixverse_r::single_cell::sc_data::h5::tenx::{
     detect_tenx_version, get_tenx_dimensions, write_tenx_h5, TenxFeatures, TenxVersion,
 };
@@ -47,6 +47,10 @@ extendr_module! {
 fn column_to_r(col: ColumnData) -> Robj {
     match col {
         ColumnData::Integer(v) => Integers::from_values(v.into_iter().map(Rint::from)).into(),
+        // R has no 64-bit integer, a double is exact up to 2^53
+        ColumnData::BigInt(v) => {
+            Doubles::from_values(v.into_iter().map(|x| Rfloat::from(x.map(|x| x as f64)))).into()
+        }
         ColumnData::Double(v) => Doubles::from_values(v.into_iter().map(Rfloat::from)).into(),
         ColumnData::Boolean(v) => Logicals::from_values(v.into_iter().map(|x| match x {
             Some(b) => Rbool::from(b),
@@ -254,20 +258,23 @@ fn rs_h5ad_data(
     ))
 }
 
-/// Dimensions and storage layout of an h5ad file
+/// Dimensions and storage layout of a count slot of an h5ad file
 ///
 /// @description
 /// `r lifecycle::badge("experimental")`
-/// Reads the obs and var lengths and how `X` is stored, without touching the
-/// counts. Sparse `X` takes its layout from the `encoding-type` attribute,
-/// dense `X` from comparing its shape against the obs and var lengths.
+/// Reads the number of cells and genes of a count slot and how it is stored,
+/// without touching the counts. A sparse slot takes its layout from the
+/// `encoding-type` attribute, a dense one from comparing its shape against the
+/// number of cells and genes.
 ///
 /// @param f_path String. Path to the h5ad file.
+/// @param slot String. One of `c("X", "raw.X", "layers.counts")`. `raw.X` has
+/// its own genes, in `raw/var`.
 ///
 /// @returns A list with
 /// \itemize{
 ///   \item n_obs - Integer. Number of cells (rows of obs).
-///   \item n_var - Integer. Number of genes (rows of var).
+///   \item n_var - Integer. Number of genes of the slot.
 ///   \item format - String. One of `c("CSR", "CSC", "DENSE_ROW",
 ///   "DENSE_COL")`.
 /// }
@@ -276,8 +283,10 @@ fn rs_h5ad_data(
 ///
 /// @keywords internal
 #[extendr]
-fn rs_h5ad_dimensions(f_path: &str) -> extendr_api::Result<List> {
-    let dims = get_h5ad_dimensions(f_path).to_extendr()?;
+fn rs_h5ad_dimensions(f_path: &str, slot: &str) -> extendr_api::Result<List> {
+    let slot = parse_raw_slot(slot)
+        .ok_or_else(|| Error::Other(format!("Unknown raw count slot '{slot}'.")))?;
+    let dims = get_h5ad_slot_dimensions(f_path, &slot).to_extendr()?;
 
     Ok(list!(
         n_obs = dims.n_obs,
@@ -391,7 +400,7 @@ fn rs_write_tenx_h5(
 
     let data: Vec<u32> = data.iter().map(|&x| x as u32).collect();
     let indices: Vec<u32> = indices.iter().map(|&x| x as u32).collect();
-    let indptr: Vec<u32> = indptr.iter().map(|&x| x as u32).collect();
+    let indptr: Vec<u64> = indptr.iter().map(|&x| x as u64).collect();
     let counts: CompressedSparseData2<u32> =
         CompressedSparseData2::new_csr(&data, &indices, &indptr, None, (n_cells, n_features));
 

@@ -392,14 +392,17 @@ S7::method(`[`, MetaCells) <- function(
 #'
 #' @description
 #' Helper function to transform the counts from the `MetaCells` into a Rust
-#' specific list.
+#' specific list, holding the raw and the normalised counts over one CSR
+#' structure.
 #'
 #' @param object `MetaCells` class.
 #' @param cell_indices Optional integer. Defines the indices of the (meta)cells
 #' to extract.
 #' @param gene_indices Optional integer. Defines the indices of the genes to
 #' extract.
-#' @param assay String. One of `c("raw", "norm")`
+#'
+#' @returns A list with `indptr`, `indices` (both 0-indexed), `data` (raw
+#' counts), `data_2` (normalised counts), `cs_type`, `nrow` and `ncol`.
 #'
 #' @keywords internal
 #'
@@ -413,7 +416,7 @@ S7::method(`[`, MetaCells) <- function(
 #'   sc_meta_cell_params = params_sc_bt_metacells(target_no_metacells = 50L),
 #'   .verbose = FALSE
 #' )
-#' names(mc_counts_to_list(mc, assay = "raw"))
+#' names(mc_counts_to_list(mc))
 #'
 #' unlink(sc@dir_data, recursive = TRUE, force = TRUE)
 mc_counts_to_list <- S7::new_generic(
@@ -422,8 +425,7 @@ mc_counts_to_list <- S7::new_generic(
   fun = function(
     object,
     cell_indices = NULL,
-    gene_indices = NULL,
-    assay = c("raw", "norm")
+    gene_indices = NULL
   ) {
     S7::S7_dispatch()
   }
@@ -435,16 +437,18 @@ mc_counts_to_list <- S7::new_generic(
 S7::method(mc_counts_to_list, MetaCells) <- function(
   object,
   cell_indices = NULL,
-  gene_indices = NULL,
-  assay = c("raw", "norm")
+  gene_indices = NULL
 ) {
-  assay <- match.arg(assay)
   # checks
-  checkmate::assertChoice(assay, c("raw", "norm"))
   checkmate::assertTRUE(S7::S7_inherits(object, MetaCells))
 
   # body
-  x <- object[cell_indices, gene_indices, assay = assay]
+  x <- object[cell_indices, gene_indices, assay = "raw"]
+  norm <- object[cell_indices, gene_indices, assay = "norm"]
+
+  if (!identical(x@p, norm@p) || !identical(x@j, norm@j)) {
+    stop("The raw and normalised meta cell counts differ in their sparsity.")
+  }
 
   # off the slot rather than `nrow()`/`ncol()`, matching `sparse_mat_to_list()`.
   # Slot access needs no S4 dispatch, so it cannot hand Rust a NULL dimension
@@ -452,6 +456,7 @@ S7::method(mc_counts_to_list, MetaCells) <- function(
     indptr = x@p,
     indices = x@j,
     data = x@x,
+    data_2 = norm@x,
     cs_type = "csr",
     nrow = x@Dim[1],
     ncol = x@Dim[2]

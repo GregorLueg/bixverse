@@ -7,7 +7,8 @@
 save_h5ad(
   object,
   h5_path,
-  assay = c("raw", "norm"),
+  assay = c("norm", "raw"),
+  layers = NULL,
   genes = NULL,
   chunk_size = 10000L,
   overwrite = TRUE,
@@ -19,8 +20,13 @@ save_h5ad(
 
 \item{h5_path}{File path to write the h5ad file to.}
 
-\item{assay}{String. One of \code{c("raw", "norm")}. Which count assay to place
+\item{assay}{String. One of \code{c("norm", "raw")}. Which count assay to place
 in \code{X}.}
+
+\item{layers}{Optional named character vector. Extra layers to write, the
+names being the layers and the values one of \code{c("raw", "norm")}. \code{NULL}
+writes \code{c(counts = "raw")} for \code{assay = "norm"} and no layers for
+\code{assay = "raw"}. \code{character()} writes none.}
 
 \item{genes}{Optional character vector of gene ids or integer vector of
 (1-based) gene indices to write, in the column order wanted. \code{NULL} writes
@@ -44,8 +50,13 @@ that the experiment can be handed to ScanPy or shared. The counts are
 streamed cell batch by cell batch and never fully materialised in R.
 
 Only the cells that are currently kept are written, i.e. the export matches
-what \code{object[]} and \code{object[[]]} return. Counts are stored as \code{float32},
-which is the ScanPy convention. A failed write leaves no file behind.
+what \code{object[]} and \code{object[[]]} return. Counts are stored as \code{float32}. A
+failed write leaves no file behind.
+
+The defaults follow the ScanPy convention: \code{X} holds the log-normalised
+counts, with the \code{uns/log1p} marker ScanPy looks for, and \code{layers/counts} the
+raw ones. On an ATAC store after \code{\link[=run_tfidf_sc]{run_tfidf_sc()}} the normalised
+counts are the TF-IDF, and the marker is left out.
 
 A \code{SingleCellsMultiModal} object inherits this method and exports its RNA
 modality; the ADT and ATAC layers are not written.

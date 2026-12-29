@@ -19,8 +19,9 @@
 #' @param knn List. Optional overrides for kNN parameters. See
 #' [bixverse::params_knn_defaults()] for available parameters: `k`,
 #' `knn_method`, `ann_dist`, `search_budget`, `n_trees`, `delta`,
-#' `diversify_prob`, `ef_budget`, `m`, `ef_construction`, `ef_search`,
-#' `n_list` and `n_probe`. `knn_method` is ignored in favour of `index_type`.
+#' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`,
+#' `n_list`, `n_probe`, `pipnn_r` and `pipnn_ef_search`. `knn_method` is
+#' ignored in favour of `index_type`.
 #'
 #' @returns A list with the MiloR parameters and the full kNN block.
 #'

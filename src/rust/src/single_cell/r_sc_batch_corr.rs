@@ -446,7 +446,7 @@ fn rs_bbknn_filtering(
 
     let data: Vec<f32> = data.iter().map(|&d| d as f32).collect();
     let indices: Vec<u32> = indices.iter().map(|&i| i as u32).collect();
-    let indptr: Vec<u32> = indptr.iter().map(|&i| i as u32).collect();
+    let indptr: Vec<u64> = indptr.iter().map(|&i| i as u64).collect();
     let batch_labels: Vec<usize> = batch_labels.iter().map(|&x| x as usize).collect();
     let distances: CompressedSparseData2<f32> =
         CompressedSparseData2::new_csr(&data, &indices, &indptr, None, (nrow, nrow));

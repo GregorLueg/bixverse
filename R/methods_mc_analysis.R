@@ -14,29 +14,69 @@ S7::method(aucell_sc, MetaCells) <- function(
 ) {
   # checks
   checkmate::assertTRUE(S7::S7_inherits(object, MetaCells))
-  checkmate::assertList(gs_list, types = "character", names = "named")
+  signed <- .assert_gene_sets(gs_list)
   assertScAucellParams(aucell_params)
   checkmate::qassert(streaming, c("B1", "0"))
   checkmate::qassert(.verbose, c("B1", "I1[0,2]"))
 
-  # 0-indexed gene indices for Rust
-  gs_indices <- purrr::map(gs_list, \(e) {
-    get_gene_indices(x = object, gene_ids = e, rust_index = TRUE)
-  })
+  sparse_data <- mc_counts_to_list(object)
 
-  sparse_data <- mc_counts_to_list(object, assay = "raw")
-
-  auc_res <- rs_mc_aucell(
-    sparse_data = sparse_data,
-    gs_list = gs_indices,
-    aucell_params = aucell_params,
-    verbose = parse_verbosity(.verbose)
-  )
+  auc_res <- if (signed) {
+    rs_mc_aucell_signed(
+      sparse_data = sparse_data,
+      gs_list = .signature_indices(object, gs_list),
+      aucell_params = aucell_params,
+      verbose = parse_verbosity(.verbose)
+    )
+  } else {
+    rs_mc_aucell(
+      sparse_data = sparse_data,
+      gs_list = purrr::map(gs_list, \(e) {
+        get_gene_indices(x = object, gene_ids = e, rust_index = TRUE)
+      }),
+      aucell_params = aucell_params,
+      verbose = parse_verbosity(.verbose)
+    )
+  }
 
   colnames(auc_res) <- names(gs_list)
   rownames(auc_res) <- S7::prop(object, "obs_table")$meta_cell_id
 
   return(auc_res)
+}
+
+## ucell -----------------------------------------------------------------------
+
+# generics found in base_generics_sc.R
+
+#' @method ucell_sc MetaCells
+#'
+#' @export
+S7::method(ucell_sc, MetaCells) <- function(
+  object,
+  gs_list,
+  ucell_params = params_sc_ucell(),
+  streaming = NULL,
+  .verbose = TRUE
+) {
+  # checks
+  checkmate::assertTRUE(S7::S7_inherits(object, MetaCells))
+  .assert_gene_sets(gs_list)
+  assertScUcellParams(ucell_params)
+  checkmate::qassert(streaming, c("B1", "0"))
+  checkmate::qassert(.verbose, c("B1", "I1[0,2]"))
+
+  ucell_res <- rs_mc_ucell(
+    sparse_data = mc_counts_to_list(object),
+    gs_list = .signature_indices(object, gs_list),
+    ucell_params = ucell_params,
+    verbose = parse_verbosity(.verbose)
+  )
+
+  colnames(ucell_res) <- names(gs_list)
+  rownames(ucell_res) <- S7::prop(object, "obs_table")$meta_cell_id
+
+  ucell_res
 }
 
 ## vision ----------------------------------------------------------------------
@@ -64,10 +104,8 @@ S7::method(vision_sc, MetaCells) <- function(
     lapply(ls, FUN = get_gene_indices, x = object, rust_index = TRUE)
   })
 
-  # VISION scores the normalised counts; `"raw"` here would score the raw ones
-  # without complaining
   vision_res <- rs_mc_vision(
-    sparse_data = mc_counts_to_list(object, assay = "norm"),
+    sparse_data = mc_counts_to_list(object),
     gs_list = vision_gs_clean,
     verbose = parse_verbosity(.verbose)
   )
@@ -107,7 +145,7 @@ S7::method(lm_activity_sc, MetaCells) <- function(
   }
 
   res <- rs_mc_lm_activity(
-    sparse_data = mc_counts_to_list(object, assay = "norm"),
+    sparse_data = mc_counts_to_list(object),
     gs_list = gs_list,
     lm_params = lm_params,
     verbose = parse_verbosity(.verbose)
@@ -205,7 +243,7 @@ S7::method(vision_w_autocor_sc, MetaCells) <- function(
   })
 
   vision_res <- rs_mc_vision_with_autocorrelation(
-    sparse_data = mc_counts_to_list(object, assay = "norm"),
+    sparse_data = mc_counts_to_list(object),
     embd = prepped$embd,
     knn_data = prepped$knn_data,
     gs_list = vision_gs_clean,
@@ -274,7 +312,7 @@ S7::method(hotspot_autocor_sc, MetaCells) <- function(
     )
 
   hotspot_auto_cor <- rs_mc_hotspot_autocor(
-    sparse_data = mc_counts_to_list(object, assay = "raw"),
+    sparse_data = mc_counts_to_list(object),
     embd = embd,
     knn_data = knn_data,
     hotspot_params = hotspot_params,
@@ -346,7 +384,7 @@ S7::method(hotspot_gene_cor_sc, MetaCells) <- function(
   genes_to_take <- .match_features(genes_to_take, get_gene_names(object))
 
   hotspot_gene_cor <- rs_mc_hotspot_gene_cor(
-    sparse_data = mc_counts_to_list(object, assay = "raw"),
+    sparse_data = mc_counts_to_list(object),
     embd = embd,
     knn_data = knn_data,
     hotspot_params = hotspot_params,
@@ -522,8 +560,7 @@ S7::method(scenic_grn_sc, MetaCells) <- function(
   sparse_data <- mc_counts_to_list(
     object,
     cell_indices = cell_indices,
-    gene_indices = gene_idx,
-    assay = "raw"
+    gene_indices = gene_idx
   )
 
   # 0-indexed positions within the filtered matrix
@@ -647,13 +684,10 @@ S7::method(nmf_sc, MetaCells) <- function(
 
   sel <- .resolve_mc_nmf_selection(object, cell_ids, gene_ids)
 
-  assay <- if (use_second_layer) "norm" else "raw"
-
   count_list <- mc_counts_to_list(
     object = object,
     cell_indices = sel$cell_indices_1b,
-    gene_indices = sel$gene_indices_1b,
-    assay = assay
+    gene_indices = sel$gene_indices_1b
   )
 
   nmf_res <- rs_nmf_single_mc(
@@ -715,13 +749,10 @@ S7::method(stabilised_nmf_sc, MetaCells) <- function(
 
   sel <- .resolve_mc_nmf_selection(object, cell_ids, gene_ids)
 
-  assay <- if (use_second_layer) "norm" else "raw"
-
   count_list <- mc_counts_to_list(
     object = object,
     cell_indices = sel$cell_indices_1b,
-    gene_indices = sel$gene_indices_1b,
-    assay = assay
+    gene_indices = sel$gene_indices_1b
   )
 
   nmf_res <- rs_nmf_multi_mc(
@@ -793,13 +824,10 @@ S7::method(consensus_nmf_sc, MetaCells) <- function(
     n_runs = n_runs
   )
 
-  assay <- if (use_second_layer) "norm" else "raw"
-
   count_list <- mc_counts_to_list(
     object = object,
     cell_indices = sel$cell_indices_1b,
-    gene_indices = sel$gene_indices_1b,
-    assay = assay
+    gene_indices = sel$gene_indices_1b
   )
 
   nmf_res <- .run_consensus_nmf(
@@ -874,13 +902,10 @@ S7::method(nmf_k_sweep_sc, MetaCells) <- function(
     n_runs = n_runs
   )
 
-  assay <- if (use_second_layer) "norm" else "raw"
-
   count_list <- mc_counts_to_list(
     object = object,
     cell_indices = sel$cell_indices_1b,
-    gene_indices = sel$gene_indices_1b,
-    assay = assay
+    gene_indices = sel$gene_indices_1b
   )
 
   sweep_res <- rs_nmf_k_sweep_mc(
@@ -959,10 +984,8 @@ S7::method(dialogue_sc, MetaCells) <- function(
     ))
   )
 
-  # DIALOGUE reads the normalised layer only; `"raw"` here would hand it the
-  # raw counts without complaining
   dialogue_res <- rs_mc_dialogue(
-    sparse_data = mc_counts_to_list(object, assay = "norm"),
+    sparse_data = mc_counts_to_list(object),
     cell_type_indices = prepped$cell_type_indices,
     features = prepped$features,
     sample_ids = prepped$sample_ids,
@@ -1160,7 +1183,7 @@ S7::method(nebula_mc, MetaCells) <- function(
   }
 
   res <- rs_nebula_mc(
-    sparse_data = mc_counts_to_list(object, assay = "raw"),
+    sparse_data = mc_counts_to_list(object),
     metacells_to_keep = metacells_to_keep,
     gene_indices = as.integer(gene_indices),
     subject_ids = subject_ids,

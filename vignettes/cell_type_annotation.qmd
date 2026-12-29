@@ -270,13 +270,13 @@ sc_ref <- find_clusters_sc(
 
 A few knobs get passed through `...` to `leiden_clustering()`:
 
-- `n_iterations`: defaults to `2L` for Louvain and `5L` for Leiden. A negative
-  value iterates until the partition is stable.
+- `n_iterations`: defaults to `2L`. A negative value iterates until the partition
+  is stable.
 - `min_gain`: with a negative `n_iterations`, also stop once an iteration gains
   no more than this in modularity.
 - `local_moving`: `"queue"` is Traag's sequential queue, `"coloured"` moves the
-  nodes of one colour class in parallel. The latter only kicks in on the
-  larger levels of the graph, so on 7k cells don't expect much.
+  nodes of one colour class in parallel and is the default. It only kicks in on
+  the larger levels of the graph, so on 7k cells don't expect much.
 
 ```{r}
 #| label: leiden until stable

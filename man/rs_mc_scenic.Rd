@@ -7,8 +7,8 @@
 rs_mc_scenic(sparse_data, tf_indices, scenic_params, seed, verbose)
 }
 \arguments{
-\item{sparse_data}{A named list that needs to have \code{data}, \code{indptr},
-\code{indices}, \code{nrow}, \code{ncol} and \code{cs_type}. Shape is (metacells, genes).}
+\item{sparse_data}{List. The meta cell counts, see
+\code{\link[=mc_counts_to_list]{mc_counts_to_list()}}.}
 
 \item{tf_indices}{Integer vector. 0-indexed(!) column positions of the
 transcription factors within \code{sparse_data}.}
@@ -29,5 +29,5 @@ A genes x TFs importance matrix, rows in column order of
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 Assumes that the sparse data is pre-filtered for the cells and genes you
 wish to include: every column is a target gene. The regressors read the
-second layer, which here is an \code{f32} cast of the supplied counts.
+normalised counts, as on single cells.
 }

@@ -104,8 +104,9 @@ spec_scrublet <- param_spec(
         "Optional overrides for kNN parameters. See",
         "[bixverse::params_knn_defaults()] for available parameters:",
         "`k`, `knn_method`, `ann_dist`, `search_budget`, `n_trees`,",
-        "`delta`, `diversify_prob`, `ef_budget`, `m`,",
-        "`ef_construction`, `ef_search`, `n_list` and `n_probe`.",
+        "`delta`, `diversify_prob`, `epsilon`, `m`,",
+        "`ef_construction`, `ef_search`, `n_list`, `n_probe`, `pipnn_r`",
+        "and `pipnn_ef_search`.",
         "Note: this function defaults to `k = 0L` (automatic",
         "neighbour detection)."
       )
@@ -217,8 +218,9 @@ spec_boost <- param_spec(
         "Optional overrides for kNN parameters. See",
         "[bixverse::params_knn_defaults()] for available parameters:",
         "`k`, `knn_method`, `ann_dist`, `search_budget`, `n_trees`,",
-        "`delta`, `diversify_prob`, `ef_budget`, `m`,",
-        "`ef_construction`, `ef_search`, `n_list` and `n_probe`.",
+        "`delta`, `diversify_prob`, `epsilon`, `m`,",
+        "`ef_construction`, `ef_search`, `n_list`, `n_probe`, `pipnn_r`",
+        "and `pipnn_ef_search`.",
         "Note: this function defaults to `k = 0L` (automatic",
         "neighbour detection)."
       )
@@ -458,8 +460,9 @@ spec_sc_neighbours <- param_spec(
         "Optional overrides for kNN parameters. See",
         "[bixverse::params_knn_defaults()] for available parameters:",
         "`k`, `knn_method`, `ann_dist`, `search_budget`, `n_trees`,",
-        "`delta`, `diversify_prob`, `ef_budget`, `m`,",
-        "`ef_construction`, `ef_search`, `n_list` and `n_probe`."
+        "`delta`, `diversify_prob`, `epsilon`, `m`,",
+        "`ef_construction`, `ef_search`, `n_list`, `n_probe`, `pipnn_r`",
+        "and `pipnn_ef_search`."
       )
     )
   )
@@ -640,8 +643,7 @@ spec_sc_fast_cluster <- param_spec(
       doc = paste(
         "`\"queue\"` is Traag's sequential queue. `\"coloured\"` moves the",
         "nodes of one colour class in parallel, which only kicks in on",
-        "larger levels of the graph. `NULL` is `\"queue\"` for Leiden and",
-        "`\"coloured\"` for Louvain."
+        "larger levels of the graph. `NULL` is `\"coloured\"`."
       )
     ),
     node_order = p_chr(
@@ -698,8 +700,9 @@ spec_sc_vision <- param_spec(
         "Optional overrides for kNN parameters. See",
         "[bixverse::params_knn_defaults()] for available parameters:",
         "`k`, `knn_method`, `ann_dist`, `search_budget`, `n_trees`,",
-        "`delta`, `diversify_prob`, `ef_budget`, `m`,",
-        "`ef_construction`, `ef_search`, `n_list` and `n_probe`."
+        "`delta`, `diversify_prob`, `epsilon`, `m`,",
+        "`ef_construction`, `ef_search`, `n_list`, `n_probe`, `pipnn_r`",
+        "and `pipnn_ef_search`."
       )
     )
   )
@@ -733,7 +736,7 @@ spec_sc_aucell <- param_spec(
   label = "AUCell params",
   hint = paste(
     "max_rank must be NULL or a single numeric >= 1; standardise must",
-    "be a single logical."
+    "be a single logical; w_neg must be a non-negative number."
   ),
   # Rust parses max_rank with as_real(), so an integer would silently be
   # dropped and fall back to the automatic cutoff.
@@ -775,6 +778,65 @@ spec_sc_aucell <- param_spec(
         "Shall each gene set's scores be z-scored across the cells.",
         "This is what makes `\"ap\"` comparable across gene sets of",
         "different size."
+      )
+    ),
+    w_neg = p_dbl(
+      1,
+      range = "[0,)",
+      doc = paste(
+        "Weight of the negative half of a signed gene set. The score is",
+        "`max(0, auc(pos) - w_neg * auc(neg))`. Only read for signed gene",
+        "sets, which do not work with `standardise`."
+      )
+    )
+  )
+)
+
+spec_sc_ucell <- param_spec(
+  name = "sc_ucell",
+  title = "Wrapper function for parameters for UCell",
+  description = paste(
+    "UCell is a Mann-Whitney U over the within-cell ranks, capped at",
+    "`max_rank` and normalised to `[0, 1]`. Only detected genes are",
+    "ranked, every undetected gene sits at the cap. Ties are averaged."
+  ),
+  references = paste(
+    "Andreatta and Carmona, Comput Struct Biotechnol J, 2021;",
+    "Andreatta and Carmona, Bioinformatics, 2026"
+  ),
+  checker = "ScUcell",
+  label = "UCell params",
+  hint = paste(
+    "max_rank must be an integer >= 1 and w_neg a non-negative",
+    "number."
+  ),
+  fields = list(
+    max_rank = p_int(
+      1500L,
+      range = "[1,)",
+      doc = paste(
+        "The rank cap. Set it to about the median number of detected",
+        "genes per cell. 1500 suits 10x Chromium, targeted panels and",
+        "ADT data want it far lower. Keep it the same across samples",
+        "you want to compare."
+      )
+    ),
+    w_neg = p_dbl(
+      1,
+      range = "[0,)",
+      doc = paste(
+        "Weight of the negative half of a signed gene set. The score is",
+        "`max(0, ucell(pos) - w_neg * ucell(neg))`."
+      )
+    ),
+    missing_genes = p_choice(
+      "impute",
+      c("impute", "skip"),
+      doc = paste(
+        "Genes of a gene set that are not in the data. `\"impute\"`",
+        "counts them as undetected, right if lowly detected genes were",
+        "filtered out. `\"skip\"` drops them, right for targeted panels",
+        "where the gene was never measured."
       )
     )
   )
@@ -936,8 +998,9 @@ spec_sc_hotspot <- param_spec(
         "Optional overrides for kNN parameters. See",
         "[bixverse::params_knn_defaults()] for available parameters:",
         "`k`, `knn_method`, `ann_dist`, `search_budget`, `n_trees`,",
-        "`delta`, `diversify_prob`, `ef_budget`, `m`,",
-        "`ef_construction`, `ef_search`, `n_list` and `n_probe`."
+        "`delta`, `diversify_prob`, `epsilon`, `m`,",
+        "`ef_construction`, `ef_search`, `n_list`, `n_probe`, `pipnn_r`",
+        "and `pipnn_ef_search`."
       )
     )
   )
@@ -1220,8 +1283,9 @@ spec_sc_bt_metacells <- param_spec(
         "Optional overrides for kNN parameters. See",
         "[bixverse::params_knn_defaults()] for available parameters:",
         "`k`, `knn_method`, `ann_dist`, `search_budget`, `n_trees`,",
-        "`delta`, `diversify_prob`, `ef_budget`, `m`,",
-        "`ef_construction`, `ef_search`, `n_list` and `n_probe`."
+        "`delta`, `diversify_prob`, `epsilon`, `m`,",
+        "`ef_construction`, `ef_search`, `n_list`, `n_probe`, `pipnn_r`",
+        "and `pipnn_ef_search`."
       )
     )
   )
@@ -1298,8 +1362,9 @@ spec_sc_seacells <- param_spec(
         "Optional overrides for kNN parameters. See",
         "[bixverse::params_knn_defaults()] for available parameters:",
         "`k`, `knn_method`, `ann_dist`, `search_budget`, `n_trees`,",
-        "`delta`, `diversify_prob`, `ef_budget`, `m`,",
-        "`ef_construction`, `ef_search`, `n_list` and `n_probe`."
+        "`delta`, `diversify_prob`, `epsilon`, `m`,",
+        "`ef_construction`, `ef_search`, `n_list`, `n_probe`, `pipnn_r`",
+        "and `pipnn_ef_search`."
       )
     )
   )
@@ -1360,8 +1425,9 @@ spec_sc_supercell <- param_spec(
         "Optional overrides for kNN parameters. See",
         "[bixverse::params_knn_defaults()] for available parameters:",
         "`k`, `knn_method`, `ann_dist`, `search_budget`, `n_trees`,",
-        "`delta`, `diversify_prob`, `ef_budget`, `m`,",
-        "`ef_construction`, `ef_search`, `n_list` and `n_probe`."
+        "`delta`, `diversify_prob`, `epsilon`, `m`,",
+        "`ef_construction`, `ef_search`, `n_list`, `n_probe`, `pipnn_r`",
+        "and `pipnn_ef_search`."
       )
     )
   )
@@ -1644,8 +1710,9 @@ spec_sc_bbknn <- param_spec(
         "Optional overrides for kNN parameters. See",
         "[bixverse::params_knn_defaults()] for available parameters:",
         "`k`, `knn_method`, `ann_dist`, `search_budget`, `n_trees`,",
-        "`delta`, `diversify_prob`, `ef_budget`, `m`,",
-        "`ef_construction`, `ef_search`, `n_list` and `n_probe`."
+        "`delta`, `diversify_prob`, `epsilon`, `m`,",
+        "`ef_construction`, `ef_search`, `n_list`, `n_probe`, `pipnn_r`",
+        "and `pipnn_ef_search`."
       )
     )
   )
@@ -1686,8 +1753,9 @@ spec_sc_fastmnn <- param_spec(
         "Optional overrides for kNN parameters. See",
         "[bixverse::params_knn_defaults()] for available parameters:",
         "`k`, `knn_method`, `ann_dist`, `search_budget`, `n_trees`,",
-        "`delta`, `diversify_prob`, `ef_budget`, `m`,",
-        "`ef_construction`, `ef_search`, `n_list` and `n_probe`."
+        "`delta`, `diversify_prob`, `epsilon`, `m`,",
+        "`ef_construction`, `ef_search`, `n_list`, `n_probe`, `pipnn_r`",
+        "and `pipnn_ef_search`."
       )
     ),
     pca = p_merge(
@@ -2038,8 +2106,9 @@ spec_sc_seurat_cca <- param_spec(
         "Optional overrides for kNN parameters. See",
         "[bixverse::params_knn_defaults()] for available parameters:",
         "`k`, `knn_method`, `ann_dist`, `search_budget`, `n_trees`,",
-        "`delta`, `diversify_prob`, `ef_budget`, `m`,",
-        "`ef_construction`, `ef_search`, `n_list` and `n_probe`. Note",
+        "`delta`, `diversify_prob`, `epsilon`, `m`,",
+        "`ef_construction`, `ef_search`, `n_list`, `n_probe`, `pipnn_r`",
+        "and `pipnn_ef_search`. Note",
         "that `k` is unused here, the neighbourhood sizes come from",
         "`k_anchor`, `k_filter`, `k_score` and `k_weight`."
       )
@@ -2111,8 +2180,9 @@ spec_sc_seurat_rpca <- param_spec(
         "Optional overrides for kNN parameters. See",
         "[bixverse::params_knn_defaults()] for available parameters:",
         "`k`, `knn_method`, `ann_dist`, `search_budget`, `n_trees`,",
-        "`delta`, `diversify_prob`, `ef_budget`, `m`,",
-        "`ef_construction`, `ef_search`, `n_list` and `n_probe`. Note",
+        "`delta`, `diversify_prob`, `epsilon`, `m`,",
+        "`ef_construction`, `ef_search`, `n_list`, `n_probe`, `pipnn_r`",
+        "and `pipnn_ef_search`. Note",
         "that `k` is unused here, the neighbourhood sizes come from",
         "`k_anchor`, `k_score` and `k_weight`."
       )
@@ -2250,9 +2320,9 @@ spec_scenic_gradient_boosting_defaults <- param_defaults(
     n_features_split = p_free(
       0L,
       doc = paste(
-        "Number of features evaluated per split. `0L` means all",
-        "features (unlike the forest learners, where it means",
-        "`sqrt(n_features)`)."
+        "Number of features evaluated per split. `0L` means a tenth",
+        "of them, as in arboreto (unlike the forest learners, where",
+        "it means `sqrt(n_features)`)."
       )
     )
   )
@@ -2505,8 +2575,9 @@ spec_meld <- param_spec(
         "Optional overrides for kNN parameters. See",
         "[bixverse::params_knn_defaults()] for available parameters:",
         "`k`, `knn_method`, `ann_dist`, `search_budget`, `n_trees`,",
-        "`delta`, `diversify_prob`, `ef_budget`, `m`,",
-        "`ef_construction`, `ef_search`, `n_list` and `n_probe`."
+        "`delta`, `diversify_prob`, `epsilon`, `m`,",
+        "`ef_construction`, `ef_search`, `n_list`, `n_probe`, `pipnn_r`",
+        "and `pipnn_ef_search`."
       )
     )
   )
@@ -2575,8 +2646,9 @@ spec_sc_wnn <- param_spec(
         "Optional overrides for kNN parameters. See",
         "[bixverse::params_knn_defaults()] for available parameters:",
         "`k`, `knn_method`, `ann_dist`, `search_budget`, `n_trees`,",
-        "`delta`, `diversify_prob`, `ef_budget`, `m`,",
-        "`ef_construction`, `ef_search`, `n_list` and `n_probe`. Note",
+        "`delta`, `diversify_prob`, `epsilon`, `m`,",
+        "`ef_construction`, `ef_search`, `n_list`, `n_probe`, `pipnn_r`",
+        "and `pipnn_ef_search`. Note",
         "that `k` is unused here, `knn_range` sets the neighbour pool."
       )
     )
@@ -2690,8 +2762,8 @@ spec_sc_palantir <- param_spec(
         "multiscale search. See [bixverse::params_knn_defaults()] for",
         "available parameters: `k`, `knn_method`, `ann_dist`,",
         "`search_budget`, `n_trees`, `delta`, `diversify_prob`,",
-        "`ef_budget`, `m`, `ef_construction`, `ef_search`, `n_list`",
-        "and `n_probe`."
+        "`epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,",
+        "`n_probe`, `pipnn_r` and `pipnn_ef_search`."
       )
     )
   )
@@ -3080,7 +3152,7 @@ spec_edger_ql <- param_spec(
   description = paste(
     "Parameters for the edgeR quasi-likelihood chain, implemented",
     "in Rust via the `edge-rs` crate and gated against edgeR",
-    "4.8.2. Defaults are edgeR's own. The `legacy` switch picks",
+    "5.0.1. Defaults are edgeR's own. The `legacy` switch picks",
     "between two genuinely different pipelines. The current route",
     "estimates its own dispersion from the most abundant genes",
     "and skips `estimateDisp()`, which is where most of the",
@@ -3093,7 +3165,7 @@ spec_edger_ql <- param_spec(
   checker = "EdgeRQl",
   label = "edgeR QL params",
   hint = paste(
-    "min_mean must be a non-negative number; the rest are",
+    "min_mean and lfc must be non-negative numbers; the rest are",
     "booleans."
   ),
   fields = list(
@@ -3131,6 +3203,70 @@ spec_edger_ql <- param_spec(
     legacy = p_lgl(
       FALSE,
       doc = "Take edgeR's pre-4.0 quasi-likelihood pipeline."
+    ),
+    lfc = p_dbl(
+      0,
+      range = "[0,)",
+      doc = paste(
+        "Log2 fold change threshold to test against, as in edgeR 5.0's",
+        "`glmQLFTest(lfc = )`. `0` is the usual test against no change."
+      )
+    ),
+    upshot = p_lgl(
+      TRUE,
+      doc = paste(
+        "Under a threshold, use UPSHOT (edgeR's default) rather than",
+        "TREAT. Ignored when `lfc = 0`."
+      )
+    )
+  )
+)
+
+spec_edger_binomial <- param_spec(
+  name = "edger_binomial",
+  title = paste(
+    "Wrapper function for parameters for the edgeR",
+    "quasi-binomial test"
+  ),
+  description = paste(
+    "Parameters for edgeR 5.0's `binQLFit()` and `binQLFTest()`,",
+    "implemented in Rust via the `edge-rs` crate, as used by",
+    "[bixverse::test_proportions_sc()]."
+  ),
+  references = "McCarthy and Smyth, Bioinformatics, 2009",
+  checker = "EdgeRBinomial",
+  label = "edgeR quasi-binomial params",
+  hint = paste(
+    "lor and prior_count must be non-negative numbers; the rest are",
+    "booleans."
+  ),
+  fields = list(
+    lor = p_dbl(
+      0,
+      range = "[0,)",
+      doc = paste(
+        "Log2 odds ratio threshold to test against. `0` is the usual",
+        "test against no change."
+      )
+    ),
+    upshot = p_lgl(
+      TRUE,
+      doc = paste(
+        "Under a threshold, use UPSHOT (edgeR's default) rather than",
+        "TREAT. Ignored when `lor = 0`."
+      )
+    ),
+    robust = p_lgl(
+      TRUE,
+      doc = "Robust empirical Bayes squeezing."
+    ),
+    prior_count = p_dbl(
+      1,
+      range = "[0,)",
+      doc = paste(
+        "Shrinks the reported log odds ratios. The test does not see",
+        "it."
+      )
     )
   )
 )
@@ -3140,7 +3276,7 @@ spec_limma_voom <- param_spec(
   title = "Wrapper function for parameters for the limma-voom workflow",
   description = paste(
     "Parameters for the limma linear model chain, implemented in",
-    "Rust via the `edge-rs` crate and gated against limma 3.66.0.",
+    "Rust via the `edge-rs` crate and gated against limma 4.0.1.",
     "Defaults are limma's own, except for `filter`: inside",
     "[bixverse::BulkDge()] the genes were already filtered by",
     "[bixverse::qc_bulk_dge()]. `route = \"voom\"` is",
@@ -3925,6 +4061,297 @@ spec_sc_seurat_transfer <- param_spec(
         "[bixverse::params_knn_defaults()] for available parameters. Only",
         "the backend is used; the neighbour counts are `k_anchor`,",
         "`k_score` and `k_weight`."
+      )
+    )
+  )
+)
+
+# sample trajectories ----------------------------------------------------------
+
+spec_scslide <- param_spec(
+  name = "scslide",
+  title = "Wrapper function for the scSLIDE parameters",
+  description = paste(
+    "Parameters of [bixverse::run_scslide_sc()]. The defaults follow Seurat's",
+    "`PrepareSampleObject()`, bar `n_comp`, which takes the 20 of its",
+    "vignette."
+  ),
+  references = "Jiang, et al., Cell, 2026.",
+  checker = "ScSlide",
+  label = "scSLIDE params",
+  hint = paste(
+    "The counts must be integers >= 1 (n_landmarks, cor_min_cells, sigma_k",
+    "and leverage_n_sketch >= 2); cor_top_prop and leverage_eps must be in",
+    "(0, 1); cor_min_pct in [0, 1]; scale_max > 0; modality_weights two",
+    "non-negative numbers."
+  ),
+  extra_ctor = quote({
+    if (wnn_k > knn_range) {
+      stop("`wnn_k` cannot exceed `knn_range`.")
+    }
+    if (k_count > min(wnn_k, n_landmarks)) {
+      stop("`k_count` cannot exceed `wnn_k` or `n_landmarks`.")
+    }
+  }),
+  extra_check = quote({
+    if (x[["wnn_k"]] > x[["knn_range"]]) {
+      return("`wnn_k` in scSLIDE params exceeds `knn_range`.")
+    }
+    if (x[["k_count"]] > min(x[["wnn_k"]], x[["n_landmarks"]])) {
+      return("`k_count` in scSLIDE params exceeds `wnn_k` or `n_landmarks`.")
+    }
+  }),
+  fields = list(
+    n_cells_per_donor = p_int(
+      1000L,
+      range = "[1,)",
+      doc = "Training sketch, cells drawn uniformly per sample."
+    ),
+    n_landmarks = p_int(
+      2000L,
+      range = "[2,)",
+      doc = "Landmark cells drawn from the sketch by leverage score."
+    ),
+    n_comp = p_int(20L, range = "[1,)", doc = "PLS components."),
+    add_cor_genes = p_lgl(
+      TRUE,
+      doc = paste(
+        "Add the genes most correlated with the phenotype per cell type to",
+        "the HVGs (Seurat's `QuickCorTest()`)."
+      )
+    ),
+    cor_top_prop = p_dbl(
+      0.01,
+      range = "(0,1)",
+      doc = paste(
+        "Share of the eligible genes kept per cell type and phenotype",
+        "column."
+      )
+    ),
+    cor_min_pct = p_dbl(
+      0.1,
+      range = "[0,1]",
+      doc = paste(
+        "A gene is eligible in a cell type when it is non-zero in this share",
+        "of its cells."
+      )
+    ),
+    cor_min_cells = p_int(
+      100L,
+      range = "[2,)",
+      doc = "Cell types with fewer training cells are skipped."
+    ),
+    scale_max = p_dbl(
+      10,
+      range = "(0,)",
+      doc = paste(
+        "Upper clip of the z-scores, in the PLS fit and in the projection of",
+        "every cell."
+      )
+    ),
+    n_folds = p_int(
+      1L,
+      range = "[1,)",
+      doc = paste(
+        "Sample folds for cross-fitting the PLS. `1L` fits once on all",
+        "samples, as the reference does. Above 1 every sample is embedded by",
+        "a model, gene selection included, that never saw it."
+      )
+    ),
+    wnn_k = p_int(
+      20L,
+      range = "[1,)",
+      doc = paste(
+        "Landmark neighbours the WNN keeps per cell. At most `knn_range`."
+      )
+    ),
+    knn_range = p_int(
+      200L,
+      range = "[1,)",
+      doc = "Landmark candidates per cell and modality."
+    ),
+    sigma_k = p_int(
+      20L,
+      range = "[2,)",
+      doc = "Self kNN size, self included, for the WNN bandwidths."
+    ),
+    modality_weights = p_dbl(
+      c(0.5, 0.5),
+      range = "[0,)",
+      len = 2L,
+      doc = "Fixed weights of the cell embedding and the PLS."
+    ),
+    k_count = p_int(
+      5L,
+      range = "[1,)",
+      doc = paste(
+        "Landmarks each cell is counted against. At most `wnn_k` and",
+        "`n_landmarks`."
+      )
+    ),
+    leverage_n_sketch = p_int(
+      5000L,
+      range = "[2,)",
+      doc = "CountSketch rows of the leverage scores."
+    ),
+    leverage_eps = p_dbl(
+      0.5,
+      range = "(0,1)",
+      doc = "Johnson-Lindenstrauss distortion of the leverage scores."
+    ),
+    knn = p_merge(
+      "knn_defaults",
+      doc = paste(
+        "Optional overrides for the two self kNN searches. See",
+        "[bixverse::params_knn_defaults()] for available parameters. `k` and",
+        "`ann_dist` are ignored: `sigma_k` sets the former and the distance is",
+        "Euclidean on the L2-normalised embeddings."
+      )
+    )
+  )
+)
+
+spec_sample_dm <- param_spec(
+  name = "sample_dm",
+  title = "Wrapper function for the sample diffusion map parameters",
+  description = "Parameters of [bixverse::sample_diffusion_map()].",
+  references = "Coifman and Lafon, Appl Comput Harmon Anal, 2006.",
+  checker = "SampleDm",
+  label = "sample diffusion map params",
+  hint = paste(
+    "n_dcs, k and t must be integers >= 1; alpha_norm must be in [0, 1];",
+    "scale_max must be > 0."
+  ),
+  fields = list(
+    n_dcs = p_int(
+      10L,
+      range = "[1,)",
+      doc = paste(
+        "Diffusion components. Must stay below the number of samples minus",
+        "one."
+      )
+    ),
+    k = p_int(
+      10L,
+      range = "[1,)",
+      doc = paste(
+        "Neighbours per sample in the kernel, the last of which sets the",
+        "adaptive bandwidth. Must stay below the number of samples."
+      )
+    ),
+    t = p_int(
+      1L,
+      range = "[1,)",
+      doc = "Diffusion time. The components are scaled by `lambda^t`."
+    ),
+    alpha_norm = p_dbl(
+      1,
+      range = "[0,1]",
+      doc = "Density normalisation exponent, 1 for Laplace-Beltrami."
+    ),
+    scale_max = p_dbl(
+      10,
+      range = "(0,)",
+      doc = "Upper clip of the per-landmark z-scores (Seurat's `scale.max`)."
+    )
+  )
+)
+
+# copy number inference --------------------------------------------------------
+
+spec_sc_cnv <- param_spec(
+  name = "sc_cnv",
+  title = "Wrapper function for the copy number inference parameters",
+  description = paste(
+    "Parameters of [bixverse::infer_cnv_sc()]. The defaults are numbat's",
+    "(`run_numbat()`), plus the binning of the smoothed signal."
+  ),
+  references = "Gao, et al., Nat Biotechnol, 2023.",
+  checker = "ScCnv",
+  label = "CNV params",
+  hint = paste(
+    "window, bin_size, init_k and block_cells must be integers >= 1;",
+    "min_cells and min_genes integers >= 0; cap and logphi_min must be > 0;",
+    "t must be in (0, 1); min_overlap and p_multi in [0, 1]; max_entropy",
+    "must be >= 0."
+  ),
+  fields = list(
+    exclude = p_choice(
+      "hg38",
+      c("hg38", "hg19", "none"),
+      doc = paste(
+        "Genome build whose MHC, IG and TR loci are left out, or `\"none\"`",
+        "to keep them."
+      )
+    ),
+    window = p_int(
+      101L,
+      range = "[1,)",
+      doc = "Running-mean window of the smoothed signal, in genes."
+    ),
+    cap = p_dbl(
+      3,
+      range = "(0,)",
+      doc = "Symmetric cap on the per-gene log-ratio before smoothing."
+    ),
+    bin_size = p_int(
+      100L,
+      range = "[1,)",
+      doc = "Kept genes per bin of the smoothed signal."
+    ),
+    init_k = p_int(
+      3L,
+      range = "[1,)",
+      doc = "Leaf clusters cut from the cell hierarchy."
+    ),
+    min_cells = p_int(
+      50L,
+      range = "[0,)",
+      doc = "A pseudobulk needs more than this many cells."
+    ),
+    t = p_dbl(
+      1e-5,
+      range = "(0,1)",
+      doc = "HMM transition probability between copy number states."
+    ),
+    logphi_min = p_dbl(
+      0.25,
+      range = "(0,)",
+      doc = "`log2` fold change of a single-copy event."
+    ),
+    min_genes = p_int(
+      10L,
+      range = "[0,)",
+      doc = "Segments up to this many genes are smoothed away."
+    ),
+    min_llr = p_dbl(
+      5,
+      doc = "Segments with a lower log-likelihood ratio count as neutral."
+    ),
+    min_overlap = p_dbl(
+      0.45,
+      range = "[0,1]",
+      doc = "Overlap fraction that links two segments in the consensus."
+    ),
+    max_entropy = p_dbl(
+      0.5,
+      range = "[0,)",
+      doc = paste(
+        "Segments with a higher mean entropy of the posterior are not",
+        "confident."
+      )
+    ),
+    p_multi = p_dbl(
+      0.9999,
+      range = "[0,1]",
+      doc = "Probability threshold of the multi-state test."
+    ),
+    block_cells = p_int(
+      8192L,
+      range = "[1,)",
+      doc = paste(
+        "Cells read from the store per block. Bounds the counts held in",
+        "memory at once."
       )
     )
   )

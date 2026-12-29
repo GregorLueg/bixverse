@@ -47,7 +47,7 @@ them.
 `run_limma_voom()` is the standalone voom path and is what
 `calculate_dge_limma()` calls internally for count data. It runs
 `calcNormFactors()` -> `voomLmFit()` -> `contrasts.fit()` -> `eBayes()` ->
-`topTable(confint = TRUE)` in Rust, gated against limma 3.66.0, with the knobs
+`topTable(confint = TRUE)` in Rust, gated against limma 4.0.1, with the knobs
 in `params_limma_voom()`. The whole bulk DGE class runs without limma or edgeR;
 `get_dge_list()` builds an edgeR `DGEList` on demand and is the one place that
 needs edgeR installed.
@@ -56,7 +56,7 @@ needs edgeR installed.
 
 The other standalone path, and the one to reach for on raw counts. It runs
 `filterByExpr()` -> `calcNormFactors()` -> `glmQLFit()` -> `glmQLFTest()` in
-Rust, gated against edgeR 4.8.2. No `edgeR` install needed.
+Rust, gated against edgeR 5.0.1. No `edgeR` install needed.
 
 ```r
 design <- model.matrix(~ condition, data = meta)

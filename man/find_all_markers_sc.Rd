@@ -10,6 +10,7 @@ find_all_markers_sc(
   method = NULL,
   alternative = c("greater", "less", "twosided"),
   min_prop = 0.05,
+  tie_correct = TRUE,
   modality = c("rna", "atac"),
   .verbose = TRUE
 )
@@ -32,6 +33,9 @@ library size as the latent variable. \code{NULL} picks \code{"lr"} on ATAC data 
 \item{min_prop}{Numeric. The minimum proportion of cells that need to express
 the gene to be tested in the group or in the rest.}
 
+\item{tie_correct}{Boolean. Correct the Wilcoxon variance for ties. \code{FALSE}
+gives scanpy's default, with smaller absolute \code{z_scores}. \code{"lr"} refuses it.}
+
 \item{modality}{String. One of \code{c("rna", "atac")}. \code{"atac"} tests the
 features of the ATAC store of a \code{SingleCellsMultiModal}; on a
 \code{SingleCellsAtac} both name its own store. Results are then keyed by
@@ -42,7 +46,8 @@ features of the ATAC store of a \code{SingleCellsMultiModal}; on a
 verbosity.}
 }
 \value{
-data.table with the DGE results from the test.
+data.table with the DGE results from the test. \code{mean1} and \code{mean2}
+are the mean normalised values of the two groups, zeros included.
 }
 \description{
 This function can be used to run differential gene expression for every

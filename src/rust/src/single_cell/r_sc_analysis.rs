@@ -15,7 +15,6 @@ use bixverse_r::single_cell::sc_analysis::{
     hotspot::*,
     lm_activity::calculate_lm_activity,
     meld::*,
-    milo_r::*,
     module_scoring::*,
     nebula::{run_nebula, NebulaScParams},
     nichenet::activity_scoring::*,
@@ -24,6 +23,7 @@ use bixverse_r::single_cell::sc_analysis::{
     nmf_sc::{nmf_consensus_run_sc, nmf_k_sweep_run_sc, nmf_multiple_run_sc, nmf_single_run_sc},
     regulon_binarise::{derive_regulon_thresholds, BinariseParams},
     scenic::*,
+    ucell::{calculate_ucell, smooth_scores_knn, UcellParams},
     vision::*,
 };
 use extendr_api::*;
@@ -33,9 +33,9 @@ use std::cmp::Ordering;
 
 use crate::methods::nmf_utils::{consensus_res_to_r_list, k_sweep_to_r_list};
 use crate::single_cell::utils::{
-    dialogue_inputs_to_rust, dialogue_res_to_r_list, knn_indices_processing, nebula_res_to_r_list,
-    optional_knn, panel_size_from_mem, prep_nichenet_network, r_list_to_index_vecs,
-    random_sig_genes, vision_autocor_to_r_list,
+    dialogue_inputs_to_rust, dialogue_res_to_r_list, nebula_res_to_r_list, optional_knn,
+    panel_size_from_mem, prep_nichenet_network, r_list_to_index_vecs, random_sig_genes,
+    scores_to_r_matrix, ucell_signatures, vision_autocor_to_r_list,
 };
 
 ////////////////////
@@ -53,6 +53,11 @@ extendr_module! {
     fn rs_calculate_dge_one_vs_many_lr;
     // aucell
     fn rs_aucell;
+    fn rs_aucell_signed;
+    // ucell
+    fn rs_ucell;
+    fn rs_smooth_scores_knn;
+    // regulons
     fn rs_regulon_thresholds;
     // hotspot
     fn rs_hotspot_autocor;
@@ -60,9 +65,6 @@ extendr_module! {
     fn rs_hotspot_gene_cor;
     // module scoring
     fn rs_module_scoring;
-    // miloR
-    fn rs_make_milor_nhoods;
-    fn rs_spatial_fdr;
     // nebula
     fn rs_nebula_sc;
     // MELD
@@ -114,6 +116,7 @@ extendr_module! {
 /// of the two groups to be tested.
 /// @param alternative String. One of `c("twosided", "greater", "less")`. Null
 /// hypothesis.
+/// @param tie_correct Boolean. Correct the variance of the rank sum for ties.
 /// @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
 /// detailed verbosity.
 ///
@@ -122,6 +125,8 @@ extendr_module! {
 ///   \item lfc - Log fold changes between the two groups.
 ///   \item prop1 - Proportion of cells expressing the gene in group 1.
 ///   \item prop2 - Proportion of cells expressing the gene in group 2.
+///   \item mean1 - Mean normalised value in group 1, zeros included.
+///   \item mean2 - Mean normalised value in group 2, zeros included.
 ///   \item z_scores - Z-scores based on the Mann Whitney statistic.
 ///   \item p_values - P-values of the Mann Whitney statistic.
 ///   \item fdr - False discovery rate after BH adjustment
@@ -138,6 +143,7 @@ fn rs_calculate_dge_mann_whitney(
     cell_indices_2: &[i32],
     min_prop: f64,
     alternative: String,
+    tie_correct: bool,
     verbose: usize,
 ) -> extendr_api::Result<List> {
     let cell_indices_1 = cell_indices_1
@@ -157,6 +163,7 @@ fn rs_calculate_dge_mann_whitney(
         &cell_indices_2,
         min_prop as f32,
         &alternative,
+        tie_correct,
         verbose,
     )
     .to_extendr()?;
@@ -177,6 +184,8 @@ fn rs_calculate_dge_mann_whitney(
             .iter()
             .map(|x| *x as f64)
             .collect::<Vec<f64>>(),
+        mean1 = dge_results.mean1,
+        mean2 = dge_results.mean2,
         z_scores = dge_results.z_scores,
         p_values = dge_results.p_vals,
         fdr = dge_results.fdr,
@@ -227,6 +236,7 @@ fn r_cell_groups_to_rust(cell_groups: &List) -> extendr_api::Result<Vec<Vec<usiz
 /// the rest to be tested.
 /// @param alternative String. One of `c("twosided", "greater", "less")`. Null
 /// hypothesis.
+/// @param tie_correct Boolean. Correct the variance of the rank sum for ties.
 /// @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
 /// detailed verbosity.
 ///
@@ -238,6 +248,8 @@ fn r_cell_groups_to_rust(cell_groups: &List) -> extendr_api::Result<Vec<Vec<usiz
 ///   \item lfc - Log fold change of the group against the rest.
 ///   \item prop1 - Proportion of cells expressing the gene in the group.
 ///   \item prop2 - Proportion of cells expressing the gene in the rest.
+///   \item mean1 - Mean normalised value in the group, zeros included.
+///   \item mean2 - Mean normalised value in the rest, zeros included.
 ///   \item auroc - AUROC of the group against the rest.
 ///   \item z_scores - Z-scores based on the Mann Whitney statistic.
 ///   \item p_values - P-values of the Mann Whitney statistic.
@@ -253,6 +265,7 @@ fn rs_calculate_dge_one_vs_rest(
     cell_groups: List,
     min_prop: f64,
     alternative: String,
+    tie_correct: bool,
     verbose: usize,
 ) -> extendr_api::Result<List> {
     let groups = r_cell_groups_to_rust(&cell_groups)?;
@@ -263,6 +276,7 @@ fn rs_calculate_dge_one_vs_rest(
         &groups,
         min_prop as f32,
         &alternative,
+        tie_correct,
         verbose,
     )
     .to_extendr()?;
@@ -291,6 +305,8 @@ fn rs_calculate_dge_one_vs_rest(
         lfc = concat_f32(|a| &a.lfc),
         prop1 = concat_f32(|a| &a.prop1),
         prop2 = concat_f32(|a| &a.prop2),
+        mean1 = concat_f64(|a| &a.mean1),
+        mean2 = concat_f64(|a| &a.mean2),
         auroc = concat_f32(|a| &a.auroc),
         z_scores = concat_f64(|a| &a.z_scores),
         p_values = concat_f64(|a| &a.p_vals),
@@ -321,6 +337,7 @@ fn rs_calculate_dge_one_vs_rest(
 /// of the groups to be tested.
 /// @param alternative String. One of `c("twosided", "greater", "less")`. Null
 /// hypothesis.
+/// @param tie_correct Boolean. Correct the variance of the rank sum for ties.
 /// @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
 /// detailed verbosity.
 ///
@@ -334,12 +351,14 @@ fn rs_calculate_dge_one_vs_rest(
 ///   \item auroc - AUROC of the reference against the rival.
 ///   \item lfc - Log fold change of the reference against the rival.
 ///   \item prop_other - Proportion of cells expressing the gene in the rival.
+///   \item mean_other - Mean normalised value in the rival, zeros included.
 ///   \item z_scores - Z-scores based on the Mann Whitney statistic.
 ///   \item p_values - P-values of the Mann Whitney statistic.
 ///   \item fdr - False discovery rate after BH adjustment, per comparison.
 ///   \item summary_reference - Index (0-indexed) of the reference group, per
 ///   summary row.
 ///   \item prop_ref - Proportion of reference cells expressing the gene.
+///   \item mean_ref - Mean normalised value in the reference, zeros included.
 ///   \item median_auroc - Median AUROC across the rivals.
 ///   \item min_auroc - Worst AUROC across the rivals.
 ///   \item mean_auroc - Mean AUROC across the rivals.
@@ -365,6 +384,7 @@ fn rs_calculate_dge_one_vs_many(
     references: &[i32],
     min_prop: f64,
     alternative: String,
+    tie_correct: bool,
     verbose: usize,
 ) -> extendr_api::Result<List> {
     let groups = r_cell_groups_to_rust(&cell_groups)?;
@@ -377,6 +397,7 @@ fn rs_calculate_dge_one_vs_many(
         &references,
         min_prop as f32,
         &alternative,
+        tie_correct,
         verbose,
     )
     .to_extendr()?;
@@ -445,11 +466,13 @@ fn one_vs_many_to_r_list(n_groups: usize, references: &[usize], arms: &[DgeAuroc
         auroc = per_comp_f32(|a| &a.auroc),
         lfc = per_comp_f32(|a| &a.lfc),
         prop_other = per_comp_f32(|a| &a.prop_other),
+        mean_other = per_comp_f64(|a| &a.mean_other),
         z_scores = per_comp_f64(|a| &a.z_scores),
         p_values = per_comp_f64(|a| &a.p_vals),
         fdr = per_comp_f64(|a| &a.fdr),
         summary_reference = summary_reference,
         prop_ref = summary_f32(|a| &a.prop_ref),
+        mean_ref = summary_f64(|a| &a.mean_ref),
         median_auroc = summary_f32(|a| &a.median_auroc),
         min_auroc = summary_f32(|a| &a.min_auroc),
         mean_auroc = summary_f32(|a| &a.mean_auroc),
@@ -496,6 +519,8 @@ fn lr_arms_to_r_list(arms: &[DgeLrRes]) -> List {
         lfc = concat_f32(|a| &a.lfc),
         prop1 = concat_f32(|a| &a.prop1),
         prop2 = concat_f32(|a| &a.prop2),
+        mean1 = concat_f64(|a| &a.mean1),
+        mean2 = concat_f64(|a| &a.mean2),
         z_scores = concat_f64(|a| &a.z_scores),
         p_values = concat_f64(|a| &a.p_vals),
         fdr = concat_f64(|a| &a.fdr)
@@ -547,6 +572,8 @@ fn store_library_sizes(f_path_cell: &str) -> extendr_api::Result<Vec<f64>> {
 ///   \item lfc - Log fold changes between the two groups.
 ///   \item prop1 - Proportion of cells expressing the gene in group 1.
 ///   \item prop2 - Proportion of cells expressing the gene in group 2.
+///   \item mean1 - Mean normalised value in group 1, zeros included.
+///   \item mean2 - Mean normalised value in group 2, zeros included.
 ///   \item z_scores - Signed root of the likelihood ratio statistic.
 ///   \item p_values - P-values of the likelihood ratio test.
 ///   \item fdr - False discovery rate after BH adjustment
@@ -586,6 +613,8 @@ fn rs_calculate_dge_lr(
         lfc = res.lfc.iter().map(|&x| x as f64).collect::<Vec<f64>>(),
         prop1 = res.prop1.iter().map(|&x| x as f64).collect::<Vec<f64>>(),
         prop2 = res.prop2.iter().map(|&x| x as f64).collect::<Vec<f64>>(),
+        mean1 = res.mean1,
+        mean2 = res.mean2,
         z_scores = res.z_scores,
         p_values = res.p_vals,
         fdr = res.fdr,
@@ -612,8 +641,8 @@ fn rs_calculate_dge_lr(
 /// detailed verbosity.
 ///
 /// @returns A list with `group`, `gene_idx` (both 0-indexed), `lfc`,
-/// `prop1`, `prop2`, `z_scores`, `p_values` and `fdr`, one entry per tested
-/// gene and group, flattened group-major.
+/// `prop1`, `prop2`, `mean1`, `mean2`, `z_scores`, `p_values` and `fdr`, one
+/// entry per tested gene and group, flattened group-major.
 ///
 /// @export
 ///
@@ -860,6 +889,158 @@ fn rs_aucell(
 
     let auc_mat = Mat::from_fn(res[0].len(), res.len(), |i, j| res[j][i] as f64);
     Ok(faer_to_r_matrix(auc_mat.as_ref()))
+}
+
+/// Calculate AUCell delta scores of signed signatures in Rust
+///
+/// @description
+/// `r lifecycle::badge("experimental")`
+/// Scores both halves of a signature as in [bixverse::rs_aucell()] and
+/// combines them as `max(0, pos - w_neg * neg)`.
+///
+/// @param f_path String. Path to the `counts_cells.bin` file.
+/// @param gs_list List of lists with `pos` and `neg`, the gene indices
+/// (0-indexed!) of the two halves.
+/// @param cells_to_keep Integer. Vector of indices (0-indexed) of the cells to
+/// keep.
+/// @param aucell_params List. The AUCell parameters, see
+/// [bixverse::params_sc_aucell()].
+/// @param streaming Boolean. Shall the data be streamed.
+/// @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
+/// detailed verbosity.
+///
+/// @returns A matrix of cells x signatures.
+///
+/// @references Aibar, et al., Nat Methods, 2017
+///
+/// @export
+///
+/// @keywords internal
+#[extendr]
+fn rs_aucell_signed(
+    f_path: &str,
+    gs_list: List,
+    cells_to_keep: Vec<i32>,
+    aucell_params: List,
+    streaming: bool,
+    verbose: usize,
+) -> Result<RMatrix<f64>> {
+    let params = AucellParams::from_r_list(aucell_params)?;
+    let reader = ParallelSparseReader::new(f_path).to_extendr()?;
+    let res = calculate_aucell_signed(
+        &reader,
+        &r_list_to_sig_genes(gs_list)?,
+        &cells_to_keep.r_int_convert(),
+        Some(params),
+        streaming,
+        verbose,
+    )
+    .to_extendr()?;
+    Ok(scores_to_r_matrix(&res))
+}
+
+///////////
+// UCell //
+///////////
+
+/// Calculate UCell scores in Rust
+///
+/// @description
+/// `r lifecycle::badge("experimental")`
+/// Mann-Whitney U over the within-cell ranks of the raw counts, capped at
+/// `max_rank` and normalised to `[0, 1]`.
+///
+/// @param f_path String. Path to the `counts_cells.bin` file.
+/// @param gs_list List of lists with `pos` and `neg` (gene indices,
+/// 0-indexed!), `n_missing_pos` and `n_missing_neg` (integer, genes of the
+/// signature that are not in the data).
+/// @param cells_to_keep Integer. Vector of indices (0-indexed) of the cells to
+/// keep.
+/// @param ucell_params List. The UCell parameters, see
+/// [bixverse::params_sc_ucell()].
+/// @param streaming Boolean. Shall the data be streamed.
+/// @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
+/// detailed verbosity.
+///
+/// @returns A matrix of cells x signatures.
+///
+/// @references Andreatta and Carmona, Comput Struct Biotechnol J, 2021
+///
+/// @export
+///
+/// @keywords internal
+#[extendr]
+fn rs_ucell(
+    f_path: &str,
+    gs_list: List,
+    cells_to_keep: Vec<i32>,
+    ucell_params: List,
+    streaming: bool,
+    verbose: usize,
+) -> Result<RMatrix<f64>> {
+    let params = UcellParams::from_r_list(ucell_params)?;
+    let reader = ParallelSparseReader::new(f_path).to_extendr()?;
+    let res = calculate_ucell(
+        &reader,
+        &ucell_signatures(gs_list)?,
+        &cells_to_keep.r_int_convert(),
+        Some(params),
+        streaming,
+        verbose,
+    )
+    .to_extendr()?;
+    Ok(scores_to_r_matrix(&res))
+}
+
+/// Smooth per-cell scores over a kNN graph
+///
+/// @description
+/// `r lifecycle::badge("experimental")`
+/// Weighted mean of each cell and its first `k` neighbours, the r-th neighbour
+/// weighted `(1 - decay)^r` and the cell itself `1`.
+///
+/// @param scores Numeric matrix of cells x scores.
+/// @param knn_mat Integer matrix of cells x neighbours (0-indexed!), nearest
+/// first, without the cell itself.
+/// @param k Integer. Neighbours to use, at most `ncol(knn_mat)`.
+/// @param decay Numeric. Weight decay per neighbour rank, in `[0, 1]`.
+/// @param up_only Boolean. Keep the larger of the original and the smoothed
+/// score.
+///
+/// @returns A matrix with the shape of `scores`.
+///
+/// @references Andreatta and Carmona, Bioinformatics, 2026
+///
+/// @export
+///
+/// @keywords internal
+#[extendr]
+fn rs_smooth_scores_knn(
+    scores: RMatrix<f64>,
+    knn_mat: RMatrix<i32>,
+    k: usize,
+    decay: f64,
+    up_only: bool,
+) -> Result<RMatrix<f64>> {
+    let (n_cells, n_cols) = (scores.nrows(), scores.ncols());
+    let (n_knn, k_knn) = (knn_mat.nrows(), knn_mat.ncols());
+    let knn_data = knn_mat.data();
+    let knn: Vec<u32> = (0..n_knn)
+        .flat_map(|i| (0..k_knn).map(move |j| knn_data[j * n_knn + i] as u32))
+        .collect();
+    let res = smooth_scores_knn(
+        &mat_to_flat_row_major(r_matrix_to_faer(&scores)),
+        n_cols,
+        &knn,
+        k_knn,
+        k,
+        decay,
+        up_only,
+    )
+    .to_extendr()?;
+    Ok(RMatrix::new_matrix(n_cells, n_cols, |r, c| {
+        res[r * n_cols + c]
+    }))
 }
 
 /// Derive the on/off threshold per regulon in Rust
@@ -1390,118 +1571,6 @@ fn rs_hotspot_cluster_genes(
     let z_matrix = r_matrix_to_faer(&z_matrix);
 
     hotspot_gene_clusters(z_matrix, fdr_threshold, min_size)
-}
-
-////////////////////////////
-// Differential abundance //
-////////////////////////////
-
-/// Generate the neighbourhoods akin to the miloR approach
-///
-/// @description
-/// `r lifecycle::badge("experimental")`
-///
-/// @param embd Numeric matrix. Represents the matrix used to generate the kNN
-/// graph and will be used to refine the neighbourhoods.
-/// @param knn_indices Integer matrix. Each row represents a given cell and
-/// the columns the neighbours. (0-indexed!)
-/// @param sample_ids Integer vector. 0-indexed(!) sample label per cell, in
-/// `0..n_samples`. One entry per row of `embd`.
-/// @param n_samples Integer. Number of distinct samples.
-/// @param milor_params Named list. Contains the parameters for running the
-/// miloR approach.
-/// @param seed Integer. Seed for reproducibility.
-/// @param verbose Integer. `0L` - quiet; `1L` - normal verbosity; `2L` -
-/// detailed verbosity.
-///
-/// @returns A list with the following elements:
-/// \itemize{
-///  \item index_cell - Integer. 0-indexed positions of the cells defining the
-///  neighbourhood.
-///  \item nhoods_i - Integer. 0-indexed positions of the cells in the
-///  neighbourhood, the index cell included.
-///  \item nhoods_j - Integer. 0-indexed neighbourhood the cell belongs to.
-///  \item nhoods_x - Numeric. The x-value of the COO type matrix, always
-///  `1.0`.
-///  \item nrows - Integer. Number of cells in the matrix
-///  \item ncols - Integer. Number of refined neighbourhoods.
-///  \item kth_distances - Numeric. Distance of each index cell to its last
-///  kNN neighbour, for the spatial FDR.
-///  \item sample_counts - Numeric matrix of neighbourhoods x samples. The
-///  cells of each sample found in each neighbourhood.
-///  \item nhood_overlap - Numeric. Cells each neighbourhood shares with all
-///  the others, the `"graph-overlap"` weighting for the spatial FDR.
-/// }
-///
-/// @export
-///
-/// @keywords internal
-#[extendr]
-#[allow(clippy::too_many_arguments)]
-fn rs_make_milor_nhoods(
-    embd: RMatrix<f64>,
-    knn_indices: RMatrix<i32>,
-    sample_ids: Vec<i32>,
-    n_samples: usize,
-    milor_params: List,
-    seed: usize,
-    verbose: usize,
-) -> Result<List> {
-    let milor_params = MiloRParams::from_r_list(milor_params)?;
-    let embd = r_matrix_to_faer_fp32(&embd);
-
-    let res = make_milor_nhoods(
-        embd.as_ref(),
-        &knn_indices_processing(knn_indices),
-        &sample_ids.r_int_convert(),
-        n_samples,
-        &milor_params,
-        seed,
-        verbose,
-    )
-    .to_extendr()?;
-
-    let n_nhoods = res.index_cells.len();
-    let sample_counts = RMatrix::new_matrix(n_nhoods, n_samples, |r, c| {
-        res.sample_counts[r * n_samples + c]
-    });
-
-    Ok(list!(
-        index_cell = res.index_cells.r_int_convert(),
-        nhoods_i = res.nhoods_i.r_int_convert(),
-        nhoods_j = res.nhoods_j.r_int_convert(),
-        nhoods_x = res.nhoods_x,
-        nrows = res.n_cells as i32,
-        ncols = n_nhoods as i32,
-        kth_distances = res.kth_distances,
-        sample_counts = sample_counts,
-        nhood_overlap = res.nhood_overlap
-    ))
-}
-
-/// Weighted Benjamini-Hochberg over overlapping neighbourhoods
-///
-/// @description
-/// `r lifecycle::badge("experimental")`
-/// Milo's spatial FDR. Neighbourhoods overlap, so the tests are not
-/// independent and a plain BH is anti-conservative. Each p-value is weighted
-/// by the reciprocal of its connectivity and the step-up runs on those
-/// weights. Non-finite p-values are carried through untouched and take no part
-/// in the adjustment.
-///
-/// @param p_values Numeric vector. One raw p-value per tested neighbourhood.
-/// @param connectivity Numeric vector. The matching connectivity per
-/// neighbourhood, either the k-th neighbour distances or the neighbourhood
-/// overlaps. A zero connectivity gets a weight of one, as in the upstream.
-///
-/// @returns The adjusted p-values, in the input order.
-///
-/// @references Dann, et al., Nat Biotechnol, 2022
-///
-/// @export
-#[extendr]
-fn rs_spatial_fdr(p_values: &[f64], connectivity: &[f64]) -> Result<Vec<f64>> {
-    spatial_fdr(p_values, connectivity).to_extendr()
 }
 
 ////////////

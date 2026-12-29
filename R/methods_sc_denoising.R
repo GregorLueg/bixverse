@@ -50,10 +50,7 @@ CELLSWEEP_MAX_MIN_LIB_SIZE <- 100L
     return(is_empty)
   }
 
-  is_empty <- rs_sc_infer_empty_droplets(
-    lib_size = as.integer(obs$lib_size),
-    empty_params = unclass(empty_params)
-  )
+  is_empty <- infer_empty_droplets(obs$lib_size, empty_params)
 
   if (.verbose) {
     message(sprintf(
@@ -65,6 +62,40 @@ CELLSWEEP_MAX_MIN_LIB_SIZE <- 100L
   }
 
   is_empty
+}
+
+#' Call empty droplets from the library sizes
+#'
+#' @param lib_size Numeric vector. Library size per barcode, of an unfiltered
+#' barcode list.
+#' @param empty_params List. Output of
+#' [bixverse::params_sc_empty_droplets()] with a method of `"umi_cutoff"`,
+#' `"expected_cells"` or `"knee"`.
+#'
+#' @returns Logical vector, `TRUE` where the barcode is an empty droplet.
+#'
+#' @export
+#'
+#' @examples
+#' set.seed(42L)
+#' lib_size <- c(rpois(100, 5000), rpois(900, 50))
+#' table(infer_empty_droplets(
+#'   lib_size,
+#'   params_sc_empty_droplets(method = "umi_cutoff", umi_cutoff = 500L)
+#' ))
+infer_empty_droplets <- function(lib_size, empty_params) {
+  # checks
+  checkmate::qassert(lib_size, "N+[0,)")
+  assertScEmptyDropletsParams(empty_params)
+  checkmate::assertChoice(
+    empty_params$method,
+    c("umi_cutoff", "expected_cells", "knee")
+  )
+
+  rs_sc_infer_empty_droplets(
+    lib_size = as.integer(lib_size),
+    empty_params = unclass(empty_params)
+  )
 }
 
 #' Assemble the per-barcode CellSweep diagnostics

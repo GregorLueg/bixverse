@@ -30,6 +30,7 @@ h5_out <- file.path(test_temp_dir, "export.h5ad")
 res_path <- save_h5ad(
   object = sc_object,
   h5_path = h5_out,
+  assay = "raw",
   chunk_size = 137L,
   .verbose = FALSE
 )
@@ -238,6 +239,7 @@ h5_single_chunk <- file.path(test_temp_dir, "export_single_chunk.h5ad")
 save_h5ad(
   object = sc_object,
   h5_path = h5_single_chunk,
+  assay = "raw",
   chunk_size = 1000000L,
   .verbose = FALSE
 )
@@ -249,6 +251,79 @@ for (slot in c("X/data", "X/indices", "X/indptr")) {
     info = sprintf("h5ad export - %s does not depend on the chunk size", slot)
   )
 }
+
+## default layout --------------------------------------------------------------
+
+# the ScanPy convention: log-normalised X, raw counts in a layer
+
+h5_default <- file.path(test_temp_dir, "export_default.h5ad")
+save_h5ad(object = sc_object, h5_path = h5_default, .verbose = FALSE)
+
+norm_expected <- sc_object[,, assay = "norm", return_format = "cell"]
+
+expect_equal(
+  current = as.vector(rs_h5_read(h5_default, "X/data")),
+  target = norm_expected@x,
+  tolerance = 1e-6,
+  info = "h5ad export - X holds the normalised counts by default"
+)
+
+for (slot in c("data", "indices", "indptr")) {
+  expect_equal(
+    current = as.vector(rs_h5_read(
+      h5_default,
+      sprintf("layers/counts/%s", slot)
+    )),
+    target = as.vector(rs_h5_read(h5_out, sprintf("X/%s", slot))),
+    info = sprintf("h5ad export - layers/counts holds the raw %s", slot)
+  )
+}
+
+expect_true(
+  current = "log1p" %in% rs_h5_ls(h5_default, "uns")$name,
+  info = "h5ad export - normalised X carries the log1p marker"
+)
+
+expect_false(
+  current = "log1p" %in% rs_h5_ls(h5_out, "uns")$name,
+  info = "h5ad export - raw X does not"
+)
+
+h5_layers <- file.path(test_temp_dir, "export_layers.h5ad")
+save_h5ad(
+  object = sc_object,
+  h5_path = h5_layers,
+  assay = "raw",
+  layers = c(lognorm = "norm"),
+  .verbose = FALSE
+)
+
+expect_equal(
+  current = as.vector(rs_h5_read(h5_layers, "layers/lognorm/data")),
+  target = norm_expected@x,
+  tolerance = 1e-6,
+  info = "h5ad export - layers can be chosen"
+)
+
+expect_error(
+  current = save_h5ad(
+    object = sc_object,
+    h5_path = h5_layers,
+    layers = c(counts = "logcounts"),
+    .verbose = FALSE
+  ),
+  info = "h5ad export - only raw and norm can go into a layer"
+)
+
+expect_error(
+  current = save_h5ad(
+    object = sc_object,
+    h5_path = h5_layers,
+    layers = "raw",
+    .verbose = FALSE
+  ),
+  info = "h5ad export - layers need a name"
+)
 
 ## cached artefacts ------------------------------------------------------------
 
@@ -480,6 +555,7 @@ suppressWarnings(
   save_h5ad(
     object = sc_filtered,
     h5_path = h5_filtered,
+    assay = "raw",
     .verbose = FALSE
   )
 )
@@ -591,7 +667,9 @@ expect_error(
     uns_json = "{}",
     chunk_size = 5L,
     zarr = FALSE,
-    gene_indices = NULL
+    gene_indices = NULL,
+    layer_names = character(),
+    layer_norm = logical()
   ),
   pattern = "too_short",
   info = "h5ad export - a column of the wrong length is rejected"

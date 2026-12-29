@@ -1,6 +1,9 @@
-# CLAUDE.md
+# Agent instructions
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Read by Claude Code (via `CLAUDE.md`), Codex and other agents that honour
+`AGENTS.md`. Humans are welcome too. One maintainer, Gregor, works on this
+repo, and he often runs several agent sessions on it in parallel, so assume
+another session may be changing things.
 
 ## What this is
 
@@ -60,7 +63,7 @@ devtools::install()
 ```
 
 The Rust dependency is `bixverse-r`, the R bindings crate from the
-[bixverse-rs](https://github.com/GregorLueg/bixverse-rs) workspace. While a
+[bixverse-rs](https://github.com/bixverse/bixverse-rs) workspace. While a
 feature is in flight it is developed against a `[patch.crates-io]` block in
 `src/rust/Cargo.toml` rather than a released crates.io version. Patching
 `bixverse-r` alone is enough: it pulls `bixverse-rs` and the other workspace
@@ -69,7 +72,7 @@ crates from the same source through its workspace path dependencies.
 ```toml
 # a branch on the remote, once the work is pushed
 [patch.crates-io]
-bixverse-r = { git = "https://github.com/GregorLueg/bixverse-rs", branch = "some-branch" }
+bixverse-r = { git = "https://github.com/bixverse/bixverse-rs", branch = "some-branch" }
 
 # or a sibling checkout, for work that is not pushed yet (path from src/rust in
 # the main checkout; a worktree sits deeper)
@@ -97,8 +100,8 @@ The heavy numerical code does **not** live in this repo. It sits in the
 standalone [`bixverse-rs`](https://crates.io/crates/bixverse-rs) crate, which
 reaches this repo through `bixverse-r` (extendr conversions, re-exports
 `bixverse-rs`). `src/rust/Cargo.toml` declares it with features `single-cell`,
-`multi-modal`, `atac`, `dge`, `bonsai`, `accelerate`, `h5`, `parquet`, `zarr`
-and `export`, plus `hdf5-filters`, `zarr-blosc` and `export-zarr` off Windows and
+`multi-modal`, `atac`, `dge`, `bonsai`, `cnv`, `accelerate`, `h5`, `parquet`,
+`zarr` and `export`, plus `hdf5-filters`, `zarr-blosc` and `export-zarr` off Windows and
 `hdf5-static` by default. See "Local development" above for the
 patch block. Everything under `src/rust/src/` is a thin extendr binding layer,
 one module per domain
@@ -178,7 +181,13 @@ handing them back to R must add 1.
 
 ## Code style
 
-`info/code_style.md` is the authoritative document. The essentials:
+These guides are authoritative; `info/code_style.md` is the short version for
+humans. Read the matching guide before writing or reviewing code:
+
+- R: [.claude/skills/r-style/SKILL.md](.claude/skills/r-style/SKILL.md)
+- Rust: [.claude/skills/rust-style/SKILL.md](.claude/skills/rust-style/SKILL.md)
+
+The essentials:
 
 - KISS. Avoid deep inheritance and speculative abstraction.
 - Document everything with roxygen2; assert every input with checkmate.
@@ -192,3 +201,41 @@ Vignettes are quarto (`.qmd` in `vignettes/`), site config in `_pkgdown.yml`.
 
 Version bumps in `DESCRIPTION` on `main` auto-tag and cut a GitHub release; keep
 `src/rust/Cargo.toml` version in sync.
+
+## How to write code here
+
+Before writing anything, walk down this list and stop at the first yes:
+
+1. Does this need to exist? No: skip it (YAGNI).
+2. Does base R or the Rust stdlib do it? Use it.
+3. Does a native platform feature do it? Use it.
+4. Does an installed dependency (or `bixverse-rs` upstream) do it? Use it.
+5. Is it one line? Write one line.
+6. Only then: the minimum that works.
+
+- Write only the code the task asks for. No speculative options or scaffolding.
+- Comments are rare: gotchas, invariants, non-obvious decisions. Delete dead
+  code outright, no tombstones.
+- If a docstring and the function body disagree, the body wins: fix the
+  docstring.
+- Do not guess APIs or signatures. Read the source, including `bixverse-rs` in
+  `~/.cargo/registry`, or ask.
+- Ask before removing or renaming exported functions.
+- Do not touch `README.md` or `NEWS.md` unless asked. Say which docs a change
+  leaves out of date.
+- Measure before claiming. Reference values from other packages come from
+  running them, never from memory.
+- British English everywhere. No em dashes as punctuation.
+
+## Working together
+
+- One branch (or worktree) per task. Never push to `main`, never merge, never
+  publish or bump versions unless asked. Gregor reviews and merges.
+- Commit once the change builds and its tests pass. One-line messages, no
+  body: `feat: ...`, `fix: ...`, `refactor: ...`, `docs: ...`, `test: ...`.
+- Before planning, before each commit and before handing back, check the parent
+  branch for drift (`git log --oneline HEAD..<parent>`) and rebase if it moved.
+  On conflicts, stop and ask.
+- Benchmarks only count on a quiet machine. Announce a timing run to the other
+  sessions on the machine, run nothing heavy during someone else's run, and
+  mark numbers from an overlapping run as suspect.

@@ -7,8 +7,8 @@
 rs_mc_bonsai(sparse_data, gene_indices, bonsai_params, verbose)
 }
 \arguments{
-\item{sparse_data}{List. The raw metacell counts, see
-\code{\link[=mc_counts_to_list]{mc_counts_to_list()}} with \code{assay = "raw"}.}
+\item{sparse_data}{List. The metacell counts, see
+\code{\link[=mc_counts_to_list]{mc_counts_to_list()}}.}
 
 \item{gene_indices}{Integer. The candidate genes. (0-indexed!)}
 

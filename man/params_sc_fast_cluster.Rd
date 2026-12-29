@@ -85,8 +85,8 @@ iteration gains no more than this in modularity. Defaults to \code{0.0}.}
 
 \item{local_moving}{String or \code{NULL}. \code{"queue"} is Traag's sequential queue.
 \code{"coloured"} moves the nodes of one colour class in parallel, which only
-kicks in on larger levels of the graph. \code{NULL} is \code{"queue"} for Leiden and
-\code{"coloured"} for Louvain. Defaults to \code{NULL}.}
+kicks in on larger levels of the graph. \code{NULL} is \code{"coloured"}. Defaults to
+\code{NULL}.}
 
 \item{node_order}{String or \code{NULL}. Visit order of the queue, \code{"bfs"} (sweep
 in BFS order from a random start) or \code{"shuffle"} (as igraph). \code{NULL} is
@@ -141,8 +141,8 @@ Defaults to \code{0.01}.
 iteration gains no more than this in modularity. Defaults to \code{0.0}.
 \item local_moving - String or \code{NULL}. \code{"queue"} is Traag's sequential
 queue. \code{"coloured"} moves the nodes of one colour class in parallel, which
-only kicks in on larger levels of the graph. \code{NULL} is \code{"queue"} for Leiden
-and \code{"coloured"} for Louvain. Defaults to \code{NULL}.
+only kicks in on larger levels of the graph. \code{NULL} is \code{"coloured"}.
+Defaults to \code{NULL}.
 \item node_order - String or \code{NULL}. Visit order of the queue, \code{"bfs"}
 (sweep in BFS order from a random start) or \code{"shuffle"} (as igraph). \code{NULL}
 is \code{"bfs"} for Leiden and \code{"shuffle"} for Louvain. Defaults to \code{NULL}.

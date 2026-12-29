@@ -14,7 +14,8 @@ tsne_sc(
   n_dim = 2L,
   perplexity = 10,
   approx_type = c("bh", "bh_qd", "fft", "fft_3k"),
-  knn_method = c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf", "exhaustive"),
+  knn_method = c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf", "pipnn",
+    "exhaustive"),
   nn_params = manifoldsR::params_nn(),
   tsne_params = manifoldsR::params_tsne(),
   seed = 42L,
@@ -51,7 +52,7 @@ and 50. Defaults to \code{10.0}.}
 \code{"bh"}.}
 
 \item{knn_method}{String. Approximate nearest neighbour algorithm. One of
-\code{c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf", "exhaustive")}. Defaults to \code{"kmknn"}. Only used when neighbours are
+\code{c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf", "pipnn", "exhaustive")}. Defaults to \code{"kmknn"}. Only used when neighbours are
 computed from the embedding.}
 
 \item{nn_params}{Named list. See \code{\link[manifoldsR:params_nn]{manifoldsR::params_nn()}}.}

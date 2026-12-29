@@ -51,7 +51,7 @@ A data.table with the columns of limma's \code{topTable(confint = TRUE)}
 \description{
 Runs the limma-voom workflow (\code{calcNormFactors()} -> \code{voomLmFit()} ->
 \code{contrasts.fit()} -> \code{eBayes()} -> \code{topTable()}) in Rust via the \code{edge-rs}
-crate, gated against limma \verb{3.66.0}. The design is
+crate, gated against limma \verb{4.0.1}. The design is
 \code{~ 0 + main_contrast + co_variates} and every requested contrast is tested
 separately. limma and edgeR are not needed.
 }
