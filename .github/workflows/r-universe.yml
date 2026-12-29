@@ -1,0 +1,61 @@
+name: r-universe
+
+# r-universe builds on Windows with an msvc Rust host, R-CMD-check with a gnu
+# one, and tools/config.R links the two differently.
+on:
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'src/**'
+      - 'tools/**'
+      - 'configure*'
+      - 'DESCRIPTION'
+      - '.github/workflows/r-universe.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # the build r-universe itself runs, with the Rust the runner image ships
+  universe:
+    name: Windows build
+    uses: r-universe-org/workflows/.github/workflows/build.yml@v3
+    with:
+      universe: gregorlueg
+      skip: 'linux macos wasm'
+
+  # the same host with the current Rust, which reaches the images weeks later
+  windows-stable-rust:
+    name: Windows, stable Rust
+    runs-on: windows-2025
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      R_BIOC_VERSION: '3.24'
+      NOT_CRAN: 'true'
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+          extra-repositories: 'https://gregorlueg.r-universe.dev'
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: stable-x86_64-pc-windows-msvc
+          targets: x86_64-pc-windows-gnu
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+
+      - name: Install
+        run: R CMD INSTALL .
+        shell: bash
+
+      - name: Test
+        run: tinytest::test_package("bixverse")
+        shell: Rscript {0}

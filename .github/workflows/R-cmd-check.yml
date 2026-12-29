@@ -24,8 +24,9 @@ jobs:
       # macOS-latest is arm64. The x86 lane is here because r-universe's
       # macos-x86_64 job trips test_ica.R and nothing of ours reproduces it.
       macos-x86: true
+      extra-repositories: 'https://gregorlueg.r-universe.dev'
       # pak still resolves R 4.6 to Bioconductor 3.23, whose BiocParallel does
       # not compile against BH 1.93.
-      extra-repositories: 'https://gregorlueg.r-universe.dev https://bioconductor.org/packages/3.24/bioc'
+      bioc-version: '3.24'
       rebuild-from-source: 'stringfish qs2'
     secrets: inherit
