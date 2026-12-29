@@ -7886,3 +7886,651 @@ checkSyntheticBulkParams <- function(x) {
 assertSyntheticBulkParams <- checkmate::makeAssertionFunction(
   checkSyntheticBulkParams
 )
+
+#' Check the elements merged into [params_fast_cluster_default()]
+#'
+#' @param x Named list. The merged elements.
+#'
+#' @returns `TRUE` if the check was successful, otherwise a
+#' checkmate-style error string.
+#'
+#' @keywords internal
+checkFastClusterDefaultElements <- function(x) {
+  res <- apply_qtest_rules(
+    x,
+    list(
+      e_means_epochs = c("N1(0,)", "0"),
+      n_centroids = c("I1", "0"),
+      k_means_iter = "I1",
+      batch_size = "I1"
+    ),
+    label = "FastCluster params",
+    hint = paste(
+      "batch_size and k_means_iter must be integers; n_centroids must",
+      "be an integer or NULL; e_means_epochs must be NULL or a positive",
+      "number."
+    )
+  )
+  if (!isTRUE(res)) {
+    return(res)
+  }
+
+  res <- apply_choice_rules(
+    x,
+    list(
+      km_type = c("emeans", "standard", "minibatch")
+    ),
+    label = "FastCluster params",
+    hint = paste(
+      "batch_size and k_means_iter must be integers; n_centroids must",
+      "be an integer or NULL; e_means_epochs must be NULL or a positive",
+      "number."
+    )
+  )
+  if (!isTRUE(res)) {
+    return(res)
+  }
+
+  return(TRUE)
+}
+
+#' Assert the elements merged into [params_fast_cluster_default()]
+#'
+#' @inheritParams checkFastClusterDefaultElements
+#' @param .var.name Name of the checked object to print in assertions.
+#' @param add Collection to store assertion messages. See
+#' [checkmate::makeAssertCollection()].
+#'
+#' @returns Invisibly returns the checked object if the assertion is
+#' successful.
+#'
+#' @keywords internal
+assertFastClusterDefaultElements <- checkmate::makeAssertionFunction(
+  checkFastClusterDefaultElements
+)
+
+#' Check the elements merged into [params_hvg_defaults()]
+#'
+#' @param x Named list. The merged elements.
+#'
+#' @returns `TRUE` if the check was successful, otherwise a
+#' checkmate-style error string.
+#'
+#' @keywords internal
+checkHvgDefaultsElements <- function(x) {
+  res <- apply_qtest_rules(
+    x,
+    list(
+      min_gene_var_pctl = "N1[0,1]",
+      loess_span = "N1(0,)",
+      clip_max = c("N1(0,)", "0"),
+      n_bins = "I1[1,)"
+    ),
+    label = "HVG params"
+  )
+  if (!isTRUE(res)) {
+    return(res)
+  }
+
+  res <- apply_choice_rules(
+    x,
+    list(
+      hvg_method = c("vst", "meanvarbin", "dispersion", "scran"),
+      binning_strategy = c("equal_width", "equal_frequency")
+    ),
+    label = "HVG params"
+  )
+  if (!isTRUE(res)) {
+    return(res)
+  }
+
+  return(TRUE)
+}
+
+#' Assert the elements merged into [params_hvg_defaults()]
+#'
+#' @inheritParams checkHvgDefaultsElements
+#' @param .var.name Name of the checked object to print in assertions.
+#' @param add Collection to store assertion messages. See
+#' [checkmate::makeAssertCollection()].
+#'
+#' @returns Invisibly returns the checked object if the assertion is
+#' successful.
+#'
+#' @keywords internal
+assertHvgDefaultsElements <- checkmate::makeAssertionFunction(
+  checkHvgDefaultsElements
+)
+
+#' Check the elements merged into [params_hvg_scran_defaults()]
+#'
+#' @param x Named list. The merged elements.
+#'
+#' @returns `TRUE` if the check was successful, otherwise a
+#' checkmate-style error string.
+#'
+#' @keywords internal
+checkHvgScranDefaultsElements <- function(x) {
+  res <- apply_qtest_rules(
+    x,
+    list(
+      mean_filter = "B1",
+      min_mean = "N1[0,)",
+      transform = "B1",
+      use_min_width = "B1",
+      min_width = "N1(0,)",
+      min_window_count = "I1[1,)"
+    ),
+    label = "scran HVG trend params"
+  )
+  if (!isTRUE(res)) {
+    return(res)
+  }
+
+  return(TRUE)
+}
+
+#' Assert the elements merged into [params_hvg_scran_defaults()]
+#'
+#' @inheritParams checkHvgScranDefaultsElements
+#' @param .var.name Name of the checked object to print in assertions.
+#' @param add Collection to store assertion messages. See
+#' [checkmate::makeAssertCollection()].
+#'
+#' @returns Invisibly returns the checked object if the assertion is
+#' successful.
+#'
+#' @keywords internal
+assertHvgScranDefaultsElements <- checkmate::makeAssertionFunction(
+  checkHvgScranDefaultsElements
+)
+
+#' Check the elements merged into [params_kmeans_defaults()]
+#'
+#' @param x Named list. The merged elements.
+#'
+#' @returns `TRUE` if the check was successful, otherwise a
+#' checkmate-style error string.
+#'
+#' @keywords internal
+checkKmeansDefaultsElements <- function(x) {
+  res <- apply_qtest_rules(
+    x,
+    list(
+      e_means_epochs = c("N1(0,)", "0"),
+      k_means_iter = "I1",
+      gemm = c("B1", "0"),
+      hamerly = c("B1", "0")
+    ),
+    label = "k-means params",
+    hint = paste(
+      "k_means_iter must be an integer; gemm and hamerly must be",
+      "booleans or NULL; e_means_epochs must be NULL or a positive",
+      "number."
+    )
+  )
+  if (!isTRUE(res)) {
+    return(res)
+  }
+
+  res <- apply_choice_rules(
+    x,
+    list(
+      k_means_algorithm = c("emeans", "lloyd"),
+      k_means_init = c("parallel", "random")
+    ),
+    label = "k-means params",
+    hint = paste(
+      "k_means_iter must be an integer; gemm and hamerly must be",
+      "booleans or NULL; e_means_epochs must be NULL or a positive",
+      "number."
+    )
+  )
+  if (!isTRUE(res)) {
+    return(res)
+  }
+
+  return(TRUE)
+}
+
+#' Assert the elements merged into [params_kmeans_defaults()]
+#'
+#' @inheritParams checkKmeansDefaultsElements
+#' @param .var.name Name of the checked object to print in assertions.
+#' @param add Collection to store assertion messages. See
+#' [checkmate::makeAssertCollection()].
+#'
+#' @returns Invisibly returns the checked object if the assertion is
+#' successful.
+#'
+#' @keywords internal
+assertKmeansDefaultsElements <- checkmate::makeAssertionFunction(
+  checkKmeansDefaultsElements
+)
+
+#' Check the elements merged into [params_knn_defaults()]
+#'
+#' @param x Named list. The merged elements.
+#'
+#' @returns `TRUE` if the check was successful, otherwise a
+#' checkmate-style error string.
+#'
+#' @keywords internal
+checkKnnDefaultsElements <- function(x) {
+  res <- apply_qtest_rules(
+    x,
+    list(
+      k = "I1[0,)",
+      n_trees = "I1[1,)",
+      search_budget = c("I1[1,)", "0"),
+      delta = "N1[0,1]",
+      diversify_prob = "N1[0,1]",
+      epsilon = c("N1[0,)", "0"),
+      m = "I1[1,)",
+      ef_construction = "I1[1,)",
+      ef_search = "I1[1,)",
+      n_list = c("I1[1,)", "0"),
+      n_probe = c("I1[1,)", "0"),
+      pipnn_r = c("I1[1,)", "0"),
+      pipnn_ef_search = "I1[1,)"
+    ),
+    label = "kNN params",
+    hint = paste(
+      "k must be >= 0; n_trees, m, ef_construction, ef_search and",
+      "pipnn_ef_search must be >= 1; search_budget, n_list, n_probe and",
+      "pipnn_r must be NULL or >= 1; epsilon must be NULL or >= 0;",
+      "delta and diversify_prob must be in [0, 1]."
+    )
+  )
+  if (!isTRUE(res)) {
+    return(res)
+  }
+
+  res <- apply_choice_rules(
+    x,
+    list(
+      knn_method = c(
+        "kmknn",
+        "hnsw",
+        "annoy",
+        "nndescent",
+        "pipnn",
+        "ivf",
+        "exhaustive"
+      ),
+      ann_dist = c("euclidean", "cosine")
+    ),
+    label = "kNN params",
+    hint = paste(
+      "k must be >= 0; n_trees, m, ef_construction, ef_search and",
+      "pipnn_ef_search must be >= 1; search_budget, n_list, n_probe and",
+      "pipnn_r must be NULL or >= 1; epsilon must be NULL or >= 0;",
+      "delta and diversify_prob must be in [0, 1]."
+    )
+  )
+  if (!isTRUE(res)) {
+    return(res)
+  }
+
+  return(TRUE)
+}
+
+#' Assert the elements merged into [params_knn_defaults()]
+#'
+#' @inheritParams checkKnnDefaultsElements
+#' @param .var.name Name of the checked object to print in assertions.
+#' @param add Collection to store assertion messages. See
+#' [checkmate::makeAssertCollection()].
+#'
+#' @returns Invisibly returns the checked object if the assertion is
+#' successful.
+#'
+#' @keywords internal
+assertKnnDefaultsElements <- checkmate::makeAssertionFunction(
+  checkKnnDefaultsElements
+)
+
+#' Check the elements merged into [params_knn_graph_defaults()]
+#'
+#' @param x Named list. The merged elements.
+#'
+#' @returns `TRUE` if the check was successful, otherwise a
+#' checkmate-style error string.
+#'
+#' @keywords internal
+checkKnnGraphDefaultsElements <- function(x) {
+  res <- apply_qtest_rules(
+    x,
+    list(
+      pruning = "N1[0, 1]",
+      rescue = "B1",
+      local_connectivity = "N1[0,)",
+      mix_ratio = "N1[0, 1]",
+      binary = "B1"
+    ),
+    label = "kNN graph params",
+    hint = paste(
+      "pruning must be in [0, 1]; local_connectivity must be >= 0;",
+      "mix_ratio must be in [0, 1]; rescue and binary must be single",
+      "booleans."
+    )
+  )
+  if (!isTRUE(res)) {
+    return(res)
+  }
+
+  res <- apply_choice_rules(
+    x,
+    list(
+      knn_sym = c("snn", "umap", "knn"),
+      snn_similarity = c("jaccard", "rank")
+    ),
+    label = "kNN graph params",
+    hint = paste(
+      "pruning must be in [0, 1]; local_connectivity must be >= 0;",
+      "mix_ratio must be in [0, 1]; rescue and binary must be single",
+      "booleans."
+    )
+  )
+  if (!isTRUE(res)) {
+    return(res)
+  }
+
+  return(TRUE)
+}
+
+#' Assert the elements merged into [params_knn_graph_defaults()]
+#'
+#' @inheritParams checkKnnGraphDefaultsElements
+#' @param .var.name Name of the checked object to print in assertions.
+#' @param add Collection to store assertion messages. See
+#' [checkmate::makeAssertCollection()].
+#'
+#' @returns Invisibly returns the checked object if the assertion is
+#' successful.
+#'
+#' @keywords internal
+assertKnnGraphDefaultsElements <- checkmate::makeAssertionFunction(
+  checkKnnGraphDefaultsElements
+)
+
+#' Check the elements merged into [params_norm_doublets_defaults()]
+#'
+#' @param x Named list. The merged elements.
+#'
+#' @returns `TRUE` if the check was successful, otherwise a
+#' checkmate-style error string.
+#'
+#' @keywords internal
+checkNormDoubletsDefaultsElements <- function(x) {
+  res <- apply_qtest_rules(
+    x,
+    list(
+      log_transform = "B1",
+      mean_center = "B1",
+      normalise_variance = "B1",
+      target_size = "N1[0,)"
+    ),
+    label = "doublet normalisation params"
+  )
+  if (!isTRUE(res)) {
+    return(res)
+  }
+
+  return(TRUE)
+}
+
+#' Assert the elements merged into [params_norm_doublets_defaults()]
+#'
+#' @inheritParams checkNormDoubletsDefaultsElements
+#' @param .var.name Name of the checked object to print in assertions.
+#' @param add Collection to store assertion messages. See
+#' [checkmate::makeAssertCollection()].
+#'
+#' @returns Invisibly returns the checked object if the assertion is
+#' successful.
+#'
+#' @keywords internal
+assertNormDoubletsDefaultsElements <- checkmate::makeAssertionFunction(
+  checkNormDoubletsDefaultsElements
+)
+
+#' Check the elements merged into [params_pca_defaults()]
+#'
+#' @param x Named list. The merged elements.
+#'
+#' @returns `TRUE` if the check was successful, otherwise a
+#' checkmate-style error string.
+#'
+#' @keywords internal
+checkPcaDefaultsElements <- function(x) {
+  res <- apply_qtest_rules(
+    x,
+    list(
+      no_pcs = "I1[1,)"
+    ),
+    label = "PCA params"
+  )
+  if (!isTRUE(res)) {
+    return(res)
+  }
+
+  res <- apply_choice_rules(
+    x,
+    list(
+      svd_solver = c("randomised", "auto", "covariance", "exact")
+    ),
+    label = "PCA params"
+  )
+  if (!isTRUE(res)) {
+    return(res)
+  }
+
+  return(TRUE)
+}
+
+#' Assert the elements merged into [params_pca_defaults()]
+#'
+#' @inheritParams checkPcaDefaultsElements
+#' @param .var.name Name of the checked object to print in assertions.
+#' @param add Collection to store assertion messages. See
+#' [checkmate::makeAssertCollection()].
+#'
+#' @returns Invisibly returns the checked object if the assertion is
+#' successful.
+#'
+#' @keywords internal
+assertPcaDefaultsElements <- checkmate::makeAssertionFunction(
+  checkPcaDefaultsElements
+)
+
+#' Check the elements merged into [params_sc_pca()]
+#'
+#' @param x Named list. The merged elements.
+#'
+#' @returns `TRUE` if the check was successful, otherwise a
+#' checkmate-style error string.
+#'
+#' @keywords internal
+checkScPcaElements <- function(x) {
+  res <- apply_qtest_rules(
+    x,
+    list(
+      mean_center = "B1",
+      normalise_variance = "B1",
+      clr = "B1",
+      size_factor = "N1"
+    ),
+    label = "single cell PCA params",
+    hint = paste(
+      "mean_center, normalise_variance and clr must be single booleans;",
+      "svd_solver must be one of auto, covariance, randomised or exact;",
+      "size_factor must be a single numeric."
+    )
+  )
+  if (!isTRUE(res)) {
+    return(res)
+  }
+
+  res <- apply_choice_rules(
+    x,
+    list(
+      svd_solver = c("auto", "covariance", "randomised", "exact")
+    ),
+    label = "single cell PCA params",
+    hint = paste(
+      "mean_center, normalise_variance and clr must be single booleans;",
+      "svd_solver must be one of auto, covariance, randomised or exact;",
+      "size_factor must be a single numeric."
+    )
+  )
+  if (!isTRUE(res)) {
+    return(res)
+  }
+
+  return(TRUE)
+}
+
+#' Assert the elements merged into [params_sc_pca()]
+#'
+#' @inheritParams checkScPcaElements
+#' @param .var.name Name of the checked object to print in assertions.
+#' @param add Collection to store assertion messages. See
+#' [checkmate::makeAssertCollection()].
+#'
+#' @returns Invisibly returns the checked object if the assertion is
+#' successful.
+#'
+#' @keywords internal
+assertScPcaElements <- checkmate::makeAssertionFunction(checkScPcaElements)
+
+#' Check the elements merged into [params_scenic_extra_trees_defaults()]
+#'
+#' @param x Named list. The merged elements.
+#'
+#' @returns `TRUE` if the check was successful, otherwise a
+#' checkmate-style error string.
+#'
+#' @keywords internal
+checkScenicExtraTreesDefaultsElements <- function(x) {
+  res <- apply_qtest_rules(
+    x,
+    list(
+      n_trees = "I1[1,)",
+      min_samples_leaf = "I1[1,)",
+      n_features_split = "I1[0,)",
+      n_thresholds = "I1[1,)",
+      max_depth = "I1[1,)",
+      subsample_frac = c("N1(0,1]", "0")
+    ),
+    label = "scenic extra trees defaults params"
+  )
+  if (!isTRUE(res)) {
+    return(res)
+  }
+
+  return(TRUE)
+}
+
+#' Assert the elements merged into [params_scenic_extra_trees_defaults()]
+#'
+#' @inheritParams checkScenicExtraTreesDefaultsElements
+#' @param .var.name Name of the checked object to print in assertions.
+#' @param add Collection to store assertion messages. See
+#' [checkmate::makeAssertCollection()].
+#'
+#' @returns Invisibly returns the checked object if the assertion is
+#' successful.
+#'
+#' @keywords internal
+assertScenicExtraTreesDefaultsElements <- checkmate::makeAssertionFunction(
+  checkScenicExtraTreesDefaultsElements
+)
+
+#' Check the elements merged into [params_scenic_gradient_boosting_defaults()]
+#'
+#' @param x Named list. The merged elements.
+#'
+#' @returns `TRUE` if the check was successful, otherwise a
+#' checkmate-style error string.
+#'
+#' @keywords internal
+checkScenicGradientBoostingDefaultsElements <- function(x) {
+  res <- apply_qtest_rules(
+    x,
+    list(
+      n_trees_max = "I1[1,)",
+      learning_rate = "N1(0,1]",
+      max_depth = "I1[1,)",
+      min_samples_leaf = "I1[1,)",
+      early_stop_window = "I1[1,)",
+      subsample_rate = "N1(0,1]",
+      n_features_split = "I1[0,)"
+    ),
+    label = "scenic gradient boosting defaults params"
+  )
+  if (!isTRUE(res)) {
+    return(res)
+  }
+
+  return(TRUE)
+}
+
+#' Assert the elements merged into [params_scenic_gradient_boosting_defaults()]
+#'
+#' @inheritParams checkScenicGradientBoostingDefaultsElements
+#' @param .var.name Name of the checked object to print in assertions.
+#' @param add Collection to store assertion messages. See
+#' [checkmate::makeAssertCollection()].
+#'
+#' @returns Invisibly returns the checked object if the assertion is
+#' successful.
+#'
+#' @keywords internal
+assertScenicGradientBoostingDefaultsElements <- checkmate::makeAssertionFunction(
+  checkScenicGradientBoostingDefaultsElements
+)
+
+#' Check the elements merged into [params_scenic_random_forest_defaults()]
+#'
+#' @param x Named list. The merged elements.
+#'
+#' @returns `TRUE` if the check was successful, otherwise a
+#' checkmate-style error string.
+#'
+#' @keywords internal
+checkScenicRandomForestDefaultsElements <- function(x) {
+  res <- apply_qtest_rules(
+    x,
+    list(
+      n_trees = "I1[1,)",
+      min_samples_leaf = "I1[1,)",
+      n_features_split = "I1[0,)",
+      subsample_rate = "N1(0,1]",
+      bootstrap = "B1",
+      max_depth = "I1[1,)",
+      subsample_frac = c("N1(0,1]", "0")
+    ),
+    label = "scenic random forest defaults params"
+  )
+  if (!isTRUE(res)) {
+    return(res)
+  }
+
+  return(TRUE)
+}
+
+#' Assert the elements merged into [params_scenic_random_forest_defaults()]
+#'
+#' @inheritParams checkScenicRandomForestDefaultsElements
+#' @param .var.name Name of the checked object to print in assertions.
+#' @param add Collection to store assertion messages. See
+#' [checkmate::makeAssertCollection()].
+#'
+#' @returns Invisibly returns the checked object if the assertion is
+#' successful.
+#'
+#' @keywords internal
+assertScenicRandomForestDefaultsElements <- checkmate::makeAssertionFunction(
+  checkScenicRandomForestDefaultsElements
+)

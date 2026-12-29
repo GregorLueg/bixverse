@@ -2199,32 +2199,37 @@ spec_scenic_random_forest_defaults <- param_defaults(
   ),
   checker = NULL,
   fields = list(
-    n_trees = p_free(250L, doc = "Number of trees to build."),
-    min_samples_leaf = p_free(
+    n_trees = p_int(250L, range = "[1,)", doc = "Number of trees to build."),
+    min_samples_leaf = p_int(
       50L,
+      range = "[1,)",
       doc = "Minimum number of samples per leaf node."
     ),
-    n_features_split = p_free(
+    n_features_split = p_int(
       0L,
+      range = "[0,)",
       doc = paste(
         "Number of features considered per split. `0L` means",
         "`sqrt(n_features)`."
       )
     ),
-    subsample_rate = p_free(
+    subsample_rate = p_dbl(
       0.632,
+      range = "(0,1]",
       doc = paste(
         "Fraction of samples drawn per tree, without replacement",
         "unless `bootstrap = TRUE`."
       )
     ),
-    bootstrap = p_free(
+    bootstrap = p_lgl(
       FALSE,
       doc = "Whether to sample with replacement."
     ),
-    max_depth = p_free(8L, doc = "Maximum tree depth."),
-    subsample_frac = p_free(
+    max_depth = p_int(8L, range = "[1,)", doc = "Maximum tree depth."),
+    subsample_frac = p_dbl(
       NULL,
+      range = "(0,1]",
+      null_ok = TRUE,
       doc = paste(
         "Optional. Fraction of cells to subsample per tree. If set,",
         "overrides `subsample_rate`."
@@ -2241,25 +2246,30 @@ spec_scenic_extra_trees_defaults <- param_defaults(
   ),
   checker = NULL,
   fields = list(
-    n_trees = p_free(500L, doc = "Number of trees to build."),
-    min_samples_leaf = p_free(
+    n_trees = p_int(500L, range = "[1,)", doc = "Number of trees to build."),
+    min_samples_leaf = p_int(
       50L,
+      range = "[1,)",
       doc = "Minimum number of samples per leaf node."
     ),
-    n_features_split = p_free(
+    n_features_split = p_int(
       0L,
+      range = "[0,)",
       doc = paste(
         "Number of features considered per split. `0L` means",
         "`sqrt(n_features)`."
       )
     ),
-    n_thresholds = p_free(
+    n_thresholds = p_int(
       1L,
+      range = "[1,)",
       doc = "Number of random thresholds tested per feature per node."
     ),
-    max_depth = p_free(8L, doc = "Maximum tree depth."),
-    subsample_frac = p_free(
+    max_depth = p_int(8L, range = "[1,)", doc = "Maximum tree depth."),
+    subsample_frac = p_dbl(
       NULL,
+      range = "(0,1]",
+      null_ok = TRUE,
       doc = paste(
         "Optional. Fraction of cells to subsample per tree. `NULL`",
         "uses all cells."
@@ -2276,42 +2286,49 @@ spec_scenic_gradient_boosting_defaults <- param_defaults(
   ),
   checker = NULL,
   fields = list(
-    n_trees_max = p_free(
+    n_trees_max = p_int(
       1000L,
+      range = "[1,)",
       doc = paste(
         "Maximum number of boosting rounds. Early stopping usually",
         "triggers well before this."
       )
     ),
-    learning_rate = p_free(
+    learning_rate = p_dbl(
       0.01,
+      range = "(0,1]",
       doc = "Shrinkage applied to each tree's predictions."
     ),
-    max_depth = p_free(
+    max_depth = p_int(
       3L,
+      range = "[1,)",
       doc = "Maximum tree depth. Shallow trees (3 to 5) work best."
     ),
-    min_samples_leaf = p_free(
+    min_samples_leaf = p_int(
       50L,
+      range = "[1,)",
       doc = "Minimum number of training samples per leaf node."
     ),
-    early_stop_window = p_free(
+    early_stop_window = p_int(
       25L,
+      range = "[1,)",
       doc = paste(
         "Number of recent out-of-bag improvements averaged for early",
         "stopping. Boosting stops once that rolling average drops to zero or",
         "below."
       )
     ),
-    subsample_rate = p_free(
+    subsample_rate = p_dbl(
       0.9,
+      range = "(0,1]",
       doc = paste(
         "Fraction of samples used to train each tree. The rest form",
         "the out-of-bag set for early stopping."
       )
     ),
-    n_features_split = p_free(
+    n_features_split = p_int(
       0L,
+      range = "[0,)",
       doc = paste(
         "Number of features evaluated per split. `0L` means a tenth",
         "of them, as in arboreto (unlike the forest learners, where",

@@ -351,6 +351,7 @@ params_atac_rlsi <- function(
   knn_base <- params_knn_defaults()
   checkmate::assertSubset(names(knn), names(knn_base))
   knn <- utils::modifyList(knn_base, knn, keep.null = TRUE)
+  assertKnnDefaultsElements(knn)
 
   sd <- .ints_to_dbl(sd)
   knn <- .list_ints_to_dbl(knn, c("delta", "diversify_prob", "epsilon"))
@@ -644,15 +645,19 @@ params_boost <- function(
     normalisation,
     keep.null = TRUE
   )
+  assertNormDoubletsDefaultsElements(normalisation)
   hvg_base <- params_hvg_defaults()
   checkmate::assertSubset(names(hvg), names(hvg_base))
   hvg <- utils::modifyList(hvg_base, hvg, keep.null = TRUE)
+  assertHvgDefaultsElements(hvg)
   pca_base <- params_pca_defaults()
   checkmate::assertSubset(names(pca), names(pca_base))
   pca <- utils::modifyList(pca_base, pca, keep.null = TRUE)
+  assertPcaDefaultsElements(pca)
   knn_base <- params_knn_defaults()
   checkmate::assertSubset(names(knn), names(knn_base))
   knn <- utils::modifyList(knn_base, knn, keep.null = TRUE)
+  assertKnnDefaultsElements(knn)
   fast_cluster_params_base <- params_fast_cluster_default()
   checkmate::assertSubset(
     names(fast_cluster_params),
@@ -663,6 +668,7 @@ params_boost <- function(
     fast_cluster_params,
     keep.null = TRUE
   )
+  assertFastClusterDefaultElements(fast_cluster_params)
 
   boost_rate <- .ints_to_dbl(boost_rate)
   resolution <- .ints_to_dbl(resolution)
@@ -2668,6 +2674,7 @@ params_meld <- function(
   knn_base <- params_knn_defaults()
   checkmate::assertSubset(names(knn), names(knn_base))
   knn <- utils::modifyList(knn_base, knn, keep.null = TRUE)
+  assertKnnDefaultsElements(knn)
 
   beta <- .ints_to_dbl(beta)
   offset <- .ints_to_dbl(offset)
@@ -3441,6 +3448,7 @@ params_sc_bbknn <- function(
     ),
     keep.null = TRUE
   )
+  assertKnnDefaultsElements(knn)
 
   set_op_mix_ratio <- .ints_to_dbl(set_op_mix_ratio)
   local_connectivity <- .ints_to_dbl(local_connectivity)
@@ -3717,6 +3725,7 @@ params_sc_bt_metacells <- function(
     ),
     keep.null = TRUE
   )
+  assertKnnDefaultsElements(knn)
 
   knn <- .list_ints_to_dbl(knn, c("delta", "diversify_prob", "epsilon"))
 
@@ -4441,6 +4450,7 @@ params_sc_fast_cluster <- function(
     centroid_graph,
     keep.null = TRUE
   )
+  assertKnnGraphDefaultsElements(centroid_graph)
 
   e_means_epochs <- .ints_to_dbl(e_means_epochs)
   drift_threshold <- .ints_to_dbl(drift_threshold)
@@ -4544,9 +4554,11 @@ params_sc_fastmnn <- function(
     ),
     keep.null = TRUE
   )
+  assertKnnDefaultsElements(knn)
   pca_base <- params_sc_pca()
   checkmate::assertSubset(names(pca), names(pca_base))
   pca <- utils::modifyList(pca_base, pca, keep.null = TRUE)
+  assertScPcaElements(pca)
 
   ndist <- .ints_to_dbl(ndist)
   knn <- .list_ints_to_dbl(knn, c("delta", "diversify_prob", "epsilon"))
@@ -4754,6 +4766,7 @@ params_sc_harmony <- function(
     utils::modifyList(list(k_means_iter = 10L), kmeans, keep.null = TRUE),
     keep.null = TRUE
   )
+  assertKmeansDefaultsElements(kmeans)
 
   sigma <- .ints_to_dbl(sigma)
   theta <- .ints_to_dbl(theta)
@@ -4914,6 +4927,7 @@ params_sc_harmony_v2 <- function(
     utils::modifyList(list(k_means_iter = 10L), kmeans, keep.null = TRUE),
     keep.null = TRUE
   )
+  assertKmeansDefaultsElements(kmeans)
 
   sigma <- .ints_to_dbl(sigma)
   theta <- .ints_to_dbl(theta)
@@ -5009,6 +5023,7 @@ params_sc_hotspot <- function(
   knn_base <- params_knn_defaults()
   checkmate::assertSubset(names(knn), names(knn_base))
   knn <- utils::modifyList(knn_base, knn, keep.null = TRUE)
+  assertKnnDefaultsElements(knn)
 
   neighborhood_factor <- .ints_to_dbl(neighborhood_factor)
   knn <- .list_ints_to_dbl(knn, c("delta", "diversify_prob", "epsilon"))
@@ -5093,6 +5108,7 @@ params_sc_hvg <- function(
   scran_base <- params_hvg_scran_defaults()
   checkmate::assertSubset(names(scran), names(scran_base))
   scran <- utils::modifyList(scran_base, scran, keep.null = TRUE)
+  assertHvgScranDefaultsElements(scran)
 
   loess_span <- .ints_to_dbl(loess_span)
   scran <- .list_ints_to_dbl(scran, c("min_mean", "min_width"))
@@ -5769,9 +5785,11 @@ params_sc_neighbours <- function(
   graph_base <- params_knn_graph_defaults()
   checkmate::assertSubset(names(graph), names(graph_base))
   graph <- utils::modifyList(graph_base, graph, keep.null = TRUE)
+  assertKnnGraphDefaultsElements(graph)
   knn_base <- params_knn_defaults()
   checkmate::assertSubset(names(knn), names(knn_base))
   knn <- utils::modifyList(knn_base, knn, keep.null = TRUE)
+  assertKnnDefaultsElements(knn)
 
   graph <- .list_ints_to_dbl(
     graph,
@@ -5897,6 +5915,7 @@ params_sc_palantir <- function(
   knn_params_base <- params_knn_defaults()
   checkmate::assertSubset(names(knn_params), names(knn_params_base))
   knn_params <- utils::modifyList(knn_params_base, knn_params, keep.null = TRUE)
+  assertKnnDefaultsElements(knn_params)
 
   branch_prob_threshold <- .ints_to_dbl(branch_prob_threshold)
   lanczos_tol <- .ints_to_dbl(lanczos_tol)
@@ -6175,6 +6194,7 @@ params_sc_seacells <- function(
     utils::modifyList(list(k = 25L), knn, keep.null = TRUE),
     keep.null = TRUE
   )
+  assertKnnDefaultsElements(knn)
 
   convergence_epsilon <- .ints_to_dbl(convergence_epsilon)
   pruning_threshold <- .ints_to_dbl(pruning_threshold)
@@ -6293,9 +6313,11 @@ params_sc_seurat_cca <- function(
     utils::modifyList(list(ann_dist = "cosine"), knn, keep.null = TRUE),
     keep.null = TRUE
   )
+  assertKnnDefaultsElements(knn)
   pca_base <- params_sc_pca()
   checkmate::assertSubset(names(pca), names(pca_base))
   pca <- utils::modifyList(pca_base, pca, keep.null = TRUE)
+  assertScPcaElements(pca)
 
   sd <- .ints_to_dbl(sd)
   knn <- .list_ints_to_dbl(knn, c("delta", "diversify_prob", "epsilon"))
@@ -6396,9 +6418,11 @@ params_sc_seurat_rpca <- function(
     utils::modifyList(list(ann_dist = "cosine"), knn, keep.null = TRUE),
     keep.null = TRUE
   )
+  assertKnnDefaultsElements(knn)
   pca_base <- params_sc_pca()
   checkmate::assertSubset(names(pca), names(pca_base))
   pca <- utils::modifyList(pca_base, pca, keep.null = TRUE)
+  assertScPcaElements(pca)
 
   sd <- .ints_to_dbl(sd)
   knn <- .list_ints_to_dbl(knn, c("delta", "diversify_prob", "epsilon"))
@@ -6479,6 +6503,7 @@ params_sc_seurat_transfer <- function(
   knn_base <- params_knn_defaults()
   checkmate::assertSubset(names(knn), names(knn_base))
   knn <- utils::modifyList(knn_base, knn, keep.null = TRUE)
+  assertKnnDefaultsElements(knn)
 
   scale_max <- .ints_to_dbl(scale_max)
   sd <- .ints_to_dbl(sd)
@@ -6566,6 +6591,7 @@ params_sc_supercell <- function(
     utils::modifyList(list(k = 5L, ann_dist = "cosine"), knn, keep.null = TRUE),
     keep.null = TRUE
   )
+  assertKnnDefaultsElements(knn)
 
   graining_factor <- .ints_to_dbl(graining_factor)
   knn <- .list_ints_to_dbl(knn, c("delta", "diversify_prob", "epsilon"))
@@ -7040,6 +7066,7 @@ params_sc_vision <- function(
     utils::modifyList(list(k = 15L), knn, keep.null = TRUE),
     keep.null = TRUE
   )
+  assertKnnDefaultsElements(knn)
 
   knn <- .list_ints_to_dbl(knn, c("delta", "diversify_prob", "epsilon"))
 
@@ -7131,6 +7158,7 @@ params_sc_wnn <- function(
   knn_base <- params_knn_defaults()
   checkmate::assertSubset(names(knn), names(knn_base))
   knn <- utils::modifyList(knn_base, knn, keep.null = TRUE)
+  assertKnnDefaultsElements(knn)
 
   sd_scale <- .ints_to_dbl(sd_scale)
   kernel_power <- .ints_to_dbl(kernel_power)
@@ -7328,12 +7356,15 @@ params_scdblfinder <- function(
     normalisation,
     keep.null = TRUE
   )
+  assertNormDoubletsDefaultsElements(normalisation)
   pca_base <- params_pca_defaults()
   checkmate::assertSubset(names(pca), names(pca_base))
   pca <- utils::modifyList(pca_base, pca, keep.null = TRUE)
+  assertPcaDefaultsElements(pca)
   knn_base <- params_knn_defaults()
   checkmate::assertSubset(names(knn), names(knn_base))
   knn <- utils::modifyList(knn_base, knn, keep.null = TRUE)
+  assertKnnDefaultsElements(knn)
   fast_cluster_params_base <- params_fast_cluster_default()
   checkmate::assertSubset(
     names(fast_cluster_params),
@@ -7344,6 +7375,7 @@ params_scdblfinder <- function(
     fast_cluster_params,
     keep.null = TRUE
   )
+  assertFastClusterDefaultElements(fast_cluster_params)
 
   doublet_ratio <- .ints_to_dbl(doublet_ratio)
   heterotypic_bias <- .ints_to_dbl(heterotypic_bias)
@@ -7478,16 +7510,23 @@ params_scenic <- function(
     params_scenic_random_forest_defaults()
   )
   checkmate::assertSubset(names(learner_params), names(learner_params_base))
+  learner_params_assert <- switch(
+    learner_type,
+    extratrees = assertScenicExtraTreesDefaultsElements,
+    grnboost2 = assertScenicGradientBoostingDefaultsElements,
+    assertScenicRandomForestDefaultsElements
+  )
   learner_params <- utils::modifyList(
     learner_params_base,
     learner_params,
     keep.null = TRUE
   )
+  learner_params_assert(learner_params)
 
   min_cells <- .ints_to_dbl(min_cells)
   learner_params <- .list_ints_to_dbl(
     learner_params,
-    c("learning_rate", "subsample_rate")
+    c("subsample_frac", "learning_rate", "subsample_rate")
   )
 
   # Return
@@ -7562,16 +7601,16 @@ params_scenic_binarise <- function(
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
-#'  \item n_trees - Any. Number of trees to build. Defaults to `500L`.
-#'  \item min_samples_leaf - Any. Minimum number of samples per leaf node.
+#'  \item n_trees - Integer. Number of trees to build. Defaults to `500L`.
+#'  \item min_samples_leaf - Integer. Minimum number of samples per leaf node.
 #'  Defaults to `50L`.
-#'  \item n_features_split - Any. Number of features considered per split. `0L`
-#'  means `sqrt(n_features)`. Defaults to `0L`.
-#'  \item n_thresholds - Any. Number of random thresholds tested per feature per
-#'  node. Defaults to `1L`.
-#'  \item max_depth - Any. Maximum tree depth. Defaults to `8L`.
-#'  \item subsample_frac - Any. Optional. Fraction of cells to subsample per
-#'  tree. `NULL` uses all cells. Defaults to `NULL`.
+#'  \item n_features_split - Integer. Number of features considered per split.
+#'  `0L` means `sqrt(n_features)`. Defaults to `0L`.
+#'  \item n_thresholds - Integer. Number of random thresholds tested per feature
+#'  per node. Defaults to `1L`.
+#'  \item max_depth - Integer. Maximum tree depth. Defaults to `8L`.
+#'  \item subsample_frac - Numeric or `NULL`. Optional. Fraction of cells to
+#'  subsample per tree. `NULL` uses all cells. Defaults to `NULL`.
 #' }
 #'
 #' @export
@@ -7591,22 +7630,22 @@ params_scenic_extra_trees_defaults <- function() {
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
-#'  \item n_trees_max - Any. Maximum number of boosting rounds. Early stopping
-#'  usually triggers well before this. Defaults to `1000L`.
-#'  \item learning_rate - Any. Shrinkage applied to each tree's predictions.
+#'  \item n_trees_max - Integer. Maximum number of boosting rounds. Early
+#'  stopping usually triggers well before this. Defaults to `1000L`.
+#'  \item learning_rate - Numeric. Shrinkage applied to each tree's predictions.
 #'  Defaults to `0.01`.
-#'  \item max_depth - Any. Maximum tree depth. Shallow trees (3 to 5) work best.
-#'  Defaults to `3L`.
-#'  \item min_samples_leaf - Any. Minimum number of training samples per leaf
-#'  node. Defaults to `50L`.
-#'  \item early_stop_window - Any. Number of recent out-of-bag improvements
+#'  \item max_depth - Integer. Maximum tree depth. Shallow trees (3 to 5) work
+#'  best. Defaults to `3L`.
+#'  \item min_samples_leaf - Integer. Minimum number of training samples per
+#'  leaf node. Defaults to `50L`.
+#'  \item early_stop_window - Integer. Number of recent out-of-bag improvements
 #'  averaged for early stopping. Boosting stops once that rolling average drops
 #'  to zero or below. Defaults to `25L`.
-#'  \item subsample_rate - Any. Fraction of samples used to train each tree. The
-#'  rest form the out-of-bag set for early stopping. Defaults to `0.9`.
-#'  \item n_features_split - Any. Number of features evaluated per split. `0L`
-#'  means a tenth of them, as in arboreto (unlike the forest learners, where it
-#'  means `sqrt(n_features)`). Defaults to `0L`.
+#'  \item subsample_rate - Numeric. Fraction of samples used to train each tree.
+#'  The rest form the out-of-bag set for early stopping. Defaults to `0.9`.
+#'  \item n_features_split - Integer. Number of features evaluated per split.
+#'  `0L` means a tenth of them, as in arboreto (unlike the forest learners,
+#'  where it means `sqrt(n_features)`). Defaults to `0L`.
 #' }
 #'
 #' @export
@@ -7626,18 +7665,18 @@ params_scenic_gradient_boosting_defaults <- function() {
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
-#'  \item n_trees - Any. Number of trees to build. Defaults to `250L`.
-#'  \item min_samples_leaf - Any. Minimum number of samples per leaf node.
+#'  \item n_trees - Integer. Number of trees to build. Defaults to `250L`.
+#'  \item min_samples_leaf - Integer. Minimum number of samples per leaf node.
 #'  Defaults to `50L`.
-#'  \item n_features_split - Any. Number of features considered per split. `0L`
-#'  means `sqrt(n_features)`. Defaults to `0L`.
-#'  \item subsample_rate - Any. Fraction of samples drawn per tree, without
+#'  \item n_features_split - Integer. Number of features considered per split.
+#'  `0L` means `sqrt(n_features)`. Defaults to `0L`.
+#'  \item subsample_rate - Numeric. Fraction of samples drawn per tree, without
 #'  replacement unless `bootstrap = TRUE`. Defaults to `0.632`.
-#'  \item bootstrap - Any. Whether to sample with replacement. Defaults to
+#'  \item bootstrap - Boolean. Whether to sample with replacement. Defaults to
 #'  `FALSE`.
-#'  \item max_depth - Any. Maximum tree depth. Defaults to `8L`.
-#'  \item subsample_frac - Any. Optional. Fraction of cells to subsample per
-#'  tree. If set, overrides `subsample_rate`. Defaults to `NULL`.
+#'  \item max_depth - Integer. Maximum tree depth. Defaults to `8L`.
+#'  \item subsample_frac - Numeric or `NULL`. Optional. Fraction of cells to
+#'  subsample per tree. If set, overrides `subsample_rate`. Defaults to `NULL`.
 #' }
 #'
 #' @export
@@ -7747,15 +7786,19 @@ params_scrublet <- function(
     normalisation,
     keep.null = TRUE
   )
+  assertNormDoubletsDefaultsElements(normalisation)
   hvg_base <- params_hvg_defaults()
   checkmate::assertSubset(names(hvg), names(hvg_base))
   hvg <- utils::modifyList(hvg_base, hvg, keep.null = TRUE)
+  assertHvgDefaultsElements(hvg)
   pca_base <- params_pca_defaults()
   checkmate::assertSubset(names(pca), names(pca_base))
   pca <- utils::modifyList(pca_base, pca, keep.null = TRUE)
+  assertPcaDefaultsElements(pca)
   knn_base <- params_knn_defaults()
   checkmate::assertSubset(names(knn), names(knn_base))
   knn <- utils::modifyList(knn_base, knn, keep.null = TRUE)
+  assertKnnDefaultsElements(knn)
 
   sim_doublet_ratio <- .ints_to_dbl(sim_doublet_ratio)
   expected_doublet_rate <- .ints_to_dbl(expected_doublet_rate)
@@ -7912,6 +7955,7 @@ params_scslide <- function(
   knn_base <- params_knn_defaults()
   checkmate::assertSubset(names(knn), names(knn_base))
   knn <- utils::modifyList(knn_base, knn, keep.null = TRUE)
+  assertKnnDefaultsElements(knn)
 
   cor_top_prop <- .ints_to_dbl(cor_top_prop)
   cor_min_pct <- .ints_to_dbl(cor_min_pct)

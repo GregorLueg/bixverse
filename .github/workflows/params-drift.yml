@@ -33,7 +33,7 @@ jobs:
           install.packages(
             "devforge",
             repos = c(
-              "https://gregorlueg.r-universe.dev",
+              "https://bixverse.r-universe.dev",
               "https://cloud.r-project.org"
             )
           )

@@ -39,6 +39,7 @@
 * Several `rs_*` functions change their signature.
 * Unknown names in the nested lists of the `params_*()` functions error, e.g.
   `knn = list(ef_budget = 50L)`. They were ignored before.
+* Wrong types or ranges in those lists error in the constructor, not later.
 * `include_pcs` in `params_scdblfinder()` must be an integer. A double was
   ignored before.
 * Results that move at the same seed:
