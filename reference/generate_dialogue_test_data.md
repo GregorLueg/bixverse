@@ -20,7 +20,7 @@ generate_dialogue_test_data(
 
   List. Contains the parameters for the generation of the synthetic
   data, see:
-  [`params_sc_synthetic_dialogue()`](https://gregorlueg.github.io/bixverse/reference/params_sc_synthetic_dialogue.md).
+  [`params_sc_synthetic_dialogue()`](https://bixverse.github.io/bixverse/reference/params_sc_synthetic_dialogue.md).
 
 - seed:
 
@@ -41,7 +41,7 @@ List with the following items
 
 - features - Named list of numeric matrices, one per cell type, with the
   cell identifiers as row names. Hand this straight to
-  [`dialogue_sc()`](https://gregorlueg.github.io/bixverse/reference/dialogue_sc.md).
+  [`dialogue_sc()`](https://bixverse.github.io/bixverse/reference/dialogue_sc.md).
 
 - latent - Numeric vector. The per-sample latent the planted programme
   follows, named by sample.

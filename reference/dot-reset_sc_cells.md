@@ -2,11 +2,11 @@
 
 Sets `cells_to_keep_idx` back to `NULL` rather than materialising the
 full index vector:
-[`get_cells_to_keep()`](https://gregorlueg.github.io/bixverse/reference/get_cells_to_keep.md)
+[`get_cells_to_keep()`](https://bixverse.github.io/bixverse/reference/get_cells_to_keep.md)
 already falls back to all cells on an empty slot, so this is the genuine
 pristine state and costs nothing at a million cells. The HVG selection
 goes too, since
-[`find_hvg_sc()`](https://gregorlueg.github.io/bixverse/reference/find_hvg_sc.md)
+[`find_hvg_sc()`](https://bixverse.github.io/bixverse/reference/find_hvg_sc.md)
 reads the cell set and a selection made on a subset does not describe
 the whole.
 

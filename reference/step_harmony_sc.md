@@ -1,7 +1,7 @@
 # Pipeline step: Harmony batch correction
 
 Wraps
-[`harmony_sc()`](https://gregorlueg.github.io/bixverse/reference/harmony_sc.md)
+[`harmony_sc()`](https://bixverse.github.io/bixverse/reference/harmony_sc.md)
 (Harmony v2) as an `ScStep`.
 
 ## Usage
@@ -10,6 +10,7 @@ Wraps
 step_harmony_sc(
   batch_column,
   additional_batch_columns = NULL,
+  embd_to_use = "pca",
   modality = c("rna", "adt", "atac"),
   harmony_params = params_sc_harmony_v2(),
   seed = 42L,
@@ -28,6 +29,11 @@ step_harmony_sc(
   Optional character vector. Additional batch columns to regress out. If
   `NULL`, only the primary batch column is used.
 
+- embd_to_use:
+
+  String. The embedding to correct. `"pca"` (default) or another cached
+  embedding of the modality, e.g. `"lsi"` with `modality = "atac"`.
+
 - modality:
 
   String. One of `c("rna", "adt", "atac")`. `"adt"` needs a
@@ -37,7 +43,7 @@ step_harmony_sc(
 - harmony_params:
 
   List. Output of
-  [`params_sc_harmony_v2()`](https://gregorlueg.github.io/bixverse/reference/params_sc_harmony_v2.md).
+  [`params_sc_harmony_v2()`](https://bixverse.github.io/bixverse/reference/params_sc_harmony_v2.md).
 
 - seed:
 
@@ -60,6 +66,6 @@ An `ScStep`.
 step_harmony_sc(batch_column = "batch_index") %>>%
   step_neighbours_sc(embd_to_use = "harmony")
 #> <ScPipeline> 2 steps
-#>   1. harmony     batch_column = "batch_index", additional_batch_columns = NULL, modality = c("rna", "adt", "atac"), harmony_params = <params_sc_harmony_v2>, seed = 42L, .verbose = TRUE
+#>   1. harmony     batch_column = "batch_index", additional_batch_columns = NULL, embd_to_use = "pca", modality = c("rna", "adt", "atac"), harmony_params = <params_sc_harmony_v2>, seed = 42L, .verbose = TRUE
 #>   2. neighbours  embd_to_use = "harmony", no_embd_to_use = NULL, modality = c("rna", "adt", "atac"), neighbours_params = <list>, seed = 42L, .verbose = TRUE
 ```

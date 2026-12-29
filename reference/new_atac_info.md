@@ -2,7 +2,7 @@
 
 What an ATAC store holds and how far it was processed. The kind, count
 mode and TF-IDF flag are read from the store; the LSI fields come from
-[`calculate_lsi_sc()`](https://gregorlueg.github.io/bixverse/reference/calculate_lsi_sc.md)
+[`calculate_lsi_sc()`](https://bixverse.github.io/bixverse/reference/calculate_lsi_sc.md)
 and are saved with the object.
 
 ## Usage

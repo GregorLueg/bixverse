@@ -1,7 +1,7 @@
 # Drop a table and the named ENUM types its loads created
 
 The named types of
-[`.parquet_select_col()`](https://gregorlueg.github.io/bixverse/reference/dot-parquet_select_col.md)
+[`.parquet_select_col()`](https://bixverse.github.io/bixverse/reference/dot-parquet_select_col.md)
 are called `<table>_<column>_enum`. Only the names built from the
 table's current columns are dropped, so a table whose name prefixes
 another (`var`, `var_adt`) never touches the other's types. A type

@@ -1,7 +1,7 @@
 # Wrapper function for Bayesian PCA parameters
 
 Parameters for PCA with missing values via Bayesian PCA, see
-[`run_bpca()`](https://gregorlueg.github.io/bixverse/reference/run_bpca.md).
+[`run_bpca()`](https://bixverse.github.io/bixverse/reference/run_bpca.md).
 Defaults follow pcaMethods.
 
 ## Usage

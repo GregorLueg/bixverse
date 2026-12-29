@@ -61,6 +61,10 @@ A list with the following elements
 
 - prop2 - Proportion of cells expressing the gene in group 2.
 
+- mean1 - Mean normalised value in group 1, zeros included.
+
+- mean2 - Mean normalised value in group 2, zeros included.
+
 - z_scores - Signed root of the likelihood ratio statistic.
 
 - p_values - P-values of the likelihood ratio test.

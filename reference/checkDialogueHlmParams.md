@@ -1,7 +1,7 @@
 # Check DIALOGUE mixed model params
 
 Checkmate extension for the output of
-[`params_dialogue_hlm()`](https://gregorlueg.github.io/bixverse/reference/params_dialogue_hlm.md).
+[`params_dialogue_hlm()`](https://bixverse.github.io/bixverse/reference/params_dialogue_hlm.md).
 
 ## Usage
 

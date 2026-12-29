@@ -38,7 +38,7 @@ rs_singscore_permutation_test(
 - center_score, known_direction, stable:
 
   Booleans. Should match the values used for the real
-  [`rs_singscore_single()`](https://gregorlueg.github.io/bixverse/reference/rs_singscore_single.md)
+  [`rs_singscore_single()`](https://bixverse.github.io/bixverse/reference/rs_singscore_single.md)
   call.
 
 - n_permutations:

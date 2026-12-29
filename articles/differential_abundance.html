@@ -18,7 +18,8 @@
 <link href="differential_abundance_files/libs/quarto-html/light-border.css" rel="stylesheet">
 <!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="Differential abundance with Milo and MELD">
-<meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png">
+<meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png">
+<link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -28,7 +29,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,10 +84,12 @@
     <li><a class="dropdown-item" href="../articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="../articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="../articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="../articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="../articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="../articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="../articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="../articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -116,7 +119,7 @@
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul>
 </li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul>
 </div>
 
@@ -128,9 +131,9 @@
       <img src="../logo.png" class="logo" alt=""><h1>Differential abundance with Milo and MELD</h1>
 
       <p class="author">Gregor Lueg</p>
-      <p class="date">2026-11-29</p>
+      <p class="date">2026-12-29</p>
 
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse/blob/main/vignettes/differential_abundance.qmd" class="external-link"><code>vignettes/differential_abundance.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
     </div>
 
@@ -149,10 +152,10 @@
 <p>They answer the same question and they should agree. At the end of this vignette they do, which is a better check on both than either provides alone.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse">bixverse</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse.plots/">bixverse.plots</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://bixverse.github.io/bixverse/">bixverse</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse.plots/" class="external-link">bixverse.plots</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-datatable.com" class="external-link">data.table</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">SingleCellExperiment</span><span class="op">)</span></span></code></pre></div>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/drisso/SingleCellExperiment" class="external-link">SingleCellExperiment</a></span><span class="op">)</span></span></code></pre></div>
 </div>
 </section><section class="level2"><h2 id="the-data">The data<a class="anchor" aria-label="anchor" href="#the-data"></a>
 </h2>
@@ -164,7 +167,7 @@
 <p>Differential abundance needs a design where the <em>composition</em> plausibly changed.</p>
 </blockquote>
 </div>
-<p>The object carries no gene names at all, with the identifiers sitting in the <code>rowData</code> instead. <a href="https://gregorlueg.github.io/bixverse/reference/load_sce.html"><code>load_sce()</code></a> falls back to the first metadata column and tells you it did. 336 genes have no annotation whatsoever and get a generated identifier, which it also tells you. Both warnings are expected here.</p>
+<p>The object carries no gene names at all, with the identifiers sitting in the <code>rowData</code> instead. <a href="https://bixverse.github.io/bixverse/reference/load_sce.html"><code>load_sce()</code></a> falls back to the first metadata column and tells you it did. 336 genes have no annotation whatsoever and get a generated identifier, which it also tells you. Both warnings are expected here.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sce</span> <span class="op">&lt;-</span> <span class="fu">qs2</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/qs2/man/qs_read.html" class="external-link">qs_read</a></span><span class="op">(</span><span class="fu"><a href="../reference/download_thymus_ageing.html">download_thymus_ageing</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
@@ -277,9 +280,9 @@
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">milo_obj</span><span class="op">$</span><span class="va">sample_counts</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 5187   18</span></span>
+<span><span class="co">#&gt; [1] 5120   18</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">milo_obj</span><span class="op">$</span><span class="va">sample_counts</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 146.5321</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 148.1188</span></span></code></pre></div>
 </div>
 <p>The test needs a design table with one row per sample, and its rownames have to cover the sample names on the counts. Blocking on the run is worth it: every run contributes all three ages, so run-to-run variation is a nuisance term the model can remove.</p>
 <div class="cell">
@@ -319,19 +322,19 @@
 <span><span class="va">da_res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_differential_abundance_res.html">get_differential_abundance_res</a></span><span class="op">(</span><span class="va">milo_obj</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">da_res</span><span class="op">[</span><span class="va">SpatialFDR</span> <span class="op">&lt;=</span> <span class="fl">0.1</span>, <span class="va">.N</span><span class="op">]</span></span>
-<span><span class="co">#&gt; [1] 3118</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 3091</span></span></code></pre></div>
 </div>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">da_res</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">PValue</span><span class="op">)</span>, <span class="fu">.</span><span class="op">(</span><span class="va">Nhood</span>, <span class="va">logFC</span>, <span class="cn">F</span>, <span class="va">PValue</span>, <span class="va">FDR</span>, <span class="va">SpatialFDR</span><span class="op">)</span><span class="op">]</span>, <span class="fl">6</span><span class="op">)</span></span>
-<span><span class="co">#&gt;    Nhood    logFC        F       PValue          FDR   SpatialFDR</span></span>
-<span><span class="co">#&gt;    &lt;int&gt;    &lt;num&gt;    &lt;num&gt;        &lt;num&gt;        &lt;num&gt;        &lt;num&gt;</span></span>
-<span><span class="co">#&gt; 1:  4497 3.714238 88.69250 1.596966e-13 3.882489e-10 2.767051e-10</span></span>
-<span><span class="co">#&gt; 2:  1421 3.987977 85.97763 2.812790e-13 3.882489e-10 2.767051e-10</span></span>
-<span><span class="co">#&gt; 3:  2163 3.365534 85.76755 2.940034e-13 3.882489e-10 2.767051e-10</span></span>
-<span><span class="co">#&gt; 4:  3720 2.991096 84.75179 3.644659e-13 3.882489e-10 2.767051e-10</span></span>
-<span><span class="co">#&gt; 5:  2897 3.487305 84.62702 3.742519e-13 3.882489e-10 2.767051e-10</span></span>
-<span><span class="co">#&gt; 6:  4142 3.188339 81.46344 7.384374e-13 5.674087e-10 3.946702e-10</span></span></code></pre></div>
+<span><span class="co">#&gt;    Nhood    logFC        F       PValue          FDR  SpatialFDR</span></span>
+<span><span class="co">#&gt;    &lt;int&gt;    &lt;num&gt;    &lt;num&gt;        &lt;num&gt;        &lt;num&gt;       &lt;num&gt;</span></span>
+<span><span class="co">#&gt; 1:  4421 3.750100 88.53273 1.266891e-13 3.428697e-10 2.45849e-10</span></span>
+<span><span class="co">#&gt; 2:  1669 3.342651 86.83193 1.815084e-13 3.428697e-10 2.45849e-10</span></span>
+<span><span class="co">#&gt; 3:  1392 4.018169 84.66892 2.884821e-13 3.428697e-10 2.45849e-10</span></span>
+<span><span class="co">#&gt; 4:  2119 3.359503 84.00337 3.331486e-13 3.428697e-10 2.45849e-10</span></span>
+<span><span class="co">#&gt; 5:  3652 2.992114 83.34906 3.840464e-13 3.428697e-10 2.45849e-10</span></span>
+<span><span class="co">#&gt; 6:  2836 3.484557 83.14170 4.018004e-13 3.428697e-10 2.45849e-10</span></span></code></pre></div>
 </div>
 <p>A neighbourhood is not a cell type, so on its own a list of neighbourhood indices is not much use. <code><a href="../reference/add_nhoods_info.html">add_nhoods_info()</a></code> tags each with the cell type its cells mostly belong to.</p>
 <div class="cell">
@@ -350,22 +353,22 @@
 <span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">`up at Wk16`</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;      majority_celltype down at Wk16 up at Wk16</span></span>
 <span><span class="co">#&gt;                 &lt;char&gt;        &lt;int&gt;      &lt;int&gt;</span></span>
-<span><span class="co">#&gt;  1: Intertypical.TEC.1          568        395</span></span>
-<span><span class="co">#&gt;  2: Intertypical.TEC.2           46        358</span></span>
-<span><span class="co">#&gt;  3: Intertypical.TEC.4          171        350</span></span>
-<span><span class="co">#&gt;  4: Intertypical.TEC.3           43        235</span></span>
-<span><span class="co">#&gt;  5:             mTEC.2          144         55</span></span>
-<span><span class="co">#&gt;  6:             cTEC.2           46         49</span></span>
-<span><span class="co">#&gt;  7:             mTEC.1          247         22</span></span>
+<span><span class="co">#&gt;  1: Intertypical.TEC.1          559        388</span></span>
+<span><span class="co">#&gt;  2: Intertypical.TEC.2           45        362</span></span>
+<span><span class="co">#&gt;  3: Intertypical.TEC.4          165        341</span></span>
+<span><span class="co">#&gt;  4: Intertypical.TEC.3           42        235</span></span>
+<span><span class="co">#&gt;  5:             mTEC.2          143         55</span></span>
+<span><span class="co">#&gt;  6:             cTEC.2           44         49</span></span>
+<span><span class="co">#&gt;  7:             mTEC.1          248         23</span></span>
 <span><span class="co">#&gt;  8:             mTEC.4            0         21</span></span>
-<span><span class="co">#&gt;  9:             mTEC.3            0         17</span></span>
+<span><span class="co">#&gt;  9:             mTEC.3            0         16</span></span>
 <span><span class="co">#&gt; 10:             mTEC.6            0         16</span></span>
 <span><span class="co">#&gt; 11:          New.TEC.2            0         10</span></span>
-<span><span class="co">#&gt; 12:    PostAire.mTEC.1           19          9</span></span>
+<span><span class="co">#&gt; 12:    PostAire.mTEC.1           20          9</span></span>
 <span><span class="co">#&gt; 13:              eTEC1            0          7</span></span>
-<span><span class="co">#&gt; 14:        Tuft.mTEC.2           19          5</span></span>
+<span><span class="co">#&gt; 14:        Tuft.mTEC.2           19          6</span></span>
 <span><span class="co">#&gt; 15:    PostAire.mTEC.2            3          0</span></span>
-<span><span class="co">#&gt; 16:       Prolif.TEC.2           91          0</span></span>
+<span><span class="co">#&gt; 16:       Prolif.TEC.2           93          0</span></span>
 <span><span class="co">#&gt; 17:       Prolif.TEC.3           95          0</span></span>
 <span><span class="co">#&gt; 18:         Sca1.TEC.1           11          0</span></span>
 <span><span class="co">#&gt; 19:        Tuft.mTEC.1            1          0</span></span>
@@ -389,7 +392,7 @@
 </div>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/milo_nhood_plot_sc.html">milo_nhood_plot_sc</a></span><span class="op">(</span><span class="va">sc_object</span>, <span class="va">milo_obj</span>, embedding <span class="op">=</span> <span class="st">"umap"</span>, alpha <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/milo_nhood_plot_sc.html" class="external-link">milo_nhood_plot_sc</a></span><span class="op">(</span><span class="va">sc_object</span>, <span class="va">milo_obj</span>, embedding <span class="op">=</span> <span class="st">"umap"</span>, alpha <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div>
 <figure><p><img src="differential_abundance_files/figure-html/milo-graph-1.png" width="768"></p>
@@ -400,7 +403,7 @@
 <p><code>colour_by = "majority_celltype"</code> swaps the logFC for the annotation from <code><a href="../reference/add_nhoods_info.html">add_nhoods_info()</a></code>, which helps to read the logFC plot next to it.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/milo_nhood_plot_sc.html">milo_nhood_plot_sc</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/milo_nhood_plot_sc.html" class="external-link">milo_nhood_plot_sc</a></span><span class="op">(</span></span>
 <span>  <span class="va">sc_object</span>,</span>
 <span>  <span class="va">milo_obj</span>,</span>
 <span>  embedding <span class="op">=</span> <span class="st">"umap"</span>,</span>
@@ -424,15 +427,102 @@
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;    plain_fdr spatial_fdr</span></span>
 <span><span class="co">#&gt;        &lt;int&gt;       &lt;int&gt;</span></span>
-<span><span class="co">#&gt; 1:      3099        3118</span></span></code></pre></div>
+<span><span class="co">#&gt; 1:      3072        3091</span></span></code></pre></div>
 </div>
 <p>On this data the two barely differ. That is worth knowing rather than disappointing: the correction bites when neighbourhoods overlap heavily and the connectivity varies a lot between them, and here it does not. Do not assume it is always doing work.</p>
 <p>The weighting scheme is a choice. <code>"k-distance"</code> weights by the distance to the k-th neighbour, <code>"graph-overlap"</code> by how many cells a neighbourhood shares with the others. Both are precomputed, so switching is cheap.</p>
+</section><section class="level3"><h3 id="grouping-neighbourhoods">Grouping neighbourhoods<a class="anchor" aria-label="anchor" href="#grouping-neighbourhoods"></a>
+</h3>
+<p>A few hundred significant neighbourhoods is a lot to read. <code><a href="../reference/group_nhoods.html">group_nhoods()</a></code> does what miloR’s <code>groupNhoods()</code> does: it links significant neighbourhoods that share cells and move in the same direction, then runs Louvain on that graph. Anything above the FDR cut-off stays unassigned and cannot bridge two groups, so an up and a down region next to each other stay apart.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">milo_obj</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/group_nhoods.html">group_nhoods</a></span><span class="op">(</span><span class="va">milo_obj</span>, da_fdr <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span></span>
+<span><span class="va">da_res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_differential_abundance_res.html">get_differential_abundance_res</a></span><span class="op">(</span><span class="va">milo_obj</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">nhood_groups</span> <span class="op">&lt;-</span> <span class="va">da_res</span><span class="op">[</span></span>
+<span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">NhoodGroup</span><span class="op">)</span>,</span>
+<span>  <span class="fu">.</span><span class="op">(</span></span>
+<span>    n_nhoods <span class="op">=</span> <span class="va">.N</span>,</span>
+<span>    mean_logfc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">logFC</span><span class="op">)</span>,</span>
+<span>    top_celltype <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">majority_celltype</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  by <span class="op">=</span> <span class="va">NhoodGroup</span></span>
+<span><span class="op">]</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">n_nhoods</span><span class="op">)</span><span class="op">]</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">nhood_groups</span>, <span class="fl">8</span><span class="op">)</span></span>
+<span><span class="co">#&gt;    NhoodGroup n_nhoods mean_logfc       top_celltype</span></span>
+<span><span class="co">#&gt;         &lt;int&gt;    &lt;int&gt;      &lt;num&gt;             &lt;char&gt;</span></span>
+<span><span class="co">#&gt; 1:         11      557   1.750384 Intertypical.TEC.2</span></span>
+<span><span class="co">#&gt; 2:          2      424   1.782290 Intertypical.TEC.3</span></span>
+<span><span class="co">#&gt; 3:          4      416  -1.994604 Intertypical.TEC.1</span></span>
+<span><span class="co">#&gt; 4:          5      383  -1.457052             mTEC.1</span></span>
+<span><span class="co">#&gt; 5:         10      333   1.808344 Intertypical.TEC.4</span></span>
+<span><span class="co">#&gt; 6:          6      230  -1.449748 Intertypical.TEC.1</span></span>
+<span><span class="co">#&gt; 7:          3      196  -1.919110       Prolif.TEC.3</span></span>
+<span><span class="co">#&gt; 8:          9      169  -1.354779 Intertypical.TEC.4</span></span></code></pre></div>
+</div>
+<p>Each group is now a region of the manifold that changed in one direction. What sets it apart? <code><a href="../reference/find_nhood_group_markers_sc.html">find_nhood_group_markers_sc()</a></code> pseudobulks the group’s cells per sample against the cells of every other group in the same sample. A fixed effect per sample absorbs the age, and what is left is the group itself. Cells in two groups sit on neither side.</p>
+<p>The groups came out of differential abundance on the same data, so treat the p-values as exploratory: the test has no idea how the groups were picked.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">hvgs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_gene_names_from_idx.html">get_gene_names_from_idx</a></span><span class="op">(</span></span>
+<span>  <span class="va">sc_object</span>,</span>
+<span>  <span class="fu"><a href="../reference/get_hvg.html">get_hvg</a></span><span class="op">(</span><span class="va">sc_object</span><span class="op">)</span>,</span>
+<span>  rust_based <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">largest</span> <span class="op">&lt;-</span> <span class="va">nhood_groups</span><span class="op">$</span><span class="va">NhoodGroup</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
+<span></span>
+<span><span class="va">group_markers</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/find_nhood_group_markers_sc.html">find_nhood_group_markers_sc</a></span><span class="op">(</span></span>
+<span>  <span class="va">sc_object</span>,</span>
+<span>  <span class="va">milo_obj</span>,</span>
+<span>  group <span class="op">=</span> <span class="va">largest</span>,</span>
+<span>  gene_ids <span class="op">=</span> <span class="va">hvgs</span>,</span>
+<span>  .verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">group_markers</span><span class="op">[</span><span class="va">fdr</span> <span class="op">&lt;=</span> <span class="fl">0.05</span><span class="op">]</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">log_fc</span><span class="op">)</span><span class="op">]</span>, <span class="fl">10</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                gene_id   log_fc   log_cpm    f_stat      p_value          fdr</span></span>
+<span><span class="co">#&gt;                 &lt;char&gt;    &lt;num&gt;     &lt;num&gt;     &lt;num&gt;        &lt;num&gt;        &lt;num&gt;</span></span>
+<span><span class="co">#&gt;  1: ENSMUSG00000026043 6.140847  9.907139  726.8236 6.202280e-23 2.650441e-21</span></span>
+<span><span class="co">#&gt;  2: ENSMUSG00000020676 6.048341 15.294683 2289.0080 2.107365e-30 1.034793e-27</span></span>
+<span><span class="co">#&gt;  3: ENSMUSG00000021508 5.875059 10.910471 2441.1490 7.952159e-31 7.646001e-28</span></span>
+<span><span class="co">#&gt;  4: ENSMUSG00000052974 5.372047 11.627789 2229.3236 3.145353e-30 1.209703e-27</span></span>
+<span><span class="co">#&gt;  5: ENSMUSG00000089901 5.236584 12.643456 2685.6469 1.866310e-31 3.588915e-28</span></span>
+<span><span class="co">#&gt;  6: ENSMUSG00000035783 5.188613 14.568520 2285.8124 2.152457e-30 1.034793e-27</span></span>
+<span><span class="co">#&gt;  7: ENSMUSG00000018339 5.045262 13.301064 1344.9641 6.444109e-27 1.032669e-24</span></span>
+<span><span class="co">#&gt;  8: ENSMUSG00000046167 5.030842  4.881395  234.1846 7.292575e-16 7.459373e-15</span></span>
+<span><span class="co">#&gt;  9: ENSMUSG00000039476 4.989875  5.947718  491.5617 2.088718e-20 5.502198e-19</span></span>
+<span><span class="co">#&gt; 10: ENSMUSG00000040809 4.747160 10.217951  358.9900 1.702756e-18 3.031851e-17</span></span></code></pre></div>
+</div>
+<p><code><a href="../reference/test_nhood_group_dge_sc.html">test_nhood_group_dge_sc()</a></code> asks the other question: within one group, which genes change with age? Same design as the abundance test, one pseudobulk per sample.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">group_dge</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/test_nhood_group_dge_sc.html">test_nhood_group_dge_sc</a></span><span class="op">(</span></span>
+<span>  <span class="va">sc_object</span>,</span>
+<span>  <span class="va">milo_obj</span>,</span>
+<span>  group <span class="op">=</span> <span class="va">largest</span>,</span>
+<span>  design <span class="op">=</span> <span class="op">~</span> <span class="va">run</span> <span class="op">+</span> <span class="va">age</span>,</span>
+<span>  design_df <span class="op">=</span> <span class="va">design_df</span>,</span>
+<span>  coef <span class="op">=</span> <span class="st">"ageWk16"</span>,</span>
+<span>  gene_ids <span class="op">=</span> <span class="va">hvgs</span>,</span>
+<span>  .verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">group_dge</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">p_value</span><span class="op">)</span><span class="op">]</span>, <span class="fl">6</span><span class="op">)</span></span>
+<span><span class="co">#&gt;               gene_id     log_fc   log_cpm    f_stat      p_value          fdr</span></span>
+<span><span class="co">#&gt;                &lt;char&gt;      &lt;num&gt;     &lt;num&gt;     &lt;num&gt;        &lt;num&gt;        &lt;num&gt;</span></span>
+<span><span class="co">#&gt; 1: ENSMUSG00000040118  1.5122761  8.029421 225.95295 3.232597e-10 2.046234e-07</span></span>
+<span><span class="co">#&gt; 2: ENSMUSG00000020676  1.0177731 14.960679 197.14386 8.134158e-10 2.574461e-07</span></span>
+<span><span class="co">#&gt; 3: ENSMUSG00000026989  0.8346079 12.330008 140.61524 7.763891e-09 1.638181e-06</span></span>
+<span><span class="co">#&gt; 4: ENSMUSG00000030717  1.0938794 10.032264 125.98126 1.595959e-08 2.525605e-06</span></span>
+<span><span class="co">#&gt; 5: ENSMUSG00000033585 -1.5071997  7.008931  96.56412 8.856585e-08 1.121244e-05</span></span>
+<span><span class="co">#&gt; 6: ENSMUSG00000000184 -0.5967628 10.876131  88.30402 1.550922e-07 1.636223e-05</span></span></code></pre></div>
+</div>
 </section></section><section class="level2"><h2 id="meld">MELD<a class="anchor" aria-label="anchor" href="#meld"></a>
 </h2>
 <p>MELD needs no design and no neighbourhood sampling. Hand it the condition column and it smooths the indicator over the graph.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">meld_res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/meld_sc.html">meld_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  sample_id_col <span class="op">=</span> <span class="st">"age"</span>,</span>
@@ -451,7 +541,7 @@
 <p>The normalised scores are clamped at zero and L1 normalised per cell, so each row is a likelihood over the three ages. A cell sitting at 0.6 for Wk16 lives in a part of the manifold that is enriched for sixteen week old thymus.</p>
 <p>Averaging per cell type turns that into something readable.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">meld_dt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/data.table.html" class="external-link">data.table</a></span><span class="op">(</span></span>
 <span>  cluster <span class="op">=</span> <span class="va">obs</span><span class="op">$</span><span class="va">cluster_annot</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/as.data.table.html" class="external-link">as.data.table</a></span><span class="op">(</span><span class="va">meld_res</span><span class="op">$</span><span class="va">norm_scores</span><span class="op">)</span></span>
@@ -475,7 +565,7 @@
 </h2>
 <p>They are different methods on the same graph, so this is a real check rather than a formality. Milo’s mean log fold change per cell type against MELD’s mean Wk16 likelihood per cell type.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">milo_per_ct</span> <span class="op">&lt;-</span> <span class="va">sig</span><span class="op">[</span>,</span>
 <span>  <span class="fu">.</span><span class="op">(</span>milo_logfc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">logFC</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  by <span class="op">=</span> <span class="fu">.</span><span class="op">(</span>cluster <span class="op">=</span> <span class="va">majority_celltype</span><span class="op">)</span></span>
@@ -485,45 +575,212 @@
 <span><span class="va">comparison</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">milo_logfc</span><span class="op">)</span>, <span class="fu">.</span><span class="op">(</span><span class="va">cluster</span>, <span class="va">Wk1</span>, <span class="va">Wk16</span>, <span class="va">milo_logfc</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;                cluster       Wk1      Wk16 milo_logfc</span></span>
 <span><span class="co">#&gt;                 &lt;char&gt;     &lt;num&gt;     &lt;num&gt;      &lt;num&gt;</span></span>
-<span><span class="co">#&gt;  1:             mTEC.6 0.1771155 0.5681600  1.8257259</span></span>
-<span><span class="co">#&gt;  2: Intertypical.TEC.2 0.2703627 0.4047326  1.6250862</span></span>
-<span><span class="co">#&gt;  3:             mTEC.3 0.3254504 0.3683630  1.4069932</span></span>
-<span><span class="co">#&gt;  4: Intertypical.TEC.3 0.2877452 0.3647165  1.3455055</span></span>
-<span><span class="co">#&gt;  5:             mTEC.4 0.2855769 0.4333095  1.1345981</span></span>
-<span><span class="co">#&gt;  6:              eTEC1 0.3353540 0.3468851  1.0061614</span></span>
-<span><span class="co">#&gt;  7:          New.TEC.2 0.3010389 0.3924594  0.9641824</span></span>
-<span><span class="co">#&gt;  8: Intertypical.TEC.4 0.3056957 0.3968837  0.7137404</span></span>
-<span><span class="co">#&gt;  9:             cTEC.2 0.3055970 0.3373261  0.1785536</span></span>
-<span><span class="co">#&gt; 10: Intertypical.TEC.1 0.3343380 0.3136782 -0.4739980</span></span>
-<span><span class="co">#&gt; 11:    PostAire.mTEC.1 0.3753246 0.2747544 -0.5049635</span></span>
-<span><span class="co">#&gt; 12:             mTEC.2 0.3794624 0.2840831 -0.5373728</span></span>
-<span><span class="co">#&gt; 13:        Tuft.mTEC.2 0.3230802 0.2527809 -0.8110108</span></span>
-<span><span class="co">#&gt; 14:    PostAire.mTEC.2 0.3359552 0.3439315 -1.0818052</span></span>
-<span><span class="co">#&gt; 15:             mTEC.5 0.4041101 0.2327680 -1.1264554</span></span>
-<span><span class="co">#&gt; 16:        Tuft.mTEC.1 0.3345522 0.2984122 -1.1336378</span></span>
-<span><span class="co">#&gt; 17:             mTEC.7 0.3852279 0.2806545 -1.2985794</span></span>
-<span><span class="co">#&gt; 18:             mTEC.1 0.4463786 0.2144301 -1.3479067</span></span>
-<span><span class="co">#&gt; 19:         Sca1.TEC.1 0.4224206 0.1967160 -1.4784468</span></span>
-<span><span class="co">#&gt; 20:             cTEC.1 0.4648836 0.2660790 -1.6024899</span></span>
-<span><span class="co">#&gt; 21:       Prolif.TEC.2 0.4804889 0.1792038 -1.7374287</span></span>
-<span><span class="co">#&gt; 22:       Prolif.TEC.3 0.5147081 0.1555746 -2.0695228</span></span>
+<span><span class="co">#&gt;  1:             mTEC.6 0.1771155 0.5681600  1.8318736</span></span>
+<span><span class="co">#&gt;  2: Intertypical.TEC.2 0.2703627 0.4047326  1.6252137</span></span>
+<span><span class="co">#&gt;  3:             mTEC.3 0.3254504 0.3683630  1.3882649</span></span>
+<span><span class="co">#&gt;  4: Intertypical.TEC.3 0.2877452 0.3647165  1.3736653</span></span>
+<span><span class="co">#&gt;  5:             mTEC.4 0.2855769 0.4333095  1.1347464</span></span>
+<span><span class="co">#&gt;  6:              eTEC1 0.3353540 0.3468850  0.9948532</span></span>
+<span><span class="co">#&gt;  7:          New.TEC.2 0.3010389 0.3924594  0.9687086</span></span>
+<span><span class="co">#&gt;  8: Intertypical.TEC.4 0.3056957 0.3968837  0.7252857</span></span>
+<span><span class="co">#&gt;  9:             cTEC.2 0.3055970 0.3373262  0.2119255</span></span>
+<span><span class="co">#&gt; 10: Intertypical.TEC.1 0.3343380 0.3136782 -0.4781484</span></span>
+<span><span class="co">#&gt; 11:             mTEC.2 0.3794624 0.2840831 -0.5272524</span></span>
+<span><span class="co">#&gt; 12:    PostAire.mTEC.1 0.3753246 0.2747544 -0.5335411</span></span>
+<span><span class="co">#&gt; 13:        Tuft.mTEC.2 0.3230802 0.2527809 -0.7392843</span></span>
+<span><span class="co">#&gt; 14:    PostAire.mTEC.2 0.3359552 0.3439315 -1.0786158</span></span>
+<span><span class="co">#&gt; 15:             mTEC.5 0.4041101 0.2327680 -1.1244649</span></span>
+<span><span class="co">#&gt; 16:        Tuft.mTEC.1 0.3345522 0.2984122 -1.1355473</span></span>
+<span><span class="co">#&gt; 17:             mTEC.7 0.3852279 0.2806545 -1.3142680</span></span>
+<span><span class="co">#&gt; 18:             mTEC.1 0.4463786 0.2144301 -1.3338357</span></span>
+<span><span class="co">#&gt; 19:         Sca1.TEC.1 0.4224206 0.1967160 -1.4868336</span></span>
+<span><span class="co">#&gt; 20:             cTEC.1 0.4648836 0.2660790 -1.5991863</span></span>
+<span><span class="co">#&gt; 21:       Prolif.TEC.2 0.4804889 0.1792038 -1.7230453</span></span>
+<span><span class="co">#&gt; 22:       Prolif.TEC.3 0.5147081 0.1555746 -2.0714114</span></span>
 <span><span class="co">#&gt;                cluster       Wk1      Wk16 milo_logfc</span></span>
 <span><span class="co">#&gt;                 &lt;char&gt;     &lt;num&gt;     &lt;num&gt;      &lt;num&gt;</span></span></code></pre></div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor</a></span><span class="op">(</span><span class="va">comparison</span><span class="op">$</span><span class="va">Wk16</span>, <span class="va">comparison</span><span class="op">$</span><span class="va">milo_logfc</span>, method <span class="op">=</span> <span class="st">"spearman"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 0.907397</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 0.9096556</span></span></code></pre></div>
 </div>
 <p>Strong agreement, and the disagreements are informative rather than embarrassing. Milo tests neighbourhoods and reports only the ones that clear a threshold, so a cell type that shifted a little everywhere can score low on the Milo axis while MELD still registers the shift. The two are measuring related but not identical things.</p>
+</section><section class="level2"><h2 id="the-cluster-level-answer">The cluster level answer<a class="anchor" aria-label="anchor" href="#the-cluster-level-answer"></a>
+</h2>
+<p>The intro was rude about counting cells per cluster. Worth running anyway: it is the answer a reviewer will ask for, and when it agrees with Milo you have lost nothing. <code><a href="../reference/test_proportions_sc.html">test_proportions_sc()</a></code> is edgeR’s quasi-binomial test (<code>binQLFit()</code> and <code>binQLFTest()</code>, new in edgeR 5): per sample, the cells of each annotated population out of the sample’s total, with the samples as the replicates. No normalisation, the totals are the binomial weights, and the same design as Milo goes in.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb23"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">props</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/test_proportions_sc.html">test_proportions_sc</a></span><span class="op">(</span></span>
+<span>  <span class="va">sc_object</span>,</span>
+<span>  sample_col <span class="op">=</span> <span class="st">"sample"</span>,</span>
+<span>  group_col <span class="op">=</span> <span class="st">"cluster_annot"</span>,</span>
+<span>  design <span class="op">=</span> <span class="op">~</span> <span class="va">run</span> <span class="op">+</span> <span class="va">age</span>,</span>
+<span>  design_df <span class="op">=</span> <span class="va">design_df</span>,</span>
+<span>  coef <span class="op">=</span> <span class="st">"ageWk16"</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">props</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">p_value</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;                  group       log_or         prop       f_stat      p_value</span></span>
+<span><span class="co">#&gt;                 &lt;char&gt;        &lt;num&gt;        &lt;num&gt;        &lt;num&gt;        &lt;num&gt;</span></span>
+<span><span class="co">#&gt;  1:       Prolif.TEC.3 -2.119540661 0.0168545822 57.670028632 5.312331e-06</span></span>
+<span><span class="co">#&gt;  2: Intertypical.TEC.2  0.769022947 0.1412691529 47.698191385 1.394808e-05</span></span>
+<span><span class="co">#&gt;  3:       Prolif.TEC.2 -1.552601872 0.0194564903 32.489961431 8.823685e-05</span></span>
+<span><span class="co">#&gt;  4:             mTEC.1 -1.240941426 0.0608268286 23.083213680 3.950060e-04</span></span>
+<span><span class="co">#&gt;  5:             mTEC.6  1.882908513 0.0013298641 17.036153256 7.275858e-04</span></span>
+<span><span class="co">#&gt;  6:             mTEC.4  0.727349569 0.0072419775 14.681475015 2.132702e-03</span></span>
+<span><span class="co">#&gt;  7: Intertypical.TEC.3  0.417174373 0.0970222608  8.804676792 1.142261e-02</span></span>
+<span><span class="co">#&gt;  8:             cTEC.1 -1.341402069 0.0078346343  7.691828031 1.645909e-02</span></span>
+<span><span class="co">#&gt;  9:         Sca1.TEC.1 -1.006703435 0.0029488291  7.379127502 1.796724e-02</span></span>
+<span><span class="co">#&gt; 10: Intertypical.TEC.4  0.381528442 0.1790257300  7.407763380 1.811846e-02</span></span>
+<span><span class="co">#&gt; 11:          New.TEC.2  0.542414581 0.0100462561  5.314484845 3.854266e-02</span></span>
+<span><span class="co">#&gt; 12:             mTEC.2 -0.376330903 0.0903006649  4.924383521 4.587938e-02</span></span>
+<span><span class="co">#&gt; 13:             mTEC.3  0.479657587 0.0107979185  4.862478860 4.632541e-02</span></span>
+<span><span class="co">#&gt; 14:             mTEC.5 -0.852017636 0.0181266262  4.742399204 4.947952e-02</span></span>
+<span><span class="co">#&gt; 15:       Prolif.TEC.1 -0.757043882 0.0007516623  2.224604095 1.574999e-01</span></span>
+<span><span class="co">#&gt; 16:    PostAire.mTEC.1 -0.329723177 0.0131830009  2.242774568 1.584598e-01</span></span>
+<span><span class="co">#&gt; 17:        Tuft.mTEC.1 -0.400315063 0.0056663776  1.360747727 2.646743e-01</span></span>
+<span><span class="co">#&gt; 18:        Tuft.mTEC.2 -0.164531003 0.0146863255  0.293997348 5.973030e-01</span></span>
+<span><span class="co">#&gt; 19:             mTEC.7 -0.232488892 0.0023995374  0.260953420 6.181762e-01</span></span>
+<span><span class="co">#&gt; 20:             cTEC.2 -0.173610377 0.0321769297  0.242233639 6.312152e-01</span></span>
+<span><span class="co">#&gt; 21:              eTEC1  0.152712800 0.0037294016  0.227884858 6.411656e-01</span></span>
+<span><span class="co">#&gt; 22:    PostAire.mTEC.2 -0.109028241 0.0047412547  0.168322114 6.883924e-01</span></span>
+<span><span class="co">#&gt; 23: Intertypical.TEC.1 -0.047709578 0.2522549870  0.130794273 7.237112e-01</span></span>
+<span><span class="co">#&gt; 24:          New.TEC.1 -0.005611765 0.0073287077  0.002132568 9.638794e-01</span></span>
+<span><span class="co">#&gt;                  group       log_or         prop       f_stat      p_value</span></span>
+<span><span class="co">#&gt;                 &lt;char&gt;        &lt;num&gt;        &lt;num&gt;        &lt;num&gt;        &lt;num&gt;</span></span>
+<span><span class="co">#&gt;              fdr</span></span>
+<span><span class="co">#&gt;            &lt;num&gt;</span></span>
+<span><span class="co">#&gt;  1: 0.0001274959</span></span>
+<span><span class="co">#&gt;  2: 0.0001673769</span></span>
+<span><span class="co">#&gt;  3: 0.0007058948</span></span>
+<span><span class="co">#&gt;  4: 0.0023700358</span></span>
+<span><span class="co">#&gt;  5: 0.0034924119</span></span>
+<span><span class="co">#&gt;  6: 0.0085308079</span></span>
+<span><span class="co">#&gt;  7: 0.0391632352</span></span>
+<span><span class="co">#&gt;  8: 0.0434842971</span></span>
+<span><span class="co">#&gt;  9: 0.0434842971</span></span>
+<span><span class="co">#&gt; 10: 0.0434842971</span></span>
+<span><span class="co">#&gt; 11: 0.0840930836</span></span>
+<span><span class="co">#&gt; 12: 0.0848220271</span></span>
+<span><span class="co">#&gt; 13: 0.0848220271</span></span>
+<span><span class="co">#&gt; 14: 0.0848220271</span></span>
+<span><span class="co">#&gt; 15: 0.2376896257</span></span>
+<span><span class="co">#&gt; 16: 0.2376896257</span></span>
+<span><span class="co">#&gt; 17: 0.3736578944</span></span>
+<span><span class="co">#&gt; 18: 0.7327606713</span></span>
+<span><span class="co">#&gt; 19: 0.7327606713</span></span>
+<span><span class="co">#&gt; 20: 0.7327606713</span></span>
+<span><span class="co">#&gt; 21: 0.7327606713</span></span>
+<span><span class="co">#&gt; 22: 0.7509735625</span></span>
+<span><span class="co">#&gt; 23: 0.7551769384</span></span>
+<span><span class="co">#&gt; 24: 0.9638793605</span></span>
+<span><span class="co">#&gt;              fdr</span></span>
+<span><span class="co">#&gt;            &lt;num&gt;</span></span></code></pre></div>
+</div>
+<p>Proportions are compositional: when one population grows the others have to shrink, so every hit here is relative to the sample total. A population that stood still while a neighbour exploded comes out depleted. If you have a better denominator (every cell before QC, say), put it in <code>design_df</code> and pass <code>denominator_col</code>.</p>
+<p>Want only the populations that moved by a margin worth talking about? <code>lor</code> sets a log2 odds ratio threshold, so a small but very consistent shift no longer makes the cut. Milo and pseudobulk differential expression have the same thing as <code>lfc</code>.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb24"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">props_lor</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/test_proportions_sc.html">test_proportions_sc</a></span><span class="op">(</span></span>
+<span>  <span class="va">sc_object</span>,</span>
+<span>  sample_col <span class="op">=</span> <span class="st">"sample"</span>,</span>
+<span>  group_col <span class="op">=</span> <span class="st">"cluster_annot"</span>,</span>
+<span>  design <span class="op">=</span> <span class="op">~</span> <span class="va">run</span> <span class="op">+</span> <span class="va">age</span>,</span>
+<span>  design_df <span class="op">=</span> <span class="va">design_df</span>,</span>
+<span>  coef <span class="op">=</span> <span class="st">"ageWk16"</span>,</span>
+<span>  binomial_params <span class="op">=</span> <span class="fu"><a href="../reference/params_edger_binomial.html">params_edger_binomial</a></span><span class="op">(</span>lor <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/data.table/man/data.table.html" class="external-link">data.table</a></span><span class="op">(</span></span>
+<span>  any_change <span class="op">=</span> <span class="va">props</span><span class="op">[</span><span class="va">fdr</span> <span class="op">&lt;=</span> <span class="fl">0.05</span>, <span class="va">.N</span><span class="op">]</span>,</span>
+<span>  above_twofold <span class="op">=</span> <span class="va">props_lor</span><span class="op">[</span><span class="va">fdr</span> <span class="op">&lt;=</span> <span class="fl">0.05</span>, <span class="va">.N</span><span class="op">]</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt;    any_change above_twofold</span></span>
+<span><span class="co">#&gt;         &lt;int&gt;         &lt;int&gt;</span></span>
+<span><span class="co">#&gt; 1:         10             1</span></span></code></pre></div>
+</div>
+</section><section class="level2"><h2 id="expression-within-neighbourhoods">Expression within neighbourhoods<a class="anchor" aria-label="anchor" href="#expression-within-neighbourhoods"></a>
+</h2>
+<p>Abundance is half the story. A region can keep its size and still change what it expresses. <a href="https://doi.org/10.1186/s13059-024-03334-3" class="external-link">MiloDE</a> tests expression within each neighbourhood: pseudobulk the cells of a neighbourhood per sample, run edgeR, repeat for the next one. No clustering anywhere, again.</p>
+<p>Two things change against the abundance test. The neighbourhoods are second order, every cell within two edges of the index cell, which gives each pseudobulk enough cells to be worth fitting. That makes them big, so a smaller <code>k</code> than the 60 above. And because they overlap heavily, <code><a href="../reference/filter_nhoods.html">filter_nhoods()</a></code> thins them to a greedy cover of the cells first, so the fits go to neighbourhoods that add something.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb25"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/find_neighbours_sc.html">find_neighbours_sc</a></span><span class="op">(</span></span>
+<span>  <span class="va">sc_object</span>,</span>
+<span>  neighbours_params <span class="op">=</span> <span class="fu"><a href="../reference/params_sc_neighbours.html">params_sc_neighbours</a></span><span class="op">(</span>knn <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>k <span class="op">=</span> <span class="fl">20L</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  .verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">milo_second</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_miloR_abundances_sc.html">get_miloR_abundances_sc</a></span><span class="op">(</span></span>
+<span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
+<span>  sample_id_col <span class="op">=</span> <span class="st">"sample"</span>,</span>
+<span>  miloR_params <span class="op">=</span> <span class="fu"><a href="../reference/params_sc_miloR.html">params_sc_miloR</a></span><span class="op">(</span>prop <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span>,</span>
+<span>  order <span class="op">=</span> <span class="st">"second"</span>,</span>
+<span>  .verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">keep</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/filter_nhoods.html">filter_nhoods</a></span><span class="op">(</span><span class="va">milo_second</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  all <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">milo_second</span><span class="op">$</span><span class="va">sample_counts</span><span class="op">)</span>,</span>
+<span>  kept <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">keep</span><span class="op">)</span>,</span>
+<span>  mean_cells <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">milo_second</span><span class="op">$</span><span class="va">sample_counts</span><span class="op">[</span><span class="va">keep</span>, <span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt;        all       kept mean_cells </span></span>
+<span><span class="co">#&gt;       5120        413        575</span></span></code></pre></div>
+</div>
+<p>One edgeR fit per neighbourhood, so hand it a gene set: the HVGs here. A sample with fewer than three cells in a neighbourhood drops out of that fit. A neighbourhood that cannot support the design is skipped and says why in <code>status</code>.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb26"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">milo_de</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/de_nhoods_sc.html">de_nhoods_sc</a></span><span class="op">(</span></span>
+<span>  <span class="va">sc_object</span>,</span>
+<span>  <span class="va">milo_second</span>,</span>
+<span>  design <span class="op">=</span> <span class="op">~</span> <span class="va">run</span> <span class="op">+</span> <span class="va">age</span>,</span>
+<span>  design_df <span class="op">=</span> <span class="va">design_df</span>,</span>
+<span>  nhoods <span class="op">=</span> <span class="va">keep</span>,</span>
+<span>  coef <span class="op">=</span> <span class="st">"ageWk16"</span>,</span>
+<span>  gene_ids <span class="op">=</span> <span class="va">hvgs</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">milo_de</span><span class="op">$</span><span class="va">nhoods</span><span class="op">[</span>, <span class="va">.N</span>, by <span class="op">=</span> <span class="va">status</span><span class="op">]</span></span>
+<span><span class="co">#&gt;            status     N</span></span>
+<span><span class="co">#&gt;            &lt;char&gt; &lt;int&gt;</span></span>
+<span><span class="co">#&gt; 1:         tested   408</span></span>
+<span><span class="co">#&gt; 2: rank_deficient     5</span></span></code></pre></div>
+</div>
+<p>Every gene gets two corrections. <code>FDR</code> is Benjamini-Hochberg across the genes of one neighbourhood. <code>SpatialFDR</code> runs across the neighbourhoods that tested the gene, weighted by their overlap as Milo does for abundance. Filter on the second when the question is where on the manifold a gene changes.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb27"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span></span>
+<span>  <span class="va">milo_de</span><span class="op">$</span><span class="va">results</span><span class="op">[</span></span>
+<span>    <span class="va">SpatialFDR</span> <span class="op">&lt;=</span> <span class="fl">0.1</span>,</span>
+<span>    <span class="fu">.</span><span class="op">(</span>n_nhoods <span class="op">=</span> <span class="va">.N</span>, mean_logfc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">logFC</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    by <span class="op">=</span> <span class="va">gene_id</span></span>
+<span>  <span class="op">]</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">n_nhoods</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>  <span class="fl">10</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt;                gene_id n_nhoods mean_logfc</span></span>
+<span><span class="co">#&gt;                 &lt;char&gt;    &lt;int&gt;      &lt;num&gt;</span></span>
+<span><span class="co">#&gt;  1: ENSMUSG00000044349      206   1.261591</span></span>
+<span><span class="co">#&gt;  2: ENSMUSG00000004951      184   1.292390</span></span>
+<span><span class="co">#&gt;  3: ENSMUSG00000044678      166   2.037455</span></span>
+<span><span class="co">#&gt;  4: ENSMUSG00000021250      164   1.004928</span></span>
+<span><span class="co">#&gt;  5: ENSMUSG00000032085      162  -1.209574</span></span>
+<span><span class="co">#&gt;  6: ENSMUSG00000026989      156   1.062560</span></span>
+<span><span class="co">#&gt;  7: ENSMUSG00000068220      150  -1.359533</span></span>
+<span><span class="co">#&gt;  8: ENSMUSG00000020676      143   1.538137</span></span>
+<span><span class="co">#&gt;  9: ENSMUSG00000000184      142  -1.472272</span></span>
+<span><span class="co">#&gt; 10: ENSMUSG00000026728      135  -1.028479</span></span></code></pre></div>
+</div>
 </section><section class="level2"><h2 id="which-one-to-reach-for">Which one to reach for<a class="anchor" aria-label="anchor" href="#which-one-to-reach-for"></a>
 </h2>
 <p>Milo when you want calls with error control: a list of regions that changed, with p-values you can defend and a multiple testing correction that accounts for the overlap. It needs a real design, enough samples to fit a negative binomial, and a <code>k</code> large enough that the counts are not mostly zero.</p>
 <p>MELD when the response is graded, when you want a per-cell score to carry into downstream analysis, or when the design is too thin for a test. It gives you no p-values, which is a feature when you have four samples and would only have been fooling yourself.</p>
-<p>Running both costs almost nothing once the graph is built, and their agreement is the most useful diagnostic either one has.</p>
+<p>Running both costs almost nothing once the graph is built, and their agreement is the most useful diagnostic either one has. Add <code><a href="../reference/test_proportions_sc.html">test_proportions_sc()</a></code> when the annotation is good and someone will ask for the cluster level answer.</p>
 </section><section class="level2"><h2 id="where-next">Where next<a class="anchor" aria-label="anchor" href="#where-next"></a>
 </h2>
-<p>The other half of this is differential <em>expression</em> with the same donor structure, which has its own <a href="https://gregorlueg.github.io/bixverse/articles/differential_expression.html">vignette</a>. Neighbourhood level expression testing, rather than abundance, is not wired up yet.</p>
+<p>The other half of this is differential <em>expression</em> with the same donor structure, which has its own <a href="https://bixverse.github.io/bixverse/articles/differential_expression.html">vignette</a>. MiloDE above covers the neighbourhood level, the pseudobulk and NEBULA routes there the cell type level.</p>
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);

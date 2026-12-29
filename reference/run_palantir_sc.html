@@ -21,7 +21,7 @@ space, controlled by the knn element of
 params_sc_palantir().
 For SingleCellsMultiModal the &quot;wnn&quot; graph works, but its distances are
 kernel-derived and not a metric, so the diffusion map on top is a heuristic
-on a heuristic. You will get a warning saying as much."><meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png"></head><body>
+on a heuristic. You will get a warning saying as much."><meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png"><link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -29,7 +29,7 @@ on a heuristic. You will get a warning saying as much."><meta property="og:image
 
     <a class="navbar-brand me-2" href="../index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -78,10 +78,12 @@ on a heuristic. You will get a warning saying as much."><meta property="og:image
     <li><a class="dropdown-item" href="../articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="../articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="../articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="../articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="../articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="../articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="../articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="../articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -105,7 +107,7 @@ on a heuristic. You will get a warning saying as much."><meta property="og:image
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul></div>
 
 
@@ -114,7 +116,7 @@ on a heuristic. You will get a warning saying as much."><meta property="og:image
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Run Palantir trajectory inference</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse/blob/main/R/methods_sc_trajectory.R" class="external-link"><code>R/methods_sc_trajectory.R</code></a></small>
       <div class="d-none name"><code>run_palantir_sc.Rd</code></div>
     </div>
 
@@ -232,12 +234,12 @@ ran out of restarts and the embedding is under-resolved.</p></li>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">pseudotime</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     cell_id pseudotime     entropy</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      &lt;char&gt;      &lt;num&gt;       &lt;num&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1: cell_001 0.00000000 0.576679349</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2: cell_002 0.94522190 0.004484793</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3: cell_003 0.92710823 0.009629157</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4: cell_004 0.05661712 0.575484335</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5: cell_005 0.76754862 0.058726970</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6: cell_006 0.96575546 0.005356673</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1: cell_001 0.00000000 0.576679647</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2: cell_002 0.94522196 0.004484853</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3: cell_003 0.92710811 0.009629145</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4: cell_004 0.05661709 0.575484633</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5: cell_005 0.76754862 0.058727391</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6: cell_006 0.96575540 0.005356656</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="va">sc</span><span class="op">@</span><span class="va">dir_data</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span>, force <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 </code></pre></div>

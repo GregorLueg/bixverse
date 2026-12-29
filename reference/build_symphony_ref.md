@@ -47,15 +47,15 @@ build_symphony_ref(
 - harmony_params:
 
   List. Output of
-  [`params_sc_harmony_v2()`](https://gregorlueg.github.io/bixverse/reference/params_sc_harmony_v2.md)
+  [`params_sc_harmony_v2()`](https://bixverse.github.io/bixverse/reference/params_sc_harmony_v2.md)
   (Harmony v2, the default) or
-  [`params_sc_harmony()`](https://gregorlueg.github.io/bixverse/reference/params_sc_harmony.md)
+  [`params_sc_harmony()`](https://bixverse.github.io/bixverse/reference/params_sc_harmony.md)
   (v1).
 
 - pca_params:
 
   List. Output of
-  [`params_sc_pca()`](https://gregorlueg.github.io/bixverse/reference/params_sc_pca.md).
+  [`params_sc_pca()`](https://bixverse.github.io/bixverse/reference/params_sc_pca.md).
 
 - no_pcs:
 
@@ -71,9 +71,9 @@ build_symphony_ref(
   Optional character vector of obs column names to snapshot into the
   reference. Read in cell index order of the kept cells, which is the
   row order of `z_corr`. Required for
-  [`transfer_labels_symphony()`](https://gregorlueg.github.io/bixverse/reference/transfer_labels_symphony.md)
+  [`transfer_labels_symphony()`](https://bixverse.github.io/bixverse/reference/transfer_labels_symphony.md)
   unless populated later via
-  [`add_symphony_labels()`](https://gregorlueg.github.io/bixverse/reference/add_symphony_labels.md).
+  [`add_symphony_labels()`](https://bixverse.github.io/bixverse/reference/add_symphony_labels.md).
 
 - seed:
 
@@ -86,7 +86,7 @@ build_symphony_ref(
 ## Value
 
 A
-[SymphonyReference](https://gregorlueg.github.io/bixverse/reference/SymphonyReference.md)
+[SymphonyReference](https://bixverse.github.io/bixverse/reference/SymphonyReference.md)
 object.
 
 ## Examples

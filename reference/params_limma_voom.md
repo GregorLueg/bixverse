@@ -1,11 +1,11 @@
 # Wrapper function for parameters for the limma-voom workflow
 
 Parameters for the limma linear model chain, implemented in Rust via the
-`edge-rs` crate and gated against limma 3.66.0. Defaults are limma's
-own, except for `filter`: inside
-[`BulkDge()`](https://gregorlueg.github.io/bixverse/reference/BulkDge.md)
+`edge-rs` crate and gated against limma 4.0.1. Defaults are limma's own,
+except for `filter`: inside
+[`BulkDge()`](https://bixverse.github.io/bixverse/reference/BulkDge.md)
 the genes were already filtered by
-[`qc_bulk_dge()`](https://gregorlueg.github.io/bixverse/reference/qc_bulk_dge.md).
+[`qc_bulk_dge()`](https://bixverse.github.io/bixverse/reference/qc_bulk_dge.md).
 `route = "voom"` is `voomLmFit()`: precision weights from the
 mean-variance trend, then weighted least squares. `route = "trend"` is
 limma-trend: log-CPM straight into `lmFit()`, with the trend absorbed by

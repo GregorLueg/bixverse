@@ -85,10 +85,10 @@ params_sc_harmony(
   parameters are `"k_means_algorithm"`, `"e_means_epochs"`,
   `"k_means_iter"` (10 here, as in R harmony), `"k_means_init"`,
   `"gemm"` and `"hamerly"`, see
-  [`params_kmeans_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_kmeans_defaults.md).
+  [`params_kmeans_defaults()`](https://bixverse.github.io/bixverse/reference/params_kmeans_defaults.md).
   See
-  [`params_kmeans_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_kmeans_defaults.md)
-  for the available elements. Defaults to
+  [`params_kmeans_defaults()`](https://bixverse.github.io/bixverse/reference/params_kmeans_defaults.md)
+  for the available elements. Unknown elements are an error. Defaults to
   [`list()`](https://rdrr.io/r/base/list.html).
 
 ## Value
@@ -134,5 +134,5 @@ A named list with the following elements:
   checking convergence. Defaults to `3L`.
 
 - The elements of
-  [`params_kmeans_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_kmeans_defaults.md),
+  [`params_kmeans_defaults()`](https://bixverse.github.io/bixverse/reference/params_kmeans_defaults.md),
   overridden by `kmeans`, spliced in at this position.

@@ -18,7 +18,8 @@
 <link href="single_cell_subsets_files/libs/quarto-html/light-border.css" rel="stylesheet">
 <!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="Sub-clustering and per-group pipelines">
-<meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png">
+<meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png">
+<link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -28,7 +29,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,10 +84,12 @@
     <li><a class="dropdown-item" href="../articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="../articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="../articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="../articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="../articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="../articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="../articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="../articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -116,7 +119,7 @@
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul>
 </li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul>
 </div>
 
@@ -128,9 +131,9 @@
       <img src="../logo.png" class="logo" alt=""><h1>Sub-clustering and per-group pipelines</h1>
 
       <p class="author">Gregor Lueg</p>
-      <p class="date">2026-11-29</p>
+      <p class="date">2026-12-29</p>
 
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse/blob/main/vignettes/single_cell_subsets.qmd" class="external-link"><code>vignettes/single_cell_subsets.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
     </div>
 
@@ -142,11 +145,11 @@
     <section class="level2"><h2 id="intro">Intro<a class="anchor" aria-label="anchor" href="#intro"></a>
 </h2>
 <p>Your first pass of clustering gives you lineages: T cells, B cells, monocytes. What it does not give you is the structure inside those lineages. The highly variable genes and the principal components were chosen to separate a monocyte from a B cell, and on that axis every T cell looks the same. If you crank up the Leiden resolution on the full object you mostly get the lineages chopped into arbitrary pieces, not naive versus memory CD4.</p>
-<p>The fix is to throw the global feature selection away and redo it on the cells you actually care about. That is what <code>SingleCellsSubset</code> is for. It gives you a view onto a subset of a <a href="https://gregorlueg.github.io/bixverse/reference/SingleCells.html"><code>SingleCells</code></a> object that shares the on-disk counts with the parent, but carries its own empty cache, so HVG, PCA, neighbours and clusters all get recomputed from scratch on the subset alone.</p>
-<p>This vignette assumes you have read the <a href="https://gregorlueg.github.io/bixverse/articles/design_single_cell.html">design choices</a> and the <a href="https://gregorlueg.github.io/bixverse/articles/pbmc_single_cell.html">PBMC walkthrough</a>. The standard chain is not re-explained here.</p>
+<p>The fix is to throw the global feature selection away and redo it on the cells you actually care about. That is what <code>SingleCellsSubset</code> is for. It gives you a view onto a subset of a <a href="https://bixverse.github.io/bixverse/reference/SingleCells.html"><code>SingleCells</code></a> object that shares the on-disk counts with the parent, but carries its own empty cache, so HVG, PCA, neighbours and clusters all get recomputed from scratch on the subset alone.</p>
+<p>This vignette assumes you have read the <a href="https://bixverse.github.io/bixverse/articles/design_single_cell.html">design choices</a> and the <a href="https://bixverse.github.io/bixverse/articles/pbmc_single_cell.html">PBMC walkthrough</a>. The standard chain is not re-explained here.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse">bixverse</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://bixverse.github.io/bixverse/">bixverse</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-datatable.com" class="external-link">data.table</a></span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -154,7 +157,7 @@
 <span><span class="co">#&gt; The following object is masked from 'package:base':</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     %notin%</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse.plots/">bixverse.plots</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse.plots/" class="external-link">bixverse.plots</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://magrittr.tidyverse.org" class="external-link">magrittr</a></span><span class="op">)</span></span></code></pre></div>
 </div>
 </section><section class="level2"><h2 id="a-coarse-first-pass">A coarse first pass<a class="anchor" aria-label="anchor" href="#a-coarse-first-pass"></a>
@@ -304,7 +307,7 @@
 </div>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html">embedding_plot_sc</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html" class="external-link">embedding_plot_sc</a></span><span class="op">(</span></span>
 <span>  <span class="va">sc_object</span>,</span>
 <span>  embedding <span class="op">=</span> <span class="st">"umap"</span>,</span>
 <span>  colour_by <span class="op">=</span> <span class="st">"cell_type"</span>,</span>
@@ -433,7 +436,7 @@
 <p>Around a thousand of the 2000 genes are different, and the ones that dropped out are the monocyte and B cell markers that were carrying the global PCA. The subset PCA is built on genes that vary <em>within</em> T cells, which is the whole point.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html">embedding_plot_sc</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html" class="external-link">embedding_plot_sc</a></span><span class="op">(</span></span>
 <span>  <span class="va">t_cells</span>,</span>
 <span>  embedding <span class="op">=</span> <span class="st">"umap"</span>,</span>
 <span>  colour_by <span class="op">=</span> <span class="st">"t_subcluster"</span>,</span>
@@ -468,18 +471,18 @@
 <span><span class="op">]</span></span>
 <span><span class="co">#&gt;       grp gene_symbol       lfc          fdr</span></span>
 <span><span class="co">#&gt;     &lt;int&gt;      &lt;char&gt;     &lt;num&gt;        &lt;num&gt;</span></span>
-<span><span class="co">#&gt;  1:     0      S100A4 1.5875844 1.065196e-99</span></span>
-<span><span class="co">#&gt;  2:     0       ANXA1 0.9319309 3.323405e-38</span></span>
-<span><span class="co">#&gt;  3:     0     S100A11 0.8178020 1.367033e-37</span></span>
-<span><span class="co">#&gt;  4:     0        IL32 0.8165761 6.728923e-35</span></span>
-<span><span class="co">#&gt;  5:     0        KLF6 0.8092959 4.525507e-29</span></span>
-<span><span class="co">#&gt;  6:     1        CCR7 0.5913675 5.085379e-24</span></span>
-<span><span class="co">#&gt;  7:     1        CD8B 0.4277980 5.316365e-14</span></span>
-<span><span class="co">#&gt;  8:     1     C6orf48 0.4167541 2.340991e-12</span></span>
+<span><span class="co">#&gt;  1:     0      S100A4 1.5875844 1.065211e-99</span></span>
+<span><span class="co">#&gt;  2:     0       ANXA1 0.9319309 3.323706e-38</span></span>
+<span><span class="co">#&gt;  3:     0     S100A11 0.8178020 1.367161e-37</span></span>
+<span><span class="co">#&gt;  4:     0        IL32 0.8165761 6.729658e-35</span></span>
+<span><span class="co">#&gt;  5:     0        KLF6 0.8092959 4.526227e-29</span></span>
+<span><span class="co">#&gt;  6:     1        CCR7 0.5913675 5.086520e-24</span></span>
+<span><span class="co">#&gt;  7:     1        CD8B 0.4277980 5.319860e-14</span></span>
+<span><span class="co">#&gt;  8:     1     C6orf48 0.4167541 2.342949e-12</span></span>
 <span><span class="co">#&gt;  9:     1         CD7 0.3480897 2.232093e-07</span></span>
-<span><span class="co">#&gt; 10:     1      MALAT1 0.3310148 1.064990e-42</span></span></code></pre></div>
+<span><span class="co">#&gt; 10:     1      MALAT1 0.3310148 1.065067e-42</span></span></code></pre></div>
 </div>
-<p>S100A4, ANXA1 and IL32 on one side, CCR7, SELL and CD8B on the other. That is the memory versus naive split, and the global clustering had no way of seeing it. Cluster 2 is two cells, which is Leiden being Leiden at this resolution.</p>
+<p>S100A4, ANXA1 and IL32 on one side, CCR7, SELL and CD8B on the other. That is the memory versus naive split, and the global clustering had no way of seeing it.</p>
 <p>The expression plots work on the subset too, so you can go straight to a dot plot without touching the parent.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
@@ -499,7 +502,7 @@
 <span>  <span class="cn">NA</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/dot_plot_sc.html">dot_plot_sc</a></span><span class="op">(</span></span>
+<span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/dot_plot_sc.html" class="external-link">dot_plot_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">t_cells</span>,</span>
 <span>  features <span class="op">=</span> <span class="va">t_features</span>,</span>
 <span>  feature_labels <span class="op">=</span> <span class="va">ensembl_to_symbol</span><span class="op">[</span><span class="va">t_features</span><span class="op">]</span>,</span>
@@ -557,7 +560,7 @@
 <span><span class="co">#&gt; 3: AAACATTGATCAGC-1   T cells    T cells_0     0       0</span></span>
 <span><span class="co">#&gt; 4: AAACCGTGCTTCCG-1 Monocytes         &lt;NA&gt;    NA      NA</span></span>
 <span><span class="co">#&gt; 5: AAACCGTGTATGCG-1        NK         &lt;NA&gt;    NA      NA</span></span>
-<span><span class="co">#&gt; 6: AAACGCACTGGTAC-1   T cells    T cells_0     2       0</span></span></code></pre></div>
+<span><span class="co">#&gt; 6: AAACGCACTGGTAC-1   T cells    T cells_0     0       0</span></span></code></pre></div>
 </div>
 </section><section class="level2"><h2 id="pipelines">Pipelines<a class="anchor" aria-label="anchor" href="#pipelines"></a>
 </h2>
@@ -609,7 +612,7 @@
 <section class="level3"><h3 id="one-pipeline-every-group">One pipeline, every group<a class="anchor" aria-label="anchor" href="#one-pipeline-every-group"></a>
 </h3>
 <p><code><a href="../reference/apply_pipeline_per_group.html">apply_pipeline_per_group()</a></code> builds the subset for you and returns a named list.</p>
-<p>Sizing matters here. PCA with 20 components needs more than 20 cells, so a rare population that the annotation happened to call will fall over and take the whole run with it. Restrict the groups explicitly rather than hoping for the best. On this data set the coarse annotation only returned four lineages and all of them clear the bar, so nothing gets dropped, but the guard costs nothing.</p>
+<p>Sizing matters here. PCA with 20 components needs more than 20 cells, so a rare population that the annotation happened to call will fall over and take the whole run with it. Restrict the groups explicitly rather than hoping for the best. On this data set the guard drops the dendritic cells: there are only a couple of dozen of them.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cell_counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_sc_obs.html">get_sc_obs</a></span><span class="op">(</span><span class="va">sc_object</span>, filtered <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">[</span>, <span class="va">.N</span>, by <span class="op">=</span> <span class="va">cell_type</span><span class="op">]</span><span class="op">[</span></span>
@@ -679,7 +682,7 @@
 <p>The prefix is doing real work here. Every group’s Leiden run starts counting at zero, so without it the T cell <code>1</code> and the B cell <code>1</code> collapse into one label. Leave it out and you get a warning naming the values that clash.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb22"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html">embedding_plot_sc</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html" class="external-link">embedding_plot_sc</a></span><span class="op">(</span></span>
 <span>  <span class="va">sc_object</span>,</span>
 <span>  embedding <span class="op">=</span> <span class="st">"umap"</span>,</span>
 <span>  colour_by <span class="op">=</span> <span class="st">"fine_label"</span>,</span>
@@ -733,7 +736,7 @@
 </h2>
 <p>A few sharp edges to be aware of before you build on this.</p>
 <p>Meta cell memberships come back as positions in the <em>parent</em> obs table, which is what makes them joinable back onto the original object. <code><a href="../reference/get_pseudobulked_sc.html">get_pseudobulked_sc()</a></code> runs on subsets too if aggregation is all you are after.</p>
-<p>Subsets are RNA only. If you hand <code>modality = "adt"</code> to a getter you get an error, so multi-modal work stays on <a href="https://gregorlueg.github.io/bixverse/articles/multi_modal_single_cells.html"><code>SingleCellsMultiModal</code></a>.</p>
+<p>Subsets are RNA only. If you hand <code>modality = "adt"</code> to a getter you get an error, so multi-modal work stays on <a href="https://bixverse.github.io/bixverse/articles/multi_modal_single_cells.html"><code>SingleCellsMultiModal</code></a>.</p>
 <p>Subsets nest conceptually but not in code: you cannot build a <code>SingleCellsSubset</code> from another <code>SingleCellsSubset</code>. If you want a third level, write the labels back to the parent and subset from there.</p>
 </section><section class="level2"><h2 id="clean-up">Clean up<a class="anchor" aria-label="anchor" href="#clean-up"></a>
 </h2>

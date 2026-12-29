@@ -23,7 +23,7 @@ library(magrittr)
 
 We run the standard analysis using the same PBMC3k data set. For more
 details on the data analysis itself, please refer to the [introductory
-vignette](https://gregorlueg.github.io/bixverse/articles/thinking_single_cell.html).
+vignette](https://bixverse.github.io/bixverse/articles/thinking_single_cell.html).
 This vignette assumes familiarity with how the `SingleCells` class,
 on-disk storage and cells-to-keep logic work.
 
@@ -252,7 +252,6 @@ sc_object <- find_clusters_sc(sc_object, res = 0.5, name = "leiden_clusters")
 #> Running leiden clustering at resolution 0.5.
 sc_object <- umap_sc(sc_object)
 #> Running UMAP.
-#> Using n_epochs = 500 (Adam optimiser or dataset <=10k samples)
 
 cell_markers <- c(
   CD3D = "T cells",
@@ -396,20 +395,20 @@ dt <- extract_embedding_data(
   obs_cols = c("sc_type", "leiden_clusters", "Ribo")
 )
 head(dt)
-#>             cell_id     dim_1     dim_2    sc_type leiden_clusters      Ribo
-#>              <char>     <num>     <num>     <char>           <int>     <num>
-#> 1: AAACATACAACCAC-1 -5.577694 1.1391201    T cells               0 0.4371381
-#> 2: AAACATTGATCAGC-1 -6.676863 3.8900292    T cells               0 0.3171120
-#> 3: AAACCGTGCTTCCG-1  7.077135 0.3164289 CD14+ Mono               1 0.2431611
-#> 4: AAACCGTGTATGCG-1 -2.456859 2.0862541         NK               2 0.1491318
-#> 5: AAACGCACTGGTAC-1 -6.283577 3.0238941    T cells               0 0.3635097
-#> 6: AAACGCTGACCAGT-1 -5.267121 2.1805005         NK               2 0.4165899
+#>             cell_id      dim_1     dim_2    sc_type leiden_clusters      Ribo
+#>              <char>      <num>     <num>     <char>           <int>     <num>
+#> 1: AAACATACAACCAC-1  1.8873917 0.9632695    T cells               0 0.4371381
+#> 2: AAACATTGATCAGC-1  4.3542204 1.5713922    T cells               0 0.3171120
+#> 3: AAACCGTGCTTCCG-1 -6.2750316 1.2454309 CD14+ Mono               1 0.2431611
+#> 4: AAACCGTGTATGCG-1 -0.3683829 2.9540446         NK               2 0.1491318
+#> 5: AAACGCACTGGTAC-1  3.4480090 1.0197682    T cells               0 0.3635097
+#> 6: AAACGCTGACCAGT-1  2.0269732 1.3675824         NK               2 0.4165899
 ```
 
 ## Other 2D embeddings
 
 UMAP is not the only game in town. All the 2D embeddings come from
-[manifoldsR](https://github.com/GregorLueg/manifoldsR) and land in the
+[manifoldsR](https://github.com/bixverse/manifoldsR) and land in the
 same object, so
 [`embedding_plot_sc()`](https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html)
 works on every one of them.
@@ -423,16 +422,16 @@ mistake. densMAP and den-SNE fix this with an extra term in the loss
 that keeps the local radius of each cell in the embedding correlated
 with its radius in PCA space. Big blob now means lots of variation,
 small tight blob means not much. `lambda` in
-[`manifoldsR::params_densmap()`](https://gregorlueg.github.io/manifoldsR/reference/params_densmap.html)
+[`manifoldsR::params_densmap()`](https://bixverse.github.io/manifoldsR/reference/params_densmap.html)
 and
-[`manifoldsR::params_densne()`](https://gregorlueg.github.io/manifoldsR/reference/params_densne.html)
+[`manifoldsR::params_densne()`](https://bixverse.github.io/manifoldsR/reference/params_densne.html)
 sets how hard that term pulls; `lambda = 0` gives you plain UMAP and
 t-SNE back.
 
 The t-SNE flavours come with four optimisers via `approx_type`: `"bh"`
 (classic Barnes-Hut), `"bh_qd"` (the quick-and-dirty Barnes-Hut of
 qdtsne, tree depth capped via `max_depth` in
-[`manifoldsR::params_tsne()`](https://gregorlueg.github.io/manifoldsR/reference/params_tsne.html),
+[`manifoldsR::params_tsne()`](https://bixverse.github.io/manifoldsR/reference/params_tsne.html),
 coarser by design), `"fft"` (FIt-SNE style interpolation) and `"fft_3k"`
 (its three-kernel variant). Here we use `"fft_3k"`. The FFT options only
 exist on Unix, on Windows stick to `"bh"` or `"bh_qd"`.
@@ -575,14 +574,14 @@ dt <- extract_feature_plot_data(
 )
 
 head(dt)
-#>             cell_id     dim_1     dim_2    sc_type leiden_clusters      Ribo
-#>              <char>     <num>     <num>     <char>           <int>     <num>
-#> 1: AAACATACAACCAC-1 -5.577694 1.1391201    T cells               0 0.4371381
-#> 2: AAACATTGATCAGC-1 -6.676863 3.8900292    T cells               0 0.3171120
-#> 3: AAACCGTGCTTCCG-1  7.077135 0.3164289 CD14+ Mono               1 0.2431611
-#> 4: AAACCGTGTATGCG-1 -2.456859 2.0862541         NK               2 0.1491318
-#> 5: AAACGCACTGGTAC-1 -6.283577 3.0238941    T cells               0 0.3635097
-#> 6: AAACGCTGACCAGT-1 -5.267121 2.1805005         NK               2 0.4165899
+#>             cell_id      dim_1     dim_2    sc_type leiden_clusters      Ribo
+#>              <char>      <num>     <num>     <char>           <int>     <num>
+#> 1: AAACATACAACCAC-1  1.8873917 0.9632695    T cells               0 0.4371381
+#> 2: AAACATTGATCAGC-1  4.3542204 1.5713922    T cells               0 0.3171120
+#> 3: AAACCGTGCTTCCG-1 -6.2750316 1.2454309 CD14+ Mono               1 0.2431611
+#> 4: AAACCGTGTATGCG-1 -0.3683829 2.9540446         NK               2 0.1491318
+#> 5: AAACGCACTGGTAC-1  3.4480090 1.0197682    T cells               0 0.3635097
+#> 6: AAACGCTGACCAGT-1  2.0269732 1.3675824         NK               2 0.4165899
 #>               gene expression
 #>             <fctr>      <num>
 #> 1: ENSG00000156738          0
@@ -706,7 +705,7 @@ heatmap_plot_sc(
 Same heatmap grouped by cell type, at most 100 cells per group.
 
 The data behind it comes from
-[`extract_gene_expression()`](https://gregorlueg.github.io/bixverse/reference/extract_gene_expression.md),
+[`extract_gene_expression()`](https://bixverse.github.io/bixverse/reference/extract_gene_expression.md),
 in case you want to build your own.
 
 ## Stacked Violin Plots

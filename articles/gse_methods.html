@@ -18,7 +18,8 @@
 <link href="gse_methods_files/libs/quarto-html/light-border.css" rel="stylesheet">
 <!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="Gene Set Enrichment Methods">
-<meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png">
+<meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png">
+<link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -28,7 +29,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,10 +84,12 @@
     <li><a class="dropdown-item" href="../articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="../articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="../articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="../articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="../articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="../articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="../articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="../articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -116,7 +119,7 @@
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul>
 </li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul>
 </div>
 
@@ -128,9 +131,9 @@
       <img src="../logo.png" class="logo" alt=""><h1>Gene Set Enrichment Methods</h1>
 
       <p class="author">Gregor Lueg</p>
-      <p class="date">2026-11-29</p>
+      <p class="date">2026-12-29</p>
 
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse/blob/main/vignettes/gse_methods.qmd" class="external-link"><code>vignettes/gse_methods.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
     </div>
 
@@ -144,7 +147,7 @@
 <p>This vignette shows you how to use the gene set enrichment methods implemented in <code>bixverse</code>.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse">bixverse</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://bixverse.github.io/bixverse/">bixverse</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-datatable.com" class="external-link">data.table</a></span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Attaching package: 'data.table'</span></span>
@@ -156,10 +159,10 @@
 </section><section class="level2"><h2 id="intro">Intro<a class="anchor" aria-label="anchor" href="#intro"></a>
 </h2>
 <p>Gene set enrichment analysis sits at the heart of most functional genomics workflows. Given a set of genes of interest (or a ranked list of all measured genes) you want to know which biological processes, pathways, or molecular functions are over-represented relative to what you would expect by chance. <code>bixverse</code> provides Rust-accelerated implementations of the two dominant paradigms for this, along with gene ontology-aware variants of each.</p>
-<p><strong>Over-representation analysis (ORA)</strong> via the hypergeometric test asks: given that I have drawn <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> genes from a universe of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math> of those belong to a particular gene set, is the overlap of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>∩</mo><mi>K</mi></mrow><annotation encoding="application/x-tex">k \cap K</annotation></semantics></math> larger than expected? This is fast and interpretable, but requires a discrete gene list — typically genes passing some fold-change and significance threshold. The choice of threshold and universe can substantially affect results, which is a known limitation of the approach.</p>
+<p><strong>Over-representation analysis (ORA)</strong> via the hypergeometric test asks: given that I have drawn <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> genes from a universe of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math> of those belong to a particular gene set, is the overlap of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>∩</mo><mi>K</mi></mrow><annotation encoding="application/x-tex">k \cap K</annotation></semantics></math> larger than expected? This is fast and interpretable, but requires a discrete gene list, typically genes passing some fold-change and significance threshold. The choice of threshold and universe can substantially affect results, which is a known limitation of the approach.</p>
 <p><strong>Gene Set Enrichment Analysis (GSEA)</strong> sidesteps this by working with a continuously ranked list of all measured genes, asking whether the members of a gene set are systematically concentrated towards the top or bottom of the ranking. This avoids arbitrary thresholding and tends to be more sensitive to coordinated but modest shifts in expression, at the cost of being more computationally demanding and less straightforward to interpret.</p>
 <p>A practical complication with both approaches is the <strong>redundancy of the Gene Ontology (GO)</strong>. The GO is a directed acyclic graph: a significant hit on a specific term (e.g., “mitochondrial complex I assembly”) will typically also produce significant hits on all of its ancestor terms (e.g., “oxidative phosphorylation”, “metabolic process”), most of which add no new information. <code>bixverse</code> provides two strategies for dealing with this: the <strong>elimination method</strong> of <a href="https://academic.oup.com/bioinformatics/article/22/13/1600/193669" class="external-link">Adrian et al.</a>, which propagates signal up the DAG while removing explained genes, and a <strong>post-hoc simplification</strong> approach based on Wang semantic similarity, which collapses redundant terms after running a standard enrichment.</p>
-<p>All methods are implemented in Rust and exposed via <code>extendr</code>. The performance gains relative to existing R implementations range from modest (~20% faster for GSEA relative to <code>fgsea</code>’s Rcpp implementation) to substantial: the parallelised hypergeometric test over large gene set libraries can be orders of magnitude faster than a naive R loop.</p>
+<p>All methods are implemented in Rust and exposed via <code>extendr</code>. The performance gains relative to existing R implementations range from modest (around 1.6x for GSEA relative to <code>fgsea</code>’s Rcpp implementation) to substantial: the parallelised hypergeometric test over large gene set libraries can be orders of magnitude faster than a naive R loop.</p>
 </section><section class="level2"><h2 id="hypergeometric-tests">Hypergeometric tests<a class="anchor" aria-label="anchor" href="#hypergeometric-tests"></a>
 </h2>
 <p><code>bixverse</code> implements the standard hypergeometric over-representation test. In this example we load the human Hallmark gene sets (MSigDB 2026.1.Hs, CC BY 4.0, exported via <code>msigdbr</code>) shipped with the package and construct a named list, which is the expected input format throughout <code>bixverse</code> for gene set analyses.</p>
@@ -235,7 +238,7 @@
 <span><span class="co">#&gt; 5:     HALLMARK_INFLAMMATORY_RESPONSE                 45</span></span>
 <span><span class="co">#&gt; 6: HALLMARK_INTERFERON_GAMMA_RESPONSE                 45</span></span></code></pre></div>
 </div>
-<p>To give a sense of the scale this handles comfortably, the following runs 250 target gene sets against 5,000 gene sets drawn from a universe of 20,000 genes — 1.25 million hypergeometric tests in total. On most systems this completes in a few seconds.</p>
+<p>To give a sense of the scale this handles comfortably, the following runs 250 target gene sets against 5,000 gene sets drawn from a universe of 20,000 genes. That is 1.25 million hypergeometric tests in total. On most systems this completes in a few seconds.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">seed</span> <span class="op">&lt;-</span> <span class="fl">10101L</span></span>
@@ -286,7 +289,7 @@
 <span>  gene_set_list <span class="op">=</span> <span class="va">gene_sets</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu">tictoc</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/tictoc/man/tic.html" class="external-link">toc</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; 1.523 sec elapsed</span></span></code></pre></div>
+<span><span class="co">#&gt; 0.379 sec elapsed</span></span></code></pre></div>
 </div>
 </section><section class="level2"><h2 id="gene-ontology-aware-enrichment-the-elimination-method">Gene Ontology-aware enrichment: the elimination method<a class="anchor" aria-label="anchor" href="#gene-ontology-aware-enrichment-the-elimination-method"></a>
 </h2>
@@ -383,11 +386,11 @@
 <span>  target_gene_list <span class="op">=</span> <span class="va">go_target_gene_sets</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu">tictoc</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/tictoc/man/tic.html" class="external-link">toc</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; 1.688 sec elapsed</span></span></code></pre></div>
+<span><span class="co">#&gt; 0.454 sec elapsed</span></span></code></pre></div>
 </div>
 </section><section class="level2"><h2 id="alternative-post-hoc-simplification-of-go-results">Alternative: post-hoc simplification of GO results<a class="anchor" aria-label="anchor" href="#alternative-post-hoc-simplification-of-go-results"></a>
 </h2>
-<p>An alternative strategy is to run an unconstrained hypergeometric test over all GO terms and then collapse redundant results afterwards using semantic similarity. This approach is more flexible — you can apply it to any enrichment results, not just those produced by <code>bixverse</code> — but it does not adjust the test statistics themselves the way the elimination method does. Whether you prefer pre-hoc elimination or post-hoc simplification depends on your use case; for exploratory analyses the simplification approach can be more convenient, while for rigorous GO reporting the elimination method is generally preferable.</p>
+<p>An alternative strategy is to run an unconstrained hypergeometric test over all GO terms and then collapse redundant results afterwards using semantic similarity. This approach is more flexible (you can apply it to any enrichment results, not just those produced by <code>bixverse</code>), but it does not adjust the test statistics themselves the way the elimination method does. Whether you prefer pre-hoc elimination or post-hoc simplification depends on your use case; for exploratory analyses the simplification approach can be more convenient, while for rigorous GO reporting the elimination method is generally preferable.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">go_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/load_go_human_data.html">load_go_human_data</a></span><span class="op">(</span><span class="op">)</span></span>
@@ -555,7 +558,7 @@
 </div>
 </div>
 </div>
-<p>The Rust implementation is consistently faster than <code>fgsea</code>’s Rcpp backend — not by an enormous margin on small data (roughly 20% in typical benchmarks), but the gap widens with the number of pathways and permutations:</p>
+<p>The Rust implementation is consistently faster than <code>fgsea</code>’s Rcpp backend. Not by an enormous margin on small data (around 1.6x in the run below), but the gap widens with the number of pathways and permutations:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">microbenchmark</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/microbenchmark/man/microbenchmark.html" class="external-link">microbenchmark</a></span><span class="op">(</span></span>
@@ -572,10 +575,13 @@
 <span>  <span class="op">)</span>,</span>
 <span>  times <span class="op">=</span> <span class="fl">5L</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; Unit: seconds</span></span>
-<span><span class="co">#&gt;   expr      min       lq     mean   median       uq      max neval</span></span>
-<span><span class="co">#&gt;  fgsea 2.490133 2.653432 2.815965 2.878698 2.926909 3.130652     5</span></span>
-<span><span class="co">#&gt;   rust 1.821714 1.831998 1.840862 1.844087 1.849078 1.857434     5</span></span></code></pre></div>
+<span><span class="co">#&gt; Warning in microbenchmark::microbenchmark(fgsea = fgsea(pathways =</span></span>
+<span><span class="co">#&gt; examplePathways, : less accurate nanosecond times to avoid potential integer</span></span>
+<span><span class="co">#&gt; overflows</span></span>
+<span><span class="co">#&gt; Unit: milliseconds</span></span>
+<span><span class="co">#&gt;   expr       min        lq      mean    median        uq       max neval cld</span></span>
+<span><span class="co">#&gt;  fgsea 1124.5125 1215.0838 1390.1566 1342.2547 1451.9273 1817.0047     5  a </span></span>
+<span><span class="co">#&gt;   rust  732.9925  746.8693  806.1791  830.9107  834.2716  885.8514     5   b</span></span></code></pre></div>
 </div>
 </section><section class="level2"><h2 id="blitzgsea">blitzGSEA<a class="anchor" aria-label="anchor" href="#blitzgsea"></a>
 </h2>
@@ -682,15 +688,15 @@
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; Unit: milliseconds</span></span>
 <span><span class="co">#&gt;        expr        min         lq       mean     median         uq        max</span></span>
-<span><span class="co">#&gt;       fgsea 1795.08848 1830.30767 1835.01291 1833.35558 1844.28346 1872.02937</span></span>
-<span><span class="co">#&gt;  blitz_cold  427.68040  431.69131  436.01024  433.71114  440.54731  446.42102</span></span>
-<span><span class="co">#&gt;  blitz_warm   10.81687   11.04139   11.97667   11.15174   13.18605   13.68731</span></span>
-<span><span class="co">#&gt;  neval</span></span>
-<span><span class="co">#&gt;      5</span></span>
-<span><span class="co">#&gt;      5</span></span>
-<span><span class="co">#&gt;      5</span></span></code></pre></div>
+<span><span class="co">#&gt;       fgsea 728.998573 734.978792 772.634881 735.352179 780.402569 883.442293</span></span>
+<span><span class="co">#&gt;  blitz_cold 141.010029 141.862665 145.567384 146.978850 148.366577 149.618799</span></span>
+<span><span class="co">#&gt;  blitz_warm   7.682539   7.693896   7.771443   7.733789   7.785982   7.961011</span></span>
+<span><span class="co">#&gt;  neval cld</span></span>
+<span><span class="co">#&gt;      5 a  </span></span>
+<span><span class="co">#&gt;      5  b </span></span>
+<span><span class="co">#&gt;      5   c</span></span></code></pre></div>
 </div>
-<p>On this data (586 pathways, ~12k genes) the cold run lands around 3x faster than the fgsea multilevel method and the warm one around 90x. Score five libraries against one ranking and you pay the calibration once.</p>
+<p>On this data (586 pathways, ~12k genes) the cold run lands around 5x faster than the fgsea multilevel method and the warm one around 90x. Score five libraries against one ranking and you pay the calibration once.</p>
 <p>The catch: the null is specific to the signature it was drawn from, both its length and its values. <code><a href="../reference/calc_blitzgsea.html">calc_blitzgsea()</a></code> refuses a null whose gene count does not match rather than returning plausible-looking rubbish, but it cannot catch two different signatures of the same length. Recalibrate when the ranking changes.</p>
 </section></section><section class="level2"><h2 id="go-aware-gsea-the-elimination-method">GO-aware GSEA: the elimination method<a class="anchor" aria-label="anchor" href="#go-aware-gsea-the-elimination-method"></a>
 </h2>

@@ -168,7 +168,7 @@ sc_object
 
 ## Fitting a model
 
-[`fit_residuals_sc()`](https://gregorlueg.github.io/bixverse/reference/fit_residuals_sc.md)
+[`fit_residuals_sc()`](https://bixverse.github.io/bixverse/reference/fit_residuals_sc.md)
 fits and caches. It doesn’t transform anything, and it doesn’t touch the
 counts on disk. What lands on the object is the model.
 
@@ -198,12 +198,12 @@ about it too:
 get_sc_cache_status(sc_object)
 #>    modality  artefact   name stamped  stale reason               id   from
 #>      <char>    <char> <char>  <lgcl> <lgcl> <char>           <char> <list>
-#> 1:      rna residuals   <NA>    TRUE  FALSE   <NA> 85f0cacd01142ef8
+#> 1:      rna residuals   <NA>    TRUE  FALSE   <NA> dea23cd55d7ef0e9
 ```
 
 ## Variable features
 
-[`find_hvg_sc()`](https://gregorlueg.github.io/bixverse/reference/find_hvg_sc.md)
+[`find_hvg_sc()`](https://bixverse.github.io/bixverse/reference/find_hvg_sc.md)
 gains a `"residual"` method. It ranks on the residual variance of the
 cached model instead of on the stored layer.
 
@@ -278,7 +278,7 @@ ranking buries under housekeeping genes.
 
 ## PCA on residuals
 
-[`calculate_pca_sc()`](https://gregorlueg.github.io/bixverse/reference/calculate_pca_sc.md)
+[`calculate_pca_sc()`](https://bixverse.github.io/bixverse/reference/calculate_pca_sc.md)
 takes `residuals = TRUE`. Two settings have to change, and the function
 will tell you so rather than silently working around you:
 
@@ -348,7 +348,7 @@ The residual path has no sparse solver and no streaming solver. A
 residual column is dense even where the counts are not, because a zero
 count still has a residual of `-mu / sqrt(var)`. So the PCA input is a
 real cells by genes dense matrix, and
-[`calculate_pca_sc()`](https://gregorlueg.github.io/bixverse/reference/calculate_pca_sc.md)
+[`calculate_pca_sc()`](https://bixverse.github.io/bixverse/reference/calculate_pca_sc.md)
 warns once it gets past a few gigabytes.
 
 Two knobs if that bites: fewer HVGs, or fewer cells. There’s no third
@@ -409,7 +409,7 @@ first place.
 One thing this is not: batch correction. Per-sample models remove the
 sample-level depth differences, not the batch effect. If the batches
 still don’t mix, you want [the batch correction
-vignette](https://gregorlueg.github.io/bixverse/articles/single_cell_batch_corrections.html).
+vignette](https://bixverse.github.io/bixverse/articles/single_cell_batch_corrections.html).
 
 ## Covariates
 
@@ -450,7 +450,7 @@ changing the rank of the design matrix.
 
 Residuals are a modelling device. They are not counts, they go negative,
 and nothing downstream that expects counts will take them.
-[`sct_corrected_counts_sc()`](https://gregorlueg.github.io/bixverse/reference/sct_corrected_counts_sc.md)
+[`sct_corrected_counts_sc()`](https://bixverse.github.io/bixverse/reference/sct_corrected_counts_sc.md)
 reverses the transform with every latent variable held at its median,
 which removes the depth structure while keeping the per-sample
 intercept.
@@ -467,7 +467,7 @@ corrected <- sct_corrected_counts_sc(
   .verbose = TRUE
 )
 #> Building the cell-major companion store.
-#> Corrected store: 6626 cells by 13925 genes in /tmp/RtmpAlYGi0/pbmc_corrected.
+#> Corrected store: 6626 cells by 13925 genes in /var/folders/l0/d50zd8812jg94mhtl8t2swfc0000gn/T//Rtmp4ZD3og/pbmc_corrected.
 
 corrected
 #> Single cell experiment (Single Cells).
@@ -539,7 +539,7 @@ genes and then running the normal pipeline is a defensible middle
 ground, and
 `find_hvg_sc(hvg_params = params_sc_hvg(method = "residual"))` followed
 by an ordinary
-[`calculate_pca_sc()`](https://gregorlueg.github.io/bixverse/reference/calculate_pca_sc.md)
+[`calculate_pca_sc()`](https://bixverse.github.io/bixverse/reference/calculate_pca_sc.md)
 does exactly that.
 
 ### scTransform v1 was overfitted
@@ -553,7 +553,7 @@ data don’t need gene-specific overdispersion in the first place.
 v2 addresses a good chunk of this by pinning the depth coefficient
 rather than fitting it, and it is the version implemented here. The
 regularisation is still doing real work though, and `bw_adjust` in
-[`params_sc_sctransform()`](https://gregorlueg.github.io/bixverse/reference/params_sc_sctransform.md)
+[`params_sc_sctransform()`](https://bixverse.github.io/bixverse/reference/params_sc_sctransform.md)
 is the knob that controls how much.
 
 ### Scaling
@@ -570,7 +570,7 @@ sees a bounded 2000 by 2000 subsample. Those parts scale fine. The
 residual PCA does not, because a dense SVD needs a dense input. At a
 million cells you can still fit a model and select genes on residuals;
 you cannot run the residual PCA, and
-[`calculate_pca_sc()`](https://gregorlueg.github.io/bixverse/reference/calculate_pca_sc.md)
+[`calculate_pca_sc()`](https://bixverse.github.io/bixverse/reference/calculate_pca_sc.md)
 will warn you with the actual number before it tries.
 
 ### So what should you use
@@ -588,7 +588,7 @@ Meta cells take all of this too. Their counts are summed UMIs, so the
 negative binomial still applies, just at far greater depth. Prefer
 `method = "analytic_pearson"` there and revisit the `n_genes` and
 `n_cells` defaults of
-[`params_sc_sctransform()`](https://gregorlueg.github.io/bixverse/reference/params_sc_sctransform.md),
+[`params_sc_sctransform()`](https://bixverse.github.io/bixverse/reference/params_sc_sctransform.md),
 which are sized for raw cells and there are usually a lot more of those
 than there are meta cells.
 

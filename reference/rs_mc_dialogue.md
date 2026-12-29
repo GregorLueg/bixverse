@@ -1,15 +1,13 @@
 # Run DIALOGUE over meta cells
 
 **\[experimental\]** The meta cell entry point into DIALOGUE, see
-[`rs_dialogue_sc()`](https://gregorlueg.github.io/bixverse/reference/rs_dialogue_sc.md)
+[`rs_dialogue_sc()`](https://bixverse.github.io/bixverse/reference/rs_dialogue_sc.md)
 for what the method does. This is a shim rather than a second
 implementation: everything DIALOGUE asks of the expression matrix is
 per-gene, so the in-memory matrix is wrapped as a gene-major reader and
 the same core runs.
 
-Only the normalised layer is ever read, so `sparse_data` has to carry
-the normalised counts. The `data` layer is cast to integers on the way
-in and then goes unused.
+Only the normalised counts are read.
 
 Meta cells are already aggregates, so the sample a meta cell belongs to
 has to be unambiguous: build them within samples, not across them. The
@@ -35,9 +33,8 @@ rs_mc_dialogue(
 
 - sparse_data:
 
-  A named list that needs to have `data`, `indptr`, `indices`,
-  `cs_type`, `nrow` and `ncol`, holding the *normalised* meta cell
-  counts with shape (metacells, genes).
+  List. The meta cell counts, see
+  [`mc_counts_to_list()`](https://bixverse.github.io/bixverse/reference/mc_counts_to_list.md).
 
 - cell_type_indices:
 
@@ -69,10 +66,10 @@ rs_mc_dialogue(
 
   Named list. Contains the DIALOGUE parameters across all three stages,
   see
-  [`params_dialogue_pmd()`](https://gregorlueg.github.io/bixverse/reference/params_dialogue_pmd.md),
-  [`params_dialogue_hlm()`](https://gregorlueg.github.io/bixverse/reference/params_dialogue_hlm.md)
+  [`params_dialogue_pmd()`](https://bixverse.github.io/bixverse/reference/params_dialogue_pmd.md),
+  [`params_dialogue_hlm()`](https://bixverse.github.io/bixverse/reference/params_dialogue_hlm.md)
   and
-  [`params_dialogue_refine()`](https://gregorlueg.github.io/bixverse/reference/params_dialogue_refine.md).
+  [`params_dialogue_refine()`](https://bixverse.github.io/bixverse/reference/params_dialogue_refine.md).
   The three blocks share one flat list.
 
 - verbose:
@@ -83,7 +80,7 @@ rs_mc_dialogue(
 ## Value
 
 A list, identical in shape to
-[`rs_dialogue_sc()`](https://gregorlueg.github.io/bixverse/reference/rs_dialogue_sc.md).
+[`rs_dialogue_sc()`](https://bixverse.github.io/bixverse/reference/rs_dialogue_sc.md).
 
 ## References
 

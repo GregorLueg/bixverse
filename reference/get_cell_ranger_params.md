@@ -2,10 +2,10 @@
 
 Resolves the three files a Cell Ranger MTX directory holds and wraps
 them into the parameter list
-[`load_mtx()`](https://gregorlueg.github.io/bixverse/reference/load_mtx.md)
+[`load_mtx()`](https://bixverse.github.io/bixverse/reference/load_mtx.md)
 wants. Handles the v2 naming (`genes.tsv`) and the v3 one
 (`features.tsv`), and the `.csv` variant that
-[`write_cellranger_output()`](https://gregorlueg.github.io/bixverse/reference/write_cellranger_output.md)
+[`write_cellranger_output()`](https://bixverse.github.io/bixverse/reference/write_cellranger_output.md)
 can emit.
 
 ## Usage
@@ -25,20 +25,20 @@ get_cell_ranger_params(dir_data, cells_as_rows = FALSE, has_hdr = FALSE)
   Boolean. Are the cells the rows of the matrix? Cell Ranger writes
   genes x cells, so this defaults to `FALSE`. Set to `TRUE` for output
   of
-  [`write_cellranger_output()`](https://gregorlueg.github.io/bixverse/reference/write_cellranger_output.md)
+  [`write_cellranger_output()`](https://bixverse.github.io/bixverse/reference/write_cellranger_output.md)
   written with `rows = "cells"`.
 
 - has_hdr:
 
   Boolean. Do the barcode and feature files carry a header row? Cell
   Ranger writes none, so this defaults to `FALSE`.
-  [`write_cellranger_output()`](https://gregorlueg.github.io/bixverse/reference/write_cellranger_output.md)
+  [`write_cellranger_output()`](https://bixverse.github.io/bixverse/reference/write_cellranger_output.md)
   does write one.
 
 ## Value
 
 A list based on
-[`params_sc_mtx_io()`](https://gregorlueg.github.io/bixverse/reference/params_sc_mtx_io.md).
+[`params_sc_mtx_io()`](https://bixverse.github.io/bixverse/reference/params_sc_mtx_io.md).
 
 ## Examples
 
@@ -60,9 +60,9 @@ write_cellranger_output(
 )
 str(get_cell_ranger_params(dir, has_hdr = TRUE))
 #> List of 5
-#>  $ path_mtx     : chr "/tmp/Rtmpl3UMoQ/cellranger51e470e59e0f/matrix.mtx"
-#>  $ path_obs     : chr "/tmp/Rtmpl3UMoQ/cellranger51e470e59e0f/barcodes.tsv"
-#>  $ path_var     : chr "/tmp/Rtmpl3UMoQ/cellranger51e470e59e0f/features.tsv"
+#>  $ path_mtx     : chr "/tmp/RtmpFJtYPQ/cellranger9dd14bb0f200/matrix.mtx"
+#>  $ path_obs     : chr "/tmp/RtmpFJtYPQ/cellranger9dd14bb0f200/barcodes.tsv"
+#>  $ path_var     : chr "/tmp/RtmpFJtYPQ/cellranger9dd14bb0f200/features.tsv"
 #>  $ cells_as_rows: logi FALSE
 #>  $ has_hdr      : logi TRUE
 

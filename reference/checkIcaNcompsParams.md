@@ -1,7 +1,7 @@
 # Check ICA n-components params
 
 Checkmate extension for the output of
-[`params_ica_ncomp()`](https://gregorlueg.github.io/bixverse/reference/params_ica_ncomp.md).
+[`params_ica_ncomp()`](https://bixverse.github.io/bixverse/reference/params_ica_ncomp.md).
 
 ## Usage
 

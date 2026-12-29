@@ -25,7 +25,7 @@ calculate_dge_limma(
 - object:
 
   The underlying class, see
-  [`BulkDge()`](https://gregorlueg.github.io/bixverse/reference/BulkDge.md).
+  [`BulkDge()`](https://bixverse.github.io/bixverse/reference/BulkDge.md).
 
 - contrast_column:
 
@@ -53,7 +53,7 @@ calculate_dge_limma(
 - limma_params:
 
   List. The limma parameters, see
-  [`params_limma_voom()`](https://gregorlueg.github.io/bixverse/reference/params_limma_voom.md).
+  [`params_limma_voom()`](https://bixverse.github.io/bixverse/reference/params_limma_voom.md).
 
 - .verbose:
 

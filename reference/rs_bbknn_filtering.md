@@ -31,7 +31,7 @@ rs_bbknn_filtering(indptr, indices, data, batch_labels, no_neighbours_to_keep)
 - batch_labels:
 
   Integer vector. The batch of each cell, as passed to
-  [`rs_bbknn()`](https://gregorlueg.github.io/bixverse/reference/rs_bbknn.md).
+  [`rs_bbknn()`](https://bixverse.github.io/bixverse/reference/rs_bbknn.md).
 
 - no_neighbours_to_keep:
 

@@ -681,6 +681,12 @@ Convert both binaries to the v5 file format in place
   (`logical`)  
   Keep the original files as `<path>.v<n>.bak`, `n` their version.
 
+- `target_size`:
+
+  (`numeric`)  
+  Optional. The log-CPM target the store was normalised to, for a store
+  whose header lacks it.
+
 - `verbose`:
 
   (`logical`)  

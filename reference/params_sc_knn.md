@@ -7,18 +7,20 @@ Parameters for single cell kNN searches
 ``` r
 params_sc_knn(
   k = 15L,
-  knn_method = c("kmknn", "hnsw", "annoy", "nndescent", "ivf", "exhaustive"),
+  knn_method = c("kmknn", "hnsw", "annoy", "nndescent", "pipnn", "ivf", "exhaustive"),
   ann_dist = c("euclidean", "cosine"),
   n_trees = 50L,
   search_budget = NULL,
   delta = 0.001,
   diversify_prob = 0,
-  ef_budget = NULL,
+  epsilon = NULL,
   m = 16L,
   ef_construction = 200L,
   ef_search = 100L,
   n_list = NULL,
-  n_probe = NULL
+  n_probe = NULL,
+  pipnn_r = NULL,
+  pipnn_ef_search = 64L
 )
 ```
 
@@ -33,8 +35,8 @@ params_sc_knn(
   String. Which method to use for the approximate nearest neighbour
   search. `"nndescent"` hands back the graph the NN-Descent built, with
   no index and no query pass. Rows the descent left short are re-queried
-  exactly. One of
-  `c("kmknn", "hnsw", "annoy", "nndescent", "ivf", "exhaustive")`.
+  exactly. `"pipnn"` is a low-memory pruned graph index. One of
+  `c("kmknn", "hnsw", "annoy", "nndescent", "pipnn", "ivf", "exhaustive")`.
   Defaults to `"kmknn"`.
 
 - ann_dist:
@@ -63,11 +65,13 @@ params_sc_knn(
   a query runs against an NN-Descent index, not for the graph of a self
   kNN. Defaults to `0.0`.
 
-- ef_budget:
+- epsilon:
 
-  Integer or `NULL`. NNDescent param: optional query budget. Only used
+  Numeric or `NULL`. NNDescent param: search bound relaxation. The query
+  walk stops once no candidate lies within the current kth distance
+  relaxed by `epsilon`; higher values buy recall for time. Only used
   where a query runs against an NN-Descent index, not for the graph of a
-  self kNN. Defaults to `NULL`.
+  self kNN. `NULL` uses the library default. Defaults to `NULL`.
 
 - m:
 
@@ -94,6 +98,16 @@ params_sc_knn(
   Integer or `NULL`. IVF param: number of clusters to query. If `NULL`,
   defaults to `sqrt(n_list)` internally. Defaults to `NULL`.
 
+- pipnn_r:
+
+  Integer or `NULL`. PiPNN param: maximum out-degree of the graph.
+  `NULL` gives 32. Defaults to `NULL`.
+
+- pipnn_ef_search:
+
+  Integer. PiPNN param: beam width of the search, the recall knob.
+  Defaults to `64L`.
+
 ## Value
 
 A named list with the following elements:
@@ -103,8 +117,9 @@ A named list with the following elements:
 - knn_method - String. Which method to use for the approximate nearest
   neighbour search. `"nndescent"` hands back the graph the NN-Descent
   built, with no index and no query pass. Rows the descent left short
-  are re-queried exactly. One of
-  `c("kmknn", "hnsw", "annoy", "nndescent", "ivf", "exhaustive")`.
+  are re-queried exactly. `"pipnn"` is a low-memory pruned graph index.
+  One of
+  `c("kmknn", "hnsw", "annoy", "nndescent", "pipnn", "ivf", "exhaustive")`.
   Defaults to `"kmknn"`.
 
 - ann_dist - String. Distance metric to use. One of
@@ -123,9 +138,11 @@ A named list with the following elements:
   probability. Only used where a query runs against an NN-Descent index,
   not for the graph of a self kNN. Defaults to `0.0`.
 
-- ef_budget - Integer or `NULL`. NNDescent param: optional query budget.
-  Only used where a query runs against an NN-Descent index, not for the
-  graph of a self kNN. Defaults to `NULL`.
+- epsilon - Numeric or `NULL`. NNDescent param: search bound relaxation.
+  The query walk stops once no candidate lies within the current kth
+  distance relaxed by `epsilon`; higher values buy recall for time. Only
+  used where a query runs against an NN-Descent index, not for the graph
+  of a self kNN. `NULL` uses the library default. Defaults to `NULL`.
 
 - m - Integer. HNSW param: number of connections between layers.
   Defaults to `16L`.
@@ -142,3 +159,9 @@ A named list with the following elements:
 
 - n_probe - Integer or `NULL`. IVF param: number of clusters to query.
   If `NULL`, defaults to `sqrt(n_list)` internally. Defaults to `NULL`.
+
+- pipnn_r - Integer or `NULL`. PiPNN param: maximum out-degree of the
+  graph. `NULL` gives 32. Defaults to `NULL`.
+
+- pipnn_ef_search - Integer. PiPNN param: beam width of the search, the
+  recall knob. Defaults to `64L`.

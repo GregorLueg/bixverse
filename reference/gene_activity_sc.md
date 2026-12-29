@@ -3,14 +3,14 @@
 Signac's `GeneActivity()`: per gene, the longest span of its biotype,
 under `max_width`, extended `upstream` of the TSS; each overlapping
 fragment counts once. The result is a
-[`SingleCells()`](https://gregorlueg.github.io/bixverse/reference/SingleCells.md)
+[`SingleCells()`](https://bixverse.github.io/bixverse/reference/SingleCells.md)
 over every cell of `object`, in its order and with its obs and cell
 filter, so it serves as the query of
-[`transfer_labels_seurat_sc()`](https://gregorlueg.github.io/bixverse/reference/transfer_labels_seurat_sc.md)
+[`transfer_labels_seurat_sc()`](https://bixverse.github.io/bixverse/reference/transfer_labels_seurat_sc.md)
 and of the RNA tools. Methods that assume RNA counts refuse it or warn.
 Written to the default directory, later cell filters on `object` reach
 it; reopen it with
-[`get_gene_activity()`](https://gregorlueg.github.io/bixverse/reference/get_gene_activity.md).
+[`get_gene_activity()`](https://bixverse.github.io/bixverse/reference/get_gene_activity.md).
 
 ## Usage
 
@@ -52,7 +52,7 @@ gene_activity_sc(
 - ga_params:
 
   List. Output of
-  [`params_atac_gene_activity()`](https://gregorlueg.github.io/bixverse/reference/params_atac_gene_activity.md).
+  [`params_atac_gene_activity()`](https://bixverse.github.io/bixverse/reference/params_atac_gene_activity.md).
 
 - target_size:
 

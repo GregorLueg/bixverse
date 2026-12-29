@@ -18,7 +18,8 @@
 <link href="trajectory_inference_files/libs/quarto-html/light-border.css" rel="stylesheet">
 <!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="Trajectory inference with Palantir and PAGA">
-<meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png">
+<meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png">
+<link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -28,7 +29,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,10 +84,12 @@
     <li><a class="dropdown-item" href="../articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="../articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="../articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="../articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="../articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="../articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="../articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="../articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -116,7 +119,7 @@
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul>
 </li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul>
 </div>
 
@@ -128,9 +131,9 @@
       <img src="../logo.png" class="logo" alt=""><h1>Trajectory inference with Palantir and PAGA</h1>
 
       <p class="author">Gregor Lueg</p>
-      <p class="date">2026-11-29</p>
+      <p class="date">2026-12-29</p>
 
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse/blob/main/vignettes/trajectory_inference.qmd" class="external-link"><code>vignettes/trajectory_inference.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
     </div>
 
@@ -148,8 +151,8 @@
 <p>The two supporting pieces from that notebook are here too. <strong>MAGIC</strong> (<a href="https://doi.org/10.1016/j.cell.2018.05.061" class="external-link">van Dijk et al., 2018</a>) smooths counts over the same kNN graph, which is what makes the marker plots readable. <strong>Gene trends</strong> fit a landmark Gaussian process per branch, the Mellon-based estimator the reference uses rather than the legacy GAM. Both are restricted to a gene subset in <code>bixverse</code>, for reasons spelled out where they come up.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse">bixverse</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse.plots/">bixverse.plots</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://bixverse.github.io/bixverse/">bixverse</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse.plots/" class="external-link">bixverse.plots</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-datatable.com" class="external-link">data.table</a></span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -203,7 +206,7 @@
 <span><span class="co">#&gt;   Residual model: none</span></span>
 <span><span class="co">#&gt;   Stale artefacts: none</span></span></code></pre></div>
 </div>
-<p>The data ships pre-filtered, so there is no QC step here. On your own data you would run <code><a href="../reference/run_cell_qc.html">run_cell_qc()</a></code> and <code><a href="../reference/set_cells_to_keep.html">set_cells_to_keep()</a></code> first, as in the <a href="https://gregorlueg.github.io/bixverse/articles/pbmc_single_cell.html">PBMC vignette</a>.</p>
+<p>The data ships pre-filtered, so there is no QC step here. On your own data you would run <code><a href="../reference/run_cell_qc.html">run_cell_qc()</a></code> and <code><a href="../reference/set_cells_to_keep.html">set_cells_to_keep()</a></code> first, as in the <a href="https://bixverse.github.io/bixverse/articles/pbmc_single_cell.html">PBMC vignette</a>.</p>
 </section><section class="level2"><h2 id="feature-selection-pca-and-neighbours">Feature selection, PCA and neighbours<a class="anchor" aria-label="anchor" href="#feature-selection-pca-and-neighbours"></a>
 </h2>
 <p>Standard pipeline. The one choice worth spelling out is <code>k = 30</code> on the kNN graph: Palantir builds its diffusion kernel from whatever graph is stored on the object, and 30 neighbours is what the reference uses. The distance metric has to be euclidean, since the diffusion kernel is a Gaussian over a metric distance and cosine is not one.</p>
@@ -241,12 +244,11 @@
 <span><span class="co">#&gt; Warning in .manifold_inputs(object = object, use_knn = use_knn, embd_to_use =</span></span>
 <span><span class="co">#&gt; embd_to_use, : Using the cached kNN graph with 30 neighbours; `k = 15`,</span></span>
 <span><span class="co">#&gt; `knn_method` and `nn_params` only apply with `use_knn = FALSE`.</span></span>
-<span><span class="co">#&gt; Running UMAP.</span></span>
-<span><span class="co">#&gt; Using n_epochs = 500 (Adam optimiser or dataset &lt;=10k samples)</span></span></code></pre></div>
+<span><span class="co">#&gt; Running UMAP.</span></span></code></pre></div>
 </div>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html">embedding_plot_sc</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html" class="external-link">embedding_plot_sc</a></span><span class="op">(</span></span>
 <span>  <span class="va">sc_object</span>,</span>
 <span>  embedding <span class="op">=</span> <span class="st">"umap"</span>,</span>
 <span>  colour_by <span class="op">=</span> <span class="st">"leiden_clusters"</span>,</span>
@@ -265,7 +267,7 @@
 <div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">markers</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"CD34"</span>, <span class="st">"MPO"</span>, <span class="st">"GATA1"</span>, <span class="st">"IRF8"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/feature_plot_sc.html">feature_plot_sc</a></span><span class="op">(</span></span>
+<span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/feature_plot_sc.html" class="external-link">feature_plot_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  features <span class="op">=</span> <span class="va">markers</span>,</span>
 <span>  embedding <span class="op">=</span> <span class="st">"umap"</span>,</span>
@@ -292,10 +294,10 @@
 <span><span class="co">#&gt;   Steps: 3 | layer: norm | clip: 0.01</span></span>
 <span><span class="co">#&gt;   Genes: CD34, MPO, GATA1, IRF8</span></span></code></pre></div>
 </div>
-<p>Every extractor takes <code>layer = "magic"</code>, and <code><a href="https://gregorlueg.github.io/bixverse.plots/reference/feature_plot_sc.html">feature_plot_sc()</a></code> passes it straight through.</p>
+<p>Every extractor takes <code>layer = "magic"</code>, and <code><a href="https://gregorlueg.github.io/bixverse.plots/reference/feature_plot_sc.html" class="external-link">feature_plot_sc()</a></code> passes it straight through.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/feature_plot_sc.html">feature_plot_sc</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/feature_plot_sc.html" class="external-link">feature_plot_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  features <span class="op">=</span> <span class="va">markers</span>,</span>
 <span>  embedding <span class="op">=</span> <span class="st">"umap"</span>,</span>
@@ -316,18 +318,18 @@
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/get_sc_cache_status.html">get_sc_cache_status</a></span><span class="op">(</span><span class="va">sc_object</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    modality       artefact   name stamped  stale reason               id</span></span>
 <span><span class="co">#&gt;      &lt;char&gt;         &lt;char&gt; &lt;char&gt;  &lt;lgcl&gt; &lt;lgcl&gt; &lt;char&gt;           &lt;char&gt;</span></span>
-<span><span class="co">#&gt; 1:      rna            pca   &lt;NA&gt;    TRUE  FALSE   &lt;NA&gt; dfbde415daf63218</span></span>
-<span><span class="co">#&gt; 2:      rna      embedding   umap    TRUE  FALSE   &lt;NA&gt; 8b688f58945ae92e</span></span>
-<span><span class="co">#&gt; 3:      rna            knn   &lt;NA&gt;    TRUE  FALSE   &lt;NA&gt; 48ad926be1c6ab66</span></span>
-<span><span class="co">#&gt; 4:      rna connectivities   &lt;NA&gt;    TRUE  FALSE   &lt;NA&gt; 904f56027793075b</span></span>
-<span><span class="co">#&gt; 5:      rna          magic   &lt;NA&gt;    TRUE  FALSE   &lt;NA&gt; a0b84d62b4d72543</span></span>
+<span><span class="co">#&gt; 1:      rna            pca   &lt;NA&gt;    TRUE  FALSE   &lt;NA&gt; 86afe2b5dba90b28</span></span>
+<span><span class="co">#&gt; 2:      rna      embedding   umap    TRUE  FALSE   &lt;NA&gt; 32c8d9ed8ebb1b49</span></span>
+<span><span class="co">#&gt; 3:      rna            knn   &lt;NA&gt;    TRUE  FALSE   &lt;NA&gt; afc2895d2c13990d</span></span>
+<span><span class="co">#&gt; 4:      rna connectivities   &lt;NA&gt;    TRUE  FALSE   &lt;NA&gt; 3e9a207d2628118f</span></span>
+<span><span class="co">#&gt; 5:      rna          magic   &lt;NA&gt;    TRUE  FALSE   &lt;NA&gt; 912db5162f7623e1</span></span>
 <span><span class="co">#&gt;                                 from</span></span>
 <span><span class="co">#&gt;                               &lt;list&gt;</span></span>
 <span><span class="co">#&gt; 1:                                  </span></span>
-<span><span class="co">#&gt; 2: dfbde415daf63218,48ad926be1c6ab66</span></span>
-<span><span class="co">#&gt; 3:                  dfbde415daf63218</span></span>
-<span><span class="co">#&gt; 4:                  48ad926be1c6ab66</span></span>
-<span><span class="co">#&gt; 5:                  48ad926be1c6ab66</span></span></code></pre></div>
+<span><span class="co">#&gt; 2: 86afe2b5dba90b28,afc2895d2c13990d</span></span>
+<span><span class="co">#&gt; 3:                  86afe2b5dba90b28</span></span>
+<span><span class="co">#&gt; 4:                  afc2895d2c13990d</span></span>
+<span><span class="co">#&gt; 5:                  afc2895d2c13990d</span></span></code></pre></div>
 </div>
 </section><section class="level2"><h2 id="paga">PAGA<a class="anchor" aria-label="anchor" href="#paga"></a>
 </h2>
@@ -338,7 +340,7 @@
 <span>  <span class="va">sc_object</span>,</span>
 <span>  cluster_col <span class="op">=</span> <span class="st">"leiden_clusters"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; Running PAGA over the rna kNN graph (4142 cells, 9 clusters).</span></span></code></pre></div>
+<span><span class="co">#&gt; Running PAGA over the rna kNN graph (4142 cells, 7 clusters).</span></span></code></pre></div>
 </div>
 <p><code>connectivities</code> is the full abstracted graph, <code>connectivities_tree</code> its maximum spanning forest. Both are symmetric sparse matrices named by cluster, with a zero diagonal.</p>
 <div class="cell">
@@ -346,32 +348,28 @@
 <code class="sourceCode R"><span><span class="va">paga_res</span><span class="op">$</span><span class="va">sizes</span></span>
 <span><span class="co">#&gt;    cluster n_cells</span></span>
 <span><span class="co">#&gt;     &lt;char&gt;   &lt;int&gt;</span></span>
-<span><span class="co">#&gt; 1:       0     697</span></span>
-<span><span class="co">#&gt; 2:       1     674</span></span>
-<span><span class="co">#&gt; 3:       2     632</span></span>
-<span><span class="co">#&gt; 4:       3     523</span></span>
-<span><span class="co">#&gt; 5:       4     450</span></span>
-<span><span class="co">#&gt; 6:       5     431</span></span>
-<span><span class="co">#&gt; 7:       6     415</span></span>
-<span><span class="co">#&gt; 8:       7     187</span></span>
-<span><span class="co">#&gt; 9:       8     133</span></span>
+<span><span class="co">#&gt; 1:       0     991</span></span>
+<span><span class="co">#&gt; 2:       1     843</span></span>
+<span><span class="co">#&gt; 3:       2     615</span></span>
+<span><span class="co">#&gt; 4:       3     554</span></span>
+<span><span class="co">#&gt; 5:       4     521</span></span>
+<span><span class="co">#&gt; 6:       5     486</span></span>
+<span><span class="co">#&gt; 7:       6     132</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">paga_res</span><span class="op">$</span><span class="va">connectivities</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="co">#&gt;       0     1     2     3     4     5     6     7     8</span></span>
-<span><span class="co">#&gt; 0 0.000 0.476 0.001 0.000 0.001 0.002 0.026 0.001 0.383</span></span>
-<span><span class="co">#&gt; 1 0.476 0.000 0.029 0.069 0.597 0.004 0.195 0.000 0.329</span></span>
-<span><span class="co">#&gt; 2 0.001 0.029 0.000 0.442 0.122 0.005 0.331 0.001 0.000</span></span>
-<span><span class="co">#&gt; 3 0.000 0.069 0.442 0.000 0.433 0.005 0.054 0.000 0.001</span></span>
-<span><span class="co">#&gt; 4 0.001 0.597 0.122 0.433 0.000 0.016 0.256 0.000 0.080</span></span>
-<span><span class="co">#&gt; 5 0.002 0.004 0.005 0.005 0.016 0.000 0.004 0.699 0.594</span></span>
-<span><span class="co">#&gt; 6 0.026 0.195 0.331 0.054 0.256 0.004 0.000 0.000 0.004</span></span>
-<span><span class="co">#&gt; 7 0.001 0.000 0.001 0.000 0.000 0.699 0.000 0.000 0.000</span></span>
-<span><span class="co">#&gt; 8 0.383 0.329 0.000 0.001 0.080 0.594 0.004 0.000 0.000</span></span></code></pre></div>
+<span><span class="co">#&gt;       0     1     2     3     4     5     6</span></span>
+<span><span class="co">#&gt; 0 0.000 0.198 0.003 0.001 0.001 0.048 0.429</span></span>
+<span><span class="co">#&gt; 1 0.198 0.000 0.006 0.106 0.292 0.189 0.075</span></span>
+<span><span class="co">#&gt; 2 0.003 0.006 0.000 0.003 0.003 0.001 0.401</span></span>
+<span><span class="co">#&gt; 3 0.001 0.106 0.003 0.000 0.518 0.361 0.007</span></span>
+<span><span class="co">#&gt; 4 0.001 0.292 0.003 0.518 0.000 0.040 0.004</span></span>
+<span><span class="co">#&gt; 5 0.048 0.189 0.001 0.361 0.040 0.000 0.001</span></span>
+<span><span class="co">#&gt; 6 0.429 0.075 0.401 0.007 0.004 0.001 0.000</span></span></code></pre></div>
 </div>
-<p><code><a href="https://gregorlueg.github.io/bixverse.plots/reference/paga_plot_sc.html">paga_plot_sc()</a></code> puts every cluster at the centroid of its cells in an embedding and draws the graph over them. A free layout of the abstracted graph would put the nodes somewhere arbitrary, which you then have to relate back to the UMAP by eye.</p>
+<p><code><a href="https://gregorlueg.github.io/bixverse.plots/reference/paga_plot_sc.html" class="external-link">paga_plot_sc()</a></code> puts every cluster at the centroid of its cells in an embedding and draws the graph over them. A free layout of the abstracted graph would put the nodes somewhere arbitrary, which you then have to relate back to the UMAP by eye.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/paga_plot_sc.html">paga_plot_sc</a></span><span class="op">(</span><span class="va">sc_object</span>, <span class="va">paga_res</span>, embedding <span class="op">=</span> <span class="st">"umap"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/paga_plot_sc.html" class="external-link">paga_plot_sc</a></span><span class="op">(</span><span class="va">sc_object</span>, <span class="va">paga_res</span>, embedding <span class="op">=</span> <span class="st">"umap"</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div>
 <figure><p><img src="trajectory_inference_files/figure-html/paga%20plot-1.png" width="768"></p>
@@ -382,7 +380,7 @@
 <p>Edge thresholding is not optional. The abstracted graph is close to complete on real data, so at <code>threshold = 0</code> you get a hairball. <code>tree_only = TRUE</code> is the shortcut to the backbone, and it is the readable one on anything above a handful of clusters.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/paga_plot_sc.html">paga_plot_sc</a></span><span class="op">(</span><span class="va">sc_object</span>, <span class="va">paga_res</span>, embedding <span class="op">=</span> <span class="st">"umap"</span>, tree_only <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/paga_plot_sc.html" class="external-link">paga_plot_sc</a></span><span class="op">(</span><span class="va">sc_object</span>, <span class="va">paga_res</span>, embedding <span class="op">=</span> <span class="st">"umap"</span>, tree_only <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div>
 <figure><p><img src="trajectory_inference_files/figure-html/paga%20tree%20plot-1.png" width="768"></p>
@@ -404,7 +402,7 @@
 <span>  Ery <span class="op">=</span> <span class="st">"Run4_200562869397916"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
-<p><code>knn = 30</code> is the neighbour count for the geodesic graph Palantir builds on the multiscale space, a different knob from the <code>k</code> of the input kNN graph. <code>num_waypoints</code> stays at its default of 1200; the reference notebook uses 500.</p>
+<p><code>knn = 30</code> is the neighbour count for the geodesic graph Palantir builds on the multiscale space, a different knob from the <code>k</code> of the input kNN graph. <code>num_waypoints</code> stays at its default of 1200, a target rather than a count (the run below lands on fewer); the reference notebook uses 500.</p>
 <p>Two things do not mirror the reference, and both change what you get.</p>
 <p><code>use_early_cell_as_start</code> is <code>TRUE</code>, so the early cell you name is the one that gets used. The reference snaps it to the nearest boundary cell of the diffusion map instead, and that candidate set is small, at most two cells per multiscale component. On a branching manifold the snap will cheerfully move a root cell onto a branch tip and run the whole trajectory backwards.</p>
 <p><code>n_eigs</code> is pinned at 10, leaving nine multiscale components. Left at <code>NULL</code> the count comes from the largest eigengap, which on this data picks 3, i.e. two components. Two components cannot resolve a three-way branch: the erythroid arm separates fine but the monocyte and dendritic fate probabilities end up correlated, their branch masks collapse onto each other, and the gene trends for those two lineages come out nearly identical. There is a section on that below.</p>
@@ -467,7 +465,7 @@
 </h3>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html">embedding_plot_sc</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html" class="external-link">embedding_plot_sc</a></span><span class="op">(</span></span>
 <span>  <span class="va">sc_object</span>,</span>
 <span>  embedding <span class="op">=</span> <span class="st">"umap"</span>,</span>
 <span>  colour_by <span class="op">=</span> <span class="st">"palantir_pseudotime"</span>,</span>
@@ -484,7 +482,7 @@
 <p>The same quantity on the abstracted graph is worth a look, because it is the cheapest check that the two methods agree. PAGA knows nothing about pseudotime, so if its backbone and the pseudotime gradient point in different directions, one of them is wrong.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/paga_plot_sc.html">paga_plot_sc</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/paga_plot_sc.html" class="external-link">paga_plot_sc</a></span><span class="op">(</span></span>
 <span>  <span class="va">sc_object</span>,</span>
 <span>  <span class="va">paga_res</span>,</span>
 <span>  embedding <span class="op">=</span> <span class="st">"umap"</span>,</span>
@@ -502,7 +500,7 @@
 <p>Entropy is high where a cell still has several fates open to it and drops to zero once it commits. On a clean three-lineage data set the stem pool should sit near <code>log(3)</code>.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb20"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html">embedding_plot_sc</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html" class="external-link">embedding_plot_sc</a></span><span class="op">(</span></span>
 <span>  <span class="va">sc_object</span>,</span>
 <span>  embedding <span class="op">=</span> <span class="st">"umap"</span>,</span>
 <span>  colour_by <span class="op">=</span> <span class="st">"palantir_entropy"</span>,</span>
@@ -519,7 +517,7 @@
 <div class="cell">
 <div class="sourceCode cell-code" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fate_plots</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">fate_probs</span><span class="op">)</span>, \<span class="op">(</span><span class="va">lineage</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html">embedding_plot_sc</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html" class="external-link">embedding_plot_sc</a></span><span class="op">(</span></span>
 <span>    <span class="va">sc_object</span>,</span>
 <span>    embedding <span class="op">=</span> <span class="st">"umap"</span>,</span>
 <span>    colour_by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"fate_"</span>, <span class="va">lineage</span><span class="op">)</span>,</span>
@@ -539,7 +537,7 @@
 </div>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb22"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html">embedding_plot_sc</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html" class="external-link">embedding_plot_sc</a></span><span class="op">(</span></span>
 <span>  <span class="va">sc_object</span>,</span>
 <span>  embedding <span class="op">=</span> <span class="st">"umap"</span>,</span>
 <span>  colour_by <span class="op">=</span> <span class="st">"palantir_branch"</span>,</span>
@@ -620,13 +618,13 @@
 <span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html" class="external-link">facet_wrap</a></span><span class="op">(</span><span class="op">~</span><span class="va">gene</span>, scales <span class="op">=</span> <span class="st">"free_y"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/scale_color_bx.html">scale_color_bx</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/scale_color_bx.html" class="external-link">scale_color_bx</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span></span>
 <span>    x <span class="op">=</span> <span class="st">"Palantir pseudotime"</span>,</span>
 <span>    y <span class="op">=</span> <span class="st">"Normalised expression"</span>,</span>
 <span>    colour <span class="op">=</span> <span class="st">"Lineage"</span></span>
 <span>  <span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/theme_bx.html">theme_bx</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/theme_bx.html" class="external-link">theme_bx</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div>
 <figure><p><img src="trajectory_inference_files/figure-html/trend%20plot-1.png" width="864"></p>
@@ -653,13 +651,13 @@
 <span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">0.4</span>, alpha <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_smooth.html" class="external-link">geom_smooth</a></span><span class="op">(</span>method <span class="op">=</span> <span class="st">"loess"</span>, formula <span class="op">=</span> <span class="va">y</span> <span class="op">~</span> <span class="va">x</span>, se <span class="op">=</span> <span class="cn">FALSE</span>, span <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/scale_color_bx.html">scale_color_bx</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/scale_color_bx.html" class="external-link">scale_color_bx</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span></span>
 <span>    x <span class="op">=</span> <span class="st">"Palantir pseudotime"</span>,</span>
 <span>    y <span class="op">=</span> <span class="st">"Differentiation entropy"</span>,</span>
 <span>    colour <span class="op">=</span> <span class="st">"Dominant fate"</span></span>
 <span>  <span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/theme_bx.html">theme_bx</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/theme_bx.html" class="external-link">theme_bx</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div>
 <figure><p><img src="trajectory_inference_files/figure-html/entropy%20along%20pseudotime-1.png" width="672"></p>

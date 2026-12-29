@@ -23,7 +23,7 @@ calc_singscore(
 - ranks:
 
   Numerical matrix. Output of
-  [`calc_singscore_rank()`](https://gregorlueg.github.io/bixverse/reference/calc_singscore_rank.md).
+  [`calc_singscore_rank()`](https://bixverse.github.io/bixverse/reference/calc_singscore_rank.md).
 
 - up_set:
 

@@ -1,7 +1,7 @@
 # Wrapper function for gene trend parameters
 
 Parameters controlling the landmark Gaussian process that
-[`run_gene_trends_sc()`](https://gregorlueg.github.io/bixverse/reference/run_gene_trends_sc.md)
+[`run_gene_trends_sc()`](https://bixverse.github.io/bixverse/reference/run_gene_trends_sc.md)
 fits per branch. The kernel is a Matern-5/2 one and the prediction grid
 doubles as the landmark set. The defaults come from the reference and
 are prior-dominated. Palantir's pseudotime is min-max scaled to

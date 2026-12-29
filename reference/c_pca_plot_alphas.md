@@ -22,9 +22,9 @@ c_pca_plot_alphas(
 - object:
 
   The underlying class, see
-  [`BulkCoExp()`](https://gregorlueg.github.io/bixverse/reference/BulkCoExp.md).
+  [`BulkCoExp()`](https://bixverse.github.io/bixverse/reference/BulkCoExp.md).
   You need to apply
-  [`contrastive_pca_processing()`](https://gregorlueg.github.io/bixverse/reference/contrastive_pca_processing.md)
+  [`contrastive_pca_processing()`](https://bixverse.github.io/bixverse/reference/contrastive_pca_processing.md)
   to the function for this method to work. Checkmate will raise errors
   otherwise.
 

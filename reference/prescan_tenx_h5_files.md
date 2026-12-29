@@ -3,7 +3,7 @@
 Walks each input file, reads the per-file feature ids, restricts to the
 chosen `feature_type` (V3 only; ignored for V2), builds the intersection
 or union universe of gene ids, and returns the file tasks expected by
-[`load_multi_tenx_h5()`](https://gregorlueg.github.io/bixverse/reference/load_multi_tenx_h5.md).
+[`load_multi_tenx_h5()`](https://bixverse.github.io/bixverse/reference/load_multi_tenx_h5.md).
 
 V2 and V3 files can be mixed in a single batch. Gene matching is done on
 the feature `id` (ensembl-style) since gene symbols collide.

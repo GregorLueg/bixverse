@@ -31,12 +31,12 @@ load_mtx(
 - sc_mtx_io_param:
 
   List. Please generate this one via
-  [`params_sc_mtx_io()`](https://gregorlueg.github.io/bixverse/reference/params_sc_mtx_io.md).
+  [`params_sc_mtx_io()`](https://bixverse.github.io/bixverse/reference/params_sc_mtx_io.md).
 
 - sc_qc_param:
 
   List. Output of
-  [`params_sc_min_quality()`](https://gregorlueg.github.io/bixverse/reference/params_sc_min_quality.md).
+  [`params_sc_min_quality()`](https://bixverse.github.io/bixverse/reference/params_sc_min_quality.md).
 
 - mtx_streaming:
 

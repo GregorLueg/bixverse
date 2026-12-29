@@ -33,7 +33,7 @@ Name a manifold embedding and write it back onto the object
 - from:
 
   Character vector. Parent artefact names for the provenance stamp, see
-  [`.manifold_from()`](https://gregorlueg.github.io/bixverse/reference/dot-manifold_from.md).
+  [`.manifold_from()`](https://bixverse.github.io/bixverse/reference/dot-manifold_from.md).
 
 ## Value
 

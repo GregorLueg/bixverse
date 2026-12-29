@@ -1,7 +1,7 @@
 # Check Seurat CCA params
 
 Checkmate extension for the output of
-[`params_sc_seurat_cca()`](https://gregorlueg.github.io/bixverse/reference/params_sc_seurat_cca.md).
+[`params_sc_seurat_cca()`](https://bixverse.github.io/bixverse/reference/params_sc_seurat_cca.md).
 
 ## Usage
 

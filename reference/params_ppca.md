@@ -1,7 +1,7 @@
 # Wrapper function for probabilistic PCA parameters
 
 Parameters for PCA with missing values via probabilistic PCA, see
-[`run_ppca()`](https://gregorlueg.github.io/bixverse/reference/run_ppca.md).
+[`run_ppca()`](https://bixverse.github.io/bixverse/reference/run_ppca.md).
 Defaults follow pcaMethods.
 
 ## Usage

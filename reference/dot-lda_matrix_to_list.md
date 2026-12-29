@@ -2,7 +2,7 @@
 
 Accepts a `dgCMatrix`, a `dgRMatrix` or a dense numeric/logical matrix.
 Logical input is what
-[`binarise_regulon_activity()`](https://gregorlueg.github.io/bixverse/reference/binarise_regulon_activity.md)
+[`binarise_regulon_activity()`](https://bixverse.github.io/bixverse/reference/binarise_regulon_activity.md)
 hands back, so it is promoted rather than rejected.
 
 ## Usage

@@ -2,7 +2,7 @@
 
 Fits NEBULA's negative binomial gamma mixed model over aggregated
 counts. The arithmetic is
-[`nebula_sc()`](https://gregorlueg.github.io/bixverse/reference/nebula_sc.md)
+[`nebula_sc()`](https://bixverse.github.io/bixverse/reference/nebula_sc.md)
 verbatim, only the counts come out of memory rather than the streamed
 store, and the fit is much cheaper because there are far fewer rows.
 
@@ -77,9 +77,9 @@ nebula_mc(
 - nebula_params:
 
   A list, see
-  [`params_nebula()`](https://gregorlueg.github.io/bixverse/reference/params_nebula.md).
+  [`params_nebula()`](https://bixverse.github.io/bixverse/reference/params_nebula.md).
   See
-  [`nebula_sc()`](https://gregorlueg.github.io/bixverse/reference/nebula_sc.md)
+  [`nebula_sc()`](https://bixverse.github.io/bixverse/reference/nebula_sc.md)
   for the individual elements.
 
 - .verbose:
@@ -91,7 +91,7 @@ nebula_mc(
 ## Value
 
 A `ScNebula` class, see
-[`new_sc_nebula_res()`](https://gregorlueg.github.io/bixverse/reference/new_sc_nebula_res.md).
+[`new_sc_nebula_res()`](https://bixverse.github.io/bixverse/reference/new_sc_nebula_res.md).
 
 ## References
 
@@ -151,12 +151,12 @@ head(res$results)
 #> 6:             0.03321679            1.091277           1          FALSE
 #>    cell_overdispersion_shrunk
 #>                         <num>
-#> 1:                   1.119266
-#> 2:                   1.060792
-#> 3:                   1.018305
-#> 4:                   1.104992
-#> 5:                   1.326333
-#> 6:                   1.061949
+#> 1:                   1.117990
+#> 2:                   1.062519
+#> 3:                   1.021167
+#> 4:                   1.109421
+#> 5:                   1.298412
+#> 6:                   1.066956
 
 unlink(sc@dir_data, recursive = TRUE, force = TRUE)
 ```

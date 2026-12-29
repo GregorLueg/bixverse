@@ -5,9 +5,9 @@ call per group, as Signac's `CallPeaks(group.by = ...)` runs MACS.
 Against MACS3 3.1.0 the peak coordinates, summits and pileups are exact
 and the scores agree to MACS's printed precision. Pass the result as
 `peaks` to
-[`add_atac_fragments_sc()`](https://gregorlueg.github.io/bixverse/reference/add_atac_fragments_sc.md)
+[`add_atac_fragments_sc()`](https://bixverse.github.io/bixverse/reference/add_atac_fragments_sc.md)
 or
-[`load_atac_fragments()`](https://gregorlueg.github.io/bixverse/reference/load_atac_fragments.md)
+[`load_atac_fragments()`](https://bixverse.github.io/bixverse/reference/load_atac_fragments.md)
 to count against it.
 
 With a tabix index next to the fragment file (`.tbi`, which Cell Ranger
@@ -53,7 +53,7 @@ call_peaks_sc(
 - peak_params:
 
   List. Output of
-  [`params_atac_call_peaks()`](https://gregorlueg.github.io/bixverse/reference/params_atac_call_peaks.md).
+  [`params_atac_call_peaks()`](https://bixverse.github.io/bixverse/reference/params_atac_call_peaks.md).
 
 - barcode_map:
 

@@ -2,10 +2,10 @@
 
 This function will run the motif enrichment based on RCisTarget (or in
 this case the internal implementation via
-[`run_cistarget()`](https://gregorlueg.github.io/bixverse/reference/run_cistarget.md)).
+[`run_cistarget()`](https://bixverse.github.io/bixverse/reference/run_cistarget.md)).
 You need to provide the expected rankings and TF annotations (for
 details, please see
-[`run_cistarget()`](https://gregorlueg.github.io/bixverse/reference/run_cistarget.md)).
+[`run_cistarget()`](https://bixverse.github.io/bixverse/reference/run_cistarget.md)).
 Briefly, this function will run CisTarget and add the results to the
 `ScenicGrn` object and add additionally a column `"in_motif"`, for a
 given TF to gene set to say if it was part of the motifs associated with
@@ -58,7 +58,7 @@ tf_to_genes_motif_enrichment(
 - cis_target_params:
 
   List. Output of
-  [`params_cistarget()`](https://gregorlueg.github.io/bixverse/reference/params_cistarget.md):
+  [`params_cistarget()`](https://bixverse.github.io/bixverse/reference/params_cistarget.md):
 
   - auc_threshold - Numeric. Proportion of genes to use for AUC
     threshold calculation. Default 0.05 means top 5 percent of genes.
@@ -158,12 +158,12 @@ grn <- tf_to_genes_motif_enrichment(
 head(get_tf_to_gene(grn))
 #>         tf    gene importance in_leading_edge
 #>     <char>  <char>      <num>          <lgcl>
-#> 1: gene_01 gene_01  0.4622990            TRUE
-#> 2: gene_01 gene_03  0.1474840            TRUE
-#> 3: gene_01 gene_04  0.1460304            TRUE
-#> 4: gene_01 gene_06  0.1945551            TRUE
-#> 5: gene_01 gene_07  0.2030196            TRUE
-#> 6: gene_01 gene_08  0.2132170            TRUE
+#> 1: gene_01 gene_02  0.3824506            TRUE
+#> 2: gene_01 gene_03  0.5205545            TRUE
+#> 3: gene_01 gene_04  0.4474965            TRUE
+#> 4: gene_01 gene_05  0.2883533            TRUE
+#> 5: gene_01 gene_06  0.3230910            TRUE
+#> 6: gene_01 gene_07  0.3498163            TRUE
 
 unlink(sc@dir_data, recursive = TRUE, force = TRUE)
 ```

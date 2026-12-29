@@ -5,8 +5,8 @@ indices (0-indexed!) and calculate an AUCell type statistic. Three
 options here: the recovery-curve AUC of Aibar, et al. (the actual AUCell
 statistic), an AUC derived from the Mann-Whitney statistic, or average
 precision. This version works on MetaCell counts which are stored in
-memory directly. Genes are ranked within each meta cell on the second
-layer, an `f32` cast of the supplied counts.
+memory directly. Genes are ranked within each meta cell on the
+normalised counts.
 
 ## Usage
 
@@ -18,8 +18,8 @@ rs_mc_aucell(sparse_data, gs_list, aucell_params, verbose)
 
 - sparse_data:
 
-  A named list that needs to have `data`, `indptr`, `indices`, `nrow`,
-  `ncol` and `cs_type`. Shape is (metacells, genes).
+  List. The meta cell counts, see
+  [`mc_counts_to_list()`](https://bixverse.github.io/bixverse/reference/mc_counts_to_list.md).
 
 - gs_list:
 
@@ -29,7 +29,7 @@ rs_mc_aucell(sparse_data, gs_list, aucell_params, verbose)
 - aucell_params:
 
   List. The AUCell parameters, see
-  [`params_sc_aucell()`](https://gregorlueg.github.io/bixverse/reference/params_sc_aucell.md).
+  [`params_sc_aucell()`](https://bixverse.github.io/bixverse/reference/params_sc_aucell.md).
 
 - verbose:
 

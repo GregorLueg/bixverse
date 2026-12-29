@@ -1,9 +1,9 @@
 # Build the meta cell purity columns
 
 Shared body of
-[`calc_meta_cell_purity()`](https://gregorlueg.github.io/bixverse/reference/calc_meta_cell_purity.md)
+[`calc_meta_cell_purity()`](https://bixverse.github.io/bixverse/reference/calc_meta_cell_purity.md)
 and
-[`get_meta_cell_purity()`](https://gregorlueg.github.io/bixverse/reference/get_meta_cell_purity.md).
+[`get_meta_cell_purity()`](https://bixverse.github.io/bixverse/reference/get_meta_cell_purity.md).
 Resolves the label vector against the right index space and tabulates
 the label distribution per meta cell.
 

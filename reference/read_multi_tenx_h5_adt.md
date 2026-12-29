@@ -1,11 +1,11 @@
 # Read in 10x h5 ADT data from multiple files
 
 Multi-file counterpart to
-[`read_tenx_h5_adt()`](https://gregorlueg.github.io/bixverse/reference/read_tenx_h5_adt.md).
+[`read_tenx_h5_adt()`](https://bixverse.github.io/bixverse/reference/read_tenx_h5_adt.md).
 Reads the same modality from each input, stacks the cells (rows), and
 prefixes each barcode with its `exp_id` so the result matches the
 cell_id convention used by
-[`load_multi_tenx_h5()`](https://gregorlueg.github.io/bixverse/reference/load_multi_tenx_h5.md).
+[`load_multi_tenx_h5()`](https://bixverse.github.io/bixverse/reference/load_multi_tenx_h5.md).
 The feature space is either the intersection or union of features across
 inputs; missing features in the union case are filled with zero.
 

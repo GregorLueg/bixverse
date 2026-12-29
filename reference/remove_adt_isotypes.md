@@ -13,7 +13,7 @@ remove_adt_isotypes(feature_names, pattern = "isotype")
 - feature_names:
 
   Character. ADT feature names (matrix colnames or from
-  [`get_adt_names()`](https://gregorlueg.github.io/bixverse/reference/get_adt_names.md)).
+  [`get_adt_names()`](https://bixverse.github.io/bixverse/reference/get_adt_names.md)).
 
 - pattern:
 

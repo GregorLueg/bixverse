@@ -1,7 +1,7 @@
 # Pipeline step: nearest neighbours
 
 Wraps
-[`find_neighbours_sc()`](https://gregorlueg.github.io/bixverse/reference/find_neighbours_sc.md)
+[`find_neighbours_sc()`](https://bixverse.github.io/bixverse/reference/find_neighbours_sc.md)
 as an `ScStep`.
 
 ## Usage
@@ -37,11 +37,11 @@ step_neighbours_sc(
 - neighbours_params:
 
   List. Output of
-  [`params_sc_neighbours()`](https://gregorlueg.github.io/bixverse/reference/params_sc_neighbours.md).
+  [`params_sc_neighbours()`](https://bixverse.github.io/bixverse/reference/params_sc_neighbours.md).
   Carries the graph parameters (see
-  [`params_knn_graph_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_graph_defaults.md))
+  [`params_knn_graph_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_graph_defaults.md))
   and the kNN parameters (see
-  [`params_knn_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_defaults.md)).
+  [`params_knn_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_defaults.md)).
 
 - seed:
 

@@ -2,11 +2,11 @@
 
 Fits scTransform (v2) or the analytic Pearson residual model over the
 cells currently kept. The fit lands in the cache, and
-[`find_hvg_sc()`](https://gregorlueg.github.io/bixverse/reference/find_hvg_sc.md)
+[`find_hvg_sc()`](https://bixverse.github.io/bixverse/reference/find_hvg_sc.md)
 with `params_sc_hvg(method = "residual")`,
-[`calculate_pca_sc()`](https://gregorlueg.github.io/bixverse/reference/calculate_pca_sc.md)
+[`calculate_pca_sc()`](https://bixverse.github.io/bixverse/reference/calculate_pca_sc.md)
 with `residuals = TRUE` and
-[`sct_corrected_counts_sc()`](https://gregorlueg.github.io/bixverse/reference/sct_corrected_counts_sc.md)
+[`sct_corrected_counts_sc()`](https://bixverse.github.io/bixverse/reference/sct_corrected_counts_sc.md)
 all read it from there.
 
 Unlike the log-normalised layer, which is computed once at ingestion and
@@ -21,12 +21,12 @@ whole gene-major file each time.
 With `group_column` one model is fitted per group. That is what a
 multi-sample experiment wants, since each sample keeps its own depth and
 composition, and it changes how the residual HVG selection behaves, see
-[`params_sc_hvg()`](https://gregorlueg.github.io/bixverse/reference/params_sc_hvg.md).
+[`params_sc_hvg()`](https://bixverse.github.io/bixverse/reference/params_sc_hvg.md).
 
 For `MetaCells` the counts are summed UMIs, so the negative binomial
 still applies, but at a much greater depth than a single cell. Prefer
 `method = "analytic_pearson"` there, and revisit the defaults of
-[`params_sc_sctransform()`](https://gregorlueg.github.io/bixverse/reference/params_sc_sctransform.md):
+[`params_sc_sctransform()`](https://bixverse.github.io/bixverse/reference/params_sc_sctransform.md):
 `n_genes` and `n_cells` are sized for raw cells, of which there are
 usually far more than meta cells.
 
@@ -72,9 +72,9 @@ fit_residuals_sc(
 - residual_params:
 
   List or `NULL`. Parameters, see
-  [`params_sc_sctransform()`](https://gregorlueg.github.io/bixverse/reference/params_sc_sctransform.md)
+  [`params_sc_sctransform()`](https://bixverse.github.io/bixverse/reference/params_sc_sctransform.md)
   or
-  [`params_sc_apr()`](https://gregorlueg.github.io/bixverse/reference/params_sc_apr.md).
+  [`params_sc_apr()`](https://bixverse.github.io/bixverse/reference/params_sc_apr.md).
   `NULL` takes the defaults for `method`.
 
 - gene_batch_size:

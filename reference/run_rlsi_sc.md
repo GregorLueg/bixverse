@@ -32,7 +32,7 @@ run_rlsi_sc(
 - object:
 
   `SingleCellsAtac` or `SingleCellsMultiModal` class, after
-  [`calculate_lsi_sc()`](https://gregorlueg.github.io/bixverse/reference/calculate_lsi_sc.md).
+  [`calculate_lsi_sc()`](https://bixverse.github.io/bixverse/reference/calculate_lsi_sc.md).
 
 - batch_column:
 
@@ -46,12 +46,12 @@ run_rlsi_sc(
 
   Optional integer vector. 1-based ATAC features of the per-batch LSIs.
   `NULL` uses those of
-  [`calculate_lsi_sc()`](https://gregorlueg.github.io/bixverse/reference/calculate_lsi_sc.md).
+  [`calculate_lsi_sc()`](https://bixverse.github.io/bixverse/reference/calculate_lsi_sc.md).
 
 - rlsi_params:
 
   List. Output of
-  [`params_atac_rlsi()`](https://gregorlueg.github.io/bixverse/reference/params_atac_rlsi.md).
+  [`params_atac_rlsi()`](https://bixverse.github.io/bixverse/reference/params_atac_rlsi.md).
 
 - seed:
 

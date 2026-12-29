@@ -98,7 +98,7 @@ dge_obj
 
 ## QC
 
-[`qc_bulk_dge()`](https://gregorlueg.github.io/bixverse/reference/qc_bulk_dge.md)
+[`qc_bulk_dge()`](https://bixverse.github.io/bixverse/reference/qc_bulk_dge.md)
 does two things. It flags samples that detect far fewer genes than the
 rest (more than `outlier_threshold` standard deviations below the mean)
 and drops them, and it removes lowly expressed genes with edgeR’s
@@ -132,7 +132,7 @@ get_dge_qc_plot(dge_obj, plot_choice = 2L)
 
 ## Normalisation
 
-[`normalise_bulk_dge()`](https://gregorlueg.github.io/bixverse/reference/normalise_bulk_dge.md)
+[`normalise_bulk_dge()`](https://bixverse.github.io/bixverse/reference/normalise_bulk_dge.md)
 calculates the normalisation factors (TMM by default) and applies voom
 on top, which gives you log2-CPM values to work with for PCAs, plotting
 and effect sizes. The mean-variance trend and the per-sample
@@ -168,7 +168,7 @@ get_outputs(dge_obj)$norm_factors
 
 Want the edgeR `DGEList` anyway, say for a method bixverse does not
 wrap?
-[`get_dge_list()`](https://gregorlueg.github.io/bixverse/reference/get_dge_list.md)
+[`get_dge_list()`](https://bixverse.github.io/bixverse/reference/get_dge_list.md)
 builds one from the stored counts, library sizes and factors. This is
 the one function in the class that needs edgeR installed.
 
@@ -233,7 +233,7 @@ Cell line is a nuisance factor here. For the linear model we’ll put it
 into the design (see below), which is the right way to deal with it when
 testing. For plotting and for effect sizes you want it gone from the
 expression values themselves.
-[`batch_correction_bulk_dge()`](https://gregorlueg.github.io/bixverse/reference/batch_correction_bulk_dge.md)
+[`batch_correction_bulk_dge()`](https://bixverse.github.io/bixverse/reference/batch_correction_bulk_dge.md)
 does that via limma’s `removeBatchEffect()` logic, while protecting the
 contrast of interest.
 
@@ -254,11 +254,11 @@ get_dge_qc_plot(dge_obj, plot_choice = "p6_batch_correction_plot")
 
 ### limma-voom
 
-[`calculate_dge_limma()`](https://gregorlueg.github.io/bixverse/reference/calculate_dge_limma.md)
+[`calculate_dge_limma()`](https://bixverse.github.io/bixverse/reference/calculate_dge_limma.md)
 fits `~ 0 + dex + cell` and tests every pairwise contrast between the
 levels of `contrast_column`. With two levels that is one contrast,
 treated versus untreated. The knobs sit in
-[`params_limma_voom()`](https://gregorlueg.github.io/bixverse/reference/params_limma_voom.md):
+[`params_limma_voom()`](https://bixverse.github.io/bixverse/reference/params_limma_voom.md):
 the route (`"voom"` or `"trend"`), the normalisation method, robust
 empirical Bayes and friends.
 
@@ -355,11 +355,11 @@ opposite way round to the limma contrast, so the signs flip.
 
 Both linear model chains are also available as plain functions on a
 count matrix.
-[`run_limma_voom()`](https://gregorlueg.github.io/bixverse/reference/run_limma_voom.md)
+[`run_limma_voom()`](https://bixverse.github.io/bixverse/reference/run_limma_voom.md)
 is what
-[`calculate_dge_limma()`](https://gregorlueg.github.io/bixverse/reference/calculate_dge_limma.md)
+[`calculate_dge_limma()`](https://bixverse.github.io/bixverse/reference/calculate_dge_limma.md)
 calls under the hood.
-[`run_edger_ql()`](https://gregorlueg.github.io/bixverse/reference/run_edger_ql.md)
+[`run_edger_ql()`](https://bixverse.github.io/bixverse/reference/run_edger_ql.md)
 gives you the edgeR quasi-likelihood test instead, which is the one to
 reach for when you have few replicates or very low counts.
 
@@ -397,11 +397,11 @@ question: do you get the same answer? For the parts bixverse uses, yes.
 The package tests check `filterByExpr()`, TMM factors, `cpm()`, voom’s
 log-CPM values and weights, the full `voomLmFit()` -\> `eBayes()` -\>
 `topTable()` table (log fold changes, confidence intervals, moderated t,
-p-values, B) and `removeBatchEffect()` against edgeR 4.8.2 and limma
-3.66.0, to 1e-8 or better.
+p-values, B) and `removeBatchEffect()` against edgeR 5.0.1 and limma
+4.0.1, to 1e-8 or better.
 
 Let’s check it on airway. We rebuild exactly what
-[`calculate_dge_limma()`](https://gregorlueg.github.io/bixverse/reference/calculate_dge_limma.md)
+[`calculate_dge_limma()`](https://bixverse.github.io/bixverse/reference/calculate_dge_limma.md)
 ran, on the same filtered counts, with edgeR and limma.
 
 ``` r
@@ -417,7 +417,13 @@ y <- edgeR::normLibSizes(
   )
 )
 
-fit <- edgeR::voomLmFit(y, design_ref, sample.weights = FALSE)
+# voomLmFit moved from edgeR to limma in limma 4
+voom_lm_fit <- if ("voomLmFit" %in% getNamespaceExports("limma")) {
+  getExportedValue("limma", "voomLmFit")
+} else {
+  getExportedValue("edgeR", "voomLmFit")
+}
+fit <- voom_lm_fit(y, design_ref, sample.weights = FALSE)
 fit <- limma::contrasts.fit(
   fit,
   limma::makeContrasts(trt - untrt, levels = design_ref)
@@ -443,7 +449,7 @@ comparison[, .(
 )]
 #>    max_abs_diff_logfc max_abs_diff_t max_abs_diff_log10p
 #>                 <num>          <num>               <num>
-#> 1:        1.24345e-14   1.374545e-10        6.883738e-11
+#> 1:       1.421085e-14   2.065264e-10        1.030998e-10
 ```
 
 Or as plots:
@@ -456,9 +462,7 @@ p1 <- ggplot(data = comparison, mapping = aes(x = logFC_rs, y = logFC_r)) +
   ylab("LFC (R)") +
   ggtitle(label = waiver(), subtitle = "LFC comparison") +
   theme_minimal() +
-  geom_abline(slope = 1, intercept = 0, linesize = 0.25)
-#> Warning in geom_abline(slope = 1, intercept = 0, linesize = 0.25): Ignoring
-#> unknown parameters: `linesize`
+  geom_abline(slope = 1, intercept = 0, linewidth = 0.25)
 
 p2 <- ggplot(data = comparison, mapping = aes(x = t_rs, y = t_r)) +
   geom_point() +
@@ -466,9 +470,7 @@ p2 <- ggplot(data = comparison, mapping = aes(x = t_rs, y = t_r)) +
   ylab("t stat (R)") +
   ggtitle(label = waiver(), subtitle = "t stat comparison") +
   theme_minimal() +
-  geom_abline(slope = 1, intercept = 0, linesize = 0.25)
-#> Warning in geom_abline(slope = 1, intercept = 0, linesize = 0.25): Ignoring
-#> unknown parameters: `linesize`
+  geom_abline(slope = 1, intercept = 0, linewidth = 0.25)
 
 p1 + p2 + plot_annotation(title = "Rust vs R limma-voom")
 ```
@@ -476,7 +478,7 @@ p1 + p2 + plot_annotation(title = "Rust vs R limma-voom")
 ![](bulk_dge_files/figure-html/reference%20fit%20plots-1.png)
 
 And voom’s normalised values against the ones
-[`normalise_bulk_dge()`](https://gregorlueg.github.io/bixverse/reference/normalise_bulk_dge.md)
+[`normalise_bulk_dge()`](https://bixverse.github.io/bixverse/reference/normalise_bulk_dge.md)
 stored:
 
 ``` r
@@ -485,14 +487,15 @@ voom_ref <- limma::voom(
   y,
   model.matrix(~ 0 + dex, data = sample_info)
 )
+#> voomLmFit is now recommended over voom
 
 max(abs(get_outputs(dge_obj)$normalised_counts - voom_ref$E))
-#> [1] 1.776357e-15
+#> [1] 0
 ```
 
 Same for the batch correction: `removeBatchEffect()` on the stored voom
 values, cell line as batch, treatment protected, against what
-[`batch_correction_bulk_dge()`](https://gregorlueg.github.io/bixverse/reference/batch_correction_bulk_dge.md)
+[`batch_correction_bulk_dge()`](https://bixverse.github.io/bixverse/reference/batch_correction_bulk_dge.md)
 stored. Again, this is for plotting and effect sizes. The test itself
 had the cell line in the design.
 
@@ -514,7 +517,7 @@ max(abs(get_outputs(dge_obj)$normalised_counts_corrected - corrected_ref))
 
 Same numbers, so is the Rust worth it? Here’s the full limma-voom chain,
 TMM factors to the final table, against what
-[`calculate_dge_limma()`](https://gregorlueg.github.io/bixverse/reference/calculate_dge_limma.md)
+[`calculate_dge_limma()`](https://bixverse.github.io/bixverse/reference/calculate_dge_limma.md)
 runs. Airway is tiny with eight samples, so this is a small-data view.
 
 ``` r
@@ -527,7 +530,7 @@ microbenchmark::microbenchmark(
         lib.size = get_outputs(dge_obj)$lib_size[sample_info$sample_id]
       )
     )
-    fit_bench <- edgeR::voomLmFit(y_bench, design_ref, sample.weights = FALSE)
+    fit_bench <- voom_lm_fit(y_bench, design_ref, sample.weights = FALSE)
     fit_bench <- limma::contrasts.fit(
       fit_bench,
       limma::makeContrasts(trt - untrt, levels = design_ref)
@@ -550,14 +553,16 @@ microbenchmark::microbenchmark(
   ),
   times = 5L
 )
+#> Warning in microbenchmark::microbenchmark(limma = {: less accurate nanosecond
+#> times to avoid potential integer overflows
 #> Unit: milliseconds
-#>      expr        min        lq      mean    median        uq       max neval
-#>     limma 1407.64191 1433.7073 1446.7876 1448.9227 1453.2056 1490.4605     5
-#>  bixverse   97.66694  100.8137  108.2097  102.0351  102.8644  137.6685     5
+#>      expr       min        lq     mean    median        uq      max neval cld
+#>     limma 326.14221 330.83859 346.9371 347.81493 352.47315 377.4168     5  a 
+#>  bixverse  51.51531  52.26373  56.6453  52.88377  53.26208  73.3016     5   b
 ```
 
 And the edgeR quasi-likelihood chain, same counts and design as
-[`run_edger_ql()`](https://gregorlueg.github.io/bixverse/reference/run_edger_ql.md)
+[`run_edger_ql()`](https://bixverse.github.io/bixverse/reference/run_edger_ql.md)
 above:
 
 ``` r
@@ -579,9 +584,9 @@ microbenchmark::microbenchmark(
   times = 5L
 )
 #> Unit: milliseconds
-#>      expr      min       lq     mean   median       uq      max neval
-#>     edgeR 678.4808 703.5629 708.3074 707.0631 714.6674 737.7629     5
-#>  bixverse 176.5424 176.6142 182.6867 177.5739 178.7840 203.9190     5
+#>      expr       min        lq      mean    median        uq       max neval cld
+#>     edgeR 416.18473 432.81789 431.07275 435.16088 435.30131 435.89896     5  a 
+#>  bixverse  60.58586  61.16765  69.33536  62.61983  81.06602  81.23744     5   b
 ```
 
 Both land a few times faster on the Rust side, on eight samples. Mileage
@@ -601,7 +606,7 @@ a classic limma script does, and they will move your results a bit:
   data the two agree closely, on sparse data they don’t.
 - **No quantile normalisation.** Older versions of bixverse
   quantile-normalised the voom output in
-  [`normalise_bulk_dge()`](https://gregorlueg.github.io/bixverse/reference/normalise_bulk_dge.md).
+  [`normalise_bulk_dge()`](https://bixverse.github.io/bixverse/reference/normalise_bulk_dge.md).
   Voom on top of TMM is limma’s own default, and the one we stick with
   now.
 - **The empirical Bayes trend follows the route.** voom carries the
@@ -615,6 +620,7 @@ Here’s how much the first point matters on airway: the classic
 ``` r
 
 v <- limma::voom(y, design_ref)
+#> voomLmFit is now recommended over voom
 fit_classic <- limma::lmFit(v, design_ref)
 fit_classic <- limma::contrasts.fit(
   fit_classic,
@@ -662,17 +668,19 @@ biology.
   Several at once errors rather than silently testing the first.
 - **Arbitrary contrasts.** `contrast_list` takes `"a-b"` strings only,
   not the full expression syntax of `makeContrasts()`.
-- **`treat()`** and the other limma extras.
+- **`treat()`** and the other limma extras. The edgeR route does test
+  against a fold change threshold, via `lfc` and `upshot` in
+  [`params_edger_ql()`](https://bixverse.github.io/bixverse/reference/params_edger_ql.md).
 
 If you need any of those,
-[`get_dge_list()`](https://gregorlueg.github.io/bixverse/reference/get_dge_list.md)
+[`get_dge_list()`](https://bixverse.github.io/bixverse/reference/get_dge_list.md)
 hands you a `DGEList` and you can carry on in limma or edgeR directly.
 
 ## Where next
 
 The DGE results feed straight into the gene set enrichment methods, see
-[`vignette("gse_methods")`](https://gregorlueg.github.io/bixverse/articles/gse_methods.md).
+[`vignette("gse_methods")`](https://bixverse.github.io/bixverse/articles/gse_methods.md).
 For co-expression rather than differential expression,
-[`vignette("bulk_coexpression_modules")`](https://gregorlueg.github.io/bixverse/articles/bulk_coexpression_modules.md).
+[`vignette("bulk_coexpression_modules")`](https://bixverse.github.io/bixverse/articles/bulk_coexpression_modules.md).
 For single cell pseudobulk, NEBULA and friends,
-[`vignette("differential_expression")`](https://gregorlueg.github.io/bixverse/articles/differential_expression.md).
+[`vignette("differential_expression")`](https://bixverse.github.io/bixverse/articles/differential_expression.md).

@@ -27,13 +27,13 @@ prescan_h5ad_files(
 
 - var_index:
 
-  String. The name within the h5ad var part in which the variable names
-  are stored. Defaults to `"_index"`.
+  String. The name within the h5ad var part (`raw/var` for `"raw.X"`) in
+  which the variable names are stored. Defaults to `"_index"`.
 
 - raw_count_slot:
 
   Where raw counts live. `"auto"` detects per file via
-  [`detect_raw_count_slot()`](https://gregorlueg.github.io/bixverse/reference/detect_raw_count_slot.md);
+  [`detect_raw_count_slot()`](https://bixverse.github.io/bixverse/reference/detect_raw_count_slot.md);
   otherwise one of `"X"`, `"raw.X"`, `"layers.counts"`.
 
 - .verbose:

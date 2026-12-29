@@ -1,7 +1,7 @@
 # Check GSVA params
 
 Checkmate extension for the output of
-[`params_gsva()`](https://gregorlueg.github.io/bixverse/reference/params_gsva.md).
+[`params_gsva()`](https://bixverse.github.io/bixverse/reference/params_gsva.md).
 
 ## Usage
 

@@ -1,7 +1,7 @@
 # Assert cell marker list
 
 Checkmate extension for asserting a cell marker list as returned by
-[`prepare_cell_markers()`](https://gregorlueg.github.io/bixverse/reference/prepare_cell_markers.md).
+[`prepare_cell_markers()`](https://bixverse.github.io/bixverse/reference/prepare_cell_markers.md).
 
 ## Usage
 

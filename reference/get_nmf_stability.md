@@ -1,10 +1,10 @@
 # Get the multi-run NMF diagnostics
 
 Getter function for the diagnostics of a multi-run NMF fit. For a
-[`stabilised_nmf_bulk()`](https://gregorlueg.github.io/bixverse/reference/stabilised_nmf_bulk.md)
+[`stabilised_nmf_bulk()`](https://bixverse.github.io/bixverse/reference/stabilised_nmf_bulk.md)
 fit that is the per-run losses, convergence flags and the best-run
 index. For a
-[`consensus_nmf_bulk()`](https://gregorlueg.github.io/bixverse/reference/consensus_nmf_bulk.md)
+[`consensus_nmf_bulk()`](https://bixverse.github.io/bixverse/reference/consensus_nmf_bulk.md)
 fit it is the cluster stability, the relative errors and the
 per-component clustering table. Returns `NULL` for a single-run fit.
 
@@ -19,7 +19,7 @@ get_nmf_stability(object)
 - object:
 
   The class, see
-  [`BulkCoExp()`](https://gregorlueg.github.io/bixverse/reference/BulkCoExp.md).
+  [`BulkCoExp()`](https://bixverse.github.io/bixverse/reference/BulkCoExp.md).
 
 ## Value
 

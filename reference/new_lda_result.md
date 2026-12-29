@@ -1,7 +1,7 @@
 # Generate an LdaResult instance
 
 Takes the raw Rust output of
-[`rs_lda()`](https://gregorlueg.github.io/bixverse/reference/rs_lda.md)
+[`rs_lda()`](https://bixverse.github.io/bixverse/reference/rs_lda.md)
 and names both matrices. Rust returns the document-topic matrix as
 `k x n_documents` because a document's topic vector is one contiguous
 column there; this flips it so both matrices are entity-major, matching
@@ -18,7 +18,7 @@ new_lda_result(lda_res, doc_ids, term_ids, params)
 - lda_res:
 
   List. The raw return of
-  [`rs_lda()`](https://gregorlueg.github.io/bixverse/reference/rs_lda.md).
+  [`rs_lda()`](https://bixverse.github.io/bixverse/reference/rs_lda.md).
 
 - doc_ids:
 

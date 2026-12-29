@@ -22,7 +22,7 @@ generate_cellsweep_test_data(
 
   List. Contains the parameters for the generation of the synthetic
   data, see:
-  [`params_sc_synthetic_cellsweep()`](https://gregorlueg.github.io/bixverse/reference/params_sc_synthetic_cellsweep.md).
+  [`params_sc_synthetic_cellsweep()`](https://bixverse.github.io/bixverse/reference/params_sc_synthetic_cellsweep.md).
 
 - seed:
 
@@ -49,10 +49,10 @@ List with the following items
 ## Details
 
 The empty droplets carry no cell type label, which is exactly what
-[`cellsweep_sc()`](https://gregorlueg.github.io/bixverse/reference/cellsweep_sc.md)
+[`cellsweep_sc()`](https://bixverse.github.io/bixverse/reference/cellsweep_sc.md)
 keys off: barcodes that are neither empty nor annotated are excluded
 from the fit. Load the counts with a fully permissive
-[`params_sc_min_quality()`](https://gregorlueg.github.io/bixverse/reference/params_sc_min_quality.md),
+[`params_sc_min_quality()`](https://bixverse.github.io/bixverse/reference/params_sc_min_quality.md),
 otherwise the ingest deletes the empty droplets the model trains on.
 
 ## Examples

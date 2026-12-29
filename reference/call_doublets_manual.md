@@ -3,7 +3,7 @@
 Updates doublet calls and associated summary statistics in a
 `ScrubletRes` object using a user-supplied threshold. Intended for use
 after visual inspection of the score histograms via
-[`plot.ScrubletRes()`](https://gregorlueg.github.io/bixverse/reference/plot.ScrubletRes.md).
+[`plot.ScrubletRes()`](https://bixverse.github.io/bixverse/reference/plot.ScrubletRes.md).
 
 ## Usage
 

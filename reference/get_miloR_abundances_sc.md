@@ -19,6 +19,7 @@ get_miloR_abundances_sc(
   embd_to_use = "pca",
   no_embd_to_use = NULL,
   miloR_params = params_sc_miloR(),
+  order = c("first", "second"),
   seed = 42L,
   .verbose = TRUE
 )
@@ -48,7 +49,7 @@ get_miloR_abundances_sc(
 - miloR_params:
 
   A list, please see
-  [`params_sc_miloR()`](https://gregorlueg.github.io/bixverse/reference/params_sc_miloR.md).
+  [`params_sc_miloR()`](https://bixverse.github.io/bixverse/reference/params_sc_miloR.md).
   The list has the following parameters:
 
   - prop - Numeric. Proportion of cells to sample as neighbourhood
@@ -63,8 +64,17 @@ get_miloR_abundances_sc(
     `c("nndescent", "hnsw", "annoy", "exhaustive")`.
 
   - knn - List of kNN parameters. See
-    [`params_knn_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_defaults.md)
+    [`params_knn_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_defaults.md)
     for available parameters and their defaults.
+
+- order:
+
+  String. One of `c("first", "second")`. `"first"` is Milo: an index
+  cell and its neighbours. `"second"` is MiloDE: every cell within two
+  edges of the index cell. Bigger and more overlapping neighbourhoods,
+  so more cells per sample for
+  [`de_nhoods_sc()`](https://bixverse.github.io/bixverse/reference/de_nhoods_sc.md).
+  The index cells are the same.
 
 - seed:
 
@@ -90,12 +100,16 @@ A `miloR` class with the following elements:
 
 - nhood_overlap - The overlap between the neighbourhoods.
 
+- cell_idx - Integer. 0-indexed store position of each cell.
+
+- sample_codes - Integer. 0-indexed sample of each cell.
+
 - params - List. The parameters used, plus the embedding and the index
   cells.
 
 ## References
 
-Dann, et al., Nat Biotechnol, 2022
+Dann, et al., Nat Biotechnol, 2022; Missarova, et al., Genome Biol, 2024
 
 ## Examples
 

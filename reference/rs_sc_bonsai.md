@@ -40,7 +40,7 @@ rs_sc_bonsai(
 - bonsai_params:
 
   List. Parameter list, see
-  [`params_sc_bonsai()`](https://gregorlueg.github.io/bixverse/reference/params_sc_bonsai.md).
+  [`params_sc_bonsai()`](https://bixverse.github.io/bixverse/reference/params_sc_bonsai.md).
 
 - verbose:
 

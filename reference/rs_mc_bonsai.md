@@ -1,7 +1,7 @@
 # Build a Bonsai tree from metacell counts
 
 **\[experimental\]** As
-[`rs_sc_bonsai()`](https://gregorlueg.github.io/bixverse/reference/rs_sc_bonsai.md),
+[`rs_sc_bonsai()`](https://bixverse.github.io/bixverse/reference/rs_sc_bonsai.md),
 with the metacells' aggregated raw counts from memory in place of the
 binary files. Each metacell is a leaf, and its total counts over all
 genes are its library size.
@@ -16,9 +16,8 @@ rs_mc_bonsai(sparse_data, gene_indices, bonsai_params, verbose)
 
 - sparse_data:
 
-  List. The raw metacell counts, see
-  [`mc_counts_to_list()`](https://gregorlueg.github.io/bixverse/reference/mc_counts_to_list.md)
-  with `assay = "raw"`.
+  List. The metacell counts, see
+  [`mc_counts_to_list()`](https://bixverse.github.io/bixverse/reference/mc_counts_to_list.md).
 
 - gene_indices:
 
@@ -27,7 +26,7 @@ rs_mc_bonsai(sparse_data, gene_indices, bonsai_params, verbose)
 - bonsai_params:
 
   List. Parameter list, see
-  [`params_sc_bonsai()`](https://gregorlueg.github.io/bixverse/reference/params_sc_bonsai.md).
+  [`params_sc_bonsai()`](https://bixverse.github.io/bixverse/reference/params_sc_bonsai.md).
 
 - verbose:
 
@@ -37,7 +36,7 @@ rs_mc_bonsai(sparse_data, gene_indices, bonsai_params, verbose)
 ## Value
 
 The same list as
-[`rs_sc_bonsai()`](https://gregorlueg.github.io/bixverse/reference/rs_sc_bonsai.md),
+[`rs_sc_bonsai()`](https://bixverse.github.io/bixverse/reference/rs_sc_bonsai.md),
 with the metacells as the leaves in their row order.
 
 ## References

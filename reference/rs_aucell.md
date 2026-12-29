@@ -31,7 +31,7 @@ rs_aucell(f_path, gs_list, cells_to_keep, aucell_params, streaming, verbose)
 - aucell_params:
 
   List. The AUCell parameters, see
-  [`params_sc_aucell()`](https://gregorlueg.github.io/bixverse/reference/params_sc_aucell.md).
+  [`params_sc_aucell()`](https://bixverse.github.io/bixverse/reference/params_sc_aucell.md).
 
 - streaming:
 

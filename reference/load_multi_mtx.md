@@ -1,7 +1,7 @@
 # Load multiple mtx directories into a single `SingleCells`
 
 Takes the result of
-[`prescan_mtx_dirs()`](https://gregorlueg.github.io/bixverse/reference/prescan_mtx_dirs.md)
+[`prescan_mtx_dirs()`](https://bixverse.github.io/bixverse/reference/prescan_mtx_dirs.md)
 and loads all inputs into a single experiment with global gene QC and
 sequential cell indexing. The feature space is the **intersection** of
 input gene IDs.
@@ -31,12 +31,12 @@ load_multi_mtx(
 - prescan_result:
 
   Output of
-  [`prescan_mtx_dirs()`](https://gregorlueg.github.io/bixverse/reference/prescan_mtx_dirs.md).
+  [`prescan_mtx_dirs()`](https://bixverse.github.io/bixverse/reference/prescan_mtx_dirs.md).
 
 - sc_qc_param:
 
   List. Output of
-  [`params_sc_min_quality()`](https://gregorlueg.github.io/bixverse/reference/params_sc_min_quality.md).
+  [`params_sc_min_quality()`](https://bixverse.github.io/bixverse/reference/params_sc_min_quality.md).
 
 - csc_mem_gb:
 

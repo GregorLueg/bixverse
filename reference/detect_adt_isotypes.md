@@ -21,7 +21,7 @@ detect_adt_isotypes(feature_names, pattern = "isotype")
 ## Value
 
 Character vector of matching names, for inspection before passing to
-[`add_adt_counts_sc()`](https://gregorlueg.github.io/bixverse/reference/add_adt_counts_sc.md)
+[`add_adt_counts_sc()`](https://bixverse.github.io/bixverse/reference/add_adt_counts_sc.md)
 as `isotype_names`.
 
 ## Examples

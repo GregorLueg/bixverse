@@ -1,7 +1,7 @@
 # Wrapper function to generate bulk sparsification parameters
 
 Parameters for
-[`simulate_dropouts()`](https://gregorlueg.github.io/bixverse/reference/simulate_dropouts.md).
+[`simulate_dropouts()`](https://bixverse.github.io/bixverse/reference/simulate_dropouts.md).
 Dropout falls out of the library size rather than an explicit per-gene
 dropout curve: a size factor
 `s_j ~ LogNormal(0, capture_efficiency_sigma)` is drawn per sample,

@@ -1,7 +1,7 @@
 # Assign ScType cell types per cell, smoothing over a Rust neighbour graph
 
 **\[experimental\]** As
-[`rs_sc_type_assign_cells()`](https://gregorlueg.github.io/bixverse/reference/rs_sc_type_assign_cells.md),
+[`rs_sc_type_assign_cells()`](https://bixverse.github.io/bixverse/reference/rs_sc_type_assign_cells.md),
 but the graph is the Rust neighbour graph behind an external pointer
 rather than an edge list.
 
@@ -16,7 +16,7 @@ rs_sc_type_assign_cells_graph(sc_type_res, graph, cluster_labels, params)
 - sc_type_res:
 
   List. The ScType results, see
-  [`rs_sc_type()`](https://gregorlueg.github.io/bixverse/reference/rs_sc_type.md).
+  [`rs_sc_type()`](https://bixverse.github.io/bixverse/reference/rs_sc_type.md).
 
 - graph:
 
@@ -31,12 +31,12 @@ rs_sc_type_assign_cells_graph(sc_type_res, graph, cluster_labels, params)
 - params:
 
   List. The output of
-  [`params_sctype_cells()`](https://gregorlueg.github.io/bixverse/reference/params_sctype_cells.md).
+  [`params_sctype_cells()`](https://bixverse.github.io/bixverse/reference/params_sctype_cells.md).
 
 ## Value
 
 See
-[`rs_sc_type_assign_cells()`](https://gregorlueg.github.io/bixverse/reference/rs_sc_type_assign_cells.md).
+[`rs_sc_type_assign_cells()`](https://bixverse.github.io/bixverse/reference/rs_sc_type_assign_cells.md).
 
 ## References
 

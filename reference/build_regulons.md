@@ -1,8 +1,8 @@
 # Build the final regulons
 
 Turns the TF to gene table into the gene sets you hand to
-[`aucell_sc()`](https://gregorlueg.github.io/bixverse/reference/aucell_sc.md).
-[`tf_to_genes_motif_enrichment()`](https://gregorlueg.github.io/bixverse/reference/tf_to_genes_motif_enrichment.md)
+[`aucell_sc()`](https://bixverse.github.io/bixverse/reference/aucell_sc.md).
+[`tf_to_genes_motif_enrichment()`](https://bixverse.github.io/bixverse/reference/tf_to_genes_motif_enrichment.md)
 only flags which pairs survived the CisTarget leading edge, it does not
 remove anything, so this is the step that applies that filter.
 
@@ -39,7 +39,7 @@ build_regulons(
 - x:
 
   `ScenicGrn` object. You need to have run
-  [`tf_to_genes_motif_enrichment()`](https://gregorlueg.github.io/bixverse/reference/tf_to_genes_motif_enrichment.md)
+  [`tf_to_genes_motif_enrichment()`](https://bixverse.github.io/bixverse/reference/tf_to_genes_motif_enrichment.md)
   for the leading edge filter to do anything.
 
 - use_leading_edge:
@@ -60,7 +60,7 @@ build_regulons(
 - mode:
 
   String. Which links to keep, based on the `cor_sign` column added by
-  [`tf_to_genes_correlations()`](https://gregorlueg.github.io/bixverse/reference/tf_to_genes_correlations.md).
+  [`tf_to_genes_correlations()`](https://bixverse.github.io/bixverse/reference/tf_to_genes_correlations.md).
   One of `c("activating", "repressing", "both")`. With `"both"` the
   regulon names get a `"_pos"` or `"_neg"` suffix so the two stay
   distinct. Defaults to `"activating"`.
@@ -105,7 +105,7 @@ lengths(build_regulons(
   .verbose = FALSE
 ))
 #> gene_01 gene_02 gene_03 gene_04 gene_05 
-#>      10       5      17      12       5 
+#>      14       8      16      13       3 
 
 unlink(sc@dir_data, recursive = TRUE, force = TRUE)
 ```

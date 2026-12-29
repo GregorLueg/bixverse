@@ -25,7 +25,7 @@ rs_lda_k_sweep(sparse_data, k_range, lda_params, top_topics_coh, seed, verbose)
 - lda_params:
 
   List. The LDA parameters, see
-  [`params_lda()`](https://gregorlueg.github.io/bixverse/reference/params_lda.md).
+  [`params_lda()`](https://bixverse.github.io/bixverse/reference/params_lda.md).
 
 - top_topics_coh:
 
@@ -48,7 +48,7 @@ A list with the following items
 - k - The topic counts that were tried.
 
 - models - One fitted model per topic count, see
-  [`rs_lda()`](https://gregorlueg.github.io/bixverse/reference/rs_lda.md).
+  [`rs_lda()`](https://bixverse.github.io/bixverse/reference/rs_lda.md).
 
 - metrics - One metric list per topic count, with `arun_2010`,
   `cao_juan_2009`, `mimno_2011`, `coherence_per_topic`, `bound` and

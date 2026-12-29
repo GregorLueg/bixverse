@@ -8,7 +8,7 @@ but leverage speedy on-disk computations and streaming engines powered
 by Rust and DuckDB to run the analysis. This version is specifically
 designed for single cell RNAseq. If you want to use multi-modal data,
 please refer to
-[`SingleCellsMultiModal()`](https://gregorlueg.github.io/bixverse/reference/SingleCellsMultiModal.md) -
+[`SingleCellsMultiModal()`](https://bixverse.github.io/bixverse/reference/SingleCellsMultiModal.md) -
 this class can store multiple layers of 'omics.
 
 ## Usage

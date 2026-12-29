@@ -1,7 +1,7 @@
 # Extract the miloR neighbourhood graph positioned on an embedding
 
 Places every tested neighbourhood of a
-[`get_miloR_abundances_sc()`](https://gregorlueg.github.io/bixverse/reference/get_miloR_abundances_sc.md)
+[`get_miloR_abundances_sc()`](https://bixverse.github.io/bixverse/reference/get_miloR_abundances_sc.md)
 result at the embedding coordinate of its index cell, as Milo's
 `plotNhoodGraphDA()` does, and returns the neighbourhood graph as node
 and edge tables. Two neighbourhoods are connected by the number of cells
@@ -32,7 +32,7 @@ extract_milo_plot_data(
 - milo_res:
 
   `miloR` class. Needs to have been through
-  [`test_nhoods()`](https://gregorlueg.github.io/bixverse/reference/test_nhoods.md).
+  [`test_nhoods()`](https://bixverse.github.io/bixverse/reference/test_nhoods.md).
 
 - embedding:
 
@@ -49,9 +49,9 @@ extract_milo_plot_data(
 - ...:
 
   Additional arguments forwarded to
-  [`extract_embedding_data()`](https://gregorlueg.github.io/bixverse/reference/extract_embedding_data.md)
+  [`extract_embedding_data()`](https://bixverse.github.io/bixverse/reference/extract_embedding_data.md)
   and onward to
-  [`get_embedding()`](https://gregorlueg.github.io/bixverse/reference/get_embedding.md)
+  [`get_embedding()`](https://bixverse.github.io/bixverse/reference/get_embedding.md)
   (e.g. `modality`).
 
 ## Value

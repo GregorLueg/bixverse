@@ -1,7 +1,7 @@
 # Melt the one-vs-many marker results
 
 Takes the raw Rust output of
-[`rs_calculate_dge_one_vs_many()`](https://gregorlueg.github.io/bixverse/reference/rs_calculate_dge_one_vs_many.md)
+[`rs_calculate_dge_one_vs_many()`](https://bixverse.github.io/bixverse/reference/rs_calculate_dge_one_vs_many.md)
 and splits it into the per-rival statistics and the per-gene summaries
 across those rivals. Both come back with 0-indexed group indices and are
 flattened reference-major, so the kept gene names are recycled per
@@ -18,7 +18,7 @@ block.
 - rs_res:
 
   List. The raw return of
-  [`rs_calculate_dge_one_vs_many()`](https://gregorlueg.github.io/bixverse/reference/rs_calculate_dge_one_vs_many.md).
+  [`rs_calculate_dge_one_vs_many()`](https://bixverse.github.io/bixverse/reference/rs_calculate_dge_one_vs_many.md).
   Must have at least one gene that passed the proportion filter.
 
 - gene_names:

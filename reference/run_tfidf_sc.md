@@ -4,7 +4,7 @@ Signac's method 1, `log1p(x / lib_size * scale * idf)`, with the IDF
 over the kept cells. Header metadata only; no count is rewritten. Run
 again after the kept cells change. Everything in the ATAC cache (LSI,
 embeddings, kNN) was built on the old norm and is dropped; rerun
-[`calculate_lsi_sc()`](https://gregorlueg.github.io/bixverse/reference/calculate_lsi_sc.md).
+[`calculate_lsi_sc()`](https://bixverse.github.io/bixverse/reference/calculate_lsi_sc.md).
 
 ## Usage
 

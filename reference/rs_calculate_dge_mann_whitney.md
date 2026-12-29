@@ -13,6 +13,7 @@ rs_calculate_dge_mann_whitney(
   cell_indices_2,
   min_prop,
   alternative,
+  tie_correct,
   verbose
 )
 ```
@@ -40,6 +41,10 @@ rs_calculate_dge_mann_whitney(
 
   String. One of `c("twosided", "greater", "less")`. Null hypothesis.
 
+- tie_correct:
+
+  Boolean. Correct the variance of the rank sum for ties.
+
 - verbose:
 
   Integer. `0L` - quiet; `1L` - normal verbosity; `2L` - detailed
@@ -54,6 +59,10 @@ A list with the following elements
 - prop1 - Proportion of cells expressing the gene in group 1.
 
 - prop2 - Proportion of cells expressing the gene in group 2.
+
+- mean1 - Mean normalised value in group 1, zeros included.
+
+- mean2 - Mean normalised value in group 2, zeros included.
 
 - z_scores - Z-scores based on the Mann Whitney statistic.
 

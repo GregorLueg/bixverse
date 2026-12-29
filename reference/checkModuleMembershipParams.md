@@ -1,7 +1,7 @@
 # Check module membership params
 
 Checkmate extension for the output of
-[`params_module_membership()`](https://gregorlueg.github.io/bixverse/reference/params_module_membership.md).
+[`params_module_membership()`](https://bixverse.github.io/bixverse/reference/params_module_membership.md).
 
 ## Usage
 

@@ -1,0 +1,21 @@
+# Check UCell params
+
+Checkmate extension for the output of
+[`params_sc_ucell()`](https://bixverse.github.io/bixverse/reference/params_sc_ucell.md).
+
+## Usage
+
+``` r
+checkScUcellParams(x)
+```
+
+## Arguments
+
+- x:
+
+  The object to check.
+
+## Value
+
+`TRUE` if the check was successful, otherwise a checkmate-style error
+string.

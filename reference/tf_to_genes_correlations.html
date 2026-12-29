@@ -11,7 +11,7 @@ Following SCENIC, the correlation is turned into a three-level sign at
 rho_threshold: +1 for activating links, -1 for repressing ones and 0
 for everything in the band between. mode then decides which of those you
 keep. The default keeps the activating links only, which is what SCENIC does
-with onlyPositiveCorr = TRUE."><meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png"></head><body>
+with onlyPositiveCorr = TRUE."><meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png"><link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -19,7 +19,7 @@ with onlyPositiveCorr = TRUE."><meta property="og:image" content="https://gregor
 
     <a class="navbar-brand me-2" href="../index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -68,10 +68,12 @@ with onlyPositiveCorr = TRUE."><meta property="og:image" content="https://gregor
     <li><a class="dropdown-item" href="../articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="../articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="../articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="../articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="../articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="../articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="../articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="../articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -95,7 +97,7 @@ with onlyPositiveCorr = TRUE."><meta property="og:image" content="https://gregor
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul></div>
 
 
@@ -104,7 +106,7 @@ with onlyPositiveCorr = TRUE."><meta property="og:image" content="https://gregor
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Generate TF to gene correlations</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse/blob/main/R/classes_single_cell_others.R" class="external-link"><code>R/classes_single_cell_others.R</code></a></small>
       <div class="d-none name"><code>tf_to_genes_correlations.Rd</code></div>
     </div>
 
@@ -223,12 +225,12 @@ results.</p>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="get_tf_to_gene.html">get_tf_to_gene</a></span><span class="op">(</span><span class="va">grn</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         tf    gene importance pairwise_cor cor_sign</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     &lt;char&gt;  &lt;char&gt;      &lt;num&gt;        &lt;num&gt;    &lt;int&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1: gene_03 gene_01  0.3576578    0.5734442        1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2: gene_04 gene_01  0.1564250    0.5115237        1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3: gene_03 gene_02  0.2639831    0.5171185        1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4: gene_04 gene_02  0.1304403    0.4860079        1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5: gene_04 gene_03  0.1774745    0.5315632        1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6: gene_01 gene_03  0.1474840    0.5734442        1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1: gene_03 gene_01  0.4611261    0.5734442        1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2: gene_04 gene_01  0.2882722    0.5115237        1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3: gene_02 gene_01  0.2384717    0.5672961        1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4: gene_01 gene_02  0.3824506    0.5672961        1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5: gene_03 gene_02  0.3250813    0.5171185        1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6: gene_04 gene_02  0.2538756    0.4860079        1</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="va">sc</span><span class="op">@</span><span class="va">dir_data</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span>, force <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 </code></pre></div>

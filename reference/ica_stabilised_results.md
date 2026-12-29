@@ -23,16 +23,16 @@ ica_stabilised_results(
 - object:
 
   The class, see
-  [`BulkCoExp()`](https://gregorlueg.github.io/bixverse/reference/BulkCoExp.md).
+  [`BulkCoExp()`](https://bixverse.github.io/bixverse/reference/BulkCoExp.md).
   You need to apply
-  [`ica_processing()`](https://gregorlueg.github.io/bixverse/reference/ica_processing.md)
+  [`ica_processing()`](https://bixverse.github.io/bixverse/reference/ica_processing.md)
   before running this function.
 
 - no_comp:
 
   Optional integer. Number of components you wish to use for the ICA
   run. If you have run
-  [`ica_evaluate_comp()`](https://gregorlueg.github.io/bixverse/reference/ica_evaluate_comp.md)
+  [`ica_evaluate_comp()`](https://bixverse.github.io/bixverse/reference/ica_evaluate_comp.md)
   the optimal number is identified via the elbow method and will be used
   if set to `NULL`. You can overwrite this however.
 
@@ -44,7 +44,7 @@ ica_stabilised_results(
 
   List. This list controls the randomisation parameters for the ICA
   runs, see
-  [`params_ica_randomisation()`](https://gregorlueg.github.io/bixverse/reference/params_ica_randomisation.md)
+  [`params_ica_randomisation()`](https://bixverse.github.io/bixverse/reference/params_ica_randomisation.md)
   for estimating stability. Has the following elements:
 
   - cross_validate - Boolean. Shall the data be split into different
@@ -61,7 +61,7 @@ ica_stabilised_results(
 - ica_params:
 
   List. The ICA parameters, see
-  [`params_ica_general()`](https://gregorlueg.github.io/bixverse/reference/params_ica_general.md)
+  [`params_ica_general()`](https://bixverse.github.io/bixverse/reference/params_ica_general.md)
   wrapper function. This function generates a list containing:
 
   - maxit - Integer. Maximum number of iterations for ICA.
@@ -77,7 +77,7 @@ ica_stabilised_results(
 
   List. Controls how the component loadings are turned into module
   membership, see
-  [`params_module_membership()`](https://gregorlueg.github.io/bixverse/reference/params_module_membership.md).
+  [`params_module_membership()`](https://bixverse.github.io/bixverse/reference/params_module_membership.md).
   Membership is not exclusive: a gene loading strongly on several
   components will appear in several modules, and a gene in no tail
   appears in none.

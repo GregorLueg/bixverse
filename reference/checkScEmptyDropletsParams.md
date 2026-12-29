@@ -1,7 +1,7 @@
 # Check empty droplet params
 
 Checkmate extension for the output of
-[`params_sc_empty_droplets()`](https://gregorlueg.github.io/bixverse/reference/params_sc_empty_droplets.md).
+[`params_sc_empty_droplets()`](https://bixverse.github.io/bixverse/reference/params_sc_empty_droplets.md).
 
 ## Usage
 

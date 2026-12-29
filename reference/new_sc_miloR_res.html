@@ -7,7 +7,7 @@ please refer to Dann, et al."><meta property="og:description" content="This is a
 idea of the approach is to use the kNN graph generated in the single cell
 data, generate representative neighbourhoods and calculate differential
 abundances within these neighbourhoods. For further details on the method,
-please refer to Dann, et al."><meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png"></head><body>
+please refer to Dann, et al."><meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png"><link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -15,7 +15,7 @@ please refer to Dann, et al."><meta property="og:image" content="https://gregorl
 
     <a class="navbar-brand me-2" href="../index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,10 +64,12 @@ please refer to Dann, et al."><meta property="og:image" content="https://gregorl
     <li><a class="dropdown-item" href="../articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="../articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="../articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="../articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="../articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="../articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="../articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="../articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -91,7 +93,7 @@ please refer to Dann, et al."><meta property="og:image" content="https://gregorl
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul></div>
 
 
@@ -100,7 +102,7 @@ please refer to Dann, et al."><meta property="og:image" content="https://gregorl
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Generate a new miloR result</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse/blob/main/R/classes_single_cell_others.R" class="external-link"><code>R/classes_single_cell_others.R</code></a></small>
       <div class="d-none name"><code>new_sc_miloR_res.Rd</code></div>
     </div>
 
@@ -114,7 +116,15 @@ please refer to Dann, et al.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">new_sc_miloR_res</span><span class="op">(</span><span class="va">nhoods</span>, <span class="va">sample_counts</span>, <span class="va">spatial_dist</span>, <span class="va">nhood_overlap</span>, <span class="va">params</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">new_sc_miloR_res</span><span class="op">(</span></span>
+<span>  <span class="va">nhoods</span>,</span>
+<span>  <span class="va">sample_counts</span>,</span>
+<span>  <span class="va">spatial_dist</span>,</span>
+<span>  <span class="va">nhood_overlap</span>,</span>
+<span>  <span class="va">cell_idx</span>,</span>
+<span>  <span class="va">sample_codes</span>,</span>
+<span>  <span class="va">params</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -139,6 +149,16 @@ neighbourhood, the <code>"k-distance"</code> weighting for the spatial FDR.</p><
 <dd><p>Numeric. The cells each neighbourhood shares with all
 the others, the <code>"graph-overlap"</code> weighting for the spatial FDR. Taken at
 construction because it is a function of the neighbourhood matrix alone.</p></dd>
+
+
+<dt id="arg-cell-idx">cell_idx<a class="anchor" aria-label="anchor" href="#arg-cell-idx"></a></dt>
+<dd><p>Integer. 0-indexed position in the store of each row of
+<code>nhoods</code>.</p></dd>
+
+
+<dt id="arg-sample-codes">sample_codes<a class="anchor" aria-label="anchor" href="#arg-sample-codes"></a></dt>
+<dd><p>Integer. 0-indexed sample (column of <code>sample_counts</code>) of
+each row of <code>nhoods</code>.</p></dd>
 
 
 <dt id="arg-params">params<a class="anchor" aria-label="anchor" href="#arg-params"></a></dt>

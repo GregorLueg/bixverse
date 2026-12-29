@@ -7,10 +7,10 @@ to where your agent looks for it.
 
 The skill is versioned with the package. The install is stamped with the
 package version, and
-[`library(bixverse)`](https://gregorlueg.github.io/bixverse) warns when
+[`library(bixverse)`](https://bixverse.github.io/bixverse/) warns when
 an installed skill is older than the package; re-run this with
 `overwrite = TRUE` after upgrading. From a shell, see
-[`skill_cli()`](https://gregorlueg.github.io/bixverse/reference/skill_cli.md).
+[`skill_cli()`](https://bixverse.github.io/bixverse/reference/skill_cli.md).
 
 ## Usage
 

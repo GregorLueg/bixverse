@@ -1,7 +1,7 @@
 # Check resolution params
 
 Checkmate extension for the output of
-[`params_graph_resolution()`](https://gregorlueg.github.io/bixverse/reference/params_graph_resolution.md).
+[`params_graph_resolution()`](https://bixverse.github.io/bixverse/reference/params_graph_resolution.md).
 
 ## Usage
 

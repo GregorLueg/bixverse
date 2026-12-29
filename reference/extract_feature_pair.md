@@ -6,7 +6,7 @@ may carry a `_rna` or `_adt` suffix to choose its modality independently
 (e.g. `"ENSG00000167286_rna"` against `"CD3_adt"`); features without a
 suffix fall back to `modality`. For `SingleCells` / `MetaCells` only RNA
 exists, so an `_adt` feature there errors via
-[`extract_gene_expression()`](https://gregorlueg.github.io/bixverse/reference/extract_gene_expression.md).
+[`extract_gene_expression()`](https://bixverse.github.io/bixverse/reference/extract_gene_expression.md).
 
 ## Usage
 
@@ -58,7 +58,7 @@ extract_feature_pair(
 - layer:
 
   String. One of `c("norm", "magic")`, forwarded to
-  [`extract_gene_expression()`](https://gregorlueg.github.io/bixverse/reference/extract_gene_expression.md).
+  [`extract_gene_expression()`](https://bixverse.github.io/bixverse/reference/extract_gene_expression.md).
   Applies to both features, and an `_adt` suffixed one will error under
   `"magic"`.
 

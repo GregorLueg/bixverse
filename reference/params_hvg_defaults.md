@@ -17,7 +17,7 @@ A named list with the following elements:
 
 - hvg_method - String. Which method to use to identify HVG. `"scran"`
   runs with the default trend parameters, see
-  [`params_hvg_scran_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_hvg_scran_defaults.md).
+  [`params_hvg_scran_defaults()`](https://bixverse.github.io/bixverse/reference/params_hvg_scran_defaults.md).
   One of `c("vst", "meanvarbin", "dispersion", "scran")`. Defaults to
   `"vst"`.
 

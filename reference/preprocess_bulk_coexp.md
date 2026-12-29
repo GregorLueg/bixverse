@@ -1,7 +1,7 @@
 # Process the raw data
 
 Function to do general pre-processing on top of the
-[`BulkCoExp()`](https://gregorlueg.github.io/bixverse/reference/BulkCoExp.md).
+[`BulkCoExp()`](https://bixverse.github.io/bixverse/reference/BulkCoExp.md).
 Options to do scaling, HVG selection, etc.
 
 ## Usage
@@ -22,7 +22,7 @@ preprocess_bulk_coexp(
 - object:
 
   The underlying class, see
-  [`BulkCoExp()`](https://gregorlueg.github.io/bixverse/reference/BulkCoExp.md).
+  [`BulkCoExp()`](https://bixverse.github.io/bixverse/reference/BulkCoExp.md).
 
 - hvg:
 

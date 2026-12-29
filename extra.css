@@ -1,3 +1,153 @@
+/* bixverse look, after assets/mkdocs/bixverse.css in bixverse/.github, which
+   styles the Zensical sites. Fonts and marks come from there. */
+
+@font-face {
+  font-family: "Inter";
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("https://cdn.jsdelivr.net/gh/bixverse/.github@2/assets/mkdocs/fonts/inter-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Inter";
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("https://cdn.jsdelivr.net/gh/bixverse/.github@2/assets/mkdocs/fonts/inter-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Fira Mono";
+  font-weight: 400;
+  font-display: swap;
+  src: url("https://cdn.jsdelivr.net/gh/bixverse/.github@2/assets/mkdocs/fonts/fira-mono-400-latin.woff2") format("woff2");
+}
+
+/* Bootstrap needs some colours as rgb triplets, so the oklch values of the
+   shared stylesheet are converted. */
+:root,
+[data-bs-theme="light"] {
+  --bs-body-font-family: "Inter", system-ui, sans-serif;
+  --bs-font-monospace: "Fira Mono", ui-monospace, Menlo, monospace;
+  --bs-body-bg: oklch(96% 0.0072 242);
+  --bs-body-bg-rgb: 238, 242, 246;
+  --bs-body-color: oklch(21% 0.018 242);
+  --bs-body-color-rgb: 17, 25, 32;
+  --bs-heading-color: oklch(21% 0.018 242);
+  --bs-secondary-color: oklch(44% 0.021 242);
+  --bs-border-color: oklch(80% 0.018 242);
+  --bs-tertiary-bg: oklch(92% 0.0132 242);
+  --bs-primary: oklch(52% 0.088 242);
+  --bs-primary-rgb: 53, 111, 151;
+  --bs-link-color: oklch(44% 0.085 242);
+  --bs-link-color-rgb: 31, 87, 125;
+  --bs-link-hover-color: oklch(52% 0.088 242);
+  --bs-link-hover-color-rgb: 53, 111, 151;
+  --bx-code-bg: oklch(92% 0.0132 242);
+  --bx-mark: url("https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-mark-light.png");
+}
+
+[data-bs-theme="dark"] {
+  --bs-body-bg: oklch(13% 0.0192 242);
+  --bs-body-bg-rgb: 2, 8, 14;
+  --bs-body-color: oklch(90% 0.024 242);
+  --bs-body-color-rgb: 209, 224, 237;
+  --bs-heading-color: oklch(95% 0.0192 242);
+  --bs-secondary-color: oklch(73% 0.032 242);
+  --bs-border-color: oklch(30% 0.032 242);
+  --bs-tertiary-bg: oklch(18% 0.026 242);
+  --bs-primary: oklch(61.5% 0.09 242);
+  --bs-primary-rgb: 80, 139, 182;
+  --bs-link-color: oklch(75% 0.09 242);
+  --bs-link-color-rgb: 121, 181, 226;
+  --bs-link-hover-color: oklch(75% 0.1 242);
+  --bs-link-hover-color-rgb: 114, 182, 232;
+  --bx-code-bg: oklch(18% 0.026 242);
+  --bx-mark: url("https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-mark-dark.png");
+}
+
+/* The navbar is flat and on the page colour. */
+.navbar,
+[data-bs-theme="dark"] .navbar {
+  background: var(--bs-body-bg);
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+.navbar-brand {
+  padding-left: 2rem;
+  background: var(--bx-mark) left center / auto 2rem no-repeat;
+  font-weight: 500;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  color: var(--bs-heading-color);
+  font-weight: 600;
+}
+
+h1 {
+  letter-spacing: -0.025em;
+}
+
+h2 {
+  letter-spacing: -0.02em;
+}
+
+pre,
+code,
+pre code {
+  font-family: var(--bs-font-monospace);
+}
+
+pre,
+:not(pre) > code {
+  background-color: var(--bx-code-bg);
+}
+
+pre {
+  border-radius: 0.5rem;
+}
+
+:not(pre) > code {
+  border-radius: 0.25rem;
+}
+
+/* Atom One Light falls below 4.5:1 on this code background. */
+[data-bs-theme="light"] {
+  pre code span.co,
+  pre code span.op,
+  pre code span.sc,
+  pre code span.va {
+    color: #554a42;
+  }
+  pre code span.kw,
+  pre code span.cf {
+    color: #2b539c;
+  }
+  pre code span.fu,
+  pre code span.fu a {
+    color: #85318f;
+  }
+  pre code span.fl,
+  pre code span.dv {
+    color: #ac1c1c;
+  }
+  pre code span.st {
+    color: #12613a;
+  }
+  pre code span.cn {
+    color: #5540b8;
+  }
+}
+
+/* R output is styled as a comment, so it has to stay readable. */
+[data-bs-theme="dark"] pre code span.co {
+  color: var(--bs-secondary-color);
+}
+
 /* pandoc renders task lists as live checkboxes wrapped in <label>; freeze them
    but keep the links inside clickable */
 .task-list label {

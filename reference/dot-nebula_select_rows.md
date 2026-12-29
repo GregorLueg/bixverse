@@ -1,8 +1,8 @@
 # Restrict a NEBULA obs table to selected cells
 
 Shared by
-[`nebula_sc()`](https://gregorlueg.github.io/bixverse/reference/nebula_sc.md),
-[`nebula_mc()`](https://gregorlueg.github.io/bixverse/reference/nebula_mc.md)
+[`nebula_sc()`](https://bixverse.github.io/bixverse/reference/nebula_sc.md),
+[`nebula_mc()`](https://bixverse.github.io/bixverse/reference/nebula_mc.md)
 and the GPU counterpart. Ids that are not in the table, e.g. cells that
 failed quality control, are reported and ignored.
 

@@ -25,5 +25,5 @@ cells being written, is skipped.
 ## Value
 
 A list with `obsm` and `varm` (named lists of double matrices), `obsp`
-(named list of CSR matrices as `indptr`, `indices`, `data`) and
-`uns_json` (string).
+(named list of CSR matrices as `indptr`, `indices`, `data`) and `uns`
+(list).

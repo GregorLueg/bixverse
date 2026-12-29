@@ -39,7 +39,7 @@ rs_sc_pca_residuals(
 - residual_fit:
 
   List. A fit from
-  [`rs_sc_fit_residuals()`](https://gregorlueg.github.io/bixverse/reference/rs_sc_fit_residuals.md).
+  [`rs_sc_fit_residuals()`](https://bixverse.github.io/bixverse/reference/rs_sc_fit_residuals.md).
 
 - no_pcs:
 

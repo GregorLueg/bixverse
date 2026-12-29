@@ -47,7 +47,7 @@ calc_lm_activity(mat, net, lm_params = params_lm_activity())
 - lm_params:
 
   List. The parameters, see
-  [`params_lm_activity()`](https://gregorlueg.github.io/bixverse/reference/params_lm_activity.md).
+  [`params_lm_activity()`](https://bixverse.github.io/bixverse/reference/params_lm_activity.md).
   This function generates a list containing:
 
   - method - String. `"ulm"` or `"mlm"`.

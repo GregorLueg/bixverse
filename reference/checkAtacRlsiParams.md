@@ -1,7 +1,7 @@
 # Check rLSI params
 
 Checkmate extension for the output of
-[`params_atac_rlsi()`](https://gregorlueg.github.io/bixverse/reference/params_atac_rlsi.md).
+[`params_atac_rlsi()`](https://bixverse.github.io/bixverse/reference/params_atac_rlsi.md).
 
 ## Usage
 

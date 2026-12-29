@@ -24,7 +24,7 @@ calculate_dge_hedges(
 - object:
 
   The underlying class, see
-  [`BulkDge()`](https://gregorlueg.github.io/bixverse/reference/BulkDge.md).
+  [`BulkDge()`](https://bixverse.github.io/bixverse/reference/BulkDge.md).
 
 - contrast_column:
 

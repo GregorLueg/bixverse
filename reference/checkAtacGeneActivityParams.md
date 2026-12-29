@@ -1,7 +1,7 @@
 # Check gene activity params
 
 Checkmate extension for the output of
-[`params_atac_gene_activity()`](https://gregorlueg.github.io/bixverse/reference/params_atac_gene_activity.md).
+[`params_atac_gene_activity()`](https://bixverse.github.io/bixverse/reference/params_atac_gene_activity.md).
 
 ## Usage
 

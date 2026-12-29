@@ -2,10 +2,10 @@
 
 Returns the neighbour graph the clustering runs on. Depending on the
 `knn_sym` it was built with, see
-[`params_knn_graph_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_graph_defaults.md),
+[`params_knn_graph_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_graph_defaults.md),
 this is the shared nearest neighbour graph, the UMAP fuzzy simplicial
 set or the kNN union. The graph lives in Rust; convert it with
-[`as_igraph()`](https://gregorlueg.github.io/bixverse/reference/as_igraph.md)
+[`as_igraph()`](https://bixverse.github.io/bixverse/reference/as_igraph.md)
 if you need an igraph.
 
 ## Usage
@@ -39,7 +39,7 @@ get_connectivities(x, ...)
 ## Value
 
 A `SingleCellConnectivity`, see
-[`as_sc_connectivity()`](https://gregorlueg.github.io/bixverse/reference/as_sc_connectivity.md).
+[`as_sc_connectivity()`](https://bixverse.github.io/bixverse/reference/as_sc_connectivity.md).
 
 ## Examples
 

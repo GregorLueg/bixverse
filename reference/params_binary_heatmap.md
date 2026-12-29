@@ -1,7 +1,7 @@
 # Wrapper function for parameters for binary heatmap data
 
 Controls filtering, ordering and binning in
-[`extract_binary_heatmap_data()`](https://gregorlueg.github.io/bixverse/reference/extract_binary_heatmap_data.md).
+[`extract_binary_heatmap_data()`](https://bixverse.github.io/bixverse/reference/extract_binary_heatmap_data.md).
 Features are clustered on the Jaccard distance, samples on the Hamming
 distance within their group. Groups larger than `max_cluster_n` are
 ordered by barycentre instead, which skips the distance matrix. More

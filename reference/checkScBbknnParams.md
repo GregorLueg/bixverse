@@ -1,7 +1,7 @@
 # Check BBKNN params
 
 Checkmate extension for the output of
-[`params_sc_bbknn()`](https://gregorlueg.github.io/bixverse/reference/params_sc_bbknn.md).
+[`params_sc_bbknn()`](https://bixverse.github.io/bixverse/reference/params_sc_bbknn.md).
 
 ## Usage
 

@@ -97,10 +97,10 @@ params_sc_fast_cluster(
 
   List. Optional overrides for how the centroid kNN is turned into a
   graph. See
-  [`params_knn_graph_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_graph_defaults.md).
+  [`params_knn_graph_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_graph_defaults.md).
   Only used if `cell_mediated = FALSE`. See
-  [`params_knn_graph_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_graph_defaults.md)
-  for the available elements. Defaults to
+  [`params_knn_graph_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_graph_defaults.md)
+  for the available elements. Unknown elements are an error. Defaults to
   [`list()`](https://rdrr.io/r/base/list.html).
 
 - algorithm:
@@ -128,8 +128,8 @@ params_sc_fast_cluster(
 
   String or `NULL`. `"queue"` is Traag's sequential queue. `"coloured"`
   moves the nodes of one colour class in parallel, which only kicks in
-  on larger levels of the graph. `NULL` is `"queue"` for Leiden and
-  `"coloured"` for Louvain. Defaults to `NULL`.
+  on larger levels of the graph. `NULL` is `"coloured"`. Defaults to
+  `NULL`.
 
 - node_order:
 
@@ -192,7 +192,7 @@ A named list with the following elements:
   kNN. Only used if `cell_mediated = FALSE`. Defaults to `15L`.
 
 - The elements of
-  [`params_knn_graph_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_graph_defaults.md),
+  [`params_knn_graph_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_graph_defaults.md),
   overridden by `centroid_graph`, spliced in at this position.
 
 - algorithm - String. Community detection on the centroid graph. One of
@@ -210,8 +210,8 @@ A named list with the following elements:
 
 - local_moving - String or `NULL`. `"queue"` is Traag's sequential
   queue. `"coloured"` moves the nodes of one colour class in parallel,
-  which only kicks in on larger levels of the graph. `NULL` is `"queue"`
-  for Leiden and `"coloured"` for Louvain. Defaults to `NULL`.
+  which only kicks in on larger levels of the graph. `NULL` is
+  `"coloured"`. Defaults to `NULL`.
 
 - node_order - String or `NULL`. Visit order of the queue, `"bfs"`
   (sweep in BFS order from a random start) or `"shuffle"` (as igraph).

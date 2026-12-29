@@ -35,12 +35,12 @@ rs_metacells2(
 - mc2_params:
 
   List. The per-pile parameters, see
-  [`params_sc_metacells2()`](https://gregorlueg.github.io/bixverse/reference/params_sc_metacells2.md).
+  [`params_sc_metacells2()`](https://bixverse.github.io/bixverse/reference/params_sc_metacells2.md).
 
 - dac_params:
 
   List. The divide and conquer parameters, see
-  [`params_sc_metacells2_dac()`](https://gregorlueg.github.io/bixverse/reference/params_sc_metacells2_dac.md).
+  [`params_sc_metacells2_dac()`](https://bixverse.github.io/bixverse/reference/params_sc_metacells2_dac.md).
 
 - target_size:
 

@@ -1,7 +1,7 @@
 # Ready-made `SingleCells` object for examples and tests
 
 Wires
-[`generate_single_cell_test_data()`](https://gregorlueg.github.io/bixverse/reference/generate_single_cell_test_data.md)
+[`generate_single_cell_test_data()`](https://bixverse.github.io/bixverse/reference/generate_single_cell_test_data.md)
 into a `SingleCells` object on disk in one call, so examples do not have
 to repeat the whole ingestion dance. The default is deliberately tiny
 (500 cells x 50 genes) and the quality thresholds are loose enough that
@@ -40,7 +40,7 @@ demo_single_cells(
 - syn_data_params:
 
   List. Parameters for the synthetic data, see
-  [`params_sc_synthetic_data()`](https://gregorlueg.github.io/bixverse/reference/params_sc_synthetic_data.md).
+  [`params_sc_synthetic_data()`](https://bixverse.github.io/bixverse/reference/params_sc_synthetic_data.md).
 
 - hvg_no:
 

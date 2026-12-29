@@ -33,7 +33,7 @@ apply here, and neither do the graph and initialisation knobs in
 fa2_params. Pass init_embd to start from an existing 2D embedding,
 otherwise the layout starts from random positions.
 
-"><meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png"></head><body>
+"><meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png"><link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -41,7 +41,7 @@ otherwise the layout starts from random positions.
 
     <a class="navbar-brand me-2" href="../index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -90,10 +90,12 @@ otherwise the layout starts from random positions.
     <li><a class="dropdown-item" href="../articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="../articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="../articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="../articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="../articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="../articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="../articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="../articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -117,7 +119,7 @@ otherwise the layout starts from random positions.
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul></div>
 
 
@@ -126,13 +128,13 @@ otherwise the layout starts from random positions.
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Run ForceAtlas2 on a SingleCells/MetaCells object</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse/blob/main/R/methods_sc_plots_helpers.R" class="external-link"><code>R/methods_sc_plots_helpers.R</code></a></small>
       <div class="d-none name"><code>forceatlas2_sc.Rd</code></div>
     </div>
 
     <div class="ref-description section level2">
-    <p>Wrapper around <code><a href="https://gregorlueg.github.io/manifoldsR/reference/forceatlas2.html" class="external-link">manifoldsR::forceatlas2()</a></code> and
-<code><a href="https://gregorlueg.github.io/manifoldsR/reference/forceatlas2_from_graph.html" class="external-link">manifoldsR::forceatlas2_from_graph()</a></code> for the <code>SingleCells</code> and <code>MetaCells</code>
+    <p>Wrapper around <code><a href="https://bixverse.github.io/manifoldsR/reference/forceatlas2.html" class="external-link">manifoldsR::forceatlas2()</a></code> and
+<code><a href="https://bixverse.github.io/manifoldsR/reference/forceatlas2_from_graph.html" class="external-link">manifoldsR::forceatlas2_from_graph()</a></code> for the <code>SingleCells</code> and <code>MetaCells</code>
 classes. ForceAtlas2 is a force-directed graph layout: every edge pulls,
 every pair of cells pushes, and gravity keeps disconnected components from
 drifting off. It is what scanpy's <code>draw_graph</code> does.</p>
@@ -160,9 +162,10 @@ otherwise the layout starts from random positions.</p></li>
 <span>  init_embd <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  modality <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"rna"</span>, <span class="st">"adt"</span>, <span class="st">"atac"</span>, <span class="st">"wnn"</span><span class="op">)</span>,</span>
 <span>  k <span class="op">=</span> <span class="fl">15L</span>,</span>
-<span>  knn_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"kmknn"</span>, <span class="st">"hnsw"</span>, <span class="st">"annoy"</span>, <span class="st">"nndescent"</span>, <span class="st">"balltree"</span>, <span class="st">"ivf"</span>, <span class="st">"exhaustive"</span><span class="op">)</span>,</span>
-<span>  nn_params <span class="op">=</span> <span class="fu">manifoldsR</span><span class="fu">::</span><span class="fu"><a href="https://gregorlueg.github.io/manifoldsR/reference/params_nn.html" class="external-link">params_nn</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>  fa2_params <span class="op">=</span> <span class="fu">manifoldsR</span><span class="fu">::</span><span class="fu"><a href="https://gregorlueg.github.io/manifoldsR/reference/params_fa2.html" class="external-link">params_fa2</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  knn_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"kmknn"</span>, <span class="st">"hnsw"</span>, <span class="st">"annoy"</span>, <span class="st">"nndescent"</span>, <span class="st">"balltree"</span>, <span class="st">"ivf"</span>, <span class="st">"pipnn"</span>,</span>
+<span>    <span class="st">"exhaustive"</span><span class="op">)</span>,</span>
+<span>  nn_params <span class="op">=</span> <span class="fu">manifoldsR</span><span class="fu">::</span><span class="fu"><a href="https://bixverse.github.io/manifoldsR/reference/params_nn.html" class="external-link">params_nn</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  fa2_params <span class="op">=</span> <span class="fu">manifoldsR</span><span class="fu">::</span><span class="fu"><a href="https://bixverse.github.io/manifoldsR/reference/params_fa2.html" class="external-link">params_fa2</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  seed <span class="op">=</span> <span class="fl">42L</span>,</span>
 <span>  .verbose <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -220,17 +223,17 @@ only.</p></dd>
 
 <dt id="arg-knn-method">knn_method<a class="anchor" aria-label="anchor" href="#arg-knn-method"></a></dt>
 <dd><p>String. Approximate nearest neighbour algorithm. One of
-<code>c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf", "exhaustive")</code>. Defaults to <code>"kmknn"</code>. Only used when neighbours are
+<code>c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf", "pipnn", "exhaustive")</code>. Defaults to <code>"kmknn"</code>. Only used when neighbours are
 computed from the embedding.
 <code>"knn"</code> only.</p></dd>
 
 
 <dt id="arg-nn-params">nn_params<a class="anchor" aria-label="anchor" href="#arg-nn-params"></a></dt>
-<dd><p>Named list. See <code><a href="https://gregorlueg.github.io/manifoldsR/reference/params_nn.html" class="external-link">manifoldsR::params_nn()</a></code>. <code>"knn"</code> only.</p></dd>
+<dd><p>Named list. See <code><a href="https://bixverse.github.io/manifoldsR/reference/params_nn.html" class="external-link">manifoldsR::params_nn()</a></code>. <code>"knn"</code> only.</p></dd>
 
 
 <dt id="arg-fa-params">fa2_params<a class="anchor" aria-label="anchor" href="#arg-fa-params"></a></dt>
-<dd><p>Named list. See <code><a href="https://gregorlueg.github.io/manifoldsR/reference/params_fa2.html" class="external-link">manifoldsR::params_fa2()</a></code>.</p></dd>
+<dd><p>Named list. See <code><a href="https://bixverse.github.io/manifoldsR/reference/params_fa2.html" class="external-link">manifoldsR::params_fa2()</a></code>.</p></dd>
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>

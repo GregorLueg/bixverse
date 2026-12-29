@@ -28,7 +28,7 @@ rs_palantir(
 - palantir_params:
 
   List. Parameter list, see
-  [`params_sc_palantir()`](https://gregorlueg.github.io/bixverse/reference/params_sc_palantir.md).
+  [`params_sc_palantir()`](https://bixverse.github.io/bixverse/reference/params_sc_palantir.md).
 
 - early_cell:
 

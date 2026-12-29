@@ -14,6 +14,7 @@ rs_calculate_dge_one_vs_rest(
   cell_groups,
   min_prop,
   alternative,
+  tie_correct,
   verbose
 )
 ```
@@ -38,6 +39,10 @@ rs_calculate_dge_one_vs_rest(
 
   String. One of `c("twosided", "greater", "less")`. Null hypothesis.
 
+- tie_correct:
+
+  Boolean. Correct the variance of the rank sum for ties.
+
 - verbose:
 
   Integer. `0L` - quiet; `1L` - normal verbosity; `2L` - detailed
@@ -57,6 +62,10 @@ flattened group-major.
 - prop1 - Proportion of cells expressing the gene in the group.
 
 - prop2 - Proportion of cells expressing the gene in the rest.
+
+- mean1 - Mean normalised value in the group, zeros included.
+
+- mean2 - Mean normalised value in the rest, zeros included.
 
 - auroc - AUROC of the group against the rest.
 

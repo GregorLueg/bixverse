@@ -1,7 +1,7 @@
 # Identify HVGs without mutating object state
 
 Like
-[`find_hvg_sc()`](https://gregorlueg.github.io/bixverse/reference/find_hvg_sc.md)
+[`find_hvg_sc()`](https://bixverse.github.io/bixverse/reference/find_hvg_sc.md)
 but does not mutate `object`. Returns a data.table with per-gene HVG
 statistics plus `is_hvg`/`hvg_rank` for the top `hvg_no` genes. Useful
 for computing HVGs on a subset of cells (e.g. a specific cell type) for
@@ -31,7 +31,7 @@ get_hvg_data_sc(
 
   Optional character. Cell ids (or meta cell ids) to restrict the HVG
   calculation to. If `NULL`, uses
-  [`get_cells_to_keep()`](https://gregorlueg.github.io/bixverse/reference/get_cells_to_keep.md)
+  [`get_cells_to_keep()`](https://bixverse.github.io/bixverse/reference/get_cells_to_keep.md)
   for `SingleCells` and all meta cells for `MetaCells`.
 
 - hvg_no:
@@ -41,7 +41,7 @@ get_hvg_data_sc(
 - hvg_params:
 
   List, see
-  [`params_sc_hvg()`](https://gregorlueg.github.io/bixverse/reference/params_sc_hvg.md).
+  [`params_sc_hvg()`](https://bixverse.github.io/bixverse/reference/params_sc_hvg.md).
 
 - streaming:
 

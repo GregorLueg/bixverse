@@ -32,7 +32,7 @@ rs_sct_corrected_counts(
 - residual_fit:
 
   List. A scTransform fit from
-  [`rs_sc_fit_residuals()`](https://gregorlueg.github.io/bixverse/reference/rs_sc_fit_residuals.md).
+  [`rs_sc_fit_residuals()`](https://bixverse.github.io/bixverse/reference/rs_sc_fit_residuals.md).
   The analytic Pearson model has no corrected-count equivalent.
 
 - cell_indices:

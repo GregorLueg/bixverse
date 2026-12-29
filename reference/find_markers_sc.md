@@ -1,8 +1,7 @@
 # Calculate DGE between two cell groups
 
 This function can be used to calculate differentially expressed genes
-between two groups in the single cell data. At the moment, it has only
-an implementation for the Wilcox-based rank statistic.
+between two groups in the single cell data.
 
 ## Usage
 
@@ -14,6 +13,7 @@ find_markers_sc(
   method = NULL,
   alternative = c("twosided", "greater", "less"),
   min_prop = 0.05,
+  tie_correct = TRUE,
   modality = c("rna", "atac"),
   .verbose = TRUE
 )
@@ -29,13 +29,13 @@ find_markers_sc(
 
   String. The names of the cells in group 1. Need to be part of the cell
   names in the object, see
-  [`get_cell_names()`](https://gregorlueg.github.io/bixverse/reference/get_cell_names.md).
+  [`get_cell_names()`](https://bixverse.github.io/bixverse/reference/get_cell_names.md).
 
 - cells_2:
 
   String. The names of the cells in group 2. Need to be part of the cell
   names in the object, see
-  [`get_cell_names()`](https://gregorlueg.github.io/bixverse/reference/get_cell_names.md).
+  [`get_cell_names()`](https://bixverse.github.io/bixverse/reference/get_cell_names.md).
 
 - method:
 
@@ -54,6 +54,11 @@ find_markers_sc(
   Numeric. The minimum proportion of cells that need to express the gene
   to be tested in any of the two groups.
 
+- tie_correct:
+
+  Boolean. Correct the Wilcoxon variance for ties. `FALSE` gives
+  scanpy's default, with smaller absolute `z_scores`. `"lr"` refuses it.
+
 - modality:
 
   String. One of `c("rna", "atac")`. `"atac"` tests the features of the
@@ -68,7 +73,8 @@ find_markers_sc(
 
 ## Value
 
-data.table with the DGE results from the test.
+data.table with the DGE results from the test. `mean1` and `mean2` are
+the mean normalised values of the two groups, zeros included.
 
 ## Examples
 
@@ -83,14 +89,22 @@ res <- find_markers_sc(
   .verbose = FALSE
 )
 head(res)
-#>    gene_id      lfc     prop1     prop2 z_scores     p_values          fdr
-#>     <char>    <num>     <num>     <num>    <num>        <num>        <num>
-#> 1: gene_01 3.339092 0.9880239 0.6946108 14.38336 6.581099e-47 7.105061e-46
-#> 2: gene_02 3.292497 0.9880239 0.6886228 14.16017 1.615884e-45 1.009927e-44
-#> 3: gene_03 3.461720 1.0000000 0.6946108 14.95812 1.378589e-50 3.446472e-49
-#> 4: gene_04 2.915461 0.9580838 0.6886228 12.95331 2.250255e-38 8.654827e-38
-#> 5: gene_05 2.709359 0.8383234 0.4431138 10.69039 1.128701e-26 3.319709e-26
-#> 6: gene_06 3.113653 0.9760479 0.7005988 14.03240 9.874756e-45 5.482066e-44
+#>    gene_id      lfc     prop1     prop2    mean1    mean2 z_scores     p_values
+#>     <char>    <num>     <num>     <num>    <num>    <num>    <num>        <num>
+#> 1: gene_01 3.339092 0.9880239 0.6946108 6.241538 2.902447 14.38336 6.581552e-47
+#> 2: gene_02 3.292497 0.9880239 0.6886228 6.115239 2.822741 14.16017 1.616002e-45
+#> 3: gene_03 3.461720 1.0000000 0.6946108 6.385685 2.923966 14.95812 1.378670e-50
+#> 4: gene_04 2.915461 0.9580838 0.6886228 5.770892 2.855431 12.95331 2.250489e-38
+#> 5: gene_05 2.709359 0.8383234 0.4431138 4.425813 1.716453 10.69039 1.128952e-26
+#> 6: gene_06 3.113653 0.9760479 0.7005988 6.017194 2.903541 14.03240 9.875505e-45
+#>             fdr
+#>           <num>
+#> 1: 7.105550e-46
+#> 2: 1.010001e-44
+#> 3: 3.446674e-49
+#> 4: 8.655728e-38
+#> 5: 3.320446e-26
+#> 6: 5.482483e-44
 
 unlink(sc@dir_data, recursive = TRUE, force = TRUE)
 ```

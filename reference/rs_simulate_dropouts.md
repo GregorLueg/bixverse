@@ -25,7 +25,7 @@ rs_simulate_dropouts(count_mat, sparsity_params)
 - sparsity_params:
 
   List. The sparsity parameters, see
-  [`params_bulk_sparsity()`](https://gregorlueg.github.io/bixverse/reference/params_bulk_sparsity.md).
+  [`params_bulk_sparsity()`](https://bixverse.github.io/bixverse/reference/params_bulk_sparsity.md).
   Expected elements are `strategy`, `target_library_size`,
   `capture_efficiency_sigma` and `seed`.
 

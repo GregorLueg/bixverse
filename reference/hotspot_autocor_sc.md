@@ -41,7 +41,7 @@ hotspot_autocor_sc(
 - hotspot_params:
 
   List with hotspot parameters, see
-  [`params_sc_hotspot()`](https://gregorlueg.github.io/bixverse/reference/params_sc_hotspot.md)
+  [`params_sc_hotspot()`](https://bixverse.github.io/bixverse/reference/params_sc_hotspot.md)
   with the following elements:
 
   - model - String. Which of the available models to use for the gene
@@ -55,7 +55,7 @@ hotspot_autocor_sc(
   - neighborhood_factor - Float. Kernel width for `weighted_graph`.
 
   - knn - List of kNN parameters. See
-    [`params_knn_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_defaults.md)
+    [`params_knn_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_defaults.md)
     for available parameters and their defaults.
 
 - no_embd_to_use:
@@ -117,9 +117,9 @@ res <- hotspot_autocor_sc(sc, .verbose = FALSE)
 head(res, 3)
 #>    gene_id  gearys_c  z_score          pval           fdr
 #>     <char>     <num>    <num>         <num>         <num>
-#> 1: gene_01 0.4165344 29.11570 1.135922e-186 4.056863e-186
-#> 2: gene_02 0.4362792 31.04803 6.064652e-212 3.790408e-211
-#> 3: gene_03 0.4705848 32.67007 2.078857e-234 2.078857e-233
+#> 1: gene_01 0.4165344 29.11570 1.135926e-186 4.056880e-186
+#> 2: gene_02 0.4362793 31.04803 6.064672e-212 3.790420e-211
+#> 3: gene_03 0.4705849 32.67007 2.078863e-234 2.078863e-233
 
 unlink(sc@dir_data, recursive = TRUE, force = TRUE)
 ```

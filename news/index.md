@@ -1,5 +1,147 @@
 # Changelog
 
+## bixverse 0.11.0
+
+### Features
+
+- `bixverse-r` 0.16.1 under the hood. `manifoldsR` 0.8.0 now comes from
+  CRAN.
+- Repository and website moved to the bixverse GitHub organisation.
+- SCENIC is faster for all three learners, NMF on sparse data as well.
+- MiloDE: `get_miloR_abundances_sc(order = "second")`,
+  [`filter_nhoods()`](https://bixverse.github.io/bixverse/reference/filter_nhoods.md)
+  and
+  [`de_nhoods_sc()`](https://bixverse.github.io/bixverse/reference/de_nhoods_sc.md)
+  test expression within each neighbourhood.
+- [`group_nhoods()`](https://bixverse.github.io/bixverse/reference/group_nhoods.md)
+  groups the differentially abundant neighbourhoods,
+  [`find_nhood_group_markers_sc()`](https://bixverse.github.io/bixverse/reference/find_nhood_group_markers_sc.md)
+  and
+  [`test_nhood_group_dge_sc()`](https://bixverse.github.io/bixverse/reference/test_nhood_group_dge_sc.md)
+  test expression between and within the groups.
+- [`test_proportions_sc()`](https://bixverse.github.io/bixverse/reference/test_proportions_sc.md):
+  edgeR’s quasi-binomial test for cell type proportions.
+- [`params_edger_ql()`](https://bixverse.github.io/bixverse/reference/params_edger_ql.md)
+  takes a fold change threshold via `lfc` and `upshot`,
+  [`pseudobulk_dge_sc()`](https://bixverse.github.io/bixverse/reference/pseudobulk_dge_sc.md)
+  takes `modality = "atac"`.
+- [`ucell_sc()`](https://bixverse.github.io/bixverse/reference/ucell_sc.md)
+  for UCell scores,
+  [`smooth_scores_sc()`](https://bixverse.github.io/bixverse/reference/smooth_scores_sc.md)
+  to smooth any score over the kNN graph.
+  [`aucell_sc()`](https://bixverse.github.io/bixverse/reference/aucell_sc.md)
+  takes signed gene sets.
+- scSLIDE sample trajectories with
+  [`run_scslide_sc()`](https://bixverse.github.io/bixverse/reference/run_scslide_sc.md),
+  [`scslide_landmark_counts_sc()`](https://bixverse.github.io/bixverse/reference/scslide_landmark_counts_sc.md)
+  and
+  [`sample_diffusion_map()`](https://bixverse.github.io/bixverse/reference/sample_diffusion_map.md).
+  New vignette.
+- [`infer_cnv_sc()`](https://bixverse.github.io/bixverse/reference/infer_cnv_sc.md):
+  copy number inference from expression, after numbat. New vignette.
+- `knn_method = "pipnn"` for the kNN searches and the 2D embeddings.
+- The Wilcoxon markers take `tie_correct` and return the group means.
+- [`save_h5ad()`](https://bixverse.github.io/bixverse/reference/save_h5ad.md)
+  and
+  [`save_zarr()`](https://bixverse.github.io/bixverse/reference/save_zarr.md)
+  write extra `layers`.
+- [`save_meta_cells()`](https://bixverse.github.io/bixverse/reference/save_meta_cells.md)
+  and
+  [`load_meta_cells()`](https://bixverse.github.io/bixverse/reference/load_meta_cells.md),
+  [`infer_empty_droplets()`](https://bixverse.github.io/bixverse/reference/infer_empty_droplets.md)
+  and
+  [`get_wnn_weights()`](https://bixverse.github.io/bixverse/reference/get_wnn_weights.md).
+- [`step_harmony_sc()`](https://bixverse.github.io/bixverse/reference/step_harmony_sc.md)
+  and
+  [`step_harmony_v1_sc()`](https://bixverse.github.io/bixverse/reference/step_harmony_v1_sc.md)
+  take `embd_to_use`,
+  [`upgrade_sc_store()`](https://bixverse.github.io/bixverse/reference/upgrade_sc_store.md)
+  takes `target_size`.
+
+### Breaking changes
+
+- Needs rustc 1.91 to build from source.
+- [`save_h5ad()`](https://bixverse.github.io/bixverse/reference/save_h5ad.md)
+  and
+  [`save_zarr()`](https://bixverse.github.io/bixverse/reference/save_zarr.md)
+  put the normalised counts in `X` and the raw ones in
+  `layers["counts"]`. `assay = "raw"` gives the previous file.
+- `ef_budget` in the kNN parameters is now `epsilon`, with a different
+  meaning.
+- [`mc_counts_to_list()`](https://bixverse.github.io/bixverse/reference/mc_counts_to_list.md)
+  loses `assay`.
+- `miloR` objects from earlier versions need rebuilding for the new
+  functions.
+- Several `rs_*` functions change their signature.
+- Unknown names in the nested lists of the `params_*()` functions error,
+  e.g. `knn = list(ef_budget = 50L)`. They were ignored before.
+- Wrong types or ranges in those lists error in the constructor, not
+  later.
+- `include_pcs` in
+  [`params_scdblfinder()`](https://bixverse.github.io/bixverse/reference/params_scdblfinder.md)
+  must be an integer. A double was ignored before.
+- Results that move at the same seed:
+  - Leiden, which defaults to coloured local moving.
+    `local_moving = "queue"` gives the previous partitions. Louvain can
+    differ on large graphs.
+  - The 2D embeddings, via `manifoldsR` 0.8.0.
+  - k-means and IVF with up to 200 centroids, so also Harmony and the
+    fast clustering. The other kNN searches can differ by rounding.
+  - NN-Descent queries against another data set: BBKNN, Symphony,
+    fastMNN and the Seurat anchors, label transfer included.
+  - SCENIC importances for all three learners. A TF no longer predicts
+    itself, and GRNBoost2 tries a tenth of the TFs per split.
+  - cisTarget, which now counts the best-ranked gene of a motif.
+  - PCA and NMF on meta cells. NMF k sweeps. The sparse PCA on single
+    cells differs by rounding.
+  - The scDblFinder cxds scores, kBET with two batches and Hotspot’s
+    Bernoulli model.
+  - scDblFinder with `fast_cluster = TRUE` from 10,000 cells.
+    `n_iterations` no longer changes the clustering.
+  - Bonsai start trees above 4,096 cells.
+  - edgeR’s quasi-likelihood fits and `filterByExpr()`, which follow
+    edgeR 5.0.1. The filter keeps more genes in designs with large
+    groups.
+  - edgeR and limma with `robust = TRUE`, which follow limma 4.0.1.
+  - NEBULA’s shrunken dispersions.
+- P-values of the Wilcoxon test, Hotspot, differential correlation,
+  MANOVA and ANOVA differ in the far tail.
+
+### Fixes
+
+- Whole numbers given as integers to the numeric fields of the
+  `params_*()` functions are used. Many were ignored in favour of the
+  default before, e.g. `target_size = 10000L` or `theta = 5L`. Results
+  differ if you passed any.
+- [`get_data()`](https://bixverse.github.io/bixverse/reference/get_data.md)
+  with `columns` on a score matrix returns the cell index, it was `NA`
+  before.
+- `no_embd_to_use = 1L` works.
+- Windows builds with Rust 1.101 and Rtools45 link with Rust’s own LLD.
+  The package crashed R otherwise. A `-pc-windows-gnu` Rust host needs
+  1.100.
+- [`load_h5ad()`](https://bixverse.github.io/bixverse/reference/load_h5ad.md)
+  says so when a file has no raw counts.
+- [`load_h5ad()`](https://bixverse.github.io/bixverse/reference/load_h5ad.md)
+  and
+  [`prescan_h5ad_files()`](https://bixverse.github.io/bixverse/reference/prescan_h5ad_files.md)
+  read `raw.X` and the counts layer with the slot’s own genes and
+  layout.
+  [`get_h5ad_dimensions()`](https://bixverse.github.io/bixverse/reference/get_h5ad_dimensions.md)
+  takes `slot`.
+- Integer columns of obs and var beyond the 32-bit range are kept, they
+  were `NA` before.
+- Fractional or negative counts and damaged h5ad, mtx, fragment or store
+  files now error, as does
+  [`load_h5ad_norm()`](https://bixverse.github.io/bixverse/reference/load_h5ad_norm.md)
+  when the values do not rebuild into whole counts.
+- SEACells errors on duplicate cells or an impossible `n_sea_cells`.
+- SCENIC errors when there are too few cells for `min_samples_leaf`.
+- NMF errors for a rank above `min(m, n)`.
+- scDblFinder no longer hangs on cells without counts in the selected
+  genes.
+- `Hotspot` no longer panics when every cell has the same library size.
+
 ## bixverse 0.10.0
 
 ### Features
@@ -8,40 +150,40 @@
 - Single cell ATAC. `SingleCellsAtac` for ATAC on its own, an ATAC layer
   on `SingleCellsMultiModal` for multiome. Load from fragments or Cell
   Ranger output
-  ([`load_atac_fragments()`](https://gregorlueg.github.io/bixverse/reference/load_atac_fragments.md),
-  [`load_atac_tenx()`](https://gregorlueg.github.io/bixverse/reference/load_atac_tenx.md)
+  ([`load_atac_fragments()`](https://bixverse.github.io/bixverse/reference/load_atac_fragments.md),
+  [`load_atac_tenx()`](https://bixverse.github.io/bixverse/reference/load_atac_tenx.md)
   and their `add_*_sc()` twins), then fragment QC and profiles, AMULET
   multiplets, peak calling per group, TF-IDF, LSI and RLSI, peak
   annotation, gene activity and peak to gene links. Two new vignettes.
   The ATAC plots come with bixverse.plots 0.4.0.
 - kNN, clustering, UMAP, WNN and Harmony take `modality = "atac"`.
-  [`harmony_sc()`](https://gregorlueg.github.io/bixverse/reference/harmony_sc.md)
+  [`harmony_sc()`](https://bixverse.github.io/bixverse/reference/harmony_sc.md)
   corrects any cached embedding via `embd_to_use`.
 - The marker functions gain `method = "lr"` (Seurat’s logistic
   regression, library size as covariate) and `modality = "atac"`. `NULL`
   picks `"lr"` on ATAC and `"wilcox"` otherwise.
-- [`transfer_labels_seurat_sc()`](https://gregorlueg.github.io/bixverse/reference/transfer_labels_seurat_sc.md):
+- [`transfer_labels_seurat_sc()`](https://bixverse.github.io/bixverse/reference/transfer_labels_seurat_sc.md):
   Seurat’s anchor based label transfer, e.g. from an RNA reference onto
   ATAC gene activity.
-- [`save_zarr()`](https://gregorlueg.github.io/bixverse/reference/save_zarr.md)
+- [`save_zarr()`](https://bixverse.github.io/bixverse/reference/save_zarr.md)
   writes an AnnData Zarr store. It and
-  [`save_h5ad()`](https://gregorlueg.github.io/bixverse/reference/save_h5ad.md)
+  [`save_h5ad()`](https://bixverse.github.io/bixverse/reference/save_h5ad.md)
   take `genes` to write a subset. The h5ad loaders,
-  [`prescan_h5ad_files()`](https://gregorlueg.github.io/bixverse/reference/prescan_h5ad_files.md)
+  [`prescan_h5ad_files()`](https://bixverse.github.io/bixverse/reference/prescan_h5ad_files.md)
   and the h5ad readers take Zarr stores too. No Zarr export on Windows:
-  [`save_zarr()`](https://gregorlueg.github.io/bixverse/reference/save_zarr.md)
+  [`save_zarr()`](https://bixverse.github.io/bixverse/reference/save_zarr.md)
   errors there, reading works.
-- [`umap_sc()`](https://gregorlueg.github.io/bixverse/reference/umap_sc.md)
+- [`umap_sc()`](https://bixverse.github.io/bixverse/reference/umap_sc.md)
   takes the umap-learn 0.6 Adam optimiser and initialisation via
   `manifoldsR::params_umap(optimiser = "adam_v06", init = "recursive")`.
 - Methods that assume RNA counts refuse peak, tile and protein stores,
   and refuse or warn on gene activity.
 - The agent skill is stamped with the package version and
-  [`library(bixverse)`](https://gregorlueg.github.io/bixverse) warns
-  when an installed copy lags.
-  [`agent_skill_status()`](https://gregorlueg.github.io/bixverse/reference/agent_skill_status.md)
+  [`library(bixverse)`](https://bixverse.github.io/bixverse/) warns when
+  an installed copy lags.
+  [`agent_skill_status()`](https://bixverse.github.io/bixverse/reference/agent_skill_status.md)
   lists installs,
-  [`skill_cli()`](https://gregorlueg.github.io/bixverse/reference/skill_cli.md)
+  [`skill_cli()`](https://bixverse.github.io/bixverse/reference/skill_cli.md)
   installs and checks from a shell
   (`Rscript -e 'bixverse::skill_cli()' skill install`).
 
@@ -49,22 +191,22 @@
 
 - Store format v5. v4 stores load with a warning, v3 stores no longer
   open.
-  [`upgrade_sc_store()`](https://gregorlueg.github.io/bixverse/reference/upgrade_sc_store.md)
+  [`upgrade_sc_store()`](https://bixverse.github.io/bixverse/reference/upgrade_sc_store.md)
   converts both.
-- [`params_nmf_consensus()`](https://gregorlueg.github.io/bixverse/reference/params_nmf_consensus.md)
+- [`params_nmf_consensus()`](https://bixverse.github.io/bixverse/reference/params_nmf_consensus.md)
   loses `kmeans_iters`.
-- [`install_agent_skill()`](https://gregorlueg.github.io/bixverse/reference/install_agent_skill.md)
+- [`install_agent_skill()`](https://bixverse.github.io/bixverse/reference/install_agent_skill.md)
   follows the Python package: `agent = "codex"` installs `SKILL.md` to
   `.agents/skills`, `scope = "project"` installs under the working
   directory, `agent = "generic"` and the `AGENTS.md` rewrite are gone.
 - New defaults, ported from the Python front end. Results move at the
   same seed:
   - k-means is e-means: `km_type` in
-    [`params_sc_fast_cluster()`](https://gregorlueg.github.io/bixverse/reference/params_sc_fast_cluster.md)
+    [`params_sc_fast_cluster()`](https://bixverse.github.io/bixverse/reference/params_sc_fast_cluster.md)
     and
-    [`params_fast_cluster_default()`](https://gregorlueg.github.io/bixverse/reference/params_fast_cluster_default.md)
+    [`params_fast_cluster_default()`](https://bixverse.github.io/bixverse/reference/params_fast_cluster_default.md)
     (boost, scDblFinder), `k_means_algorithm` in
-    [`params_kmeans_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_kmeans_defaults.md)
+    [`params_kmeans_defaults()`](https://bixverse.github.io/bixverse/reference/params_kmeans_defaults.md)
     (Harmony v1 and v2). SCENIC, DSB and NMF consensus switch to e-means
     inside Rust.
   - Leiden runs 2 iterations instead of 5. `local_moving` and the new
@@ -74,9 +216,9 @@
   - manifoldsR 0.7.0 moves UMAP, densMAP and ForceAtlas2 coordinates.
 - Other result changes from `bixverse-r` 0.11.0, all at the same seed:
   - Harmony v1 and v2 draw their random block order once per run.
-  - [`seurat_rpca_sc()`](https://gregorlueg.github.io/bixverse/reference/seurat_rpca_sc.md)
+  - [`seurat_rpca_sc()`](https://bixverse.github.io/bixverse/reference/seurat_rpca_sc.md)
     and
-    [`seurat_cca_sc()`](https://gregorlueg.github.io/bixverse/reference/seurat_cca_sc.md)
+    [`seurat_cca_sc()`](https://bixverse.github.io/bixverse/reference/seurat_cca_sc.md)
     search within-batch neighbours at `k + 1` and cap each cell at
     `k_weight` anchor pairs, as Seurat does.
   - The normalised layer is recomputed in f32, also for v4 stores, which
@@ -98,9 +240,9 @@
 ## bixverse 0.9.1
 
 - `bixverse-r` 0.10.3 under the hood.
-- [`nebula_sc()`](https://gregorlueg.github.io/bixverse/reference/nebula_sc.md)
+- [`nebula_sc()`](https://bixverse.github.io/bixverse/reference/nebula_sc.md)
   and
-  [`nebula_mc()`](https://gregorlueg.github.io/bixverse/reference/nebula_mc.md):
+  [`nebula_mc()`](https://bixverse.github.io/bixverse/reference/nebula_mc.md):
   NEBULA-LN stage one could stop on the lower bound of the subject
   variance when a better interior fit existed. Up to one gene in a
   hundred kept `sigma^2 = 1e-4`, dropping the subject effect and
@@ -120,31 +262,31 @@ results to move against 0.8.3.
 
 - `bixverse-r` 0.10.2 under the hood, needs `manifoldsR` 0.6.0.
 - Harmony v2 is the default in
-  [`harmony_sc()`](https://gregorlueg.github.io/bixverse/reference/harmony_sc.md),
-  [`step_harmony_sc()`](https://gregorlueg.github.io/bixverse/reference/step_harmony_sc.md)
+  [`harmony_sc()`](https://bixverse.github.io/bixverse/reference/harmony_sc.md),
+  [`step_harmony_sc()`](https://bixverse.github.io/bixverse/reference/step_harmony_sc.md)
   and
-  [`build_symphony_ref()`](https://gregorlueg.github.io/bixverse/reference/build_symphony_ref.md),
+  [`build_symphony_ref()`](https://bixverse.github.io/bixverse/reference/build_symphony_ref.md),
   stored as `"harmony"`. v1 lives on as
-  [`harmony_v1_sc()`](https://gregorlueg.github.io/bixverse/reference/harmony_v1_sc.md)
+  [`harmony_v1_sc()`](https://bixverse.github.io/bixverse/reference/harmony_v1_sc.md)
   /
-  [`step_harmony_v1_sc()`](https://gregorlueg.github.io/bixverse/reference/step_harmony_v1_sc.md).
+  [`step_harmony_v1_sc()`](https://bixverse.github.io/bixverse/reference/step_harmony_v1_sc.md).
 - The neighbour graph stays in Rust.
-  [`get_connectivities()`](https://gregorlueg.github.io/bixverse/reference/get_connectivities.md)
+  [`get_connectivities()`](https://bixverse.github.io/bixverse/reference/get_connectivities.md)
   returns a `SingleCellConnectivity` (convert with
-  [`as_igraph()`](https://gregorlueg.github.io/bixverse/reference/as_igraph.md),
+  [`as_igraph()`](https://bixverse.github.io/bixverse/reference/as_igraph.md),
   serialise with
-  [`to_bytes()`](https://gregorlueg.github.io/bixverse/reference/to_bytes.md)
+  [`to_bytes()`](https://bixverse.github.io/bixverse/reference/to_bytes.md)
   /
-  [`from_bytes()`](https://gregorlueg.github.io/bixverse/reference/from_bytes.md)).
+  [`from_bytes()`](https://bixverse.github.io/bixverse/reference/from_bytes.md)).
   Clustering, BBKNN, WNN and the h5ad export use it directly. Old caches
   with an igraph convert on load.
 - `knn_method = "nndescent"` is graph-only: no index, no query pass.
   Replaces `extract_knn`.
 - The cell filter is a set:
-  [`set_cells_to_keep()`](https://gregorlueg.github.io/bixverse/reference/set_cells_to_keep.md)
+  [`set_cells_to_keep()`](https://bixverse.github.io/bixverse/reference/set_cells_to_keep.md)
   stores unique, ascending indices and errors on unknown cells. DuckDB
   `obs.to_keep` wins over the memory file.
-- [`load_mtx()`](https://gregorlueg.github.io/bixverse/reference/load_mtx.md)
+- [`load_mtx()`](https://bixverse.github.io/bixverse/reference/load_mtx.md)
   reads `.mtx.gz` directly and handles integral `real` and `pattern`
   files. Anything else errors instead of loading garbage.
 - More `SingleCellsSubset` and `MetaCells` support (AUCell, VISION,
@@ -158,33 +300,33 @@ results to move against 0.8.3.
 ### Breaking changes
 
 - Gone: `harmony_v2_sc()`, `step_harmony_v2_sc()` (use
-  [`harmony_sc()`](https://gregorlueg.github.io/bixverse/reference/harmony_sc.md)),
+  [`harmony_sc()`](https://bixverse.github.io/bixverse/reference/harmony_sc.md)),
   `get_model_fit()` (use
-  [`get_differential_abundance_res()`](https://gregorlueg.github.io/bixverse/reference/get_differential_abundance_res.md)),
+  [`get_differential_abundance_res()`](https://bixverse.github.io/bixverse/reference/get_differential_abundance_res.md)),
   `extract_knn`, `randomised` in
-  [`params_sc_pca()`](https://gregorlueg.github.io/bixverse/reference/params_sc_pca.md)
+  [`params_sc_pca()`](https://bixverse.github.io/bixverse/reference/params_sc_pca.md)
   (use `svd_solver`, check positional calls), `ivf` in
-  [`params_sc_miloR()`](https://gregorlueg.github.io/bixverse/reference/params_sc_miloR.md)
+  [`params_sc_miloR()`](https://bixverse.github.io/bixverse/reference/params_sc_miloR.md)
   (it silently ran Annoy), `temp_files` from
-  [`prescan_mtx_dirs()`](https://gregorlueg.github.io/bixverse/reference/prescan_mtx_dirs.md).
+  [`prescan_mtx_dirs()`](https://bixverse.github.io/bixverse/reference/prescan_mtx_dirs.md).
   `mtx_streaming` is deprecated and ignored.
 - Renamed: Hotspot `module_memership` to `module_membership`, `gaerys_c`
   to `gearys_c`, the BBKNN graph method to `"bbknn"`.
-- [`get_connectivities()`](https://gregorlueg.github.io/bixverse/reference/get_connectivities.md)
+- [`get_connectivities()`](https://bixverse.github.io/bixverse/reference/get_connectivities.md)
   no longer returns an igraph, wrap it in
-  [`as_igraph()`](https://gregorlueg.github.io/bixverse/reference/as_igraph.md).
-- [`get_hvg()`](https://gregorlueg.github.io/bixverse/reference/get_hvg.md)
+  [`as_igraph()`](https://bixverse.github.io/bixverse/reference/as_igraph.md).
+- [`get_hvg()`](https://bixverse.github.io/bixverse/reference/get_hvg.md)
   on `MetaCells` returns 0-based indices like everything else.
 - New defaults: `phate_sc(use_knn = FALSE)`,
   `find_clusters_sc(name = NULL)` (Louvain writes `louvain_clustering`),
-  [`cellsweep_sc()`](https://gregorlueg.github.io/bixverse/reference/cellsweep_sc.md)
+  [`cellsweep_sc()`](https://bixverse.github.io/bixverse/reference/cellsweep_sc.md)
   empty droplet params,
   `params_sc_empty_droplets(is_empty_column = "is_empty")`.
   `seacell_params` has no default.
-- [`rs_sc_pca_residuals()`](https://gregorlueg.github.io/bixverse/reference/rs_sc_pca_residuals.md),
-  [`rs_bbknn_filtering()`](https://gregorlueg.github.io/bixverse/reference/rs_bbknn_filtering.md)
+- [`rs_sc_pca_residuals()`](https://bixverse.github.io/bixverse/reference/rs_sc_pca_residuals.md),
+  [`rs_bbknn_filtering()`](https://bixverse.github.io/bixverse/reference/rs_bbknn_filtering.md)
   and
-  [`rs_bbknn()`](https://gregorlueg.github.io/bixverse/reference/rs_bbknn.md)
+  [`rs_bbknn()`](https://bixverse.github.io/bixverse/reference/rs_bbknn.md)
   changed signatures or return types.
 
 Results that move against 0.8.3: Harmony v2, PHATE with defaults,
@@ -205,16 +347,16 @@ warn.
 - Hotspot matrix labels shifted with unknown genes.
 - Expression extractors join obs by cell id, keep cell order and respect
   the cell filter on ADT.
-- [`params_sc_miloR()`](https://gregorlueg.github.io/bixverse/reference/params_sc_miloR.md)
+- [`params_sc_miloR()`](https://bixverse.github.io/bixverse/reference/params_sc_miloR.md)
   dropped most `knn` overrides.
 - scDblFinder feature rownames picked the wrong cells after filtering.
 - The h5ad export put `varm/PCs` on the wrong genes after re-running
   HVGs.
 - Plus a long tail of smaller ones: single cell scaling, ADT var
   indices, subset count reads, `NA` handling in
-  [`merge_subset_obs()`](https://gregorlueg.github.io/bixverse/reference/merge_subset_obs.md)
+  [`merge_subset_obs()`](https://bixverse.github.io/bixverse/reference/merge_subset_obs.md)
   and
-  [`prioritise_interactions()`](https://gregorlueg.github.io/bixverse/reference/prioritise_interactions.md),
+  [`prioritise_interactions()`](https://bixverse.github.io/bixverse/reference/prioritise_interactions.md),
   by-reference modification of caller tables, numeric group columns, and
   stale docs.
 
@@ -222,42 +364,42 @@ warn.
 
 - `bixverse-r` 0.9.3 under the hood.
 - MAD outlier detection in
-  [`run_cell_qc()`](https://gregorlueg.github.io/bixverse/reference/run_cell_qc.md)
+  [`run_cell_qc()`](https://bixverse.github.io/bixverse/reference/run_cell_qc.md)
   now scales the MAD by 1.4826 like
   [`stats::mad()`](https://rdrr.io/r/stats/mad.html), so `threshold = 3`
   means three standard deviations under normality. This is wider than
   before, expect fewer cells flagged with the same threshold.
   `r_standard = FALSE` gets you the old raw MAD back.
-- [`tsne_sc()`](https://gregorlueg.github.io/bixverse/reference/tsne_sc.md)
+- [`tsne_sc()`](https://bixverse.github.io/bixverse/reference/tsne_sc.md)
   and
-  [`densne_sc()`](https://gregorlueg.github.io/bixverse/reference/densne_sc.md)
+  [`densne_sc()`](https://bixverse.github.io/bixverse/reference/densne_sc.md)
   take `approx_type = "bh_qd"`, the quick-and-dirty Barnes-Hut from
   qdtsne (tree depth capped via `max_depth` in
-  [`manifoldsR::params_tsne()`](https://gregorlueg.github.io/manifoldsR/reference/params_tsne.html)).
+  [`manifoldsR::params_tsne()`](https://bixverse.github.io/manifoldsR/reference/params_tsne.html)).
   Needs `manifoldsR` 0.4.0.
 
 ## bixverse 0.8.2
 
 - decoupler-style ULM and MLM activity scores:
-  [`calc_lm_activity()`](https://gregorlueg.github.io/bixverse/reference/calc_lm_activity.md)
+  [`calc_lm_activity()`](https://bixverse.github.io/bixverse/reference/calc_lm_activity.md)
   for bulk matrices or a contrast’s statistics and
-  [`lm_activity_sc()`](https://gregorlueg.github.io/bixverse/reference/lm_activity_sc.md)
+  [`lm_activity_sc()`](https://bixverse.github.io/bixverse/reference/lm_activity_sc.md)
   per cell, both taking a long `source`/`target`/`weight` network
   (CollecTRI, DoRothEA, …).
-  [`lm_activity_sc()`](https://gregorlueg.github.io/bixverse/reference/lm_activity_sc.md)
+  [`lm_activity_sc()`](https://bixverse.github.io/bixverse/reference/lm_activity_sc.md)
   works on `MetaCells` too. Parameters via
-  [`params_lm_activity()`](https://gregorlueg.github.io/bixverse/reference/params_lm_activity.md).
+  [`params_lm_activity()`](https://bixverse.github.io/bixverse/reference/params_lm_activity.md).
   Scores match decoupler.
 - MetaCells2 via
-  [`generate_metacells2_sc()`](https://gregorlueg.github.io/bixverse/reference/generate_metacells2_sc.md):
+  [`generate_metacells2_sc()`](https://bixverse.github.io/bixverse/reference/generate_metacells2_sc.md):
   the metacells divide and conquer pipeline in Rust, rare gene modules
   included. Works on the raw counts, no embedding or kNN graph needed.
   Parameters via
-  [`params_sc_metacells2()`](https://gregorlueg.github.io/bixverse/reference/params_sc_metacells2.md)
+  [`params_sc_metacells2()`](https://bixverse.github.io/bixverse/reference/params_sc_metacells2.md)
   and
-  [`params_sc_metacells2_dac()`](https://gregorlueg.github.io/bixverse/reference/params_sc_metacells2_dac.md).
+  [`params_sc_metacells2_dac()`](https://bixverse.github.io/bixverse/reference/params_sc_metacells2_dac.md).
 - The Aerts lab hg38 TF list now ships with the package,
-  [`load_scenic_tfs_hg38()`](https://gregorlueg.github.io/bixverse/reference/load_scenic_tfs_hg38.md).
+  [`load_scenic_tfs_hg38()`](https://bixverse.github.io/bixverse/reference/load_scenic_tfs_hg38.md).
   Their server is not always up.
 
 ## bixverse 0.8.1
@@ -265,9 +407,9 @@ warn.
 - Single cell stores are now written in the v4 file format (`bixverse-r`
   0.9.0), several times smaller on disk and faster to scan. v3 stores
   still work,
-  [`load_existing()`](https://gregorlueg.github.io/bixverse/reference/load_existing.md)
+  [`load_existing()`](https://bixverse.github.io/bixverse/reference/load_existing.md)
   warns on them and the new
-  [`upgrade_sc_store()`](https://gregorlueg.github.io/bixverse/reference/upgrade_sc_store.md)
+  [`upgrade_sc_store()`](https://bixverse.github.io/bixverse/reference/upgrade_sc_store.md)
   converts them in place.
 
 ## bixverse 0.8.0
@@ -277,80 +419,80 @@ warn.
 - `bixverse-r` 0.8.0 under the hood. `petgraph` is out of the dependency
   tree.
 - New
-  [`params_knn_graph_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_graph_defaults.md).
+  [`params_knn_graph_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_graph_defaults.md).
   Its `knn_sym` picks the graph the clustering runs on: `"snn"`
   (bluster/Seurat sNN, the default), `"umap"` (the fuzzy simplicial set
   ScanPy keeps in `obsp/connectivities`) or `"knn"` (plain kNN union).
   Pass it via `graph` in
-  [`params_sc_neighbours()`](https://gregorlueg.github.io/bixverse/reference/params_sc_neighbours.md)
+  [`params_sc_neighbours()`](https://bixverse.github.io/bixverse/reference/params_sc_neighbours.md)
   or `graph_params` in
-  [`generate_wnn_graph_sc()`](https://gregorlueg.github.io/bixverse/reference/generate_wnn_graph_sc.md).
+  [`generate_wnn_graph_sc()`](https://bixverse.github.io/bixverse/reference/generate_wnn_graph_sc.md).
   Resolutions don’t carry over between the graphs, retune them when
   switching.
-- [`fast_cluster_sc()`](https://gregorlueg.github.io/bixverse/reference/fast_cluster_sc.md)
+- [`fast_cluster_sc()`](https://bixverse.github.io/bixverse/reference/fast_cluster_sc.md)
   is rewritten. It coarsens the cells with k-means, builds a graph over
   the centroids (a symmetrised centroid kNN or the Secuer cell-mediated
   graph) and runs Louvain or Leiden on it. All knobs live in
-  [`params_sc_fast_cluster()`](https://gregorlueg.github.io/bixverse/reference/params_sc_fast_cluster.md).
+  [`params_sc_fast_cluster()`](https://bixverse.github.io/bixverse/reference/params_sc_fast_cluster.md).
   With `n_seeds > 1` it runs every resolution once per seed, keeps the
   labels of the seed with the lowest mean conductance and returns ARI
   and conductance stability stats.
-- [`leiden_clustering()`](https://gregorlueg.github.io/bixverse/reference/leiden_clustering.md)
+- [`leiden_clustering()`](https://bixverse.github.io/bixverse/reference/leiden_clustering.md)
   gained `min_gain` and `local_moving` (`"queue"`, or `"coloured"` to
   move nodes in parallel). A negative `n_iterations` iterates until
   stable.
-  [`find_clusters_sc()`](https://gregorlueg.github.io/bixverse/reference/find_clusters_sc.md)
+  [`find_clusters_sc()`](https://bixverse.github.io/bixverse/reference/find_clusters_sc.md)
   and
-  [`step_clusters_sc()`](https://gregorlueg.github.io/bixverse/reference/step_clusters_sc.md)
+  [`step_clusters_sc()`](https://bixverse.github.io/bixverse/reference/step_clusters_sc.md)
   pass these on via `...`.
-- [`params_sc_pca()`](https://gregorlueg.github.io/bixverse/reference/params_sc_pca.md)
+- [`params_sc_pca()`](https://bixverse.github.io/bixverse/reference/params_sc_pca.md)
   has a new `svd_solver = "auto"`, which is now the default. It runs
   Lanczos on the sparse path and the covariance solver on the dense one.
   The doublet detection methods
-  ([`params_scrublet()`](https://gregorlueg.github.io/bixverse/reference/params_scrublet.md),
-  [`params_boost()`](https://gregorlueg.github.io/bixverse/reference/params_boost.md),
-  [`params_scdblfinder()`](https://gregorlueg.github.io/bixverse/reference/params_scdblfinder.md))
+  ([`params_scrublet()`](https://bixverse.github.io/bixverse/reference/params_scrublet.md),
+  [`params_boost()`](https://bixverse.github.io/bixverse/reference/params_boost.md),
+  [`params_scdblfinder()`](https://bixverse.github.io/bixverse/reference/params_scdblfinder.md))
   accept it too; their default stays `"randomised"`.
 
 ### Changes
 
 - The default `svd_solver` of
-  [`params_sc_pca()`](https://gregorlueg.github.io/bixverse/reference/params_sc_pca.md)
+  [`params_sc_pca()`](https://bixverse.github.io/bixverse/reference/params_sc_pca.md)
   is `"auto"` rather than `"covariance"`, so on the sparse path the PCs
   now come from Lanczos. Both are exact, but the trailing PCs can shift
   slightly.
 - Clustering results shift against 0.7.0: new pruning default, new
   `n_iterations` defaults and the rewritten fast clustering.
-- [`get_snn_graph()`](https://gregorlueg.github.io/bixverse/reference/snn_graph_deprecated.md),
-  [`set_snn_graph()`](https://gregorlueg.github.io/bixverse/reference/snn_graph_deprecated.md)
+- [`get_snn_graph()`](https://bixverse.github.io/bixverse/reference/snn_graph_deprecated.md),
+  [`set_snn_graph()`](https://bixverse.github.io/bixverse/reference/snn_graph_deprecated.md)
   and
-  [`remove_snn_graph()`](https://gregorlueg.github.io/bixverse/reference/snn_graph_deprecated.md)
+  [`remove_snn_graph()`](https://bixverse.github.io/bixverse/reference/snn_graph_deprecated.md)
   are now
-  [`get_connectivities()`](https://gregorlueg.github.io/bixverse/reference/get_connectivities.md),
-  [`set_connectivities()`](https://gregorlueg.github.io/bixverse/reference/set_connectivities.md)
+  [`get_connectivities()`](https://bixverse.github.io/bixverse/reference/get_connectivities.md),
+  [`set_connectivities()`](https://bixverse.github.io/bixverse/reference/set_connectivities.md)
   and
-  [`remove_connectivities()`](https://gregorlueg.github.io/bixverse/reference/remove_connectivities.md),
+  [`remove_connectivities()`](https://bixverse.github.io/bixverse/reference/remove_connectivities.md),
   since the graph isn’t always an sNN any more. The old names still work
   and warn. The cache slot, the state check artefact and `graph` in the
   ForceAtlas2 layout went from `"snn"` to `"connectivities"`.
-  [`load_existing()`](https://gregorlueg.github.io/bixverse/reference/load_existing.md)
+  [`load_existing()`](https://bixverse.github.io/bixverse/reference/load_existing.md)
   migrates objects saved with 0.7.x.
 - Default sNN pruning dropped from `1/12` to `1/16`, i.e. about 2 of 16
   shared cells at `k = 15`, in line with Seurat’s `1/15`. The WNN graph
   uses the same default instead of `1/15`.
 - `full_snn` (neighbours) and `snn_type` (WNN) are gone.
-- [`fast_cluster_sc()`](https://gregorlueg.github.io/bixverse/reference/fast_cluster_sc.md)
+- [`fast_cluster_sc()`](https://bixverse.github.io/bixverse/reference/fast_cluster_sc.md)
   lost `km_type`, `n_centroids`, `snn`, `grid_search` and `no_seeds`.
   The first two moved into
-  [`params_sc_fast_cluster()`](https://gregorlueg.github.io/bixverse/reference/params_sc_fast_cluster.md),
+  [`params_sc_fast_cluster()`](https://bixverse.github.io/bixverse/reference/params_sc_fast_cluster.md),
   where `km_type = "kmeans"` is now `"standard"`; `n_seeds` replaces the
   grid search.
 - `kmeans_iters` in
-  [`params_fast_cluster_default()`](https://gregorlueg.github.io/bixverse/reference/params_fast_cluster_default.md)
+  [`params_fast_cluster_default()`](https://bixverse.github.io/bixverse/reference/params_fast_cluster_default.md)
   (Boost, scDblFinder) is now `k_means_iter`.
-- [`rs_sc_knn_graph()`](https://gregorlueg.github.io/bixverse/reference/rs_sc_knn_graph.md)
+- [`rs_sc_knn_graph()`](https://bixverse.github.io/bixverse/reference/rs_sc_knn_graph.md)
   replaces `rs_sc_snn()`.
-  [`rs_fast_cluster_sc()`](https://gregorlueg.github.io/bixverse/reference/rs_fast_cluster_sc.md)
+  [`rs_fast_cluster_sc()`](https://bixverse.github.io/bixverse/reference/rs_fast_cluster_sc.md)
   absorbs `rs_fast_cluster_sc_grid()`.
 - The Symphony vignette is now “Clustering, cell type annotation and
   reference mapping” (`cell_type_annotation`). On top of Symphony it
@@ -359,7 +501,7 @@ warn.
 
 ### Fixes
 
-- [`transfer_labels_symphony()`](https://gregorlueg.github.io/bixverse/reference/transfer_labels_symphony.md)
+- [`transfer_labels_symphony()`](https://bixverse.github.io/bixverse/reference/transfer_labels_symphony.md)
   no longer panics when the reference labels contain `NA` (e.g. scType
   Unknown cells). `NA` is treated as its own class, so query cells can
   come back `NA`.
@@ -371,17 +513,17 @@ warn.
 - `bixverse-rs` 0.7.0 under the hood, with `faer` 0.24 and `edge-rs`
   0.3.
 - Leiden and Louvain now run in Rust:
-  [`leiden_clustering()`](https://gregorlueg.github.io/bixverse/reference/leiden_clustering.md)
+  [`leiden_clustering()`](https://bixverse.github.io/bixverse/reference/leiden_clustering.md)
   on any igraph, and
-  [`find_clusters_sc()`](https://gregorlueg.github.io/bixverse/reference/find_clusters_sc.md)
+  [`find_clusters_sc()`](https://bixverse.github.io/bixverse/reference/find_clusters_sc.md)
   uses it. Results depend on `seed` only, not on the global RNG or the
   thread count.
-- [`params_sc_fast_cluster()`](https://gregorlueg.github.io/bixverse/reference/params_sc_fast_cluster.md)
+- [`params_sc_fast_cluster()`](https://bixverse.github.io/bixverse/reference/params_sc_fast_cluster.md)
   gained `cell_mediated` and `n_anchors` for the cell-mediated centroid
   graph from Secuer (Wei et al., PLoS Comput Biol, 2022).
-- [`calc_meta_cell_compactness()`](https://gregorlueg.github.io/bixverse/reference/calc_meta_cell_compactness.md)
+- [`calc_meta_cell_compactness()`](https://bixverse.github.io/bixverse/reference/calc_meta_cell_compactness.md)
   and
-  [`calc_meta_cell_separation()`](https://gregorlueg.github.io/bixverse/reference/calc_meta_cell_separation.md)
+  [`calc_meta_cell_separation()`](https://bixverse.github.io/bixverse/reference/calc_meta_cell_separation.md)
   score any meta cell assignment against a diffusion map, including meta
   cells built outside bixverse.
 
@@ -407,10 +549,10 @@ warn.
 
 ### Fixes
 
-- [`set_residual_fit()`](https://gregorlueg.github.io/bixverse/reference/set_residual_fit.md),
-  [`get_residual_fit()`](https://gregorlueg.github.io/bixverse/reference/get_residual_fit.md)
+- [`set_residual_fit()`](https://bixverse.github.io/bixverse/reference/set_residual_fit.md),
+  [`get_residual_fit()`](https://bixverse.github.io/bixverse/reference/get_residual_fit.md)
   and
-  [`remove_residual_fit()`](https://gregorlueg.github.io/bixverse/reference/remove_residual_fit.md)
+  [`remove_residual_fit()`](https://bixverse.github.io/bixverse/reference/remove_residual_fit.md)
   work on `SingleCellsSubset`.
 - Accelerate is linked properly on macOS.
 
@@ -433,21 +575,21 @@ warn.
   columns from the obs table.
 - Personalised PageRank stopped iterating too early; it now matches
   igraph (default `tol = 1e-12`, `rs_page_rank*` gained `damping_factor`
-  and `tol`) (#254).
+  and `tol`) ([\#254](https://github.com/bixverse/bixverse/issues/254)).
 
 ## bixverse 0.6.1
 
 ### Features
 
-- [`save_h5ad()`](https://gregorlueg.github.io/bixverse/reference/save_h5ad.md)
+- [`save_h5ad()`](https://bixverse.github.io/bixverse/reference/save_h5ad.md)
   exports a `SingleCells` object to an AnnData `.h5ad` file for ScanPy:
   raw or normalised counts in `X`, obs/var, and cached PCA, embeddings
   and sNN graph (`obsm`/`varm`/`obsp`). Counts are streamed in cell
   batches and written via [scx-core](https://crates.io/crates/scx-core).
-- [`as_ligand_target_influence()`](https://gregorlueg.github.io/bixverse/reference/as_ligand_target_influence.md)
+- [`as_ligand_target_influence()`](https://bixverse.github.io/bixverse/reference/as_ligand_target_influence.md)
   wraps a ligand-target matrix built elsewhere (e.g. nichenetr) as a
   `LigandTargetInfluence`, so it can be scored with
-  [`ligand_activity_scores()`](https://gregorlueg.github.io/bixverse/reference/ligand_activity_scores.md).
+  [`ligand_activity_scores()`](https://bixverse.github.io/bixverse/reference/ligand_activity_scores.md).
 
 ## bixverse 0.6.0
 
@@ -461,9 +603,9 @@ release.
 ### Features
 
 - CellPhoneDB wired in, see
-  [`cellphonedb_sc()`](https://gregorlueg.github.io/bixverse/reference/cellphonedb_sc.md)
+  [`cellphonedb_sc()`](https://bixverse.github.io/bixverse/reference/cellphonedb_sc.md)
   and
-  [`get_cellphonedb_db()`](https://gregorlueg.github.io/bixverse/reference/get_cellphonedb_db.md).
+  [`get_cellphonedb_db()`](https://bixverse.github.io/bixverse/reference/get_cellphonedb_db.md).
   The NicheNet vignette is now a general ligand-receptor vignette.
 - scran/scrapper-style HVG detection via
   `params_sc_hvg(method = "scran")`.
@@ -471,7 +613,7 @@ release.
 - The solver for Harmony version 1 was updated and is substantially
   faster.
 - Option to archive the binary files now via
-  [`archive_sc_exp()`](https://gregorlueg.github.io/bixverse/reference/archive_sc_exp.md).
+  [`archive_sc_exp()`](https://bixverse.github.io/bixverse/reference/archive_sc_exp.md).
   The gene-centric view gets deleted and the cell-centric view gets
   massively compressed. Ideal for archiving after large analysis are
   done.
@@ -498,11 +640,11 @@ release.
 ### Features
 
 - Dramatically improved speed for
-  [`find_all_markers_sc()`](https://gregorlueg.github.io/bixverse/reference/find_all_markers_sc.md)
+  [`find_all_markers_sc()`](https://bixverse.github.io/bixverse/reference/find_all_markers_sc.md)
   and
-  [`find_specific_markers_sc()`](https://gregorlueg.github.io/bixverse/reference/find_specific_markers_sc.md).
+  [`find_specific_markers_sc()`](https://bixverse.github.io/bixverse/reference/find_specific_markers_sc.md).
 - Added
-  [`extract_milo_plot_data()`](https://gregorlueg.github.io/bixverse/reference/extract_milo_plot_data.md)
+  [`extract_milo_plot_data()`](https://bixverse.github.io/bixverse/reference/extract_milo_plot_data.md)
   to generate plots in conjuction with `bixverse.plots≥0.2.9`.
 
 ### Fixes
@@ -528,7 +670,7 @@ release.
   [sanity-sc-rs](https://crates.io/crates/sanity-sc-rs).
 - Helper function to transform TF on/off matrices into heatmap inputs,
   see
-  [`extract_binary_heatmap_data()`](https://gregorlueg.github.io/bixverse/reference/extract_binary_heatmap_data.md).
+  [`extract_binary_heatmap_data()`](https://bixverse.github.io/bixverse/reference/extract_binary_heatmap_data.md).
 
 ### Fixes
 
@@ -543,41 +685,41 @@ release.
   (CSR to CSC) conversion now has one knob, `csc_mem_gb`: `NULL`
   (default) converts in one pass, a number caps the conversion buffers
   at that many GB. Available on all count loaders
-  ([`load_mtx()`](https://gregorlueg.github.io/bixverse/reference/load_mtx.md),
-  [`load_multi_mtx()`](https://gregorlueg.github.io/bixverse/reference/load_multi_mtx.md),
-  [`load_h5ad()`](https://gregorlueg.github.io/bixverse/reference/load_h5ad.md),
-  [`load_h5ad_norm()`](https://gregorlueg.github.io/bixverse/reference/load_h5ad_norm.md),
-  [`load_multi_h5ad()`](https://gregorlueg.github.io/bixverse/reference/load_multi_h5ad.md),
-  [`stream_h5ad()`](https://gregorlueg.github.io/bixverse/reference/stream_h5ad.md),
-  [`load_tenx_h5()`](https://gregorlueg.github.io/bixverse/reference/load_tenx_h5.md),
-  [`load_multi_tenx_h5()`](https://gregorlueg.github.io/bixverse/reference/load_multi_tenx_h5.md),
-  [`load_seurat()`](https://gregorlueg.github.io/bixverse/reference/load_seurat.md),
-  [`load_sce()`](https://gregorlueg.github.io/bixverse/reference/load_sce.md),
-  [`load_r_data()`](https://gregorlueg.github.io/bixverse/reference/load_r_data.md)),
+  ([`load_mtx()`](https://bixverse.github.io/bixverse/reference/load_mtx.md),
+  [`load_multi_mtx()`](https://bixverse.github.io/bixverse/reference/load_multi_mtx.md),
+  [`load_h5ad()`](https://bixverse.github.io/bixverse/reference/load_h5ad.md),
+  [`load_h5ad_norm()`](https://bixverse.github.io/bixverse/reference/load_h5ad_norm.md),
+  [`load_multi_h5ad()`](https://bixverse.github.io/bixverse/reference/load_multi_h5ad.md),
+  [`stream_h5ad()`](https://bixverse.github.io/bixverse/reference/stream_h5ad.md),
+  [`load_tenx_h5()`](https://bixverse.github.io/bixverse/reference/load_tenx_h5.md),
+  [`load_multi_tenx_h5()`](https://bixverse.github.io/bixverse/reference/load_multi_tenx_h5.md),
+  [`load_seurat()`](https://bixverse.github.io/bixverse/reference/load_seurat.md),
+  [`load_sce()`](https://bixverse.github.io/bixverse/reference/load_sce.md),
+  [`load_r_data()`](https://bixverse.github.io/bixverse/reference/load_r_data.md)),
   plus
-  [`merge_sc_experiments()`](https://gregorlueg.github.io/bixverse/reference/merge_sc_experiments.md)
+  [`merge_sc_experiments()`](https://bixverse.github.io/bixverse/reference/merge_sc_experiments.md)
   and
-  [`cellsweep_sc()`](https://gregorlueg.github.io/bixverse/reference/cellsweep_sc.md).
-- [`load_h5ad()`](https://gregorlueg.github.io/bixverse/reference/load_h5ad.md)
+  [`cellsweep_sc()`](https://bixverse.github.io/bixverse/reference/cellsweep_sc.md).
+- [`load_h5ad()`](https://bixverse.github.io/bixverse/reference/load_h5ad.md)
   gained `h5ad_streaming` (default `TRUE`), which streams the counts
   into the cell-based binary in batches instead of materialising the
   filtered matrix first.
-  [`stream_h5ad()`](https://gregorlueg.github.io/bixverse/reference/stream_h5ad.md)
+  [`stream_h5ad()`](https://bixverse.github.io/bixverse/reference/stream_h5ad.md)
   is now an alias for `load_h5ad(h5ad_streaming = TRUE)`.
 - More 2D embeddings from
-  [manifoldsR](https://github.com/GregorLueg/manifoldsR) 0.3.5:
-  [`densmap_sc()`](https://gregorlueg.github.io/bixverse/reference/densmap_sc.md)
+  [manifoldsR](https://github.com/bixverse/manifoldsR) 0.3.5:
+  [`densmap_sc()`](https://bixverse.github.io/bixverse/reference/densmap_sc.md)
   and
-  [`densne_sc()`](https://gregorlueg.github.io/bixverse/reference/densne_sc.md)
+  [`densne_sc()`](https://bixverse.github.io/bixverse/reference/densne_sc.md)
   for the density-preserving versions of UMAP and t-SNE ([Narayan et
   al.](https://doi.org/10.1038/s41587-020-00801-7)), and
-  [`forceatlas2_sc()`](https://gregorlueg.github.io/bixverse/reference/forceatlas2_sc.md)
+  [`forceatlas2_sc()`](https://bixverse.github.io/bixverse/reference/forceatlas2_sc.md)
   for ForceAtlas2 layouts of either the kNN or the sNN graph. See the
   updated [plotting
-  vignette](https://gregorlueg.github.io/bixverse/articles/single_cell_visualisation.html).
-- [`tsne_sc()`](https://gregorlueg.github.io/bixverse/reference/tsne_sc.md)
+  vignette](https://bixverse.github.io/bixverse/articles/single_cell_visualisation.html).
+- [`tsne_sc()`](https://bixverse.github.io/bixverse/reference/tsne_sc.md)
   and
-  [`densne_sc()`](https://gregorlueg.github.io/bixverse/reference/densne_sc.md)
+  [`densne_sc()`](https://bixverse.github.io/bixverse/reference/densne_sc.md)
   take `approx_type = "fft_3k"`, the three-kernel FFT optimiser (Unix
   only, like `"fft"`).
 
@@ -595,7 +737,7 @@ release.
   `/obs` and `/var` rather than the first dataset in the group, and CSR
   vs CSC comes from the `encoding-type` attribute of `X` instead of
   being guessed from the `indptr` length.
-- [`tsne_sc()`](https://gregorlueg.github.io/bixverse/reference/tsne_sc.md)
+- [`tsne_sc()`](https://bixverse.github.io/bixverse/reference/tsne_sc.md)
   documentation had the `use_knn` default and the perplexity default
   wrong.
 
@@ -604,21 +746,21 @@ release.
 ### Features
 
 - Single cell PCA got a lot faster.
-  [`params_sc_pca()`](https://gregorlueg.github.io/bixverse/reference/params_sc_pca.md)
+  [`params_sc_pca()`](https://bixverse.github.io/bixverse/reference/params_sc_pca.md)
   has a new `svd_solver` argument, one of `"covariance"` (the new
   default), `"randomised"` or `"exact"`. The covariance solver builds
   the gene x gene cross-product straight from the sparse counts and
   eigendecomposes it. The randomised solver got about 2x faster as well.
-- [`calculate_pca_sc()`](https://gregorlueg.github.io/bixverse/reference/calculate_pca_sc.md)
+- [`calculate_pca_sc()`](https://bixverse.github.io/bixverse/reference/calculate_pca_sc.md)
   and
-  [`step_pca_sc()`](https://gregorlueg.github.io/bixverse/reference/step_pca_sc.md)
+  [`step_pca_sc()`](https://bixverse.github.io/bixverse/reference/step_pca_sc.md)
   now default to `sparse_svd = NULL`, which picks the sparse path for
   the normalised data (faster and lighter on memory for every solver)
   and the dense one for `residuals = TRUE`.
 - PCA on matrices with missing values:
-  [`run_ppca()`](https://gregorlueg.github.io/bixverse/reference/run_ppca.md)
+  [`run_ppca()`](https://bixverse.github.io/bixverse/reference/run_ppca.md)
   and
-  [`run_bpca()`](https://gregorlueg.github.io/bixverse/reference/run_bpca.md)
+  [`run_bpca()`](https://bixverse.github.io/bixverse/reference/run_bpca.md)
   for probabilistic and Bayesian PCA, ported from
   [pcaMethods](https://bioconductor.org/packages/pcaMethods/).
 
@@ -628,7 +770,7 @@ release.
   everything built on them, shift slightly compared to 0.5.2. The
   leading PCs barely move; the trailing ones can.
 - The `randomised` argument of
-  [`params_sc_pca()`](https://gregorlueg.github.io/bixverse/reference/params_sc_pca.md)
+  [`params_sc_pca()`](https://bixverse.github.io/bixverse/reference/params_sc_pca.md)
   is deprecated. `TRUE` maps to `svd_solver = "randomised"`, `FALSE` to
   `"exact"`, with a warning.
 
@@ -647,7 +789,7 @@ release.
 - Cellsweep implementation from [Caskey et
   al.](https://www.biorxiv.org/content/10.64898/2026.03.04.709349v1),
   see
-  [vignette](https://gregorlueg.github.io/bixverse/articles/cell_sweep.html).
+  [vignette](https://bixverse.github.io/bixverse/articles/cell_sweep.html).
 - Wired in new single cell batch correction metrics (cell-type specific
   LISI and ASW).
 - Also wired in from [edge-rs](https://crates.io/crates/edge-rs) the
@@ -655,7 +797,7 @@ release.
 - Sweep over the Rust/rextendr documentation
 - Wired in scTransform v2 from
   [Choudhary](https://pmc.ncbi.nlm.nih.gov/articles/PMC8764781/) and the
-  [vignette](https://gregorlueg.github.io/bixverse/articles/single_cell_residuals.html).
+  [vignette](https://bixverse.github.io/bixverse/articles/single_cell_residuals.html).
 
 ### Fixes
 
@@ -678,18 +820,18 @@ release.
 
 - [blitzGSEA](https://doi.org/10.1093/bioinformatics/btac076) wired into
   the R layer via
-  [`calc_blitzgsea()`](https://gregorlueg.github.io/bixverse/reference/calc_blitzgsea.md).
+  [`calc_blitzgsea()`](https://bixverse.github.io/bixverse/reference/calc_blitzgsea.md).
   Permutation GSEA pays per pathway, this does not: random gene sets are
   drawn once across a log-spaced grid of set sizes, gamma tails are
   fitted to the null enrichment scores, and every pathway’s p-value is
   read straight off the fitted tail. One gamma evaluation per pathway,
   no matter how big the library. No gene set library enters the
   calibration, so
-  [`blitzgsea_calibrate()`](https://gregorlueg.github.io/bixverse/reference/blitzgsea_calibrate.md)
+  [`blitzgsea_calibrate()`](https://bixverse.github.io/bixverse/reference/blitzgsea_calibrate.md)
   gives you a `BlitzGseaNull` that serves every library scored against
   that signature and survives
   [`saveRDS()`](https://rdrr.io/r/base/readRDS.html).
-  [`params_blitzgsea()`](https://gregorlueg.github.io/bixverse/reference/params_blitzgsea.md)
+  [`params_blitzgsea()`](https://bixverse.github.io/bixverse/reference/params_blitzgsea.md)
   and a [`print()`](https://rdrr.io/r/base/print.html) method come with
   it.
 - `bixverse-rs` 0.5.0 under the hood. kNN graphs now return true
@@ -697,14 +839,14 @@ release.
   binding layer.
 - NNDescent gained `extract_knn`: hand back the graph the descent
   already built instead of running a separate search over the index.
-- [`load_sce()`](https://gregorlueg.github.io/bixverse/reference/load_sce.md)
+- [`load_sce()`](https://bixverse.github.io/bixverse/reference/load_sce.md)
   reads `SingleCellExperiment` objects. The Seurat loader was
   deduplicated against it.
 - Windows builds work on the r-universe runners.
 
 ### Fixes
 
-- [`plot.Hotspot()`](https://gregorlueg.github.io/bixverse/reference/plot.Hotspot.md)
+- [`plot.Hotspot()`](https://bixverse.github.io/bixverse/reference/plot.Hotspot.md)
   draws readable module blocks, and the scored modules are the ones the
   heatmap actually shows.
 - ICA whitening rank is capped rather than left to blow up on
@@ -719,19 +861,19 @@ release.
 
 - NEBULA for mixed model differential expression, see He, et al., Commun
   Biol, 2021:
-  [`nebula_sc()`](https://gregorlueg.github.io/bixverse/reference/nebula_sc.md)
+  [`nebula_sc()`](https://bixverse.github.io/bixverse/reference/nebula_sc.md)
   on `SingleCells` and
-  [`nebula_mc()`](https://gregorlueg.github.io/bixverse/reference/nebula_mc.md)
+  [`nebula_mc()`](https://bixverse.github.io/bixverse/reference/nebula_mc.md)
   on `MetaCells`, for when you have repeated measures per subject and
   pseudobulk throws away too much.
 - The miloR neighbourhood test runs in Rust now via
-  [`rs_make_milor_nhoods()`](https://gregorlueg.github.io/bixverse/reference/rs_make_milor_nhoods.md),
+  [`rs_make_milor_nhoods()`](https://bixverse.github.io/bixverse/reference/rs_make_milor_nhoods.md),
   behind
-  [`get_miloR_abundances_sc()`](https://gregorlueg.github.io/bixverse/reference/get_miloR_abundances_sc.md)
+  [`get_miloR_abundances_sc()`](https://bixverse.github.io/bixverse/reference/get_miloR_abundances_sc.md)
   and
-  [`test_nhoods()`](https://gregorlueg.github.io/bixverse/reference/test_nhoods.md).
+  [`test_nhoods()`](https://bixverse.github.io/bixverse/reference/test_nhoods.md).
 - edgeR quasi-likelihood workflow via the `edge-rs` crate:
-  [`run_edger_ql()`](https://gregorlueg.github.io/bixverse/reference/run_edger_ql.md)
+  [`run_edger_ql()`](https://bixverse.github.io/bixverse/reference/run_edger_ql.md)
   does the fit in Rust rather than round tripping through the R package.
 - Fewer redundant copies in the meta cell sparse handoff.
 
@@ -746,30 +888,30 @@ release.
 ### Features
 
 - Consensus NMF implemented:
-  - [`consensus_nmf_bulk()`](https://gregorlueg.github.io/bixverse/reference/consensus_nmf_bulk.md)
+  - [`consensus_nmf_bulk()`](https://bixverse.github.io/bixverse/reference/consensus_nmf_bulk.md)
     on `BulkCoExp` and
-    [`consensus_nmf_sc()`](https://gregorlueg.github.io/bixverse/reference/consensus_nmf_sc.md)
+    [`consensus_nmf_sc()`](https://bixverse.github.io/bixverse/reference/consensus_nmf_sc.md)
     on `SingleCells` and `MetaCells`.
-  - [`nmf_k_sweep_bulk()`](https://gregorlueg.github.io/bixverse/reference/nmf_k_sweep_bulk.md)
+  - [`nmf_k_sweep_bulk()`](https://bixverse.github.io/bixverse/reference/nmf_k_sweep_bulk.md)
     and
-    [`nmf_k_sweep_sc()`](https://gregorlueg.github.io/bixverse/reference/nmf_k_sweep_sc.md)
+    [`nmf_k_sweep_sc()`](https://bixverse.github.io/bixverse/reference/nmf_k_sweep_sc.md)
     sweep a range of `k` and report stability against reconstruction
     error, so choosing `k` stops being a guess. Both return an
     `NmfKSweepResult` with a
     [`plot()`](https://rdrr.io/r/graphics/plot.default.html) method.
-  - [`params_nmf_consensus()`](https://gregorlueg.github.io/bixverse/reference/params_nmf_consensus.md)
+  - [`params_nmf_consensus()`](https://bixverse.github.io/bixverse/reference/params_nmf_consensus.md)
     plus the matching checkmate assertions.
   - New `ConsensusNmfResult` class with
-    [`get_w()`](https://gregorlueg.github.io/bixverse/reference/get_w.md),
-    [`get_h()`](https://gregorlueg.github.io/bixverse/reference/get_h.md),
-    [`get_data()`](https://gregorlueg.github.io/bixverse/reference/get_data.md)
+    [`get_w()`](https://bixverse.github.io/bixverse/reference/get_w.md),
+    [`get_h()`](https://bixverse.github.io/bixverse/reference/get_h.md),
+    [`get_data()`](https://bixverse.github.io/bixverse/reference/get_data.md)
     and a new
-    [`get_stability()`](https://gregorlueg.github.io/bixverse/reference/get_stability.md)
+    [`get_stability()`](https://bixverse.github.io/bixverse/reference/get_stability.md)
     generic for the clustering diagnostics.
-  - [`get_nmf_stability()`](https://gregorlueg.github.io/bixverse/reference/get_nmf_stability.md)
+  - [`get_nmf_stability()`](https://bixverse.github.io/bixverse/reference/get_nmf_stability.md)
     on `BulkCoExp` now covers consensus fits as well as stabilised ones.
 - Agent skills implemented:
-  [`install_agent_skill()`](https://gregorlueg.github.io/bixverse/reference/install_agent_skill.md)
+  [`install_agent_skill()`](https://bixverse.github.io/bixverse/reference/install_agent_skill.md)
   installs an agent skill.
 - VISION scores enabled also for the `MetaCells` class.
 - Latent dirichlet allocation (LDA) implemented for decomposing binary
@@ -896,9 +1038,9 @@ massively reducing compile times.
 - `SingleCellsSubset` class. This class creates a view into a subset of
   cells, think doing further analysis on T cells within your data set.
 - AUCell reworked.
-  [`aucell_sc()`](https://gregorlueg.github.io/bixverse/reference/aucell_sc.md)
+  [`aucell_sc()`](https://bixverse.github.io/bixverse/reference/aucell_sc.md)
   now takes a
-  [`params_sc_aucell()`](https://gregorlueg.github.io/bixverse/reference/params_sc_aucell.md)
+  [`params_sc_aucell()`](https://bixverse.github.io/bixverse/reference/params_sc_aucell.md)
   list instead of an `auc_type` string, and offers three statistics:
   `"wilcox"` (the Mann-Whitney AUC, still the default), `"recovery"`
   (the recovery-curve AUC of Aibar et al., with a `max_rank` cutoff) and
@@ -937,7 +1079,7 @@ massively reducing compile times.
 ### Breaking changes
 
 `get_centroids()` was renamed to
-[`get_centroids_sc()`](https://gregorlueg.github.io/bixverse/reference/get_centroids_sc.md)
+[`get_centroids_sc()`](https://bixverse.github.io/bixverse/reference/get_centroids_sc.md)
 for the usage on the fast clustering algorithms.
 
 ## bixverse 0.4.1
@@ -986,8 +1128,8 @@ Following things were added:
 ### Bug fixes
 
 - Multi-file loaders
-  ([`load_multi_tenx_h5()`](https://gregorlueg.github.io/bixverse/reference/load_multi_tenx_h5.md),
-  [`load_multi_h5ad()`](https://gregorlueg.github.io/bixverse/reference/load_multi_h5ad.md))
+  ([`load_multi_tenx_h5()`](https://bixverse.github.io/bixverse/reference/load_multi_tenx_h5.md),
+  [`load_multi_h5ad()`](https://bixverse.github.io/bixverse/reference/load_multi_h5ad.md))
   no longer write `NA` gene ids into the `var` table under
   `gene_universe = "union"` when the var reference file does not contain
   every gene in the universe. The `gene_id` is now pinned to the
@@ -1086,14 +1228,14 @@ analysis suite. See below for more details.
   functions](https://github.com/GregorLueg/bixverse.plots).
 - Package with very fast 2D embedding methods also ready as a sister
   package – check out
-  [manifoldsR](https://github.com/GregorLueg/manifoldsR).
+  [manifoldsR](https://github.com/bixverse/manifoldsR).
 
 ## bixverse 0.0.2.3
 
 - RCisTarget implemented in Rust, see [Aebir et
   al.](https://www.nature.com/articles/nmeth.4463) for details.
 - Bug fix: scaling in
-  [`preprocess_bulk_coexp()`](https://gregorlueg.github.io/bixverse/reference/preprocess_bulk_coexp.md)
+  [`preprocess_bulk_coexp()`](https://bixverse.github.io/bixverse/reference/preprocess_bulk_coexp.md)
   caused a matrix transpose.
 
 ## bixverse 0.0.2.2
@@ -1103,28 +1245,28 @@ analysis suite. See below for more details.
 - Additional Rust functions for set similarity across a list of items in
   R.
 - QC function for the bulk DGE class split into
-  [`qc_bulk_dge()`](https://gregorlueg.github.io/bixverse/reference/qc_bulk_dge.md)
+  [`qc_bulk_dge()`](https://bixverse.github.io/bixverse/reference/qc_bulk_dge.md)
   and
-  [`normalise_bulk_dge()`](https://gregorlueg.github.io/bixverse/reference/normalise_bulk_dge.md).
+  [`normalise_bulk_dge()`](https://bixverse.github.io/bixverse/reference/normalise_bulk_dge.md).
 - Bulk DGE function split into
-  [`calculate_dge_limma()`](https://gregorlueg.github.io/bixverse/reference/calculate_dge_limma.md)
+  [`calculate_dge_limma()`](https://bixverse.github.io/bixverse/reference/calculate_dge_limma.md)
   and
-  [`calculate_dge_hedges()`](https://gregorlueg.github.io/bixverse/reference/calculate_dge_hedges.md).
+  [`calculate_dge_hedges()`](https://bixverse.github.io/bixverse/reference/calculate_dge_hedges.md).
 - Splitting by correlation sign and Eigengene calculation added for
   CoReMo.
 - SNF algorithm added from [Wang et
   al.](https://www.nature.com/articles/nmeth.2810).
 - Spectral clustering methods implemented in Rust.
 - Breaking change:
-  [`rs_set_similarity_list()`](https://gregorlueg.github.io/bixverse/reference/rs_set_similarity_list.md)
+  [`rs_set_similarity_list()`](https://bixverse.github.io/bixverse/reference/rs_set_similarity_list.md)
   renamed to
-  [`rs_set_similarity_list2()`](https://gregorlueg.github.io/bixverse/reference/rs_set_similarity_list2.md).
+  [`rs_set_similarity_list2()`](https://bixverse.github.io/bixverse/reference/rs_set_similarity_list2.md).
   The former now takes a single list and calculates set similarity
   across all permutations of elements.
 - Breaking change:
-  [`preprocess_bulk_dge()`](https://gregorlueg.github.io/bixverse/reference/preprocess_bulk_dge.md)
+  [`preprocess_bulk_dge()`](https://bixverse.github.io/bixverse/reference/preprocess_bulk_dge.md)
   and
-  [`calculate_all_dges()`](https://gregorlueg.github.io/bixverse/reference/calculate_all_dges.md)
+  [`calculate_all_dges()`](https://bixverse.github.io/bixverse/reference/calculate_all_dges.md)
   have been removed.
 
 ## bixverse 0.0.2.1
@@ -1168,9 +1310,9 @@ analysis suite. See below for more details.
 - TOM implemented in Rust for correlation-based module detection.
 - CoReMo-based gene module detection added.
 - Breaking change: `cor_module_check_res()` renamed to
-  [`cor_module_graph_check_res()`](https://gregorlueg.github.io/bixverse/reference/cor_module_graph_check_res.md)
+  [`cor_module_graph_check_res()`](https://bixverse.github.io/bixverse/reference/cor_module_graph_check_res.md)
   and `cor_module_final_modules()` renamed to
-  [`cor_module_graph_final_modules()`](https://gregorlueg.github.io/bixverse/reference/cor_module_graph_final_modules.md).
+  [`cor_module_graph_final_modules()`](https://bixverse.github.io/bixverse/reference/cor_module_graph_final_modules.md).
 
 ## bixverse 0.0.1.3
 
@@ -1202,9 +1344,9 @@ analysis suite. See below for more details.
   generation.
 - Bug fix: hypergeometric calculations and RBH graph.
 - Breaking change:
-  [`community_detection()`](https://gregorlueg.github.io/bixverse/reference/community_detection.md)
+  [`community_detection()`](https://bixverse.github.io/bixverse/reference/community_detection.md)
   now uses
-  [`params_community_detection()`](https://gregorlueg.github.io/bixverse/reference/params_community_detection.md)
+  [`params_community_detection()`](https://bixverse.github.io/bixverse/reference/params_community_detection.md)
   for parameters.
 
 ## bixverse 0.0.1.0

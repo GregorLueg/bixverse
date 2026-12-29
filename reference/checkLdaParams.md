@@ -1,7 +1,7 @@
 # Check LDA params
 
 Checkmate extension for the output of
-[`params_lda()`](https://gregorlueg.github.io/bixverse/reference/params_lda.md).
+[`params_lda()`](https://bixverse.github.io/bixverse/reference/params_lda.md).
 
 ## Usage
 

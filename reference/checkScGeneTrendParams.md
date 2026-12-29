@@ -1,7 +1,7 @@
 # Check gene trend params
 
 Checkmate extension for the output of
-[`params_sc_gene_trends()`](https://gregorlueg.github.io/bixverse/reference/params_sc_gene_trends.md).
+[`params_sc_gene_trends()`](https://bixverse.github.io/bixverse/reference/params_sc_gene_trends.md).
 
 ## Usage
 

@@ -31,7 +31,7 @@ scratch.
 ## Value
 
 A list in the shape
-[`get_meta_cell_matrices()`](https://gregorlueg.github.io/bixverse/reference/get_meta_cell_matrices.md)
+[`get_meta_cell_matrices()`](https://bixverse.github.io/bixverse/reference/get_meta_cell_matrices.md)
 consumes:
 
 - indptr - Integer vector. 0-indexed CSR row pointer.

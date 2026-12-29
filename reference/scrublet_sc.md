@@ -35,7 +35,7 @@ scrublet_sc(
 - scrublet_params:
 
   A list with the final scrublet parameters, see
-  [`params_scrublet()`](https://gregorlueg.github.io/bixverse/reference/params_scrublet.md)
+  [`params_scrublet()`](https://bixverse.github.io/bixverse/reference/params_scrublet.md)
   for full details.
 
 - seed:

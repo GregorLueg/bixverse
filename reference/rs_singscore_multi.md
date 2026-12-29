@@ -25,7 +25,7 @@ rs_singscore_multi(
 - up_list:
 
   List. Up gene sets as 0-based indices. See
-  [`rs_prepare_gsva_gs()`](https://gregorlueg.github.io/bixverse/reference/rs_prepare_gsva_gs.md).
+  [`rs_prepare_gsva_gs()`](https://bixverse.github.io/bixverse/reference/rs_prepare_gsva_gs.md).
 
 - down_list:
 

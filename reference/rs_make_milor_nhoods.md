@@ -11,6 +11,7 @@ rs_make_milor_nhoods(
   sample_ids,
   n_samples,
   milor_params,
+  order,
   seed,
   verbose
 )
@@ -40,6 +41,11 @@ rs_make_milor_nhoods(
 - milor_params:
 
   Named list. Contains the parameters for running the miloR approach.
+
+- order:
+
+  String. One of `c("first", "second")`. `"second"` reaches every cell
+  within two edges of the index cell, as MiloDE does.
 
 - seed:
 

@@ -1,7 +1,7 @@
 # Check the binary format of a store before opening it
 
 v3 stores no longer open and error with a pointer to
-[`upgrade_sc_store()`](https://gregorlueg.github.io/bixverse/reference/upgrade_sc_store.md).
+[`upgrade_sc_store()`](https://bixverse.github.io/bixverse/reference/upgrade_sc_store.md).
 v4 stores still work and get a warning.
 
 ## Usage

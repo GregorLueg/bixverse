@@ -2,7 +2,7 @@
 
 Parameters controlling the Palantir trajectory inference. The kNN graph
 you hand to
-[`run_palantir_sc()`](https://gregorlueg.github.io/bixverse/reference/run_palantir_sc.md)
+[`run_palantir_sc()`](https://bixverse.github.io/bixverse/reference/run_palantir_sc.md)
 feeds the diffusion kernel. The geodesics are measured over a second kNN
 graph that Palantir builds internally on the multiscale space, and `knn`
 is what controls that one. It is a different knob from `k` in the kNN
@@ -92,12 +92,13 @@ params_sc_palantir(
 
   List. Optional overrides for the kNN parameters of the internal
   multiscale search. See
-  [`params_knn_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_defaults.md)
+  [`params_knn_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_defaults.md)
   for available parameters: `k`, `knn_method`, `ann_dist`,
-  `search_budget`, `n_trees`, `delta`, `diversify_prob`, `ef_budget`,
-  `m`, `ef_construction`, `ef_search`, `n_list` and `n_probe`. See
-  [`params_knn_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_defaults.md)
-  for the available elements. Defaults to
+  `search_budget`, `n_trees`, `delta`, `diversify_prob`, `epsilon`, `m`,
+  `ef_construction`, `ef_search`, `n_list`, `n_probe`, `pipnn_r` and
+  `pipnn_ef_search`. See
+  [`params_knn_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_defaults.md)
+  for the available elements. Unknown elements are an error. Defaults to
   [`list()`](https://rdrr.io/r/base/list.html).
 
 ## Value
@@ -143,7 +144,7 @@ A named list with the following elements:
   solver. Defaults to `1e-08`.
 
 - The elements of
-  [`params_knn_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_defaults.md),
+  [`params_knn_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_defaults.md),
   overridden by `knn_params`, spliced in at this position.
 
 ## References

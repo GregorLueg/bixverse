@@ -7,7 +7,7 @@ the author to play with Rust. To make it useful, the initial playground
 was stuff relevant to day-to-day work in bioinformatics and
 computational biology: correlations, PCA, other matrix factorisation
 methods, and so on. It quickly became apparent that Rust delivered
-incredible speed gains over R — sometimes 100x — with millions of
+incredible speed gains over R, sometimes 100x, with millions of
 hypergeometric tests completing in mere seconds. The results were
 striking. Memory safety and the fantastic work by the [rextendr
 team](https://github.com/extendr/rextendr) made interfacing R and Rust
@@ -74,28 +74,28 @@ machine.
 the higher-level package functionality. This vignette covers:
 
 - Correlations (via
-  [`rs_cor()`](https://gregorlueg.github.io/bixverse/reference/rs_cor.md)).
+  [`rs_cor()`](https://bixverse.github.io/bixverse/reference/rs_cor.md)).
 - Covariance (via
-  [`rs_covariance()`](https://gregorlueg.github.io/bixverse/reference/rs_covariance.md)).
+  [`rs_covariance()`](https://bixverse.github.io/bixverse/reference/rs_covariance.md)).
 - Covariance to correlation (via
-  [`rs_cov2cor()`](https://gregorlueg.github.io/bixverse/reference/rs_cov2cor.md)).
+  [`rs_cov2cor()`](https://bixverse.github.io/bixverse/reference/rs_cov2cor.md)).
 - Distance calculations (via
-  [`rs_dist()`](https://gregorlueg.github.io/bixverse/reference/rs_dist.md)).
+  [`rs_dist()`](https://bixverse.github.io/bixverse/reference/rs_dist.md)).
 - Correlations between two matrices (via
-  [`rs_cor2()`](https://gregorlueg.github.io/bixverse/reference/rs_cor2.md)).
-- Mutual information between columns (via `rs_mutual_information()`).
+  [`rs_cor2()`](https://bixverse.github.io/bixverse/reference/rs_cor2.md)).
+- Mutual information between columns (via
+  [`rs_mutual_info()`](https://bixverse.github.io/bixverse/reference/rs_mutual_info.md)).
 - Set similarities (via
-  [`rs_set_similarity_list()`](https://gregorlueg.github.io/bixverse/reference/rs_set_similarity_list.md)
+  [`rs_set_similarity_list()`](https://bixverse.github.io/bixverse/reference/rs_set_similarity_list.md)
   or
-  [`rs_set_similarity()`](https://gregorlueg.github.io/bixverse/reference/rs_set_similarity.md)).
+  [`rs_set_similarity()`](https://bixverse.github.io/bixverse/reference/rs_set_similarity.md)).
 
 These may be useful for your own package development.
 
 > **Note**
 >
-> The vignette was built on a GitHub runner which is a 2-core machine
-> with ~8 GB of memory. The performance differences tend to be (even)
-> more pronounced on machines with more cores and computational power.
+> The timings depend on the machine this was run on. The performance
+> differences tend to be more pronounced on machines with more cores.
 
 ## Set-up
 
@@ -105,7 +105,7 @@ library(bixverse)
 ```
 
 Any function prefixed with `rs_` calls directly into Rust and can panic
-if misused — check inputs before passing them through. There is a LOT of
+if misused. Check inputs before passing them through. There is a LOT of
 these functions in the package, and they are all exported. Why? I want
 other people to be able to integrate the code into their own R packages,
 or if they feel brave, they can just use the Rust crate directly, see
@@ -149,10 +149,13 @@ microbenchmark::microbenchmark(
   rust = rs_cor(random_data, spearman = FALSE),
   times = 10L
 )
+#> Warning in microbenchmark::microbenchmark(r = cor(random_data), rust =
+#> rs_cor(random_data, : less accurate nanosecond times to avoid potential integer
+#> overflows
 #> Unit: milliseconds
-#>  expr        min         lq       mean     median       uq        max neval
-#>     r 110.021647 110.160433 110.345412 110.176531 110.2477 111.856655    10
-#>  rust   2.865293   3.063247   3.799504   3.894608   4.1991   4.886388    10
+#>  expr      min        lq      mean    median        uq       max neval cld
+#>     r 48.80173 48.881553 48.979031 48.961483 48.969498 49.560349    10  a 
+#>  rust  1.00696  1.129837  1.258946  1.177007  1.422536  1.652464    10   b
 ```
 
 #### Spearman’s correlation
@@ -179,9 +182,9 @@ microbenchmark::microbenchmark(
   times = 10L
 )
 #> Unit: milliseconds
-#>  expr        min         lq      mean     median        uq        max neval
-#>     r 135.852576 137.334631 139.08752 139.830253 140.63044 141.068782    10
-#>  rust   4.271026   4.974678   5.18712   5.166382   5.31334   6.902984    10
+#>  expr       min        lq      mean    median        uq       max neval cld
+#>     r 65.433827 66.194951 67.103470 67.396149 67.622530 69.912175    10  a 
+#>  rust  1.552957  1.721385  2.046322  1.984154  2.097683  3.345272    10   b
 ```
 
 #### Covariance
@@ -207,10 +210,10 @@ microbenchmark::microbenchmark(
   rust = rs_covariance(random_data),
   times = 10L
 )
-#> Unit: milliseconds
-#>  expr        min         lq       mean     median         uq        max neval
-#>     r 109.771917 109.805948 109.902365 109.853744 110.014626 110.125631    10
-#>  rust   1.804673   1.856089   1.972945   1.938937   2.056166   2.296892    10
+#> Unit: microseconds
+#>  expr       min       lq      mean    median        uq      max neval cld
+#>     r 48751.706 48929.77 49001.519 49012.999 49060.559 49189.54    10  a 
+#>  rust   920.286  1027.87  1131.678  1058.538  1130.493  1593.67    10   b
 ```
 
 #### Covariance to correlation
@@ -225,8 +228,8 @@ all.equal(r_cor_from_covar, rust_cor_from_covar, tolerance = 1e-15)
 #> [1] TRUE
 ```
 
-This is where the Rust implementation shows the least improvement — the
-operation is already cheap in base R — but the interface remains
+This is where the Rust implementation shows the least improvement, as
+the operation is already cheap in base R, but the interface remains
 consistent with the rest of the `rs_` family.
 
 ``` r
@@ -237,9 +240,9 @@ microbenchmark::microbenchmark(
   times = 10L
 )
 #> Unit: microseconds
-#>  expr      min       lq      mean   median       uq      max neval
-#>     r 1773.787 1812.705 2111.1909 1840.061 1891.532 4543.209    10
-#>  rust  208.519  216.981  657.8283  271.207  385.531 4010.200    10
+#>  expr      min       lq      mean    median       uq      max neval cld
+#>     r 1236.765 1239.922 1491.9736 1268.2325 1422.085 2943.472    10  a 
+#>  rust  300.284  315.413  525.8004  335.8515  388.516 2006.089    10   b
 ```
 
 #### Correlations between two matrices
@@ -284,9 +287,9 @@ microbenchmark::microbenchmark(
   times = 10L
 )
 #> Unit: milliseconds
-#>  expr        min         lq      mean     median         uq        max neval
-#>     r 181.087685 181.175235 181.22782 181.214698 181.293721 181.443553    10
-#>  rust   3.015897   3.134022   3.33059   3.270885   3.386025   4.065702    10
+#>  expr       min        lq      mean    median        uq       max neval cld
+#>     r 78.823525 78.935250 79.073363 79.076597 79.184653 79.381740    10  a 
+#>  rust  1.495926  1.617245  2.388984  1.806112  2.175091  7.298615    10   b
 ```
 
 ### Distance metrics
@@ -295,8 +298,8 @@ microbenchmark::microbenchmark(
 
 Note that [`dist()`](https://rdrr.io/r/stats/dist.html) computes
 row-wise distances, while
-[`rs_dist()`](https://gregorlueg.github.io/bixverse/reference/rs_dist.md)
-expects columns to represent observations — hence the transpose.
+[`rs_dist()`](https://bixverse.github.io/bixverse/reference/rs_dist.md)
+expects columns to represent observations, hence the transpose.
 
 ``` r
 
@@ -327,10 +330,10 @@ microbenchmark::microbenchmark(
   rust = rs_dist(random_data, distance_type = "euclidean"),
   times = 10L
 )
-#> Unit: milliseconds
-#>  expr       min        lq      mean    median        uq      max neval
-#>     r 82.851724 82.982308 83.487491 83.307885 83.906687 84.63653    10
-#>  rust  1.832585  1.859134  1.972262  1.942242  2.099099  2.15374    10
+#> Unit: microseconds
+#>  expr       min        lq       mean     median        uq       max neval cld
+#>     r 73890.364 74012.995 76450.7156 76718.6465 78438.617 78585.274    10  a 
+#>  rust   824.223   830.824   876.5677   850.8525   931.397   963.541    10   b
 ```
 
 #### Manhattan distance
@@ -365,9 +368,9 @@ microbenchmark::microbenchmark(
   times = 10L
 )
 #> Unit: milliseconds
-#>  expr       min       lq      mean    median        uq       max neval
-#>     r 74.154072 74.20438 74.719975 74.701393 75.080554 75.689166    10
-#>  rust  3.872185  4.04390  4.174699  4.119371  4.296383  4.606343    10
+#>  expr       min        lq      mean   median        uq       max neval cld
+#>     r 57.807581 57.829065 58.862609 58.21338 59.540241 62.579489    10  a 
+#>  rust  3.314399  3.354784  3.539735  3.54691  3.631411  3.864824    10   b
 ```
 
 #### Canberra distance
@@ -402,9 +405,12 @@ microbenchmark::microbenchmark(
   times = 10L
 )
 #> Unit: milliseconds
-#>  expr       min        lq      mean    median        uq       max neval
-#>     r 110.21642 110.35819 111.96016 111.22386 111.70635 120.41496    10
-#>  rust  11.17542  11.30007  11.43805  11.35442  11.41792  12.20576    10
+#>  expr        min         lq       mean     median         uq        max neval
+#>     r 115.532301 115.981005 117.283977 117.143478 118.957154 118.972939    10
+#>  rust   4.127552   4.184255   4.429927   4.491878   4.652434   4.727792    10
+#>  cld
+#>   a 
+#>    b
 ```
 
 ### Mutual information
@@ -462,10 +468,10 @@ microbenchmark::microbenchmark(
   ),
   times = 10L
 )
-#> Unit: milliseconds
-#>      expr       min        lq      mean    median        uq       max neval
-#>  infotheo 74.939225 75.120875 75.831275 75.518358 76.106394 77.557573    10
-#>      rust  1.914306  1.951431  2.172635  2.114802  2.324473  2.660961    10
+#> Unit: microseconds
+#>      expr       min       lq      mean    median        uq       max neval cld
+#>  infotheo 64176.193 64333.80 64397.499 64416.351 64455.854 64703.453    10  a 
+#>      rust   805.363   961.45  1088.189   994.086  1103.187  1854.553    10   b
 ```
 
 **Equal frequency:**
@@ -506,10 +512,10 @@ microbenchmark::microbenchmark(
   ),
   times = 10L
 )
-#> Unit: milliseconds
-#>      expr       min        lq      mean    median        uq       max neval
-#>  infotheo 91.818126 92.934599 93.956366 93.501794 93.981419 99.696965    10
-#>      rust  2.705127  2.731446  2.822078  2.851053  2.879365  2.904222    10
+#> Unit: microseconds
+#>      expr       min        lq      mean    median        uq      max neval cld
+#>  infotheo 75814.617 75898.585 76067.960 76074.147 76240.894 76307.03    10  a 
+#>      rust   936.071   978.752  1129.985  1135.618  1249.434  1376.78    10   b
 ```
 
 ### Set similarities
@@ -551,13 +557,10 @@ r_results <- purrr::map(
   },
   .progress = TRUE
 )
-#>  ■■■■                              10% |  ETA: 20s
-#>  ■■■■■■■■■                         25% |  ETA: 16s
-#>  ■■■■■■■■■■■■■                     40% |  ETA: 13s
-#>  ■■■■■■■■■■■■■■■■■                 54% |  ETA: 10s
-#>  ■■■■■■■■■■■■■■■■■■■■■             68% |  ETA:  7s
-#>  ■■■■■■■■■■■■■■■■■■■■■■■■■■        82% |  ETA:  4s
-#>  ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■    97% |  ETA:  1s
+#>  ■■■■■                             14% |  ETA: 11s
+#>  ■■■■■■■■■■■■■                     39% |  ETA:  8s
+#>  ■■■■■■■■■■■■■■■■■■■■              64% |  ETA:  4s
+#>  ■■■■■■■■■■■■■■■■■■■■■■■■■■■       88% |  ETA:  1s
 
 similarity_matrix <- matrix(
   data = unlist(r_results),
@@ -567,7 +570,7 @@ similarity_matrix <- matrix(
 )
 
 tictoc::toc()
-#> 20.997 sec elapsed
+#> 12.293 sec elapsed
 ```
 
 Parallelising via [furrr](https://furrr.futureverse.org) gives a
@@ -595,7 +598,7 @@ similarity_matrix <- matrix(
 )
 
 tictoc::toc()
-#> 9.54 sec elapsed
+#> 1.929 sec elapsed
 
 future::plan(strategy = future::sequential())
 ```
@@ -628,7 +631,7 @@ similarity_matrix <- matrix(
 )
 
 tictoc::toc()
-#> 9.814 sec elapsed
+#> 1.954 sec elapsed
 
 mirai::daemons(0)
 ```
@@ -648,7 +651,7 @@ rust_res <- rs_set_similarity_list2(
 )
 
 tictoc::toc()
-#> 0.041 sec elapsed
+#> 0.03 sec elapsed
 
 all.equal(similarity_matrix, rust_res, tolerance = 1e-15)
 #> [1] TRUE

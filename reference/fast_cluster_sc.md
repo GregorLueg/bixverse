@@ -2,7 +2,7 @@
 
 Coarsens the cells with k-means on the chosen embedding, builds a graph
 over the centroids (a kNN graph with one of the symmetrisations of
-[`params_knn_graph_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_graph_defaults.md),
+[`params_knn_graph_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_graph_defaults.md),
 or the cell-mediated graph) and runs Louvain or Leiden on it. The
 community of each centroid is handed back to its cells. With
 `n_seeds > 1`, every resolution is run once per seed, the labels come
@@ -46,7 +46,7 @@ fast_cluster_sc(
 - fc_params:
 
   List. Output of
-  [`params_sc_fast_cluster()`](https://gregorlueg.github.io/bixverse/reference/params_sc_fast_cluster.md).
+  [`params_sc_fast_cluster()`](https://bixverse.github.io/bixverse/reference/params_sc_fast_cluster.md).
 
 - n_seeds:
 
@@ -114,11 +114,11 @@ res <- fast_cluster_sc(
 head(get_data(res))
 #>    cell_idx res_1 res_0.5
 #>       <int> <int>   <int>
-#> 1:        1     0       0
-#> 2:        2     1       0
+#> 1:        1     1       0
+#> 2:        2     0       0
 #> 3:        3     2       0
-#> 4:        4     0       0
-#> 5:        5     1       0
+#> 4:        4     1       0
+#> 5:        5     0       0
 #> 6:        6     2       0
 
 unlink(sc@dir_data, recursive = TRUE, force = TRUE)

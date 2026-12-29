@@ -440,9 +440,9 @@ metacells2
 #> Single cell experiment (Meta Cells).
 #>   Meta cell method: metacells2
 #>   Merged: FALSE
-#>   No meta cells: 211
+#>   No meta cells: 209
 #>   No genes: 12464
-#>   No cells aggregated: 6844
+#>   No cells aggregated: 6846
 #>   No obs rows in source: 6881
 #>   HVG calculated: FALSE
 #>   PCA calculated: FALSE
@@ -480,12 +480,12 @@ mc2_cell_info <- metacells2@other_data$cell_info
 mc2_cell_info[, .N, by = .(level, dissolved)]
 #>    level dissolved     N
 #>    <int>    <lgcl> <int>
-#> 1:     1     FALSE  6766
-#> 2:     2     FALSE   105
-#> 3:     2      TRUE    10
+#> 1:     1     FALSE  6745
+#> 2:     2     FALSE   133
+#> 3:     2      TRUE     3
 
 metacells2@original_assignment$n_unassigned
-#> [1] 37
+#> [1] 35
 ```
 
 ``` r
@@ -500,7 +500,7 @@ metacells2 <- calc_diffusion_coordinates(
 
 The divide and conquer part is what makes this scale. Cells get split
 into piles of 8k to 24k cells
-([`params_sc_metacells2_dac()`](https://gregorlueg.github.io/bixverse/reference/params_sc_metacells2_dac.md)),
+([`params_sc_metacells2_dac()`](https://bixverse.github.io/bixverse/reference/params_sc_metacells2_dac.md)),
 every pile is processed on its own, and the resulting meta cells are
 grouped into piles of similar meta cells for a second pass, so rare
 states that got spread across random piles end up together. Each pile
@@ -567,9 +567,9 @@ purity_dt[, .(mean = mean(purity), median = median(purity)), by = method]
 #>        method      mean    median
 #>        <char>     <num>     <num>
 #> 1:    hdWGCNA 0.8829231 0.9615385
-#> 2:   SEACells 0.9031525 0.9933333
+#> 2:   SEACells 0.9016556 1.0000000
 #> 3: SuperCells 0.8950413 0.9807621
-#> 4: MetaCells2 0.8571434 0.9200000
+#> 4: MetaCells2 0.8697503 0.9318182
 ```
 
 ``` r
@@ -592,7 +592,7 @@ below…
 ### Manifold regions
 
 We called the
-[`calc_diffusion_coordinates()`](https://gregorlueg.github.io/bixverse/reference/calc_diffusion_coordinates.md)
+[`calc_diffusion_coordinates()`](https://bixverse.github.io/bixverse/reference/calc_diffusion_coordinates.md)
 with the kNN graph on the data. This will tell us which parts of the
 manifold are being sampled here, i.e., for example high, medium or low
 density regions (based on the diffusion map and distance to the 150th
@@ -703,29 +703,29 @@ metrics_dt[,
 ]
 #>        method mean_separation median_separation mean_compactness
 #>        <char>           <num>             <num>            <num>
-#> 1:    hdWGCNA       0.2326507         0.1663729       0.04082780
-#> 2:   SEACells       0.3213961         0.2840501       0.04896947
-#> 3: SuperCells       0.3198127         0.2929980       0.03281371
-#> 4: MetaCells2       0.2618516         0.1561576       0.07143915
+#> 1:    hdWGCNA       0.2326507         0.1663729       0.04082781
+#> 2:   SEACells       0.3182361         0.2828005       0.04720276
+#> 3: SuperCells       0.3198127         0.2929981       0.03281372
+#> 4: MetaCells2       0.2688864         0.1551103       0.07402982
 #>    median_compactness
 #>                 <num>
 #> 1:         0.02315009
-#> 2:         0.02365703
+#> 2:         0.02320210
 #> 3:         0.01845257
-#> 4:         0.03412578
+#> 4:         0.03247506
 ```
 
 Some differences are visible here. hdWGCNA has the worst separation and
 close to the best compactness (not unexpected given the bootstrapping
 method only sampling direct neighbours). Of the three kNN-based methods,
-SEACells has the worst compactness (not unsurprising as the meta cells
-here capture more sparse regions of the manifold) and middling
-separation; SuperCells (version 2.0, the default setting here) is in the
-middle. MetaCells2 comes out least compact, mostly in the low density
-regions. Keep in mind that it is judged on someone else’s turf here: the
-diffusion map sits on the PCA kNN graph, while MetaCells2 never saw it
-and built its own graph from the raw counts of the genes it selected per
-pile.
+SEACells has the worst mean compactness (not surprising as the meta
+cells here capture more sparse regions of the manifold) and close to the
+best separation; SuperCells (version 2.0, the default setting here)
+comes out best on both. MetaCells2 comes out least compact, mostly in
+the low density regions. Keep in mind that it is judged on someone
+else’s turf here: the diffusion map sits on the PCA kNN graph, while
+MetaCells2 never saw it and built its own graph from the raw counts of
+the genes it selected per pile.
 
 ``` r
 
@@ -743,32 +743,32 @@ setorder(per_region_stats, method, region)
 per_region_stats[]
 #>         method region mean_separation median_separation mean_compactness
 #>         <char> <fctr>           <num>             <num>            <num>
-#>  1: MetaCells2   high      0.05752352        0.04663888       0.02720877
-#>  2: MetaCells2    mid      0.22779249        0.19596621       0.04135192
-#>  3: MetaCells2    low      0.61979731        0.49444696       0.19628499
-#>  4:   SEACells   high      0.06652776        0.06283286       0.01667763
-#>  5:   SEACells    mid      0.25857126        0.26385796       0.01785811
-#>  6:   SEACells    low      0.44106590        0.44159928       0.08043025
-#>  7: SuperCells   high      0.09451444        0.07819333       0.01365782
-#>  8: SuperCells    mid      0.24823791        0.22219864       0.01436966
-#>  9: SuperCells    low      0.46775772        0.45324725       0.05878098
-#> 10:    hdWGCNA   high      0.06242696        0.06095420       0.02076542
-#> 11:    hdWGCNA    mid      0.19561286        0.18104117       0.02410487
-#> 12:    hdWGCNA    low      0.49825519        0.43084696       0.10096627
+#>  1: MetaCells2   high      0.06567731        0.05250181       0.02618353
+#>  2: MetaCells2    mid      0.23595790        0.20623598       0.04154190
+#>  3: MetaCells2    low      0.61425611        0.54763103       0.20692299
+#>  4:   SEACells   high      0.08948838        0.06988781       0.02360949
+#>  5:   SEACells    mid      0.26366670        0.24406677       0.02344507
+#>  6:   SEACells    low      0.42296889        0.39165014       0.07091310
+#>  7: SuperCells   high      0.09451442        0.07819338       0.01365783
+#>  8: SuperCells    mid      0.24823791        0.22219869       0.01436966
+#>  9: SuperCells    low      0.46775776        0.45324728       0.05878099
+#> 10:    hdWGCNA   high      0.06242694        0.06095411       0.02076542
+#> 11:    hdWGCNA    mid      0.19561287        0.18104106       0.02410487
+#> 12:    hdWGCNA    low      0.49825510        0.43084693       0.10096629
 #>     median_compactness
 #>                  <num>
-#>  1:         0.02364378
-#>  2:         0.03385934
-#>  3:         0.18127379
-#>  4:         0.01518425
-#>  5:         0.01513393
-#>  6:         0.06902380
+#>  1:         0.02336414
+#>  2:         0.03086701
+#>  3:         0.14903697
+#>  4:         0.01434769
+#>  5:         0.01546187
+#>  6:         0.05903702
 #>  7:         0.01380735
 #>  8:         0.01233245
 #>  9:         0.04762437
 #> 10:         0.01830033
 #> 11:         0.01969376
-#> 12:         0.09383412
+#> 12:         0.09383411
 ```
 
 We can also look at this per density region in the manifold where we can
@@ -825,7 +825,7 @@ ggplot(metrics_dt, aes(x = method, y = separation)) +
 ggplot(metrics_dt, aes(x = method, y = separation)) +
   geom_boxplot(aes(fill = region), outlier.size = 0.5) +
   theme_bw() +
-  labs(x = "Method", y = "Compactness") +
+  labs(x = "Method", y = "Separation") +
   scale_fill_manual(
     values = setNames(
       c("#2c2d54", "#969bc7", "#6f9954"),
@@ -858,14 +858,14 @@ Based on this, we can conclude the following:
 
 ### Scoring external assignments
 
-[`calc_manifold_metrics()`](https://gregorlueg.github.io/bixverse/reference/calc_manifold_metrics.md)
+[`calc_manifold_metrics()`](https://bixverse.github.io/bixverse/reference/calc_manifold_metrics.md)
 only scores meta cells that bixverse generated. If you have an
 assignment from somewhere else (SEACells in Python, a different
 parameter set, a clustering you want to compare against), you can score
 it in an existing diffusion map with
-[`calc_meta_cell_compactness()`](https://gregorlueg.github.io/bixverse/reference/calc_meta_cell_compactness.md)
+[`calc_meta_cell_compactness()`](https://bixverse.github.io/bixverse/reference/calc_meta_cell_compactness.md)
 and
-[`calc_meta_cell_separation()`](https://gregorlueg.github.io/bixverse/reference/calc_meta_cell_separation.md).
+[`calc_meta_cell_separation()`](https://bixverse.github.io/bixverse/reference/calc_meta_cell_separation.md).
 They take the diffusion map and one label per row; `NA` marks cells that
 are not part of any meta cell. The rows of the diffusion map follow
 `knn_object$used_cells`, so that is what the labels need to be aligned
@@ -916,12 +916,12 @@ external_dt[,
 ]
 #>    assignment median_compactness median_separation
 #>        <char>              <num>             <num>
-#> 1:   SEACells         0.02365703         0.2840501
-#> 2:     random         0.72651970         0.2580668
+#> 1:   SEACells          0.0232021         0.2828005
+#> 2:     random          0.7356819         0.2664374
 ```
 
 The SEACells numbers match what
-[`calc_manifold_metrics()`](https://gregorlueg.github.io/bixverse/reference/calc_manifold_metrics.md)
+[`calc_manifold_metrics()`](https://bixverse.github.io/bixverse/reference/calc_manifold_metrics.md)
 wrote into the obs table above. The random assignment is the floor: meta
 cells that are spread across the manifold have a large variance and
 their centroids all collapse towards the middle, so compactness goes up
@@ -975,7 +975,6 @@ seacells <- find_clusters_sc(seacells, res = 1.0, name = "leiden_clusters")
 
 seacells <- umap_sc(seacells, k = 10L, knn_method = "exhaustive")
 #> Running UMAP.
-#> Using n_epochs = 500 (Adam optimiser or dataset <=10k samples)
 ```
 
 ``` r
@@ -1000,7 +999,7 @@ robust to sparsity.
 Meta cells compress information and reduce sparsity. That makes them
 ideal for co-expression module detection methods and we can use a SCENIC
 implementation within bixverse [akin to the single cell
-version](https://gregorlueg.github.io/bixverse/articles/analysis_single_cell.html#scenic)
+version](https://bixverse.github.io/bixverse/articles/bag_of_genes_single_cells.html#scenic)
 also on MetaCells.
 
 Let’s run this quickly…
@@ -1048,15 +1047,15 @@ scenic_res <- tf_to_genes_correlations(
 
 # no motif filter here, so the leading edge column does not exist yet
 tf_to_gene_ls <- build_regulons(scenic_res, use_leading_edge = FALSE)
-#> Built 588 regulons (114 dropped below 10 genes). Median size: 329
+#> Built 991 regulons (168 dropped below 10 genes). Median size: 122
 ```
 
 In a proper situation we would filter down the TF to gene associations
 via motifs, please refer to the details in this
-[vignette](https://gregorlueg.github.io/bixverse/articles/analysis_single_cell.html#scenic).
+[vignette](https://bixverse.github.io/bixverse/articles/bag_of_genes_single_cells.html#scenic).
 We will skip this step for now and just run AUCell to show how it works.
 Which statistic you get is controlled by
-[`params_sc_aucell()`](https://gregorlueg.github.io/bixverse/reference/params_sc_aucell.md).
+[`params_sc_aucell()`](https://bixverse.github.io/bixverse/reference/params_sc_aucell.md).
 The default is `"recovery"`, the original AUCell recovery curve, which
 is what SCENIC uses. `"wilcox"` (Mann-Whitney AUC over the full ranking)
 and `"ap"` (average precision) are the other two options.
@@ -1107,7 +1106,7 @@ thousand meta cells rather than a few hundred thousand cells,
 genuinely affordable.
 
 Start by picking `k`.
-[`nmf_k_sweep_sc()`](https://gregorlueg.github.io/bixverse/reference/nmf_k_sweep_sc.md)
+[`nmf_k_sweep_sc()`](https://bixverse.github.io/bixverse/reference/nmf_k_sweep_sc.md)
 runs the consensus step across a range of ranks and reports stability
 against reconstruction error, keeping no factors.
 
@@ -1125,21 +1124,21 @@ mc_k_sweep
 #>   Source class:     MetaCells
 #>   k range:          2 to 12
 #>   No runs per k:    10
-#>   Most stable k:    3 (stability = 0.9997)
+#>   Most stable k:    2 (stability = 0.9997)
 #> 
 #>         k stability best_error median_error consensus_failed n_dropped
 #>     <int>     <num>      <num>        <num>           <lgcl>     <int>
-#>  1:     2 0.9996843 0.16768028   0.16769168            FALSE         0
-#>  2:     3 0.9997291 0.13544092   0.13544953            FALSE         0
-#>  3:     4 0.9962170 0.11839260   0.11842105            FALSE         0
-#>  4:     5 0.9072847 0.10590894   0.10593960            FALSE         0
-#>  5:     6 0.9991045 0.09516031   0.09518839            FALSE         0
-#>  6:     7 0.9027738 0.08884250   0.08885510            FALSE         0
-#>  7:     8 0.7152771 0.08465393   0.08481232            FALSE         0
-#>  8:     9 0.8986410 0.08057596   0.08068566            FALSE         0
-#>  9:    10 0.9917010 0.07672017   0.07676742            FALSE         0
-#> 10:    11 0.7893055 0.07455800   0.07481121            FALSE         0
-#> 11:    12 0.8797433 0.07288437   0.07298966            FALSE         0
+#>  1:     2 0.9997329 0.17232826   0.17233157            FALSE         0
+#>  2:     3 0.9996866 0.13977815   0.13978499            FALSE         0
+#>  3:     4 0.9959505 0.12208804   0.12213528            FALSE         0
+#>  4:     5 0.8475296 0.10935941   0.10940887            FALSE         0
+#>  5:     6 0.9991863 0.09840687   0.09841765            FALSE         0
+#>  6:     7 0.8684725 0.09176278   0.09284264            FALSE         0
+#>  7:     8 0.8803866 0.08752897   0.08762524            FALSE         0
+#>  8:     9 0.8794798 0.08341907   0.08356959            FALSE         0
+#>  9:    10 0.9751888 0.07950347   0.07952617            FALSE         0
+#> 10:    11 0.9583824 0.07717557   0.07729176            FALSE         0
+#> 11:    12 0.8648799 0.07556459   0.07568581            FALSE         0
 #>     n_empty_clusters n_converged
 #>                <int>       <int>
 #>  1:                0          10
@@ -1168,15 +1167,15 @@ The usual rule is to take the last `k` before stability falls away,
 while the error curve is still coming down. Here it does not fall away
 so much as bounce: stability stays high across the whole range and dips
 and recovers, which says the meta cells support several plausible ranks
-rather than one obvious answer. It peaks at 7 and 10 here. We will go
-with the smaller rank for this vignette, but in reality it might be
-worth exploring both.
+rather than one obvious answer. It recovers at 6 and again at 10 here.
+We will go with the smaller rank for this vignette, but in reality it
+might be worth exploring both.
 
 ``` r
 
 mc_nmf <- consensus_nmf_sc(
   object = seacells,
-  k = 7L,
+  k = 6L,
   n_runs = 10L,
   nmf_consensus_params = params_nmf_consensus(density_threshold = 2)
 )
@@ -1186,15 +1185,15 @@ mc_nmf
 #>   Source class:     MetaCells
 #>   No genes:         2000
 #>   No cells:         250
-#>   No components:    7
+#>   No components:    6
 #>   No runs:          10
-#>   Stability:        0.7823
-#>   Relative error:   0.09407
-#>   Dropped:          0 / 70 components
+#>   Stability:        0.9993
+#>   Relative error:   0.09841
+#>   Dropped:          0 / 60 components
 #>   Preprocessing:    none
 ```
 
-[`get_stability()`](https://gregorlueg.github.io/bixverse/reference/get_stability.md)
+[`get_stability()`](https://bixverse.github.io/bixverse/reference/get_stability.md)
 gives you the diagnostics: the mean silhouette of the clusters, the
 relative reconstruction errors, and a row per pooled component recording
 where it landed.
@@ -1203,25 +1202,24 @@ where it landed.
 
 mc_nmf_diag <- get_stability(mc_nmf)
 mc_nmf_diag$stability
-#> [1] 0.7823151
+#> [1] 0.9992744
 mc_nmf_diag$cluster_sizes
 #>    cluster     n
 #>      <int> <int>
-#> 1:       1     5
+#> 1:       1    10
 #> 2:       2    10
-#> 3:       3    11
-#> 4:       4    15
-#> 5:       5    14
-#> 6:       6     5
-#> 7:       7    10
+#> 3:       3    10
+#> 4:       4    10
+#> 5:       5    10
+#> 6:       6    10
 ```
 
-With 20 restarts, a cluster of 20 is a programme every run found. A thin
+With 10 restarts, a cluster of 10 is a programme every run found. A thin
 one is a programme only some initialisations saw.
 
 `W` (genes x k) and `H` (k x meta cells) come back in the same shape the
 single-run
-[`nmf_sc()`](https://gregorlueg.github.io/bixverse/reference/nmf_sc.md)
+[`nmf_sc()`](https://bixverse.github.io/bixverse/reference/nmf_sc.md)
 gives you, so the activations drop straight onto the UMAP:
 
 ``` r
@@ -1268,16 +1266,16 @@ top_genes <- lapply(colnames(mc_w), \(comp) {
 names(top_genes) <- colnames(mc_w)
 top_genes[1:3]
 #> $comp_01
-#>  [1] "MPO"    "ATP8B4" "AZU1"   "LRMDA"  "FNDC3B" "KCNQ5"  "EREG"   "ELANE" 
-#>  [9] "LYST"   "LYZ"   
+#>  [1] "DIAPH3" "ASPM"   "TOP2A"  "POLQ"   "MKI67"  "RRM2"   "CIT"    "NUSAP1"
+#>  [9] "KIF15"  "AURKB" 
 #> 
 #> $comp_02
-#>  [1] "IGLL1"      "MSI2"       "NEGR1"      "DNTT"       "MIR181A1HG"
-#>  [6] "SSBP2"      "EBF1"       "CHST11"     "RPL12"      "PLCB1"     
+#>  [1] "AFF3"      "CST3"      "PLD4"      "RUNX2"     "SAMHD1"    "IRF8"     
+#>  [7] "FAM160A1"  "SULF2"     "IQGAP2"    "RAB11FIP1"
 #> 
 #> $comp_03
-#>  [1] "DIAPH3" "ASPM"   "TOP2A"  "POLQ"   "MKI67"  "RRM2"   "CIT"    "NUSAP1"
-#>  [9] "KIF15"  "AURKB"
+#>  [1] "MPO"    "ATP8B4" "LRMDA"  "FNDC3B" "AZU1"   "KCNQ5"  "EREG"   "ELANE" 
+#>  [9] "LYZ"    "LYST"
 ```
 
 ## Pseudo-bulking
@@ -1315,9 +1313,9 @@ dim(pb_counts)
 
 The returned matrix has one row per group and one column per gene. From
 here the standard bulk DGE pipeline applies: transpose it and hand it to
-[`run_edger_ql()`](https://gregorlueg.github.io/bixverse/reference/run_edger_ql.md)
+[`run_edger_ql()`](https://bixverse.github.io/bixverse/reference/run_edger_ql.md)
 or
-[`run_limma_voom()`](https://gregorlueg.github.io/bixverse/reference/run_limma_voom.md),
+[`run_limma_voom()`](https://bixverse.github.io/bixverse/reference/run_limma_voom.md),
 both in Rust, no edgeR or limma needed.
 
 ## Clean up

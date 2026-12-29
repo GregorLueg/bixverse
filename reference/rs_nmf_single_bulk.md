@@ -28,7 +28,7 @@ rs_nmf_single_bulk(x, k, preprocessing, nmf_hals_params, seed, verbose)
 - nmf_hals_params:
 
   Named list. See
-  [`params_nmf_hals()`](https://gregorlueg.github.io/bixverse/reference/params_nmf_hals.md).
+  [`params_nmf_hals()`](https://bixverse.github.io/bixverse/reference/params_nmf_hals.md).
 
 - seed:
 

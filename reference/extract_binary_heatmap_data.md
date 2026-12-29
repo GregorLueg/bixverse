@@ -2,7 +2,7 @@
 
 Filters, orders and optionally bins a logical samples x features matrix,
 e.g. the regulon on/off calls from
-[`binarise_regulon_activity()`](https://gregorlueg.github.io/bixverse/reference/binarise_regulon_activity.md),
+[`binarise_regulon_activity()`](https://bixverse.github.io/bixverse/reference/binarise_regulon_activity.md),
 so it can be drawn as a single raster with
 [`bixverse.plots::plot_binary_heatmap()`](https://gregorlueg.github.io/bixverse.plots/reference/plot_binary_heatmap.html).
 
@@ -48,7 +48,7 @@ extract_binary_heatmap_data(
 - heatmap_params:
 
   List. Output of
-  [`params_binary_heatmap()`](https://gregorlueg.github.io/bixverse/reference/params_binary_heatmap.md).
+  [`params_binary_heatmap()`](https://bixverse.github.io/bixverse/reference/params_binary_heatmap.md).
 
 - .verbose:
 

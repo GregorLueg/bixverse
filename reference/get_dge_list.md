@@ -2,10 +2,10 @@
 
 Builds an edgeR `DGEList` from the filtered counts, library sizes and
 normalisation factors stored in the
-[`BulkDge()`](https://gregorlueg.github.io/bixverse/reference/BulkDge.md)
+[`BulkDge()`](https://bixverse.github.io/bixverse/reference/BulkDge.md)
 class. bixverse does not need edgeR itself, so this requires edgeR to be
 installed. Normalisation factors are one until
-[`normalise_bulk_dge()`](https://gregorlueg.github.io/bixverse/reference/normalise_bulk_dge.md)
+[`normalise_bulk_dge()`](https://bixverse.github.io/bixverse/reference/normalise_bulk_dge.md)
 has run.
 
 ## Usage
@@ -23,7 +23,7 @@ get_dge_list(object)
 ## Value
 
 An edgeR `DGEList`, or `NULL` with a warning if
-[`qc_bulk_dge()`](https://gregorlueg.github.io/bixverse/reference/qc_bulk_dge.md)
+[`qc_bulk_dge()`](https://bixverse.github.io/bixverse/reference/qc_bulk_dge.md)
 has not been run.
 
 ## Examples

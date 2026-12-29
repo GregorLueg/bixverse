@@ -15,7 +15,7 @@ cor_module_coremo_eigengene(object, min_stability = NULL, .verbose = TRUE)
 - object:
 
   The class, see
-  [`BulkCoExp()`](https://gregorlueg.github.io/bixverse/reference/BulkCoExp.md).
+  [`BulkCoExp()`](https://bixverse.github.io/bixverse/reference/BulkCoExp.md).
 
 - min_stability:
 

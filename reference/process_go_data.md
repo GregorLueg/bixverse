@@ -27,7 +27,7 @@ process_go_data(go_info, go_genes, go_relationships)
 ## Value
 
 data.table ready for usage in
-[`GeneOntologyElim()`](https://gregorlueg.github.io/bixverse/reference/GeneOntologyElim.md).
+[`GeneOntologyElim()`](https://bixverse.github.io/bixverse/reference/GeneOntologyElim.md).
 
 ## Examples
 

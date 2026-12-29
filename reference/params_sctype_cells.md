@@ -1,7 +1,7 @@
 # Parameters for the per-cell ScType assignment
 
 Controls the per-cell path of
-[`assign_sc_type()`](https://gregorlueg.github.io/bixverse/reference/assign_sc_type.md):
+[`assign_sc_type()`](https://bixverse.github.io/bixverse/reference/assign_sc_type.md):
 how the raw ScType scores are rescaled, how hard the scores get smoothed
 over the sNN graph, and where the cut-offs for an Unknown call and for a
 mixed cluster sit.

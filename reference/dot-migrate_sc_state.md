@@ -1,6 +1,6 @@
 # Shape migration for state loaded off disk
 
-[`save_sc_exp_to_disk()`](https://gregorlueg.github.io/bixverse/reference/save_sc_exp_to_disk.md)
+[`save_sc_exp_to_disk()`](https://bixverse.github.io/bixverse/reference/save_sc_exp_to_disk.md)
 writes the `ScMap` and `ScCache` lists verbatim, so an object saved
 before a slot was added comes back missing it. Reading a missing element
 gives `NULL` and nothing fails at load, which means the breakage

@@ -52,7 +52,7 @@ bbknn_sc(
 - bbknn_params:
 
   A list, please see
-  [`params_sc_bbknn()`](https://gregorlueg.github.io/bixverse/reference/params_sc_bbknn.md).
+  [`params_sc_bbknn()`](https://bixverse.github.io/bixverse/reference/params_sc_bbknn.md).
   The list has the following parameters:
 
   - neighbours_within_batch - Integer. Number of neighbours to consider
@@ -71,7 +71,7 @@ bbknn_sc(
     `10 * neighbours_within_batch`.
 
   - knn - List of kNN parameters. See
-    [`params_knn_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_defaults.md)
+    [`params_knn_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_defaults.md)
     for available parameters and their defaults.
 
 - seed:

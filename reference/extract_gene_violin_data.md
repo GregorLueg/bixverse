@@ -1,7 +1,7 @@
 # Extract per-cell expression grouped for violin plots
 
 Combines
-[`extract_gene_expression()`](https://gregorlueg.github.io/bixverse/reference/extract_gene_expression.md)
+[`extract_gene_expression()`](https://bixverse.github.io/bixverse/reference/extract_gene_expression.md)
 with a grouping obs column and melts to long format, ready for stacked
 (one gene per row) violin plots.
 
@@ -48,7 +48,7 @@ extract_gene_violin_data(
 - layer:
 
   String. One of `c("norm", "magic")`, forwarded to
-  [`extract_gene_expression()`](https://gregorlueg.github.io/bixverse/reference/extract_gene_expression.md).
+  [`extract_gene_expression()`](https://bixverse.github.io/bixverse/reference/extract_gene_expression.md).
 
 ## Value
 

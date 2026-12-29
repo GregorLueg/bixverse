@@ -31,7 +31,7 @@ rs_metacell_density(knn_data, n_dcs, k_density, knn_params, verbose, seed)
 - knn_params:
 
   List. The kNN parameters defined by
-  [`params_sc_neighbours()`](https://gregorlueg.github.io/bixverse/reference/params_sc_neighbours.md),
+  [`params_sc_neighbours()`](https://bixverse.github.io/bixverse/reference/params_sc_neighbours.md),
   used for the search in diffusion space.
 
 - verbose:

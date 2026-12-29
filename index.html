@@ -18,7 +18,8 @@
 <meta property="og:title" content="bixverse">
 <meta name="description" content="The tidyverse wanna-be of bioinformatics. Now also with a lot of single cell-related functionality for scaling to millions of cells on local compute.">
 <meta property="og:description" content="The tidyverse wanna-be of bioinformatics. Now also with a lot of single cell-related functionality for scaling to millions of cells on local compute.">
-<meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png">
+<meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png">
+<link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -28,7 +29,7 @@
 
     <a class="navbar-brand me-2" href="index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,10 +84,12 @@
     <li><a class="dropdown-item" href="articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -116,7 +119,7 @@
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul>
 </li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul>
 </div>
 
@@ -129,7 +132,7 @@
 <img src="logo.png" class="logo" alt=""><h1 id="bixverse-package-">bixverse package <a class="anchor" aria-label="anchor" href="#bixverse-package-"></a>
 </h1>
 </div>
-<p><a href="https://github.com/GregorLueg/bixverse/blob/main/DESCRIPTION" class="external-link"><img src="https://img.shields.io/github/r-package/v/GregorLueg/bixverse?label=R_package&amp;color=orange" alt="r_package"></a> <a href="https://gregorlueg.r-universe.dev/bixverse" class="external-link"><img src="https://gregorlueg.r-universe.dev/bixverse/badges/version" alt="bixverse status badge"></a> <a href="https://github.com/GregorLueg/bixverse/actions/workflows/R-cmd-check.yml" class="external-link"><img src="https://github.com/GregorLueg/bixverse/actions/workflows/R-cmd-check.yml/badge.svg" alt="CI"></a> <a href="https://opensource.org/licenses/MIT" class="external-link"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a> <a href="https://gregorlueg.github.io/bixverse/"><img src="https://img.shields.io/badge/pkgdown-website-1b5e9f?logo=github" alt="pkgdown"></a> <a href="https://extendr.github.io/extendr/extendr_api/" class="external-link"><img src="https://img.shields.io/badge/extendr-%5E0.9.0-276DC2" alt="extendr"></a></p>
+<p><a href="https://github.com/bixverse/bixverse/blob/main/DESCRIPTION" class="external-link"><img src="https://img.shields.io/github/r-package/v/bixverse/bixverse?label=R_package&amp;color=orange" alt="r_package"></a> <a href="https://bixverse.r-universe.dev/bixverse" class="external-link"><img src="https://bixverse.r-universe.dev/bixverse/badges/version" alt="bixverse status badge"></a> <a href="https://github.com/bixverse/bixverse/actions/workflows/R-cmd-check.yml" class="external-link"><img src="https://github.com/bixverse/bixverse/actions/workflows/R-cmd-check.yml/badge.svg" alt="CI"></a> <a href="https://opensource.org/licenses/MIT" class="external-link"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a> <a href="https://bixverse.github.io/bixverse/"><img src="https://img.shields.io/badge/pkgdown-website-1b5e9f?logo=github" alt="pkgdown"></a> <a href="https://extendr.github.io/extendr/extendr_api/" class="external-link"><img src="https://img.shields.io/badge/extendr-%5E0.9.0-276DC2" alt="extendr"></a></p>
 <div class="section level2">
 <h2 id="what-this-is">What this is<a class="anchor" aria-label="anchor" href="#what-this-is"></a>
 </h2>
@@ -186,7 +189,7 @@
 <span></span>
 <span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/apply_pipeline.html">apply_pipeline</a></span><span class="op">(</span><span class="va">pipeline</span>, <span class="va">sc_object</span><span class="op">)</span></span></code></pre></div>
 <p>Pipelines are inert. Nothing runs until you apply one, and the same chain works on a <code>SingleCells</code>, on a <code>SingleCellsSubset</code>, or once per group via <code><a href="reference/apply_pipeline_per_group.html">apply_pipeline_per_group()</a></code> (useful for sub cell type analysis).</p>
-<p>Full walk-through: <a href="https://gregorlueg.github.io/bixverse/articles/single_cell_big_data.html">scaling to millions of cells</a>. What changed in each release: <a href="https://gregorlueg.github.io/bixverse/news/index.html">the changelog</a>. How it compares to other frameworks? <a href="https://github.com/GregorLueg/single-cell-benchmark/blob/main/docs/results.md" class="external-link">Check the benchmarks</a></p>
+<p>Full walk-through: <a href="https://bixverse.github.io/bixverse/articles/single_cell_big_data.html">scaling to millions of cells</a>. What changed in each release: <a href="https://bixverse.github.io/bixverse/news/index.html">the changelog</a>. How it compares to other frameworks? <a href="https://github.com/bixverse/single-cell-benchmark/blob/main/docs/results.md" class="external-link">Check the benchmarks</a></p>
 </div>
 <div class="section level2">
 <h2 id="whats-in-it">What’s in it<a class="anchor" aria-label="anchor" href="#whats-in-it"></a>
@@ -207,72 +210,72 @@
 <td>Gene set enrichment</td>
 <td>Hypergeometric tests, fgsea, GSVA, ssGSEA, singscore, mitch, plus GO-aware elim methods</td>
 <td>
-<a href="https://gregorlueg.github.io/bixverse/articles/gse_methods.html">GSE methods</a>, <a href="https://gregorlueg.github.io/bixverse/articles/pathway_activity.html">pathway activity</a>
+<a href="https://bixverse.github.io/bixverse/articles/gse_methods.html">GSE methods</a>, <a href="https://bixverse.github.io/bixverse/articles/pathway_activity.html">pathway activity</a>
 </td>
 </tr>
 <tr>
 <td>(Single cell) Regulons</td>
 <td>SCENIC, CisTarget motif enrichment, regulon binarisation</td>
-<td><a href="https://gregorlueg.github.io/bixverse/articles/bag_of_genes_single_cells.html">bag of genes</a></td>
+<td><a href="https://bixverse.github.io/bixverse/articles/bag_of_genes_single_cells.html">bag of genes</a></td>
 </tr>
 <tr>
 <td>Bulk co-expression</td>
 <td>CoReMo, stabilised ICA, contrastive PCA, NMF and consensus NMF, DGRDL</td>
 <td>
-<a href="https://gregorlueg.github.io/bixverse/articles/bulk_coexpression_modules.html">co-expression modules</a>, <a href="https://gregorlueg.github.io/bixverse/articles/cpca.html">contrastive PCA</a>
+<a href="https://bixverse.github.io/bixverse/articles/bulk_coexpression_modules.html">co-expression modules</a>, <a href="https://bixverse.github.io/bixverse/articles/cpca.html">contrastive PCA</a>
 </td>
 </tr>
 <tr>
 <td>Bulk DGE</td>
 <td>limma-voom via <a href="https://crates.io/crates/edge-rs" class="external-link">edge-rs</a> (no limma or edgeR needed), Hedges’ g effect sizes, batch correction, TPM and RPKM, structured handling of many contrasts</td>
-<td><a href="https://gregorlueg.github.io/bixverse/articles/bulk_dge.html">bulk DGE</a></td>
+<td><a href="https://bixverse.github.io/bixverse/articles/bulk_dge.html">bulk DGE</a></td>
 </tr>
 <tr>
 <td>Ontologies</td>
 <td>Resnik, Lin and Wang semantic similarities over disease, phenotype and gene ontologies</td>
-<td><a href="https://gregorlueg.github.io/bixverse/articles/ontologies.html">semantic similarities</a></td>
+<td><a href="https://bixverse.github.io/bixverse/articles/ontologies.html">semantic similarities</a></td>
 </tr>
 <tr>
 <td>Graphs</td>
 <td>Network diffusion, constrained page rank, reciprocal best hit graphs, similarity network fusion, community detection</td>
-<td><a href="https://gregorlueg.github.io/bixverse/articles/genetic_diffusions.html">diffusions and communities</a></td>
+<td><a href="https://bixverse.github.io/bixverse/articles/genetic_diffusions.html">diffusions and communities</a></td>
 </tr>
 <tr>
 <td>Single cell</td>
-<td>Streaming i/o, QC, doublet detection, HVG, PCA, Harmony v1 and v2, fastMNN, BBKNN, Seurat CCA and rPCA, LISI and ASW integration metrics, kNN and clustering, markers (Wilcoxon or Seurat’s logistic regression), pseudobulk DGE, AUCell, hotspot, VISION, NMF, LDA</td>
+<td>Streaming i/o, QC, doublet detection, HVG, PCA, Harmony v1 and v2, fastMNN, BBKNN, Seurat CCA and rPCA, LISI and ASW integration metrics, kNN and clustering, markers (Wilcoxon or Seurat’s logistic regression), pseudobulk DGE, differential abundance with Milo and MiloDE, sample trajectories with scSLIDE, copy number inference, AUCell, UCell, hotspot, VISION, NMF, LDA</td>
 <td>
-<a href="https://gregorlueg.github.io/bixverse/articles/thinking_single_cell.html">start here</a>, then the Single Cells menu</td>
+<a href="https://bixverse.github.io/bixverse/articles/thinking_single_cell.html">start here</a>, then the Single Cells menu</td>
 </tr>
 <tr>
 <td>Single cell, counts</td>
 <td>CellSweep ambient RNA removal, analytic Pearson residuals and scTransform v2 for HVG selection and PCA. Fit and HVG stream; residual PCA is dense, so it caps out before atlas scale</td>
 <td>
-<a href="https://gregorlueg.github.io/bixverse/articles/cell_sweep.html">CellSweep</a>, <a href="https://gregorlueg.github.io/bixverse/articles/single_cell_residuals.html">residuals</a>
+<a href="https://bixverse.github.io/bixverse/articles/cell_sweep.html">CellSweep</a>, <a href="https://bixverse.github.io/bixverse/articles/single_cell_residuals.html">residuals</a>
 </td>
 </tr>
 <tr>
 <td>Single cell, advanced</td>
 <td>Clustering, cell type annotation, Symphony and Seurat reference mapping, CellPhoneDB and NicheNet ligand receptor, DIALOGUE multicellular programmes, Palantir and PAGA trajectories</td>
 <td>
-<a href="https://gregorlueg.github.io/bixverse/articles/cell_type_annotation.html">clustering and annotation</a>, <a href="https://gregorlueg.github.io/bixverse/articles/ligand_receptor.html">ligand receptor</a>, <a href="https://gregorlueg.github.io/bixverse/articles/dialogue.html">DIALOGUE</a>, <a href="https://gregorlueg.github.io/bixverse/articles/trajectory_inference.html">trajectories</a>
+<a href="https://bixverse.github.io/bixverse/articles/cell_type_annotation.html">clustering and annotation</a>, <a href="https://bixverse.github.io/bixverse/articles/ligand_receptor.html">ligand receptor</a>, <a href="https://bixverse.github.io/bixverse/articles/dialogue.html">DIALOGUE</a>, <a href="https://bixverse.github.io/bixverse/articles/trajectory_inference.html">trajectories</a>
 </td>
 </tr>
 <tr>
 <td>Meta cells</td>
 <td>Generation, purity and entropy diagnostics, the full downstream analysis surface</td>
-<td><a href="https://gregorlueg.github.io/bixverse/articles/meta_cells.html">meta cells</a></td>
+<td><a href="https://bixverse.github.io/bixverse/articles/meta_cells.html">meta cells</a></td>
 </tr>
 <tr>
 <td>Single cell ATAC</td>
 <td>ATAC on its own or as multiome: fragments or Cell Ranger output in, fragment QC, AMULET multiplets, peak calling, TF-IDF and LSI, gene activity, differential accessibility, peak to gene links, label transfer from RNA</td>
 <td>
-<a href="https://gregorlueg.github.io/bixverse/articles/atac_only.html">ATAC only</a>, <a href="https://gregorlueg.github.io/bixverse/articles/atac_multiome.html">multiome</a>
+<a href="https://bixverse.github.io/bixverse/articles/atac_only.html">ATAC only</a>, <a href="https://bixverse.github.io/bixverse/articles/atac_multiome.html">multiome</a>
 </td>
 </tr>
 <tr>
 <td>Multi-modal</td>
 <td>ADT counts, DSB normalisation, ATAC, WNN graphs</td>
-<td><a href="https://gregorlueg.github.io/bixverse/articles/multi_modal_single_cells.html">multi-modal analysis</a></td>
+<td><a href="https://bixverse.github.io/bixverse/articles/multi_modal_single_cells.html">multi-modal analysis</a></td>
 </tr>
 </tbody>
 </table>
@@ -286,11 +289,11 @@
 <li>
 <a href="https://github.com/GregorLueg/bixverse.gpu" class="external-link">bixverse.gpu</a> for GPU-accelerated methods, built on <a href="https://github.com/tracel-ai/cubecl" class="external-link">cubecl</a>/<a href="https://burn.dev" class="external-link">Burn</a> with wgpu backends, so it works on (theoretically) any GPU. If you do single cell stuff, have a look. Some of the implementations in there make everything substantially faster.</li>
 <li>
-<a href="https://github.com/GregorLueg/manifoldsR" class="external-link">manifoldsR</a> for manifold learning: UMAP, tSNE, diffusion maps, and a cool clustering method called <a href="https://github.com/TutteInstitute/evoc" class="external-link">EVoC</a>. Every 2D visualisation in the single cell suite goes through it.</li>
+<a href="https://github.com/bixverse/manifoldsR" class="external-link">manifoldsR</a> for manifold learning: UMAP, tSNE, diffusion maps, and a cool clustering method called <a href="https://github.com/TutteInstitute/evoc" class="external-link">EVoC</a>. Every 2D visualisation in the single cell suite goes through it.</li>
 <li>
-<a href="https://github.com/GregorLueg/genewalkR" class="external-link">genewalkR</a> is the graph-heavy one. Ships a database of gene to gene interaction and regulatory networks. Useful across a lot of computational biology workflows.</li>
+<a href="https://github.com/bixverse/genewalkR" class="external-link">genewalkR</a> is the graph-heavy one. Ships a database of gene to gene interaction and regulatory networks. Useful across a lot of computational biology workflows.</li>
 <li>
-<a href="https://gregorlueg.github.io/bixverse-rs/">bixverse for Python</a>: the single cell suite now has a full Python wrapper over the same Rust core (<code>uv pip install bixverse</code>). Not a fan of R? You are covered.</li>
+<a href="https://bixverse.github.io/bixverse-rs/">bixverse for Python</a>: the single cell suite now has a full Python wrapper over the same Rust core (<code>uv pip install bixverse</code>). Not a fan of R? You are covered.</li>
 </ul>
 </div>
 <div class="section level2">
@@ -300,7 +303,7 @@
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span></span>
 <span>  <span class="st">"bixverse"</span>,</span>
-<span>  repos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"https://gregorlueg.r-universe.dev"</span>, <span class="st">"https://cloud.r-project.org"</span><span class="op">)</span></span>
+<span>  repos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"https://bixverse.r-universe.dev"</span>, <span class="st">"https://cloud.r-project.org"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="from-source">From source<a class="anchor" aria-label="anchor" href="#from-source"></a>
@@ -316,11 +319,11 @@
 </ol>
 <pre><code><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"rextendr"</span><span class="op">)</span></span></code></pre>
 <ol start="3" style="list-style-type: decimal">
-<li>Install bixverse. Keep the r-universe repo in the list: <code>manifoldsR</code> and <code>bixverse.plots</code> live there, not on CRAN.</li>
+<li>Install bixverse. Keep the r-universe repo in the list: <code>bixverse.plots</code> lives there, neither on CRAN nor (yet) in the bixverse r-universe.</li>
 </ol>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>repos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"https://gregorlueg.r-universe.dev"</span>, <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"repos"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"https://github.com/GregorLueg/bixverse"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"https://github.com/bixverse/bixverse"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="windows">Windows<a class="anchor" aria-label="anchor" href="#windows"></a>
@@ -331,16 +334,16 @@
 <div class="section level2">
 <h2 id="where-to-start">Where to start<a class="anchor" aria-label="anchor" href="#where-to-start"></a>
 </h2>
-<p>The <a href="https://gregorlueg.github.io/bixverse/">package website</a> is the main entry point. Three routes depending on what you’re after:</p>
+<p>The <a href="https://bixverse.github.io/bixverse/">package website</a> is the main entry point. Three routes depending on what you’re after:</p>
 <ul>
 <li>
-<a href="https://gregorlueg.github.io/bixverse/articles/rust_functions.html">Why Rust is here</a>. A show case of how much faster Rust makes a lot of basic functions. If you want to integrate any of this into your own package, please feel free. MIT licence for the win.</li>
+<a href="https://bixverse.github.io/bixverse/articles/rust_functions.html">Why Rust is here</a>. A show case of how much faster Rust makes a lot of basic functions. If you want to integrate any of this into your own package, please feel free. MIT licence for the win.</li>
 <li>
-<a href="https://gregorlueg.github.io/bixverse/articles/design_single_cell.html">Design choices for single cell</a>. Read this before touching the single cell suite. It explains the on-disk layout, the trade-offs and why things are the way they are.</li>
+<a href="https://bixverse.github.io/bixverse/articles/design_single_cell.html">Design choices for single cell</a>. Read this before touching the single cell suite. It explains the on-disk layout, the trade-offs and why things are the way they are.</li>
 <li>
-<a href="https://gregorlueg.github.io/bixverse/articles/pbmc_single_cell.html">The PBMC3k walkthrough</a> for a first end-to-end run on a small data set.</li>
+<a href="https://bixverse.github.io/bixverse/articles/pbmc_single_cell.html">The PBMC3k walkthrough</a> for a first end-to-end run on a small data set.</li>
 </ul>
-<p>Working with an LLM coding agent? <code><a href="reference/install_agent_skill.html">install_agent_skill()</a></code> drops a bixverse skill into your agent set up so it stops guessing at the API. From a shell: <code>Rscript -e 'bixverse::skill_cli()' skill install</code>. <code><a href="https://gregorlueg.github.io/bixverse">library(bixverse)</a></code> tells you when the installed skill is older than the package.</p>
+<p>Working with an LLM coding agent? <code><a href="reference/install_agent_skill.html">install_agent_skill()</a></code> drops a bixverse skill into your agent set up so it stops guessing at the API. From a shell: <code>Rscript -e 'bixverse::skill_cli()' skill install</code>. <code><a href="https://bixverse.github.io/bixverse/">library(bixverse)</a></code> tells you when the installed skill is older than the package.</p>
 </div>
 <div class="section level2">
 <h2 id="roadmap">Roadmap<a class="anchor" aria-label="anchor" href="#roadmap"></a>
@@ -355,9 +358,9 @@
 </ul>
 <p><strong>Implemented</strong></p>
 <ul class="task-list">
-<li><label><input type="checkbox" checked>Wire up <a href="https://github.com/GregorLueg/edge-rs" class="external-link">edge-rs</a> to have <a href="https://www.nature.com/articles/s42003-021-02146-6" class="external-link">NEBULA</a> directly integrated into the single cell framework. (Done in <code>"0.4.11"</code>).</label></li>
+<li><label><input type="checkbox" checked>Wire up <a href="https://github.com/bixverse/edge-rs" class="external-link">edge-rs</a> to have <a href="https://www.nature.com/articles/s42003-021-02146-6" class="external-link">NEBULA</a> directly integrated into the single cell framework. (Done in <code>"0.4.11"</code>).</label></li>
 <li><label><input type="checkbox" checked>Read and save h5ad and AnnData Zarr for easier interoperability with Python. (Solved thanks to <a href="https://crates.io/crates/scx-core" class="external-link">scx-core</a>)</label></li>
-<li><label><input type="checkbox" checked>Easy interoperability that chunks of data can be read in for neural network training in the corresponding deep learning frameworks, see <a href="https://gregorlueg.github.io/bixverse-rs/">Python bindings</a>.</label></li>
+<li><label><input type="checkbox" checked>Easy interoperability that chunks of data can be read in for neural network training in the corresponding deep learning frameworks, see <a href="https://bixverse.github.io/bixverse-rs/">Python bindings</a>.</label></li>
 </ul>
 </div>
 <div class="section level3">
@@ -374,10 +377,22 @@
 <div class="section level2">
 <h2 id="for-developers">For developers<a class="anchor" aria-label="anchor" href="#for-developers"></a>
 </h2>
-<p>If you wish to contribute, please read the <a href="/info/code_style.html">Code Style</a>.</p>
+<p>Contributions are welcome! Point your agent at <a href="/AGENTS.html">AGENTS.md</a>, it has the build commands, the architecture and the style guides. Still writing code by hand? Respect. There is a <a href="/info/code_style.html">short version for humans</a>.</p>
+<hr>
+<p align="center">
+<a href="https://github.com/bixverse" class="external-link"> <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bixverse/.github/main/profile/assets/bixverse-dark.png"><img alt="Part of bixverse" src="https://raw.githubusercontent.com/bixverse/.github/main/profile/assets/bixverse-light.png" width="240"></picture></a>
+</p>
 </div>
 </div>
-  </main><aside class="col-md-3"><div class="license">
+  </main><aside class="col-md-3"><div class="links">
+<h2 data-toc-skip>Links</h2>
+<ul class="list-unstyled">
+<li><a href="https://github.com/bixverse/bixverse/" class="external-link">Browse source code</a></li>
+<li><a href="https://github.com/bixverse/bixverse/issues" class="external-link">Report a bug</a></li>
+</ul>
+</div>
+
+<div class="license">
 <h2 data-toc-skip>License</h2>
 <ul class="list-unstyled">
 <li>

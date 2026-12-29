@@ -3,7 +3,7 @@
 **\[deprecated\]**
 
 This constructor has been renamed to
-[`SimilarityNetworkFusion()`](https://gregorlueg.github.io/bixverse/reference/SimilarityNetworkFusion.md).
+[`SimilarityNetworkFusion()`](https://bixverse.github.io/bixverse/reference/SimilarityNetworkFusion.md).
 
 ## Usage
 
@@ -25,10 +25,10 @@ snf(data = NULL, data_name = NULL, snf_params = params_snf())
 - snf_params:
 
   List. The SNF parameters, see
-  [`params_snf()`](https://gregorlueg.github.io/bixverse/reference/params_snf.md).
+  [`params_snf()`](https://bixverse.github.io/bixverse/reference/params_snf.md).
 
 ## Value
 
 Returns a
-[`SimilarityNetworkFusion()`](https://gregorlueg.github.io/bixverse/reference/SimilarityNetworkFusion.md)
+[`SimilarityNetworkFusion()`](https://bixverse.github.io/bixverse/reference/SimilarityNetworkFusion.md)
 object.

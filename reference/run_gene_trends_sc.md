@@ -9,7 +9,7 @@ grid.
 Whatever expression is handed over is what gets fitted. With
 `use_magic = FALSE` that is the normalised counts; with `TRUE` it is the
 imputed layer
-[`run_magic_sc()`](https://gregorlueg.github.io/bixverse/reference/run_magic_sc.md)
+[`run_magic_sc()`](https://bixverse.github.io/bixverse/reference/run_magic_sc.md)
 wrote. Imputing first smooths twice, which is a defensible presentation
 choice and not usually a necessary one.
 
@@ -37,7 +37,7 @@ run_gene_trends_sc(
 - palantir_res:
 
   `PalantirRes` class. The output of
-  [`run_palantir_sc()`](https://gregorlueg.github.io/bixverse/reference/run_palantir_sc.md),
+  [`run_palantir_sc()`](https://bixverse.github.io/bixverse/reference/run_palantir_sc.md),
   run over the same cells.
 
 - features:
@@ -49,18 +49,18 @@ run_gene_trends_sc(
 
   Boolean. Fit the MAGIC imputed layer rather than the normalised
   counts. Needs
-  [`run_magic_sc()`](https://gregorlueg.github.io/bixverse/reference/run_magic_sc.md)
+  [`run_magic_sc()`](https://bixverse.github.io/bixverse/reference/run_magic_sc.md)
   to have been run.
 
 - branch_params:
 
   List. See
-  [`params_sc_branch_selection()`](https://gregorlueg.github.io/bixverse/reference/params_sc_branch_selection.md).
+  [`params_sc_branch_selection()`](https://bixverse.github.io/bixverse/reference/params_sc_branch_selection.md).
 
 - gene_trend_params:
 
   List. See
-  [`params_sc_gene_trends()`](https://gregorlueg.github.io/bixverse/reference/params_sc_gene_trends.md).
+  [`params_sc_gene_trends()`](https://bixverse.github.io/bixverse/reference/params_sc_gene_trends.md).
 
 - .verbose:
 
@@ -93,7 +93,7 @@ sits at roughly the signal scale of log-normalised expression. The
 posterior is prior-dominated: it flattens genuine transient structure
 and resolves almost any gene into a smooth monotone or single-peaked
 curve. Shorten `length_scale` in
-[`params_sc_gene_trends()`](https://gregorlueg.github.io/bixverse/reference/params_sc_gene_trends.md)
+[`params_sc_gene_trends()`](https://bixverse.github.io/bixverse/reference/params_sc_gene_trends.md)
 before believing a bump.
 
 ## References

@@ -5,7 +5,7 @@ raw vector, which survives
 [`saveRDS()`](https://rdrr.io/r/base/readRDS.html) and qs2 where the
 pointer does not. The build method rides along as the attribute
 `method`. Read it back with
-[`from_bytes()`](https://gregorlueg.github.io/bixverse/reference/from_bytes.md).
+[`from_bytes()`](https://bixverse.github.io/bixverse/reference/from_bytes.md).
 
 ## Usage
 

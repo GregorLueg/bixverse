@@ -3,7 +3,7 @@
 This function will calculate the compactness and separation of your
 metacells on the manifold (defined by the diffusion map). You must have
 run
-[`calc_diffusion_coordinates()`](https://gregorlueg.github.io/bixverse/reference/calc_diffusion_coordinates.md)
+[`calc_diffusion_coordinates()`](https://bixverse.github.io/bixverse/reference/calc_diffusion_coordinates.md)
 before calling this function. The idea is that compactness indicates how
 tight the metacell spans the manifold, whereas separation indicates how
 well the different metacells span the manifold.
@@ -47,12 +47,12 @@ mc <- calc_manifold_metrics(mc)
 head(mc[[c("compactness", "separation")]])
 #>    compactness separation
 #>          <num>      <num>
-#> 1:  0.02679130  0.1751382
-#> 2:  0.03327151  0.1538265
-#> 3:  0.01916778  0.2288019
-#> 4:  0.04921652  0.2737173
-#> 5:  0.03621275  0.0408231
-#> 6:  0.01331596  0.1623248
+#> 1:  0.02679131 0.17513824
+#> 2:  0.03327155 0.15382634
+#> 3:  0.01916778 0.22880201
+#> 4:  0.04921654 0.27371719
+#> 5:  0.03621278 0.04082306
+#> 6:  0.01331596 0.16232465
 
 unlink(sc@dir_data, recursive = TRUE, force = TRUE)
 ```

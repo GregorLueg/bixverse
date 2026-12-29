@@ -25,9 +25,8 @@ rs_mc_hvg(
 
 - sparse_data:
 
-  A named list that needs to have `data`, `indptr`, `indices`, `nrow`,
-  `ncol` and `cs_type`. Shape is (metacells, genes). Pass raw counts for
-  `"vst"` and log1p-normalised counts otherwise.
+  List. The meta cell counts, see
+  [`mc_counts_to_list()`](https://bixverse.github.io/bixverse/reference/mc_counts_to_list.md).
 
 - hvg_method:
 
@@ -56,7 +55,7 @@ rs_mc_hvg(
 - scran_params:
 
   List. Trend parameters for `"scran"`, see
-  [`params_hvg_scran_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_hvg_scran_defaults.md).
+  [`params_hvg_scran_defaults()`](https://bixverse.github.io/bixverse/reference/params_hvg_scran_defaults.md).
   Missing elements fall back to the scrapper defaults. The span is taken
   from `loess_span`.
 

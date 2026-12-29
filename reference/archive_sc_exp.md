@@ -4,10 +4,10 @@ Compresses `counts_cells.bin` into `counts.bxa` with zstd. The
 gene-based file is not archived, as it is a transpose of the cell-based
 one. Normalised values are only kept where they cannot be recomputed
 from the raw counts.
-[`load_existing()`](https://gregorlueg.github.io/bixverse/reference/load_existing.md)
+[`load_existing()`](https://bixverse.github.io/bixverse/reference/load_existing.md)
 restores both binaries automatically when it finds only the archive.
 Save the in-memory data first with
-[`save_sc_exp_to_disk()`](https://gregorlueg.github.io/bixverse/reference/save_sc_exp_to_disk.md).
+[`save_sc_exp_to_disk()`](https://bixverse.github.io/bixverse/reference/save_sc_exp_to_disk.md).
 
 ## Usage
 

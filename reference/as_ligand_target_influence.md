@@ -3,7 +3,7 @@
 Turns a regulatory potential matrix built elsewhere, for example with
 nichenetr's `construct_ligand_target_matrix()`, into a
 `LigandTargetInfluence` object, so it can be scored with
-[`ligand_activity_scores()`](https://gregorlueg.github.io/bixverse/reference/ligand_activity_scores.md).
+[`ligand_activity_scores()`](https://bixverse.github.io/bixverse/reference/ligand_activity_scores.md).
 
 ## Usage
 

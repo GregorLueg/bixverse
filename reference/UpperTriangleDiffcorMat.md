@@ -6,7 +6,7 @@ a data.table or dense R matrix for a given parameter if need be.
 
 ## Super class
 
-[`upper_triangular_sym_mat`](https://gregorlueg.github.io/bixverse/reference/upper_triangular_sym_mat.md)
+[`upper_triangular_sym_mat`](https://bixverse.github.io/bixverse/reference/upper_triangular_sym_mat.md)
 -\> `UpperTriangleDiffcorMat`
 
 ## Methods
@@ -23,10 +23,10 @@ a data.table or dense R matrix for a given parameter if need be.
 
 Inherited methods
 
-- [`upper_triangular_sym_mat$get_data()`](https://gregorlueg.github.io/bixverse/reference/upper_triangular_sym_mat.html#method-get_data)
-- [`upper_triangular_sym_mat$get_sparse_matrix()`](https://gregorlueg.github.io/bixverse/reference/upper_triangular_sym_mat.html#method-get_sparse_matrix)
-- [`upper_triangular_sym_mat$get_sym_matrix()`](https://gregorlueg.github.io/bixverse/reference/upper_triangular_sym_mat.html#method-get_sym_matrix)
-- [`upper_triangular_sym_mat$print()`](https://gregorlueg.github.io/bixverse/reference/upper_triangular_sym_mat.html#method-print)
+- [`upper_triangular_sym_mat$get_data()`](https://bixverse.github.io/bixverse/reference/upper_triangular_sym_mat.html#method-get_data)
+- [`upper_triangular_sym_mat$get_sparse_matrix()`](https://bixverse.github.io/bixverse/reference/upper_triangular_sym_mat.html#method-get_sparse_matrix)
+- [`upper_triangular_sym_mat$get_sym_matrix()`](https://bixverse.github.io/bixverse/reference/upper_triangular_sym_mat.html#method-get_sym_matrix)
+- [`upper_triangular_sym_mat$print()`](https://bixverse.github.io/bixverse/reference/upper_triangular_sym_mat.html#method-print)
 
 ------------------------------------------------------------------------
 

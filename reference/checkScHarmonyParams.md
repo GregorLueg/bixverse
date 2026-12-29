@@ -1,7 +1,7 @@
 # Check Harmony params
 
 Checkmate extension for the output of
-[`params_sc_harmony()`](https://gregorlueg.github.io/bixverse/reference/params_sc_harmony.md).
+[`params_sc_harmony()`](https://bixverse.github.io/bixverse/reference/params_sc_harmony.md).
 
 ## Usage
 

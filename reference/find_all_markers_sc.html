@@ -9,7 +9,7 @@ group of an unsupervised clustering method for example. You specify a column
 and the function calculates differential gene expression of the first
 cluster vs. everything else, second cluster vs. everything else, etc. All
 groups are tested in a single pass over the genes, so memory stays bounded
-however many cells there are."><meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png"></head><body>
+however many cells there are."><meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png"><link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -17,7 +17,7 @@ however many cells there are."><meta property="og:image" content="https://gregor
 
     <a class="navbar-brand me-2" href="../index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -66,10 +66,12 @@ however many cells there are."><meta property="og:image" content="https://gregor
     <li><a class="dropdown-item" href="../articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="../articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="../articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="../articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="../articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="../articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="../articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="../articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -93,7 +95,7 @@ however many cells there are."><meta property="og:image" content="https://gregor
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul></div>
 
 
@@ -102,7 +104,7 @@ however many cells there are."><meta property="og:image" content="https://gregor
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Find all markers</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse/blob/main/R/methods_sc_dge_diffabund.R" class="external-link"><code>R/methods_sc_dge_diffabund.R</code></a></small>
       <div class="d-none name"><code>find_all_markers_sc.Rd</code></div>
     </div>
 
@@ -123,6 +125,7 @@ however many cells there are.</p>
 <span>  method <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  alternative <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"greater"</span>, <span class="st">"less"</span>, <span class="st">"twosided"</span><span class="op">)</span>,</span>
 <span>  min_prop <span class="op">=</span> <span class="fl">0.05</span>,</span>
+<span>  tie_correct <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  modality <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"rna"</span>, <span class="st">"atac"</span><span class="op">)</span>,</span>
 <span>  .verbose <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -159,6 +162,11 @@ library size as the latent variable. <code>NULL</code> picks <code>"lr"</code> o
 the gene to be tested in the group or in the rest.</p></dd>
 
 
+<dt id="arg-tie-correct">tie_correct<a class="anchor" aria-label="anchor" href="#arg-tie-correct"></a></dt>
+<dd><p>Boolean. Correct the Wilcoxon variance for ties. <code>FALSE</code>
+gives scanpy's default, with smaller absolute <code>z_scores</code>. <code>"lr"</code> refuses it.</p></dd>
+
+
 <dt id="arg-modality">modality<a class="anchor" aria-label="anchor" href="#arg-modality"></a></dt>
 <dd><p>String. One of <code>c("rna", "atac")</code>. <code>"atac"</code> tests the
 features of the ATAC store of a <code>SingleCellsMultiModal</code>; on a
@@ -174,7 +182,8 @@ verbosity.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>data.table with the DGE results from the test.</p>
+    <p>data.table with the DGE results from the test. <code>mean1</code> and <code>mean2</code>
+are the mean normalised values of the two groups, zeros included.</p>
     </div>
 
     <div class="section level2">
@@ -189,22 +198,22 @@ verbosity.</p></dd>
 <span class="r-in"><span>  .verbose <span class="op">=</span> <span class="cn">FALSE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      grp gene_id      lfc     prop1     prop2 z_scores     p_values</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    &lt;int&gt;  &lt;char&gt;    &lt;num&gt;     &lt;num&gt;     &lt;num&gt;    &lt;num&gt;        &lt;num&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1:     0 gene_01 3.210998 0.9881657 0.7280967 16.50923 1.574405e-61</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2:     0 gene_02 3.121287 0.9881657 0.7129909 16.00128 6.258756e-58</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3:     0 gene_03 3.216173 0.9881657 0.7311178 16.73269 3.786896e-63</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4:     0 gene_04 3.098070 0.9644970 0.6706949 15.48957 2.039930e-54</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5:     0 gene_05 2.711567 0.8284023 0.4290030 12.43066 8.906978e-36</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6:     0 gene_06 3.202758 0.9822485 0.6767372 16.24343 1.243042e-59</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             fdr</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;num&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1: 1.968006e-60</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2: 5.215630e-57</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3: 9.467241e-62</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4: 1.457093e-53</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5: 4.948321e-35</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6: 1.243042e-58</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      grp gene_id      lfc     prop1     prop2    mean1    mean2 z_scores</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    &lt;int&gt;  &lt;char&gt;    &lt;num&gt;     &lt;num&gt;     &lt;num&gt;    &lt;num&gt;    &lt;num&gt;    &lt;num&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1:     0 gene_01 3.210998 0.9881657 0.7280967 6.216880 3.005882 16.50923</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2:     0 gene_02 3.121287 0.9881657 0.7129909 6.074617 2.953330 16.00128</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3:     0 gene_03 3.216173 0.9881657 0.7311178 6.292330 3.076157 16.73269</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4:     0 gene_04 3.098070 0.9644970 0.6706949 5.779990 2.681920 15.48957</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5:     0 gene_05 2.711567 0.8284023 0.4290030 4.372812 1.661246 12.43066</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6:     0 gene_06 3.202758 0.9822485 0.6767372 6.020341 2.817584 16.24343</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        p_values          fdr</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;num&gt;        &lt;num&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1: 1.574468e-61 1.968085e-60</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2: 6.259038e-58 5.215865e-57</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3: 3.787039e-63 9.467598e-62</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4: 2.040035e-54 1.457168e-53</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5: 8.908069e-36 4.948927e-35</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6: 1.243094e-59 1.243094e-58</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="va">sc</span><span class="op">@</span><span class="va">dir_data</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span>, force <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 </code></pre></div>

@@ -1,7 +1,7 @@
 # bixverse single cell subset class
 
 Subset view onto a
-[`SingleCells()`](https://gregorlueg.github.io/bixverse/reference/SingleCells.md)
+[`SingleCells()`](https://bixverse.github.io/bixverse/reference/SingleCells.md)
 object, restricted to cells belonging to a single level of a grouping
 variable. The Rust count connection is shared with the parent (no data
 copy). `obs_table` and `var_table` are held in memory; `sc_map` is
@@ -19,7 +19,7 @@ SingleCellsSubset(sc_object, grouping_column, group)
 - sc_object:
 
   A
-  [`SingleCells()`](https://gregorlueg.github.io/bixverse/reference/SingleCells.md)
+  [`SingleCells()`](https://bixverse.github.io/bixverse/reference/SingleCells.md)
   object to subset.
 
 - grouping_column:

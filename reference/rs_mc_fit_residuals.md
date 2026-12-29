@@ -1,7 +1,7 @@
 # Fits a residual model for meta cells
 
 **\[experimental\]** In-memory version of
-[`rs_sc_fit_residuals()`](https://gregorlueg.github.io/bixverse/reference/rs_sc_fit_residuals.md).
+[`rs_sc_fit_residuals()`](https://bixverse.github.io/bixverse/reference/rs_sc_fit_residuals.md).
 Meta cell counts are summed UMIs, so the negative binomial the residual
 models describe is still defined; it just sits at a much greater depth
 than a single cell.
@@ -24,8 +24,8 @@ rs_mc_fit_residuals(
 
 - sparse_data:
 
-  A named list that needs to have `data`, `indptr`, `indices`, `nrow`,
-  `ncol` and `cs_type`. Shape is (metacells, genes). Pass raw counts.
+  List. The meta cell counts, see
+  [`mc_counts_to_list()`](https://bixverse.github.io/bixverse/reference/mc_counts_to_list.md).
 
 - method:
 
@@ -44,9 +44,9 @@ rs_mc_fit_residuals(
 - params:
 
   Named list. See
-  [`params_sc_sctransform()`](https://gregorlueg.github.io/bixverse/reference/params_sc_sctransform.md)
+  [`params_sc_sctransform()`](https://bixverse.github.io/bixverse/reference/params_sc_sctransform.md)
   or
-  [`params_sc_apr()`](https://gregorlueg.github.io/bixverse/reference/params_sc_apr.md).
+  [`params_sc_apr()`](https://bixverse.github.io/bixverse/reference/params_sc_apr.md).
 
 - seed:
 
@@ -60,4 +60,4 @@ rs_mc_fit_residuals(
 ## Value
 
 A list as described in
-[`rs_sc_fit_residuals()`](https://gregorlueg.github.io/bixverse/reference/rs_sc_fit_residuals.md).
+[`rs_sc_fit_residuals()`](https://bixverse.github.io/bixverse/reference/rs_sc_fit_residuals.md).

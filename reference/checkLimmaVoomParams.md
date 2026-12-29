@@ -1,7 +1,7 @@
 # Check limma-voom params
 
 Checkmate extension for the output of
-[`params_limma_voom()`](https://gregorlueg.github.io/bixverse/reference/params_limma_voom.md).
+[`params_limma_voom()`](https://bixverse.github.io/bixverse/reference/params_limma_voom.md).
 
 ## Usage
 

@@ -21,7 +21,7 @@ Run boosted doublet detection on a set of cells
 - boost_params:
 
   List of boost parameters from
-  [`params_boost()`](https://gregorlueg.github.io/bixverse/reference/params_boost.md).
+  [`params_boost()`](https://bixverse.github.io/bixverse/reference/params_boost.md).
 
 - seed:
 
@@ -31,7 +31,7 @@ Run boosted doublet detection on a set of cells
 
   Optional logical. Whether to stream the count data. If `NULL`,
   resolved automatically via
-  [`auto_streaming()`](https://gregorlueg.github.io/bixverse/reference/auto_streaming.md).
+  [`auto_streaming()`](https://bixverse.github.io/bixverse/reference/auto_streaming.md).
 
 - .verbose:
 

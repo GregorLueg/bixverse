@@ -25,7 +25,7 @@ new_sc_step(
 - fn:
 
   Function. Typically an S7 generic such as
-  [`find_hvg_sc()`](https://gregorlueg.github.io/bixverse/reference/find_hvg_sc.md)
+  [`find_hvg_sc()`](https://bixverse.github.io/bixverse/reference/find_hvg_sc.md)
   that takes the object as the first argument.
 
 - args:
@@ -37,7 +37,7 @@ new_sc_step(
 
   Character vector. Class names the underlying generic has methods for.
   Checked by
-  [`validate_pipeline()`](https://gregorlueg.github.io/bixverse/reference/validate_pipeline.md)
+  [`validate_pipeline()`](https://bixverse.github.io/bixverse/reference/validate_pipeline.md)
   before anything runs.
 
 - returns:

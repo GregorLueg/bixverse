@@ -1,7 +1,7 @@
 # Check scTransform params
 
 Checkmate extension for the output of
-[`params_sc_sctransform()`](https://gregorlueg.github.io/bixverse/reference/params_sc_sctransform.md).
+[`params_sc_sctransform()`](https://bixverse.github.io/bixverse/reference/params_sc_sctransform.md).
 
 ## Usage
 

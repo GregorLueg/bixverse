@@ -65,7 +65,7 @@ rs_sc_cellphonedb(
 - params:
 
   List. See
-  [`params_sc_cellphonedb()`](https://gregorlueg.github.io/bixverse/reference/params_sc_cellphonedb.md).
+  [`params_sc_cellphonedb()`](https://bixverse.github.io/bixverse/reference/params_sc_cellphonedb.md).
 
 - verbose:
 

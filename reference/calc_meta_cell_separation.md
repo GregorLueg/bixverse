@@ -3,7 +3,7 @@
 Scores a meta cell assignment for separation, i.e. the Euclidean
 distance from each meta cell centroid in diffusion space to the nearest
 other meta cell centroid. Higher is better. Unlike
-[`calc_manifold_metrics()`](https://gregorlueg.github.io/bixverse/reference/calc_manifold_metrics.md),
+[`calc_manifold_metrics()`](https://bixverse.github.io/bixverse/reference/calc_manifold_metrics.md),
 this works on any assignment, so meta cells generated outside bixverse
 (or on a different object) can be scored against an existing diffusion
 map.
@@ -20,7 +20,7 @@ calc_meta_cell_separation(dcs, assignment)
 
   Numeric matrix. The diffusion map coordinates, cells x components, for
   example `S7::prop(object, "other_data")$dcs` after
-  [`calc_diffusion_coordinates()`](https://gregorlueg.github.io/bixverse/reference/calc_diffusion_coordinates.md).
+  [`calc_diffusion_coordinates()`](https://bixverse.github.io/bixverse/reference/calc_diffusion_coordinates.md).
   Its rows follow the `used_cells` of the kNN object the diffusion map
   was built from.
 
@@ -29,7 +29,7 @@ calc_meta_cell_separation(dcs, assignment)
   Atomic vector of length `nrow(dcs)` with the meta cell of each row of
   `dcs`. `NA` marks cells that belong to no meta cell. Overlapping meta
   cells (hdWGCNA-style) cannot be expressed this way; use
-  [`calc_manifold_metrics()`](https://gregorlueg.github.io/bixverse/reference/calc_manifold_metrics.md)
+  [`calc_manifold_metrics()`](https://bixverse.github.io/bixverse/reference/calc_manifold_metrics.md)
   for those.
 
 ## Value

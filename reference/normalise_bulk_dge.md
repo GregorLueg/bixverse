@@ -2,7 +2,7 @@
 
 Calculates the normalisation factors and applies voom on the filtered
 counts from
-[`qc_bulk_dge()`](https://gregorlueg.github.io/bixverse/reference/qc_bulk_dge.md),
+[`qc_bulk_dge()`](https://bixverse.github.io/bixverse/reference/qc_bulk_dge.md),
 both in Rust via the `edge-rs` crate. Can additionally calculate TPM and
 FPKM values for plotting purposes.
 
@@ -25,7 +25,7 @@ normalise_bulk_dge(
 - object:
 
   The underlying class, see
-  [`BulkDge()`](https://gregorlueg.github.io/bixverse/reference/BulkDge.md).
+  [`BulkDge()`](https://bixverse.github.io/bixverse/reference/BulkDge.md).
 
 - group_col:
 

@@ -4,7 +4,7 @@ Runs the consensus clustering step across a range of `k` and reports
 stability against reconstruction error, without keeping any factors.
 Pick the `k` where stability is still high and the error curve has not
 yet flattened out, then run
-[`consensus_nmf_sc()`](https://gregorlueg.github.io/bixverse/reference/consensus_nmf_sc.md)
+[`consensus_nmf_sc()`](https://bixverse.github.io/bixverse/reference/consensus_nmf_sc.md)
 there.
 
 ## Usage
@@ -39,13 +39,13 @@ nmf_k_sweep_sc(
 
   Optional character. Cell ids (or meta cell ids) to restrict the NMF
   to. If `NULL`, uses
-  [`get_cells_to_keep()`](https://gregorlueg.github.io/bixverse/reference/get_cells_to_keep.md)
+  [`get_cells_to_keep()`](https://bixverse.github.io/bixverse/reference/get_cells_to_keep.md)
   for `SingleCells` and all meta cells for `MetaCells`.
 
 - gene_ids:
 
   Optional character. Gene ids to restrict the NMF to. If `NULL`, uses
-  [`get_hvg()`](https://gregorlueg.github.io/bixverse/reference/get_hvg.md)
+  [`get_hvg()`](https://bixverse.github.io/bixverse/reference/get_hvg.md)
   on the object.
 
 - preprocessing:
@@ -60,14 +60,14 @@ nmf_k_sweep_sc(
 - nmf_hals_params:
 
   List, see
-  [`params_nmf_hals()`](https://gregorlueg.github.io/bixverse/reference/params_nmf_hals.md).
+  [`params_nmf_hals()`](https://bixverse.github.io/bixverse/reference/params_nmf_hals.md).
   The `nmf_init` field is ignored, restarts always use random
   initialisation.
 
 - nmf_consensus_params:
 
   List, see
-  [`params_nmf_consensus()`](https://gregorlueg.github.io/bixverse/reference/params_nmf_consensus.md).
+  [`params_nmf_consensus()`](https://bixverse.github.io/bixverse/reference/params_nmf_consensus.md).
 
 - n_runs:
 
@@ -117,13 +117,13 @@ res
 #>   Source class:     SingleCells
 #>   k range:          2 to 4
 #>   No runs per k:    5
-#>   Most stable k:    3 (stability = 0.9944)
+#>   Most stable k:    3 (stability = 0.9963)
 #> 
 #>        k stability best_error median_error consensus_failed n_dropped
 #>    <int>     <num>      <num>        <num>           <lgcl>     <int>
-#> 1:     2 0.9943510  0.2972611    0.2973168            FALSE         0
-#> 2:     3 0.9944319  0.2518347    0.2518498            FALSE         0
-#> 3:     4 0.9004422  0.2320067    0.2320637            FALSE         0
+#> 1:     2 0.9886140  0.2972682    0.2973287            FALSE         0
+#> 2:     3 0.9963431  0.2518350    0.2518386            FALSE         0
+#> 3:     4 0.9609502  0.2319994    0.2323061            FALSE         0
 #>    n_empty_clusters n_converged
 #>               <int>       <int>
 #> 1:                0           5

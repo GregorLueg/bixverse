@@ -18,7 +18,8 @@
 <link href="bulk_dge_files/libs/quarto-html/light-border.css" rel="stylesheet">
 <!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="Bulk differential expression with BulkDge">
-<meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png">
+<meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png">
+<link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -28,7 +29,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,10 +84,12 @@
     <li><a class="dropdown-item" href="../articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="../articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="../articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="../articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="../articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="../articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="../articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="../articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -116,7 +119,7 @@
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul>
 </li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul>
 </div>
 
@@ -128,9 +131,9 @@
       <img src="../logo.png" class="logo" alt=""><h1>Bulk differential expression with BulkDge</h1>
 
       <p class="author">Gregor Lueg</p>
-      <p class="date">2026-11-29</p>
+      <p class="date">2026-12-29</p>
 
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse/blob/main/vignettes/bulk_dge.qmd" class="external-link"><code>vignettes/bulk_dge.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
     </div>
 
@@ -152,7 +155,7 @@
 <p>None of this needs limma or edgeR. The numerics run in Rust via <a href="https://crates.io/crates/edge-rs" class="external-link">edge-rs</a>, a port of the edgeR and limma stack that is checked against both. Towards the end we put the two side by side, and go through where the results match, where they differ on purpose, and what edge-rs does not do (yet).</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse">bixverse</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://bixverse.github.io/bixverse/">bixverse</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-datatable.com" class="external-link">data.table</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://magrittr.tidyverse.org" class="external-link">magrittr</a></span><span class="op">)</span></span>
@@ -466,7 +469,7 @@
 </div>
 </section></section><section class="level2"><h2 id="edge-rs-versus-edger-and-limma">edge-rs versus edgeR and limma<a class="anchor" aria-label="anchor" href="#edge-rs-versus-edger-and-limma"></a>
 </h2>
-<p>Swapping out the R implementations for a Rust port raises the obvious question: do you get the same answer? For the parts bixverse uses, yes. The package tests check <code>filterByExpr()</code>, TMM factors, <code>cpm()</code>, voom’s log-CPM values and weights, the full <code>voomLmFit()</code> -&gt; <code>eBayes()</code> -&gt; <code>topTable()</code> table (log fold changes, confidence intervals, moderated t, p-values, B) and <code>removeBatchEffect()</code> against edgeR 4.8.2 and limma 3.66.0, to 1e-8 or better.</p>
+<p>Swapping out the R implementations for a Rust port raises the obvious question: do you get the same answer? For the parts bixverse uses, yes. The package tests check <code>filterByExpr()</code>, TMM factors, <code>cpm()</code>, voom’s log-CPM values and weights, the full <code>voomLmFit()</code> -&gt; <code>eBayes()</code> -&gt; <code>topTable()</code> table (log fold changes, confidence intervals, moderated t, p-values, B) and <code>removeBatchEffect()</code> against edgeR 5.0.1 and limma 4.0.1, to 1e-8 or better.</p>
 <p>Let’s check it on airway. We rebuild exactly what <code><a href="../reference/calculate_dge_limma.html">calculate_dge_limma()</a></code> ran, on the same filtered counts, with edgeR and limma.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb20"><pre class="downlit sourceCode r">
@@ -481,7 +484,13 @@
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">edgeR</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/edgeR/man/voomLmFit.html" class="external-link">voomLmFit</a></span><span class="op">(</span><span class="va">y</span>, <span class="va">design_ref</span>, sample.weights <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="co"># voomLmFit moved from edgeR to limma in limma 4</span></span>
+<span><span class="va">voom_lm_fit</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="st">"voomLmFit"</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/ns-reflect.html" class="external-link">getNamespaceExports</a></span><span class="op">(</span><span class="st">"limma"</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/ns-reflect.html" class="external-link">getExportedValue</a></span><span class="op">(</span><span class="st">"limma"</span>, <span class="st">"voomLmFit"</span><span class="op">)</span></span>
+<span><span class="op">}</span> <span class="kw">else</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/ns-reflect.html" class="external-link">getExportedValue</a></span><span class="op">(</span><span class="st">"edgeR"</span>, <span class="st">"voomLmFit"</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">voom_lm_fit</span><span class="op">(</span><span class="va">y</span>, <span class="va">design_ref</span>, sample.weights <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">limma</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/limma/man/contrasts.fit.html" class="external-link">contrasts.fit</a></span><span class="op">(</span></span>
 <span>  <span class="va">fit</span>,</span>
 <span>  <span class="fu">limma</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/limma/man/makeContrasts.html" class="external-link">makeContrasts</a></span><span class="op">(</span><span class="va">trt</span> <span class="op">-</span> <span class="va">untrt</span>, levels <span class="op">=</span> <span class="va">design_ref</span><span class="op">)</span></span>
@@ -507,7 +516,7 @@
 <span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;    max_abs_diff_logfc max_abs_diff_t max_abs_diff_log10p</span></span>
 <span><span class="co">#&gt;                 &lt;num&gt;          &lt;num&gt;               &lt;num&gt;</span></span>
-<span><span class="co">#&gt; 1:        1.24345e-14   1.374545e-10        6.883738e-11</span></span></code></pre></div>
+<span><span class="co">#&gt; 1:       1.421085e-14   2.065264e-10        1.030998e-10</span></span></code></pre></div>
 </div>
 <p>Or as plots:</p>
 <div class="cell">
@@ -518,9 +527,7 @@
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">ylab</a></span><span class="op">(</span><span class="st">"LFC (R)"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">ggtitle</a></span><span class="op">(</span>label <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/waiver.html" class="external-link">waiver</a></span><span class="op">(</span><span class="op">)</span>, subtitle <span class="op">=</span> <span class="st">"LFC comparison"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_abline</a></span><span class="op">(</span>slope <span class="op">=</span> <span class="fl">1</span>, intercept <span class="op">=</span> <span class="fl">0</span>, linesize <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning in geom_abline(slope = 1, intercept = 0, linesize = 0.25): Ignoring</span></span>
-<span><span class="co">#&gt; unknown parameters: `linesize`</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_abline</a></span><span class="op">(</span>slope <span class="op">=</span> <span class="fl">1</span>, intercept <span class="op">=</span> <span class="fl">0</span>, linewidth <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">p2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">comparison</span>, mapping <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">t_rs</span>, y <span class="op">=</span> <span class="va">t_r</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -528,9 +535,7 @@
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">ylab</a></span><span class="op">(</span><span class="st">"t stat (R)"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">ggtitle</a></span><span class="op">(</span>label <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/waiver.html" class="external-link">waiver</a></span><span class="op">(</span><span class="op">)</span>, subtitle <span class="op">=</span> <span class="st">"t stat comparison"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_abline</a></span><span class="op">(</span>slope <span class="op">=</span> <span class="fl">1</span>, intercept <span class="op">=</span> <span class="fl">0</span>, linesize <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning in geom_abline(slope = 1, intercept = 0, linesize = 0.25): Ignoring</span></span>
-<span><span class="co">#&gt; unknown parameters: `linesize`</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_abline</a></span><span class="op">(</span>slope <span class="op">=</span> <span class="fl">1</span>, intercept <span class="op">=</span> <span class="fl">0</span>, linewidth <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">p1</span> <span class="op">+</span> <span class="va">p2</span> <span class="op">+</span> <span class="fu"><a href="https://patchwork.data-imaginist.com/reference/plot_annotation.html" class="external-link">plot_annotation</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Rust vs R limma-voom"</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
@@ -547,9 +552,10 @@
 <span>  <span class="va">y</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/model.matrix.html" class="external-link">model.matrix</a></span><span class="op">(</span><span class="op">~</span> <span class="fl">0</span> <span class="op">+</span> <span class="va">dex</span>, data <span class="op">=</span> <span class="va">sample_info</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
+<span><span class="co">#&gt; voomLmFit is now recommended over voom</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="../reference/get_outputs.html">get_outputs</a></span><span class="op">(</span><span class="va">dge_obj</span><span class="op">)</span><span class="op">$</span><span class="va">normalised_counts</span> <span class="op">-</span> <span class="va">voom_ref</span><span class="op">$</span><span class="va">E</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 1.776357e-15</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 0</span></span></code></pre></div>
 </div>
 <p>Same for the batch correction: <code>removeBatchEffect()</code> on the stored voom values, cell line as batch, treatment protected, against what <code><a href="../reference/batch_correction_bulk_dge.html">batch_correction_bulk_dge()</a></code> stored. Again, this is for plotting and effect sizes. The test itself had the cell line in the design.</p>
 <div class="cell">
@@ -578,7 +584,7 @@
 <span>        lib.size <span class="op">=</span> <span class="fu"><a href="../reference/get_outputs.html">get_outputs</a></span><span class="op">(</span><span class="va">dge_obj</span><span class="op">)</span><span class="op">$</span><span class="va">lib_size</span><span class="op">[</span><span class="va">sample_info</span><span class="op">$</span><span class="va">sample_id</span><span class="op">]</span></span>
 <span>      <span class="op">)</span></span>
 <span>    <span class="op">)</span></span>
-<span>    <span class="va">fit_bench</span> <span class="op">&lt;-</span> <span class="fu">edgeR</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/edgeR/man/voomLmFit.html" class="external-link">voomLmFit</a></span><span class="op">(</span><span class="va">y_bench</span>, <span class="va">design_ref</span>, sample.weights <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span>    <span class="va">fit_bench</span> <span class="op">&lt;-</span> <span class="fu">voom_lm_fit</span><span class="op">(</span><span class="va">y_bench</span>, <span class="va">design_ref</span>, sample.weights <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span>    <span class="va">fit_bench</span> <span class="op">&lt;-</span> <span class="fu">limma</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/limma/man/contrasts.fit.html" class="external-link">contrasts.fit</a></span><span class="op">(</span></span>
 <span>      <span class="va">fit_bench</span>,</span>
 <span>      <span class="fu">limma</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/limma/man/makeContrasts.html" class="external-link">makeContrasts</a></span><span class="op">(</span><span class="va">trt</span> <span class="op">-</span> <span class="va">untrt</span>, levels <span class="op">=</span> <span class="va">design_ref</span><span class="op">)</span></span>
@@ -601,10 +607,12 @@
 <span>  <span class="op">)</span>,</span>
 <span>  times <span class="op">=</span> <span class="fl">5L</span></span>
 <span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning in microbenchmark::microbenchmark(limma = {: less accurate nanosecond</span></span>
+<span><span class="co">#&gt; times to avoid potential integer overflows</span></span>
 <span><span class="co">#&gt; Unit: milliseconds</span></span>
-<span><span class="co">#&gt;      expr        min        lq      mean    median        uq       max neval</span></span>
-<span><span class="co">#&gt;     limma 1407.64191 1433.7073 1446.7876 1448.9227 1453.2056 1490.4605     5</span></span>
-<span><span class="co">#&gt;  bixverse   97.66694  100.8137  108.2097  102.0351  102.8644  137.6685     5</span></span></code></pre></div>
+<span><span class="co">#&gt;      expr       min        lq     mean    median        uq      max neval cld</span></span>
+<span><span class="co">#&gt;     limma 326.14221 330.83859 346.9371 347.81493 352.47315 377.4168     5  a </span></span>
+<span><span class="co">#&gt;  bixverse  51.51531  52.26373  56.6453  52.88377  53.26208  73.3016     5   b</span></span></code></pre></div>
 </div>
 <p>And the edgeR quasi-likelihood chain, same counts and design as <code><a href="../reference/run_edger_ql.html">run_edger_ql()</a></code> above:</p>
 <div class="cell">
@@ -626,9 +634,9 @@
 <span>  times <span class="op">=</span> <span class="fl">5L</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; Unit: milliseconds</span></span>
-<span><span class="co">#&gt;      expr      min       lq     mean   median       uq      max neval</span></span>
-<span><span class="co">#&gt;     edgeR 678.4808 703.5629 708.3074 707.0631 714.6674 737.7629     5</span></span>
-<span><span class="co">#&gt;  bixverse 176.5424 176.6142 182.6867 177.5739 178.7840 203.9190     5</span></span></code></pre></div>
+<span><span class="co">#&gt;      expr       min        lq      mean    median        uq       max neval cld</span></span>
+<span><span class="co">#&gt;     edgeR 416.18473 432.81789 431.07275 435.16088 435.30131 435.89896     5  a </span></span>
+<span><span class="co">#&gt;  bixverse  60.58586  61.16765  69.33536  62.61983  81.06602  81.23744     5   b</span></span></code></pre></div>
 </div>
 <p>Both land a few times faster on the Rust side, on eight samples. Mileage on bigger cohorts will vary with your machine, but some benchmarks have shown the delta tends to increase with Rust getting comparably faster with larger N.</p>
 </section><section class="level3"><h3 id="where-the-results-differ-on-purpose">Where the results differ on purpose<a class="anchor" aria-label="anchor" href="#where-the-results-differ-on-purpose"></a>
@@ -646,6 +654,7 @@
 <div class="cell">
 <div class="sourceCode cell-code" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">v</span> <span class="op">&lt;-</span> <span class="fu">limma</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/limma/man/voom.html" class="external-link">voom</a></span><span class="op">(</span><span class="va">y</span>, <span class="va">design_ref</span><span class="op">)</span></span>
+<span><span class="co">#&gt; voomLmFit is now recommended over voom</span></span>
 <span><span class="va">fit_classic</span> <span class="op">&lt;-</span> <span class="fu">limma</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/limma/man/lmFit.html" class="external-link">lmFit</a></span><span class="op">(</span><span class="va">v</span>, <span class="va">design_ref</span><span class="op">)</span></span>
 <span><span class="va">fit_classic</span> <span class="op">&lt;-</span> <span class="fu">limma</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/limma/man/contrasts.fit.html" class="external-link">contrasts.fit</a></span><span class="op">(</span></span>
 <span>  <span class="va">fit_classic</span>,</span>
@@ -689,7 +698,7 @@
 <li>
 <strong>Arbitrary contrasts.</strong> <code>contrast_list</code> takes <code>"a-b"</code> strings only, not the full expression syntax of <code>makeContrasts()</code>.</li>
 <li>
-<strong><code>treat()</code></strong> and the other limma extras.</li>
+<strong><code>treat()</code></strong> and the other limma extras. The edgeR route does test against a fold change threshold, via <code>lfc</code> and <code>upshot</code> in <code><a href="../reference/params_edger_ql.html">params_edger_ql()</a></code>.</li>
 </ul>
 <p>If you need any of those, <code><a href="../reference/get_dge_list.html">get_dge_list()</a></code> hands you a <code>DGEList</code> and you can carry on in limma or edgeR directly.</p>
 </section></section><section class="level2"><h2 id="where-next">Where next<a class="anchor" aria-label="anchor" href="#where-next"></a>

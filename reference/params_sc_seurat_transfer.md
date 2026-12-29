@@ -1,7 +1,7 @@
 # Wrapper function for the Seurat label transfer parameters
 
 Parameters of
-[`transfer_labels_seurat_sc()`](https://gregorlueg.github.io/bixverse/reference/transfer_labels_seurat_sc.md),
+[`transfer_labels_seurat_sc()`](https://bixverse.github.io/bixverse/reference/transfer_labels_seurat_sc.md),
 Seurat's `FindTransferAnchors(reduction = "cca")` followed by
 `TransferData()`.
 
@@ -53,11 +53,11 @@ params_sc_seurat_transfer(
 - knn:
 
   List. Optional overrides for kNN parameters. See
-  [`params_knn_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_defaults.md)
+  [`params_knn_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_defaults.md)
   for available parameters. Only the backend is used; the neighbour
   counts are `k_anchor`, `k_score` and `k_weight`. See
-  [`params_knn_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_defaults.md)
-  for the available elements. Defaults to
+  [`params_knn_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_defaults.md)
+  for the available elements. Unknown elements are an error. Defaults to
   [`list()`](https://rdrr.io/r/base/list.html).
 
 ## Value
@@ -81,7 +81,7 @@ A named list with the following elements:
 - sd - Numeric. Bandwidth divisor of the weights. Defaults to `1.0`.
 
 - The elements of
-  [`params_knn_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_defaults.md),
+  [`params_knn_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_defaults.md),
   overridden by `knn`, spliced in at this position.
 
 ## References

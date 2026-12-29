@@ -2,7 +2,7 @@
 
 Names the coefficient matrices, joins the per-gene test onto the gene
 identifiers and hands back a
-[`new_sc_nebula_res()`](https://gregorlueg.github.io/bixverse/reference/new_sc_nebula_res.md).
+[`new_sc_nebula_res()`](https://bixverse.github.io/bixverse/reference/new_sc_nebula_res.md).
 
 ## Usage
 
@@ -15,9 +15,9 @@ identifiers and hands back a
 - res:
 
   List. The raw return of
-  [`rs_nebula_sc()`](https://gregorlueg.github.io/bixverse/reference/rs_nebula_sc.md)
+  [`rs_nebula_sc()`](https://bixverse.github.io/bixverse/reference/rs_nebula_sc.md)
   /
-  [`rs_nebula_mc()`](https://gregorlueg.github.io/bixverse/reference/rs_nebula_mc.md).
+  [`rs_nebula_mc()`](https://bixverse.github.io/bixverse/reference/rs_nebula_mc.md).
 
 - gene_names:
 

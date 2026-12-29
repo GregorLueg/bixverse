@@ -6,9 +6,9 @@ queries without the reference cells. The Harmony-corrected reference
 embedding (`z_corr`) is retained for downstream label transfer.
 Reference cell labels (e.g. cell type annotations) can be snapshotted at
 build time via `label_columns` in
-[`build_symphony_ref()`](https://gregorlueg.github.io/bixverse/reference/build_symphony_ref.md)
+[`build_symphony_ref()`](https://bixverse.github.io/bixverse/reference/build_symphony_ref.md)
 or attached post-hoc via
-[`add_symphony_labels()`](https://gregorlueg.github.io/bixverse/reference/add_symphony_labels.md).
+[`add_symphony_labels()`](https://bixverse.github.io/bixverse/reference/add_symphony_labels.md).
 For details on the method, refer to Kang et al.
 
 ## Usage

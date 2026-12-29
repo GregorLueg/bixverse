@@ -40,14 +40,14 @@ MetaCells(
   Optional character vector of length `n_metacells` with the meta cell
   identifiers. Defaults to `meta_cell_0001`, `meta_cell_0002`, ... Used
   by
-  [`merge_meta_cells()`](https://gregorlueg.github.io/bixverse/reference/merge_meta_cells.md)
+  [`merge_meta_cells()`](https://bixverse.github.io/bixverse/reference/merge_meta_cells.md)
   so that the count matrices get their final row names at construction
   time rather than via a `rownames<-` that would duplicate them.
 
 - cells_to_keep:
 
   Optional integer vector. The source's
-  [`get_cells_to_keep()`](https://gregorlueg.github.io/bixverse/reference/get_cells_to_keep.md),
+  [`get_cells_to_keep()`](https://bixverse.github.io/bixverse/reference/get_cells_to_keep.md),
   i.e. 0-indexed positions in its full obs table, in the row order its
   cached artefacts use. Recorded so that the meta cell memberships,
   which are positions in the *full* obs space, can be resolved against
@@ -75,7 +75,7 @@ Returns the `MetaCells` class for further operations.
 - sc_cache:
 
   Class with embeddings, kNN/neighbour graphs, etc. Shared with
-  [`SingleCells()`](https://gregorlueg.github.io/bixverse/reference/SingleCells.md).
+  [`SingleCells()`](https://bixverse.github.io/bixverse/reference/SingleCells.md).
 
 - original_assignment:
 
@@ -92,7 +92,7 @@ Returns the `MetaCells` class for further operations.
 - is_merged:
 
   Boolean. `TRUE` for objects returned by
-  [`merge_meta_cells()`](https://gregorlueg.github.io/bixverse/reference/merge_meta_cells.md).
+  [`merge_meta_cells()`](https://bixverse.github.io/bixverse/reference/merge_meta_cells.md).
   Methods that need to resolve `original_cell_idx` against the source
   single cell data use this to bail out early.
 

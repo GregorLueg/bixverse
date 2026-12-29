@@ -26,7 +26,7 @@ rs_nmf_multi_bulk(x, k, preprocessing, nmf_hals_params, n_runs, seed, verbose)
 - nmf_hals_params:
 
   Named list. See
-  [`params_nmf_hals()`](https://gregorlueg.github.io/bixverse/reference/params_nmf_hals.md).
+  [`params_nmf_hals()`](https://bixverse.github.io/bixverse/reference/params_nmf_hals.md).
   The `nmf_init` field is ignored, restarts always use random
   initialisation.
 

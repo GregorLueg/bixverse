@@ -1,7 +1,7 @@
 # Run UMAP on a SingleCells/MetaCells object
 
 Wrapper around
-[`manifoldsR::umap()`](https://gregorlueg.github.io/manifoldsR/reference/umap.html)
+[`manifoldsR::umap()`](https://bixverse.github.io/manifoldsR/reference/umap.html)
 for the `SingleCells` and `MetaCells` classes. UMAP produces a
 low-dimensional embedding that emphasises local neighbourhood structure
 while being computationally efficient via its negative-sampling-based
@@ -14,7 +14,7 @@ local structure.
 
 When `use_knn = TRUE` (the default), the kNN graph already stored on the
 object (via
-[`find_neighbours_sc()`](https://gregorlueg.github.io/bixverse/reference/find_neighbours_sc.md))
+[`find_neighbours_sc()`](https://bixverse.github.io/bixverse/reference/find_neighbours_sc.md))
 is reused, which avoids recomputing nearest neighbours and keeps the
 UMAP consistent with any downstream sNN-based clustering. If no kNN is
 present, neighbours are computed from the chosen embedding on the fly.
@@ -26,7 +26,7 @@ in the embedding. For `MetaCells`, smaller `k` values are often
 appropriate given the reduced number of points.
 
 The optimiser is set via `optimiser` in
-[`manifoldsR::params_umap()`](https://gregorlueg.github.io/manifoldsR/reference/params_umap.html),
+[`manifoldsR::params_umap()`](https://bixverse.github.io/manifoldsR/reference/params_umap.html),
 one of `"adam_parallel"` (the default), `"sgd"`, `"sgd_parallel"` or
 `"adam"`. `"sgd_parallel"` is lock-free (Hogwild!) SGD and not
 reproducible run to run with more than one thread.
@@ -45,7 +45,8 @@ umap_sc(
   k = 15L,
   min_dist = 0.5,
   spread = 1,
-  knn_method = c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf", "exhaustive"),
+  knn_method = c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf", "pipnn",
+    "exhaustive"),
   nn_params = manifoldsR::params_nn(),
   umap_params = manifoldsR::params_umap(),
   seed = 42L,
@@ -104,19 +105,19 @@ umap_sc(
 - knn_method:
 
   String. Approximate nearest neighbour algorithm. One of
-  `c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf", "exhaustive")`.
+  `c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf", "pipnn", "exhaustive")`.
   Defaults to `"kmknn"`. Only used when neighbours are computed from the
   embedding.
 
 - nn_params:
 
   Named list. See
-  [`manifoldsR::params_nn()`](https://gregorlueg.github.io/manifoldsR/reference/params_nn.html).
+  [`manifoldsR::params_nn()`](https://bixverse.github.io/manifoldsR/reference/params_nn.html).
 
 - umap_params:
 
   Named list. See
-  [`manifoldsR::params_umap()`](https://gregorlueg.github.io/manifoldsR/reference/params_umap.html).
+  [`manifoldsR::params_umap()`](https://bixverse.github.io/manifoldsR/reference/params_umap.html).
   `optimiser = "adam_v06"` and `init = "recursive"` give the umap-learn
   0.6 Adam optimiser and initialisation.
 

@@ -1,18 +1,18 @@
 # Run densMAP on a SingleCells/MetaCells object
 
 Wrapper around
-[`manifoldsR::densmap()`](https://gregorlueg.github.io/manifoldsR/reference/densmap.html)
+[`manifoldsR::densmap()`](https://bixverse.github.io/manifoldsR/reference/densmap.html)
 for the `SingleCells` and `MetaCells` classes. densMAP is UMAP plus a
 density-preserving term: a tight population stays tight in the embedding
 and a diffuse one stays diffuse. With plain UMAP the relative size of a
 cluster on the plot tells you nothing, with densMAP it does. Setting
 `lambda = 0` in
-[`manifoldsR::params_densmap()`](https://gregorlueg.github.io/manifoldsR/reference/params_densmap.html)
+[`manifoldsR::params_densmap()`](https://bixverse.github.io/manifoldsR/reference/params_densmap.html)
 gives you back plain UMAP.
 
 Neighbour handling and the optimiser choice in `umap_params` are the
 same as in
-[`umap_sc()`](https://gregorlueg.github.io/bixverse/reference/umap_sc.md):
+[`umap_sc()`](https://bixverse.github.io/bixverse/reference/umap_sc.md):
 with `use_knn = TRUE` (the default) the cached kNN graph is reused,
 otherwise neighbours are computed from the chosen embedding.
 
@@ -30,7 +30,8 @@ densmap_sc(
   k = 15L,
   min_dist = 0.5,
   spread = 1,
-  knn_method = c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf", "exhaustive"),
+  knn_method = c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf", "pipnn",
+    "exhaustive"),
   nn_params = manifoldsR::params_nn(),
   umap_params = manifoldsR::params_umap(),
   dens_params = manifoldsR::params_densmap(),
@@ -90,24 +91,24 @@ densmap_sc(
 - knn_method:
 
   String. Approximate nearest neighbour algorithm. One of
-  `c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf", "exhaustive")`.
+  `c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf", "pipnn", "exhaustive")`.
   Defaults to `"kmknn"`. Only used when neighbours are computed from the
   embedding.
 
 - nn_params:
 
   Named list. See
-  [`manifoldsR::params_nn()`](https://gregorlueg.github.io/manifoldsR/reference/params_nn.html).
+  [`manifoldsR::params_nn()`](https://bixverse.github.io/manifoldsR/reference/params_nn.html).
 
 - umap_params:
 
   Named list. See
-  [`manifoldsR::params_umap()`](https://gregorlueg.github.io/manifoldsR/reference/params_umap.html).
+  [`manifoldsR::params_umap()`](https://bixverse.github.io/manifoldsR/reference/params_umap.html).
 
 - dens_params:
 
   Named list. The density knobs, see
-  [`manifoldsR::params_densmap()`](https://gregorlueg.github.io/manifoldsR/reference/params_densmap.html).
+  [`manifoldsR::params_densmap()`](https://bixverse.github.io/manifoldsR/reference/params_densmap.html).
 
 - seed:
 

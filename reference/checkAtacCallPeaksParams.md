@@ -1,7 +1,7 @@
 # Check peak calling params
 
 Checkmate extension for the output of
-[`params_atac_call_peaks()`](https://gregorlueg.github.io/bixverse/reference/params_atac_call_peaks.md).
+[`params_atac_call_peaks()`](https://bixverse.github.io/bixverse/reference/params_atac_call_peaks.md).
 
 ## Usage
 

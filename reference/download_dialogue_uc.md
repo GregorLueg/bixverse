@@ -4,7 +4,7 @@ This function downloads the ulcerative colitis subset used by the
 DIALOGUE paper into the temporary directory. 5,374 cells across five
 cell subtypes and 30 donors, with the inflammation status per biopsy.
 Enough samples per cell type for
-[`dialogue_sc()`](https://gregorlueg.github.io/bixverse/reference/dialogue_sc.md),
+[`dialogue_sc()`](https://bixverse.github.io/bixverse/reference/dialogue_sc.md),
 which most single sample example data sets are not.
 
 ## Usage
@@ -29,7 +29,7 @@ The published matrix holds `log2(TPM / 10 + 1)`, which is what Smillie,
 et al. released; the raw counts were never published. The file served
 here has been linearised back to the TPM/10 scale and rounded, so it
 loads through
-[`load_h5ad()`](https://gregorlueg.github.io/bixverse/reference/load_h5ad.md)
+[`load_h5ad()`](https://bixverse.github.io/bixverse/reference/load_h5ad.md)
 like any count matrix and gets bixverse's own log CPM on the way in. See
 `data-raw/dialogue_uc.R` for the preparation.
 

@@ -2,7 +2,7 @@
 
 Convenience alias for `load_h5ad(h5ad_streaming = TRUE)`. Kept for
 backwards compatibility. Prefer calling
-[`load_h5ad()`](https://gregorlueg.github.io/bixverse/reference/load_h5ad.md)
+[`load_h5ad()`](https://bixverse.github.io/bixverse/reference/load_h5ad.md)
 directly.
 
 ## Usage
@@ -35,12 +35,12 @@ stream_h5ad(
 - sc_qc_param:
 
   List. Output of
-  [`params_sc_min_quality()`](https://gregorlueg.github.io/bixverse/reference/params_sc_min_quality.md).
+  [`params_sc_min_quality()`](https://bixverse.github.io/bixverse/reference/params_sc_min_quality.md).
 
 - raw_count_slot:
 
   Where raw counts live. `"auto"` detects per file via
-  [`detect_raw_count_slot()`](https://gregorlueg.github.io/bixverse/reference/detect_raw_count_slot.md);
+  [`detect_raw_count_slot()`](https://bixverse.github.io/bixverse/reference/detect_raw_count_slot.md);
   otherwise one of `"X"`, `"raw.X"`, `"layers.counts"`.
 
 - csc_mem_gb:

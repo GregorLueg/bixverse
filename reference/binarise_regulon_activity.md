@@ -13,7 +13,7 @@ Regulons flagged as not bimodal fell back to `mean + 2 * sd`. If most of
 your regulons land there, the AUC distributions are too flat to
 separate, which usually points at the scoring statistic rather than the
 thresholding. Check you used `auc_type = "recovery"`, see
-[`params_sc_aucell()`](https://gregorlueg.github.io/bixverse/reference/params_sc_aucell.md).
+[`params_sc_aucell()`](https://bixverse.github.io/bixverse/reference/params_sc_aucell.md).
 
 ## Usage
 
@@ -30,12 +30,12 @@ binarise_regulon_activity(
 - auc_matrix:
 
   Numeric matrix of cells x regulons, or the `ScMatrixRes` returned by
-  [`aucell_sc()`](https://gregorlueg.github.io/bixverse/reference/aucell_sc.md).
+  [`aucell_sc()`](https://bixverse.github.io/bixverse/reference/aucell_sc.md).
 
 - binarise_params:
 
   List. Output of
-  [`params_scenic_binarise()`](https://gregorlueg.github.io/bixverse/reference/params_scenic_binarise.md).
+  [`params_scenic_binarise()`](https://bixverse.github.io/bixverse/reference/params_scenic_binarise.md).
 
 - .verbose:
 

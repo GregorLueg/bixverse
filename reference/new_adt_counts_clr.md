@@ -25,7 +25,7 @@ new_adt_counts_clr(
 - cell_info:
 
   Named integer vector. Output of
-  [`get_cell_info()`](https://gregorlueg.github.io/bixverse/reference/get_cell_info.md).
+  [`get_cell_info()`](https://bixverse.github.io/bixverse/reference/get_cell_info.md).
   Defines as elements the cell indices (R-based) and as names the
   barcodes.
 

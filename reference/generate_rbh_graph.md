@@ -21,7 +21,7 @@ generate_rbh_graph(
 - object:
 
   The underlying class, see
-  [`RbhGraph()`](https://gregorlueg.github.io/bixverse/reference/RbhGraph.md).
+  [`RbhGraph()`](https://bixverse.github.io/bixverse/reference/RbhGraph.md).
 
 - minimum_similarity:
 

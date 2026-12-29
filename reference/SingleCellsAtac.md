@@ -2,19 +2,19 @@
 
 A single cell ATAC experiment without RNA: a peak or genome tile store,
 with the same on-disk layout as
-[`SingleCells()`](https://gregorlueg.github.io/bixverse/reference/SingleCells.md).
+[`SingleCells()`](https://bixverse.github.io/bixverse/reference/SingleCells.md).
 The var table holds the features as `gene_id` (`chr:start-end`, 0-based
 half-open) with `chrom`, `start` and `end`, so the usual store machinery
 reads it unchanged. Create one with
-[`load_atac_fragments()`](https://gregorlueg.github.io/bixverse/reference/load_atac_fragments.md)
+[`load_atac_fragments()`](https://bixverse.github.io/bixverse/reference/load_atac_fragments.md)
 or
-[`load_atac_tenx()`](https://gregorlueg.github.io/bixverse/reference/load_atac_tenx.md),
+[`load_atac_tenx()`](https://bixverse.github.io/bixverse/reference/load_atac_tenx.md),
 reopen one with
-[`load_existing()`](https://gregorlueg.github.io/bixverse/reference/load_existing.md).
+[`load_existing()`](https://bixverse.github.io/bixverse/reference/load_existing.md).
 
 `modality = "atac"` and the default `"rna"` both name this object's own
 store and cache, so code written for the ATAC side of a
-[`SingleCellsMultiModal()`](https://gregorlueg.github.io/bixverse/reference/SingleCellsMultiModal.md)
+[`SingleCellsMultiModal()`](https://bixverse.github.io/bixverse/reference/SingleCellsMultiModal.md)
 runs unchanged.
 
 ## Usage

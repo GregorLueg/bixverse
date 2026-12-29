@@ -81,7 +81,7 @@ nebula_sc(
 - nebula_params:
 
   A list, see
-  [`params_nebula()`](https://gregorlueg.github.io/bixverse/reference/params_nebula.md).
+  [`params_nebula()`](https://bixverse.github.io/bixverse/reference/params_nebula.md).
   The list has the following parameters:
 
   - nebula_method - String. One of `c("ln", "hl")`.
@@ -120,7 +120,7 @@ nebula_sc(
 ## Value
 
 A `ScNebula` class, see
-[`new_sc_nebula_res()`](https://gregorlueg.github.io/bixverse/reference/new_sc_nebula_res.md),
+[`new_sc_nebula_res()`](https://bixverse.github.io/bixverse/reference/new_sc_nebula_res.md),
 with
 
 - results - data.table. One row per gene that survived NEBULA's

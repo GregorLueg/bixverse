@@ -1,9 +1,9 @@
 # Return the outputs
 
 Getter function to extract the outputs from the
-[`BulkCoExp()`](https://gregorlueg.github.io/bixverse/reference/BulkCoExp.md)
+[`BulkCoExp()`](https://bixverse.github.io/bixverse/reference/BulkCoExp.md)
 or
-[`BulkDge()`](https://gregorlueg.github.io/bixverse/reference/BulkDge.md).
+[`BulkDge()`](https://bixverse.github.io/bixverse/reference/BulkDge.md).
 
 ## Usage
 
@@ -16,9 +16,9 @@ get_outputs(object, ...)
 - object:
 
   The underlying object, either
-  [`BulkCoExp()`](https://gregorlueg.github.io/bixverse/reference/BulkCoExp.md)
+  [`BulkCoExp()`](https://bixverse.github.io/bixverse/reference/BulkCoExp.md)
   or
-  [`BulkDge()`](https://gregorlueg.github.io/bixverse/reference/BulkDge.md).
+  [`BulkDge()`](https://bixverse.github.io/bixverse/reference/BulkDge.md).
 
 - ...:
 

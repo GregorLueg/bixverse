@@ -1,7 +1,7 @@
 # Check ICA randomisation params
 
 Checkmate extension for the output of
-[`params_ica_randomisation()`](https://gregorlueg.github.io/bixverse/reference/params_ica_randomisation.md).
+[`params_ica_randomisation()`](https://bixverse.github.io/bixverse/reference/params_ica_randomisation.md).
 
 ## Usage
 

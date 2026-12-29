@@ -1,7 +1,7 @@
 # Check correlation graph params
 
 Checkmate extension for the output of
-[`params_cor_graph()`](https://gregorlueg.github.io/bixverse/reference/params_cor_graph.md).
+[`params_cor_graph()`](https://bixverse.github.io/bixverse/reference/params_cor_graph.md).
 
 ## Usage
 

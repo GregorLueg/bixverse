@@ -1,9 +1,9 @@
 # Extract per-cell expression mapped onto an embedding
 
 Combines
-[`extract_gene_expression()`](https://gregorlueg.github.io/bixverse/reference/extract_gene_expression.md)
+[`extract_gene_expression()`](https://bixverse.github.io/bixverse/reference/extract_gene_expression.md)
 with
-[`extract_embedding_data()`](https://gregorlueg.github.io/bixverse/reference/extract_embedding_data.md)
+[`extract_embedding_data()`](https://bixverse.github.io/bixverse/reference/extract_embedding_data.md)
 and melts to long format, ready for faceted feature plots. The
 expression source and the embedding source are chosen independently via
 `expr_modality` and `embd_modality`, so you can colour an embedding from
@@ -70,17 +70,17 @@ extract_feature_plot_data(
 - layer:
 
   String. One of `c("norm", "magic")`, forwarded to
-  [`extract_gene_expression()`](https://gregorlueg.github.io/bixverse/reference/extract_gene_expression.md).
+  [`extract_gene_expression()`](https://bixverse.github.io/bixverse/reference/extract_gene_expression.md).
   Use `"magic"` to colour the embedding by the imputed layer
-  [`run_magic_sc()`](https://gregorlueg.github.io/bixverse/reference/run_magic_sc.md)
+  [`run_magic_sc()`](https://bixverse.github.io/bixverse/reference/run_magic_sc.md)
   wrote.
 
 - ...:
 
   Additional arguments forwarded to
-  [`extract_embedding_data()`](https://gregorlueg.github.io/bixverse/reference/extract_embedding_data.md)
+  [`extract_embedding_data()`](https://bixverse.github.io/bixverse/reference/extract_embedding_data.md)
   and onward to
-  [`get_embedding()`](https://gregorlueg.github.io/bixverse/reference/get_embedding.md).
+  [`get_embedding()`](https://bixverse.github.io/bixverse/reference/get_embedding.md).
   Do not pass `modality` here; the embedding modality is set via
   `embd_modality` and passing it again will error.
 

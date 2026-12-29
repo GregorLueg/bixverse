@@ -31,7 +31,7 @@ new_adt_counts_dsb(
 - cell_info:
 
   Named integer vector. Output of
-  [`get_cell_info()`](https://gregorlueg.github.io/bixverse/reference/get_cell_info.md).
+  [`get_cell_info()`](https://bixverse.github.io/bixverse/reference/get_cell_info.md).
   Defines as elements the cell indices (R-based) and as names the
   barcodes.
 
@@ -49,7 +49,7 @@ new_adt_counts_dsb(
 - dsb_params:
 
   List. Output of
-  [`params_sc_dsb()`](https://gregorlueg.github.io/bixverse/reference/params_sc_dsb.md)
+  [`params_sc_dsb()`](https://bixverse.github.io/bixverse/reference/params_sc_dsb.md)
   with DSB parameters.
 
 - scale_factor:

@@ -18,7 +18,8 @@
 <link href="single_cell_big_data_files/libs/quarto-html/light-border.css" rel="stylesheet">
 <!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="Scaling to millions of cells with bixverse">
-<meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png">
+<meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png">
+<link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -28,7 +29,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,10 +84,12 @@
     <li><a class="dropdown-item" href="../articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="../articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="../articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="../articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="../articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="../articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="../articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="../articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -116,7 +119,7 @@
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul>
 </li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul>
 </div>
 
@@ -128,9 +131,9 @@
       <img src="../logo.png" class="logo" alt=""><h1>Scaling to millions of cells with bixverse</h1>
 
       <p class="author">Gregor Lueg</p>
-      <p class="date">2026-11-29</p>
+      <p class="date">2026-12-29</p>
 
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse/blob/main/vignettes/single_cell_big_data.qmd" class="external-link"><code>vignettes/single_cell_big_data.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
     </div>
 
@@ -141,7 +144,7 @@
 
     <section class="level2"><h2 id="intro">Intro<a class="anchor" aria-label="anchor" href="#intro"></a>
 </h2>
-<p>This vignette demonstrates how to run a single cell analysis on a data set containing nearly 1 million cells on a local machine… In this case, a MacBook Air with 24 GBs (if you think <em>“IMPOSSIBLE!”</em>, you would not be wrong coming from other languages/frameworks). If you have not read the <a href="https://gregorlueg.github.io/bixverse/articles/design_single_cell.html">design choices</a> and the <a href="https://gregorlueg.github.io/bixverse/articles/thinking_single_cell.html">introductory vignette</a>, please do so first. The <a href="https://gregorlueg.github.io/bixverse/articles/pbmc_single_cell.html">PBMC3k walkthrough</a> covers every step in detail on a small data set; here we focus on what changes when the cell count moves from thousands to a million.</p>
+<p>This vignette demonstrates how to run a single cell analysis on a data set containing nearly 1 million cells on a local machine… In this case, a MacBook Air with 24 GBs (if you think <em>“IMPOSSIBLE!”</em>, you would not be wrong coming from other languages/frameworks). If you have not read the <a href="https://bixverse.github.io/bixverse/articles/design_single_cell.html">design choices</a> and the <a href="https://bixverse.github.io/bixverse/articles/thinking_single_cell.html">introductory vignette</a>, please do so first. The <a href="https://bixverse.github.io/bixverse/articles/pbmc_single_cell.html">PBMC3k walkthrough</a> covers every step in detail on a small data set; here we focus on what changes when the cell count moves from thousands to a million.</p>
 <p>The data used here is the 1 million cell PBMC data set from Parse Biosciences, a commonly used reference for showing large single cell analyses, see the original article <a href="https://support.parsebiosciences.com/hc/en-us/articles/7704577188500-How-to-analyze-a-1-million-cell-data-set-using-Scanpy-and-Harmony" class="external-link">here</a>. <strong>The important bit here is that this was run successfully on a MacBook Air with 24 GB (M3)</strong>. And please contrast that with the following line for the analysis of this data:</p>
 <p><i>To avoid computer crashes and program failures, we recommend you execute the Python code on a cloud computing platform. The instance you select on the cloud platform to run this analysis should consist of at least 8 threads and 160 GB of RAM.</i> - Parse Biosciences</p>
 <div>
@@ -157,8 +160,8 @@
 <div class="cell">
 <div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># main packages</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse">bixverse</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse.plots/">bixverse.plots</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://bixverse.github.io/bixverse/">bixverse</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse.plots/" class="external-link">bixverse.plots</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># GPU-acceleration (experimental)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">bixverse.gpu</span><span class="op">)</span></span>
@@ -241,12 +244,12 @@
 <span>  obs_data <span class="op">=</span> <span class="fu"><a href="../reference/get_data.html">get_data</a></span><span class="op">(</span><span class="va">scrublet_res</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
-<p>Pick one of the two. Scores correlate (~0.99 on the demuxlet PBMCs) but do not match bit for bit: the randomised SVD draws a different sketch and the GPU index breaks neighbour ties differently, so a handful of borderline calls can flip. The <a href="https://gregorlueg.github.io/bixverse.gpu/articles/gpu_scrublet.html">GPU Scrublet vignette</a> has the details, including which kNN backend to pick. On the MacBook Air this does not accelerate the method massively. More towards 5 minutes.</p>
+<p>Pick one of the two. Scores correlate (~0.99 on the demuxlet PBMCs) but do not match bit for bit: the randomised SVD draws a different sketch and the GPU index breaks neighbour ties differently, so a handful of borderline calls can flip. The <a href="https://gregorlueg.github.io/bixverse.gpu/articles/gpu_scrublet.html" class="external-link">GPU Scrublet vignette</a> has the details, including which kNN backend to pick. On the MacBook Air this does not accelerate the method massively. More towards 5 minutes.</p>
 </section></section><section class="level2"><h2 id="quality-control">Quality control<a class="anchor" aria-label="anchor" href="#quality-control"></a>
 </h2>
 <section class="level3"><h3 id="gene-set-proportions">Gene set proportions<a class="anchor" aria-label="anchor" href="#gene-set-proportions"></a>
 </h3>
-<p>The same gene set proportion logic from the PBMC3k vignette applies. The functions automatically recognise if you have more than 100k cells and will leverage the streaming engine by default in this case. You do have more manual control via the <code>streaming = NULL</code> parameter. If you have a fat memory machine, you can set this to <code>FALSE</code> despite a large data set.</p>
+<p>The same gene set proportion logic from the PBMC3k vignette applies. The functions automatically recognise if you have more than 100k cells and will use the streaming engine by default in this case. You do have more manual control via the <code>streaming = NULL</code> parameter. If you have a fat memory machine, you can set this to <code>FALSE</code> despite a large data set.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">var</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_sc_var.html">get_sc_var</a></span><span class="op">(</span>object <span class="op">=</span> <span class="va">sce</span><span class="op">)</span></span>
@@ -346,7 +349,7 @@
 <p>On the test MacBook Air, this runs in 5 seconds. In practice you would pick one. The GPU path becomes the more attractive option as cell counts grows and the more powerful your GPU is; on these data set you can feel the difference (if VRAM permits). You might see some slight differences due to floating operation differences between CPU and GPU.</p>
 </section><section class="level2"><h2 id="nearest-neighbours-gpu-accelerated">Nearest neighbours (GPU-accelerated)<a class="anchor" aria-label="anchor" href="#nearest-neighbours-gpu-accelerated"></a>
 </h2>
-<p>The companion package <a href="https://github.com/GregorLueg/bixverse.gpu" class="external-link">bixverse.gpu</a> exposes GPU-accelerated nearest neighbour search via <code>find_neighbours_gpu_sc()</code>, thanks to CubeCL and WGPU, as long as you can fit the data into VRAM. <code>knn_method = "nndescent"</code> builds a CAGRA-style graph; <code>"ivf"</code> and <code>"exhaustive"</code> are also on offer, see the <a href="https://gregorlueg.github.io/bixverse.gpu/articles/gpu_single_cell.html">GPU single cell vignette</a>. The time the GPU version takes is ~10 seconds. CPU version with <code>NNDescent</code> takes ~15 seconds.</p>
+<p>The companion package <a href="https://github.com/GregorLueg/bixverse.gpu" class="external-link">bixverse.gpu</a> exposes GPU-accelerated nearest neighbour search via <code>find_neighbours_gpu_sc()</code>, thanks to CubeCL and WGPU, as long as you can fit the data into VRAM. <code>knn_method = "nndescent"</code> builds a CAGRA-style graph; <code>"ivf"</code> and <code>"exhaustive"</code> are also on offer, see the <a href="https://gregorlueg.github.io/bixverse.gpu/articles/gpu_single_cell.html" class="external-link">GPU single cell vignette</a>. The time the GPU version takes is ~10 seconds. CPU version with <code>NNDescent</code> takes ~15 seconds.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sce</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/find_neighbours_sc.html">find_neighbours_sc</a></span><span class="op">(</span></span>
@@ -414,7 +417,7 @@
 </div>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb20"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html">embedding_plot_sc</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html" class="external-link">embedding_plot_sc</a></span><span class="op">(</span></span>
 <span>  <span class="va">sce</span>,</span>
 <span>  embedding <span class="op">=</span> <span class="st">"umap_prior"</span>,</span>
 <span>  colour_by <span class="op">=</span> <span class="st">"sample"</span>,</span>
@@ -427,7 +430,7 @@
 </div>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb21"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html">embedding_plot_sc</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html" class="external-link">embedding_plot_sc</a></span><span class="op">(</span></span>
 <span>  <span class="va">sce</span>,</span>
 <span>  embedding <span class="op">=</span> <span class="st">"tsne_prior"</span>,</span>
 <span>  colour_by <span class="op">=</span> <span class="st">"sample"</span>,</span>
@@ -448,7 +451,7 @@
 <p>If you have a GPU at hand, you can also just use the GPU version (also 4 seconds on the Air. The CPU path is already very optimised and the GPU is not particularly powerful). Again, you will observe some slight numerical differences… This is due to the GPU implementation, but the overall structure of the data will be recovered in the same way.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb23"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">sce</span> <span class="op">&lt;-</span> <span class="fu">harmony_v2_gpu_sc</span><span class="op">(</span>object <span class="op">=</span> <span class="va">sce</span>, batch_column <span class="op">=</span> <span class="st">"sample"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">sce</span> <span class="op">&lt;-</span> <span class="fu">harmony_gpu_sc</span><span class="op">(</span>object <span class="op">=</span> <span class="va">sce</span>, batch_column <span class="op">=</span> <span class="st">"sample"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <p>Let’s overwrite the kNN graph with the now batch-corrected embedding:</p>
 <div class="cell">

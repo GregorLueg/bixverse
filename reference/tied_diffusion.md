@@ -24,7 +24,7 @@ tied_diffusion(
 - object:
 
   `NetworkDiffusions` object. The underlying class
-  [`NetworkDiffusions()`](https://gregorlueg.github.io/bixverse/reference/NetworkDiffusions.md).
+  [`NetworkDiffusions()`](https://bixverse.github.io/bixverse/reference/NetworkDiffusions.md).
 
 - diffusion_vector_1:
 

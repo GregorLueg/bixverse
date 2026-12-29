@@ -5,20 +5,21 @@
 This vignette demonstrates the gene set scoring, spatial
 autocorrelation, and gene regulatory network (GRN) inference methods
 available in `bixverse`. It picks up where the [PBMC
-vignette](https://gregorlueg.github.io/bixverse/articles/single_cell_pbmc.html)
+vignette](https://bixverse.github.io/bixverse/articles/pbmc_single_cell.html)
 left off: QC, normalisation, PCA, nearest neighbours, clustering and
 UMAP are all assumed to be done already. If you have not read the
 [design
-choices](https://gregorlueg.github.io/bixverse/articles/design_single_cell.html)
+choices](https://bixverse.github.io/bixverse/articles/design_single_cell.html)
 and the [introductory
-vignette](https://gregorlueg.github.io/bixverse/articles/thinking_single_cell.html),
+vignette](https://bixverse.github.io/bixverse/articles/thinking_single_cell.html),
 please do so first.
 
 The methods fall into four broad categories:
 
-- The first, module scores, AUCell, and VISION, takes *pre-defined* gene
-  sets and scores them per cell. ULM and MLM do the same for signed
-  networks and show up after SCENIC, scoring its TF-to-gene links.
+- The first, module scores, AUCell, UCell and VISION, takes
+  *pre-defined* gene sets and scores them per cell. ULM and MLM do the
+  same for signed networks and show up after SCENIC, scoring its
+  TF-to-gene links.
 - The second, Hotspot and SCENIC, *discovers* gene programmes and
   regulatory relationships from the data itself.
 - The third, NMF, also *discovers* gene programmes and regulatory
@@ -47,12 +48,6 @@ library(data.table)
 #>     %notin%
 library(magrittr)
 ```
-
-> **Note**
->
-> The vignette was built on a GitHub runner which is a 2-core machine
-> with ~8 GB of memory. That this works is incredible enough, but take
-> this into account when looking at this vignette.
 
 ### Rebuilding the processed object
 
@@ -133,7 +128,6 @@ sc_object <- find_clusters_sc(sc_object, res = 1.5, name = "leiden_clusters")
 #> Running leiden clustering at resolution 1.5.
 sc_object <- umap_sc(sc_object, knn_method = "annoy")
 #> Running UMAP.
-#> Using n_epochs = 500 (Adam optimiser or dataset <=10k samples)
 
 # UMAP coordinates for reuse
 umap_dt <- extract_embedding_data(sc_object, embedding = "umap")
@@ -251,9 +245,9 @@ Module scores for lineage genes projected onto UMAP
 
 Let’s imagine you want to add the scores to the internal DB. There are
 helpers for this, too. The
-[`get_data()`](https://gregorlueg.github.io/bixverse/reference/get_data.md)
+[`get_data()`](https://bixverse.github.io/bixverse/reference/get_data.md)
 helper in combination with
-[`add_sc_new_obs()`](https://gregorlueg.github.io/bixverse/reference/add_sc_new_obs.md)
+[`add_sc_new_obs()`](https://bixverse.github.io/bixverse/reference/add_sc_new_obs.md)
 does the job.
 
 ``` r
@@ -290,7 +284,7 @@ As we can appreciate, this has now added the new columns.
 each cell by expression and summarises where the gene set lands in that
 ranking. More robust to outliers than a simple mean. `bixverse` gives
 you three statistics via
-[`params_sc_aucell()`](https://gregorlueg.github.io/bixverse/reference/params_sc_aucell.md),
+[`params_sc_aucell()`](https://bixverse.github.io/bixverse/reference/params_sc_aucell.md),
 all reading the same ranking but weighting it differently:
 
 - `"recovery"`, the default, is the recovery-curve AUC under a rank
@@ -339,6 +333,134 @@ ggplot(auc_long, aes(x = umap_1, y = umap_2)) +
 
 AUCell scores for lineage genes projected onto UMAP
 
+### UCell
+
+[UCell](https://doi.org/10.1093/bioinformatics/btag055) is a close
+cousin of the `"wilcox"` AUC: a Mann-Whitney U over the within-cell gene
+ranks, scaled to `[0, 1]`. The twist is the rank cap `max_rank`. Only
+detected genes get a rank; anything past the cap, and every undetected
+gene, sits at the cap. So the long tail of zeros can’t wash out the
+signal, and the score of a cell doesn’t depend on what else is in the
+data. The authors suggest setting `max_rank` to about the median number
+of detected genes per cell.
+
+``` r
+
+plot_scores <- function(scores, label) {
+  dt <- as.data.table(unclass(scores), keep.rownames = "cell_id")
+  dt <- melt(
+    merge(dt, umap_dt, by = "cell_id"),
+    id.vars = c("cell_id", "umap_1", "umap_2"),
+    measure.vars = colnames(scores),
+    variable.name = "gene_set",
+    value.name = "score"
+  )
+
+  ggplot(dt, aes(x = umap_1, y = umap_2)) +
+    geom_point(aes(colour = score), size = 0.3) +
+    scale_colour_viridis_c() +
+    facet_wrap(~gene_set) +
+    theme_bw() +
+    labs(colour = label)
+}
+
+median_nnz <- as.integer(median(qc_df[cell_id %in% cells_to_keep, nnz]))
+ucell_params <- params_sc_ucell(max_rank = median_nnz)
+
+ucell_scores <- ucell_sc(
+  object = sc_object,
+  gs_list = lineage_sets,
+  ucell_params = ucell_params,
+  .verbose = FALSE
+)
+
+plot_scores(ucell_scores, "UCell")
+```
+
+![](bag_of_genes_single_cells_files/figure-html/ucell-1.png)
+
+UCell scores for lineage genes projected onto UMAP
+
+#### Signed gene sets
+
+UCell also takes positive and negative genes in one signature and
+returns `max(0, score(pos) - w_neg * score(neg))`. Handy when two
+populations share a programme: the cytotoxic NK markers also pick up
+cytotoxic T cells, and subtracting the T cell genes should leave the NK
+cells. The same `pos`/`neg` shape works in
+[`aucell_sc()`](https://bixverse.github.io/bixverse/reference/aucell_sc.md),
+as long as `standardise` stays off.
+
+``` r
+
+signed_sets <- list(
+  `Cytotoxic NK` = list(pos = lineage_sets[["Cytotoxic NK"]]),
+  `Cytotoxic NK, not T` = list(
+    pos = lineage_sets[["Cytotoxic NK"]],
+    neg = lineage_sets[["T cell"]]
+  )
+)
+
+signed_scores <- ucell_sc(
+  object = sc_object,
+  gs_list = signed_sets,
+  ucell_params = ucell_params,
+  .verbose = FALSE
+)
+
+plot_scores(signed_scores, "UCell")
+```
+
+![](bag_of_genes_single_cells_files/figure-html/ucell-signed-1.png)
+
+UCell scores with and without the T cell genes as negatives
+
+### Smoothing scores over the kNN
+
+Single cell data are sparse, so per-cell scores are noisy and small
+marker sets leave plenty of cells at exactly zero.
+[`smooth_scores_sc()`](https://bixverse.github.io/bixverse/reference/smooth_scores_sc.md)
+turns each cell into the weighted mean of itself and its neighbours, the
+r-th neighbour weighted `(1 - decay)^r`. `decay = 0` is the plain
+neighbourhood mean, `decay = 1` does nothing. It takes any score matrix
+(UCell, AUCell, module scores) and uses the kNN that
+[`find_neighbours_sc()`](https://bixverse.github.io/bixverse/reference/find_neighbours_sc.md)
+cached. The columns come back with a `_knn` suffix, so both versions can
+sit in obs.
+
+``` r
+
+ucell_smoothed <- smooth_scores_sc(
+  object = sc_object,
+  scores = ucell_scores,
+  k = 10L,
+  decay = 0.1
+)
+
+plot_scores(ucell_smoothed, "UCell\n(smoothed)")
+```
+
+![](bag_of_genes_single_cells_files/figure-html/ucell-smoothed-1.png)
+
+UCell scores smoothed over the kNN graph
+
+How many cells sit at exactly zero, before and after:
+
+``` r
+
+data.table(
+  gene_set = colnames(ucell_scores),
+  zero_raw = colMeans(unclass(ucell_scores) == 0),
+  zero_smoothed = colMeans(unclass(ucell_smoothed) == 0)
+)
+#>        gene_set  zero_raw zero_smoothed
+#>          <char>     <num>         <num>
+#> 1:       T cell 0.1297189    0.00000000
+#> 2: Cytotoxic NK 0.5068273    0.02449799
+#> 3:       B cell 0.1156627    0.00000000
+#> 4:     Monocyte 0.1807229    0.00000000
+```
+
 ### VISION with spatial autocorrelation
 
 Scoring gene sets is useful, but a natural follow-up question is: *are
@@ -347,9 +469,8 @@ just noise?*
 [VISION](https://www.nature.com/articles/s41467-019-12235-0) provides a
 permutation-based test of spatial autocorrelation (Geary’s C) on the kNN
 graph. Gene sets with significant autocorrelation are those whose
-activity varies smoothly across cell neighbourhoods – a strong
-indication that the signal is biologically meaningful rather than
-random.
+activity varies smoothly across cell neighbourhoods, a strong indication
+that the signal is biologically meaningful rather than random.
 
 VISION expects gene sets in a signed format with `pos` and (optionally)
 `neg` components. In the case of our cell lineage genes, we could use
@@ -408,29 +529,29 @@ hotspot_autocor[, gene_symbol := ensembl_to_symbol[gene_id]]
 head(hotspot_autocor[order(fdr)], 25L)
 #>             gene_id  gearys_c   z_score  pval   fdr  gene_symbol
 #>              <char>     <num>     <num> <num> <num>       <char>
-#>  1: ENSG00000162444 0.2836771  43.79258     0     0         RBP7
+#>  1: ENSG00000162444 0.2836770  43.79258     0     0         RBP7
 #>  2: ENSG00000142676 0.2259659  45.55898     0     0        RPL11
-#>  3: ENSG00000126709 0.2790735  41.43810     0     0         IFI6
-#>  4: ENSG00000119535 0.3052773  54.66907     0     0        CSF3R
-#>  5: ENSG00000234184 0.2899700  46.08349     0     0 RP5-887A10.1
-#>  6: ENSG00000122406 0.2416130  39.03294     0     0         RPL5
+#>  3: ENSG00000126709 0.2790734  41.43810     0     0         IFI6
+#>  4: ENSG00000119535 0.3052772  54.66907     0     0        CSF3R
+#>  5: ENSG00000234184 0.2899699  46.08349     0     0 RP5-887A10.1
+#>  6: ENSG00000122406 0.2416131  39.03294     0     0         RPL5
 #>  7: ENSG00000155366 0.4086644  43.81197     0     0         RHOC
-#>  8: ENSG00000163131 0.4445881  62.75174     0     0         CTSS
+#>  8: ENSG00000163131 0.4445880  62.75174     0     0         CTSS
 #>  9: ENSG00000163191 0.4440960  64.86522     0     0      S100A11
-#> 10: ENSG00000163220 0.7051991 130.27544     0     0       S100A9
-#> 11: ENSG00000143546 0.6803734 152.81352     0     0       S100A8
-#> 12: ENSG00000197956 0.5936434 103.84288     0     0       S100A6
-#> 13: ENSG00000196154 0.6354457  98.58724     0     0       S100A4
+#> 10: ENSG00000163220 0.7051990 130.27544     0     0       S100A9
+#> 11: ENSG00000143546 0.6803735 152.81352     0     0       S100A8
+#> 12: ENSG00000197956 0.5936436 103.84288     0     0       S100A6
+#> 13: ENSG00000196154 0.6354455  98.58724     0     0       S100A4
 #> 14: ENSG00000177954 0.6160047 103.23714     0     0        RPS27
-#> 15: ENSG00000158869 0.6881425  71.41599     0     0       FCER1G
-#> 16: ENSG00000203747 0.6843098  65.39972     0     0       FCGR3A
+#> 15: ENSG00000158869 0.6881428  71.41599     0     0       FCER1G
+#> 16: ENSG00000203747 0.6843097  65.39972     0     0       FCGR3A
 #> 17: ENSG00000198574 0.2044806  38.58902     0     0       SH2D1B
-#> 18: ENSG00000198821 0.2564761  66.56027     0     0        CD247
-#> 19: ENSG00000143185 0.3981462  65.64847     0     0         XCL2
-#> 20: ENSG00000143184 0.4014013  70.79939     0     0         XCL1
-#> 21: ENSG00000116667 0.1977742  42.42645     0     0      C1orf21
+#> 18: ENSG00000198821 0.2564760  66.56027     0     0        CD247
+#> 19: ENSG00000143185 0.3981460  65.64847     0     0         XCL2
+#> 20: ENSG00000143184 0.4014015  70.79939     0     0         XCL1
+#> 21: ENSG00000116667 0.1977741  42.42645     0     0      C1orf21
 #> 22: ENSG00000143947 0.3699049  66.66759     0     0       RPS27A
-#> 23: ENSG00000115523 0.6020187 156.34666     0     0         GNLY
+#> 23: ENSG00000115523 0.6020186 156.34666     0     0         GNLY
 #> 24: ENSG00000153563 0.2452351  51.12196     0     0         CD8A
 #> 25: ENSG00000172116 0.2992596  59.66842     0     0         CD8B
 #>             gene_id  gearys_c   z_score  pval   fdr  gene_symbol
@@ -637,7 +758,7 @@ We need a list of known TFs. The Aerts lab provides a curated list for
 human (`allTFs_hg38.txt` from their [cisTarget
 resources](https://resources.aertslab.org/cistarget/tf_lists/)). A copy
 ships with `bixverse`, so
-[`load_scenic_tfs_hg38()`](https://gregorlueg.github.io/bixverse/reference/load_scenic_tfs_hg38.md)
+[`load_scenic_tfs_hg38()`](https://bixverse.github.io/bixverse/reference/load_scenic_tfs_hg38.md)
 works offline; we map it to Ensembl IDs.
 
 ``` r
@@ -722,18 +843,18 @@ tf_gene_dt[, gene_symbol := ensembl_to_symbol[gene]]
 head(tf_gene_dt[order(-importance)], 5L)
 #>                 tf            gene importance pairwise_cor cor_sign tf_symbol
 #>             <char>          <char>      <num>        <num>    <int>    <char>
-#> 1: ENSG00000170345 ENSG00000120129  0.2711948    0.3414763        1       FOS
-#> 2: ENSG00000066336 ENSG00000114013  0.2383525    0.3442125        1      SPI1
-#> 3: ENSG00000139187 ENSG00000113088  0.2285562    0.2582080        1     KLRG1
-#> 4: ENSG00000066336 ENSG00000124357  0.2208416    0.2855864        1      SPI1
-#> 5: ENSG00000140968 ENSG00000226777  0.2172212    0.1905141        1      IRF8
+#> 1: ENSG00000171223 ENSG00000170345  0.2927782    0.3892581        1      JUNB
+#> 2: ENSG00000170345 ENSG00000171223  0.2870492    0.3892581        1       FOS
+#> 3: ENSG00000139187 ENSG00000113088  0.2480879    0.2582080        1     KLRG1
+#> 4: ENSG00000170345 ENSG00000120129  0.2346225    0.3414763        1       FOS
+#> 5: ENSG00000066336 ENSG00000168961  0.2326459    0.3454227        1      SPI1
 #>    gene_symbol
 #>         <char>
-#> 1:       DUSP1
-#> 2:        CD86
+#> 1:         FOS
+#> 2:        JUNB
 #> 3:        GZMK
-#> 4:        NAGK
-#> 5:    KIAA0125
+#> 4:       DUSP1
+#> 5:      LGALS9
 ```
 
 ### CisTarget motif enrichment
@@ -782,10 +903,10 @@ CisTarget is not a pass/fail filter on the module. Per enriched motif it
 builds a recovery curve, compares it against the mean + 2 SD curve
 across every motif in the database, and keeps only the genes above the
 point of maximum separation. So expect the regulons coming out of
-[`build_regulons()`](https://gregorlueg.github.io/bixverse/reference/build_regulons.md)
+[`build_regulons()`](https://bixverse.github.io/bixverse/reference/build_regulons.md)
 to be a good deal smaller than the modules going in.
 
-[`build_regulons()`](https://gregorlueg.github.io/bixverse/reference/build_regulons.md)
+[`build_regulons()`](https://bixverse.github.io/bixverse/reference/build_regulons.md)
 applies that filter, adds the TF back to its own set and drops anything
 too small. Since we skipped the CisTarget download above, we pass
 `use_leading_edge = FALSE` and it warns and carries on without the motif
@@ -796,17 +917,17 @@ mind. The API is identical either way.
 ``` r
 
 regulons <- build_regulons(scenic_res, use_leading_edge = FALSE)
-#> Built 224 regulons (192 dropped below 10 genes). Median size: 22
+#> Built 239 regulons (191 dropped below 10 genes). Median size: 23
 
 length(regulons)
-#> [1] 224
+#> [1] 239
 summary(lengths(regulons))
 #>    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-#>    10.0    14.0    22.0   165.3   125.0  2066.0
+#>    10.0    14.0    23.0   169.8   103.5  2206.0
 ```
 
 That is what you hand to
-[`aucell_sc()`](https://gregorlueg.github.io/bixverse/reference/aucell_sc.md),
+[`aucell_sc()`](https://bixverse.github.io/bixverse/reference/aucell_sc.md),
 which scores every regulon in every cell.
 
 ``` r
@@ -820,7 +941,7 @@ auc_regulons <- aucell_sc(
 
 The AUC scores are continuous, and for most downstream purposes you want
 an on/off call instead.
-[`binarise_regulon_activity()`](https://gregorlueg.github.io/bixverse/reference/binarise_regulon_activity.md)
+[`binarise_regulon_activity()`](https://bixverse.github.io/bixverse/reference/binarise_regulon_activity.md)
 fits a two-component Gaussian mixture per regulon, compares it against a
 single Gaussian by BIC, and puts the threshold at the trough between the
 two component means. Regulons that are not bimodal fall back to
@@ -829,7 +950,7 @@ two component means. Regulons that are not bimodal fall back to
 ``` r
 
 binarised_regulons <- binarise_regulon_activity(auc_regulons)
-#> Binarised 224 regulons, 81 of which were bimodal.
+#> Binarised 239 regulons, 78 of which were bimodal.
 
 binary_matrix <- binarised_regulons$binary
 colnames(binary_matrix) <- ensembl_to_symbol[colnames(binary_matrix)]
@@ -837,12 +958,12 @@ colnames(binary_matrix) <- ensembl_to_symbol[colnames(binary_matrix)]
 head(binarised_regulons$thresholds[order(-n_cells_on)])
 #>            regulon  threshold bimodal n_cells_on
 #>             <char>      <num>  <lgcl>      <num>
-#> 1: ENSG00000127337 0.03377039    TRUE       1763
-#> 2: ENSG00000177606 0.03525778    TRUE       1748
-#> 3: ENSG00000198034 0.10753088    TRUE       1711
-#> 4: ENSG00000124614 0.10235849    TRUE       1706
-#> 5: ENSG00000171223 0.09037688    TRUE       1677
-#> 6: ENSG00000123358 0.01258496    TRUE       1649
+#> 1: ENSG00000127022 0.01926748    TRUE       1791
+#> 2: ENSG00000177606 0.03636793    TRUE       1732
+#> 3: ENSG00000124614 0.09761074    TRUE       1698
+#> 4: ENSG00000171223 0.07701395    TRUE       1682
+#> 5: ENSG00000198034 0.10174376    TRUE       1680
+#> 6: ENSG00000136942 0.14372052    TRUE       1606
 ```
 
 ``` r
@@ -865,12 +986,12 @@ One regulon at a time on the UMAP is fine, but the whole matrix is the
 more interesting picture: which regulons switch on together, and in
 which cells. Drawing a cells x regulons heatmap naively gets heavy fast,
 so the work is split in two.
-[`extract_binary_heatmap_data()`](https://gregorlueg.github.io/bixverse/reference/extract_binary_heatmap_data.md)
+[`extract_binary_heatmap_data()`](https://bixverse.github.io/bixverse/reference/extract_binary_heatmap_data.md)
 drops regulons that are on almost nowhere or almost everywhere, clusters
 the regulons on the Jaccard distance and orders the cells within each
 group. With more cells than `max_cols` it bins them within their group
 into fraction-on columns, see
-[`params_binary_heatmap()`](https://gregorlueg.github.io/bixverse/reference/params_binary_heatmap.md).
+[`params_binary_heatmap()`](https://bixverse.github.io/bixverse/reference/params_binary_heatmap.md).
 [`bixverse.plots::plot_binary_heatmap()`](https://gregorlueg.github.io/bixverse.plots/reference/plot_binary_heatmap.html)
 then draws every block as a single raster, black for on, in the style of
 the SCENIC paper. Give it the logical matrix and it calls the extractor
@@ -903,9 +1024,9 @@ run across the whole width.
 
 AUCell only looks at whether the targets rank high in a cell. The
 TF-to-gene table carries more than that:
-[`tf_to_genes_correlations()`](https://gregorlueg.github.io/bixverse/reference/tf_to_genes_correlations.md)
+[`tf_to_genes_correlations()`](https://bixverse.github.io/bixverse/reference/tf_to_genes_correlations.md)
 gave every link a sign.
-[`lm_activity_sc()`](https://gregorlueg.github.io/bixverse/reference/lm_activity_sc.md)
+[`lm_activity_sc()`](https://bixverse.github.io/bixverse/reference/lm_activity_sc.md)
 uses it. It is the
 [decoupler](https://academic.oup.com/bioinformaticsadvances/article/2/1/vbac016/6544613)
 ULM/MLM: per cell, regress the normalised counts of all genes on the
@@ -925,12 +1046,12 @@ lm_net <- tf_gene_dt[
 head(lm_net)
 #>    source          target weight
 #>    <char>          <char>  <int>
-#> 1:  CEBPB ENSG00000188290      1
-#> 2:   SPI1 ENSG00000188290      1
-#> 3:  CEBPB ENSG00000187608      1
-#> 4:  CEBPD ENSG00000187608      1
-#> 5:   SPI1 ENSG00000187608      1
-#> 6:   IRF7 ENSG00000187608      1
+#> 1:  STAT1 ENSG00000188976      1
+#> 2:  STAT3 ENSG00000188976      1
+#> 3:   ENO1 ENSG00000188976      1
+#> 4: ZNF706 ENSG00000188976      1
+#> 5:   BDP1 ENSG00000188976      1
+#> 6:  H2AFZ ENSG00000188976      1
 ```
 
 ``` r
@@ -942,7 +1063,7 @@ ulm_scores <- lm_activity_sc(
 )
 
 dim(ulm_scores)
-#> [1] 2490  307
+#> [1] 2490  314
 ```
 
 ``` r
@@ -978,7 +1099,7 @@ mlm_scores <- lm_activity_sc(
 )
 
 cor(ulm_scores[, "SPI1"], mlm_scores[, "SPI1"])
-#> [1] 0.3455552
+#> [1] 0.1605902
 ```
 
 This is how you work with all types of `"bag of genes"` analyses for
@@ -1010,7 +1131,7 @@ with the same knobs and defaults pycisTopic exposes.
 ### Picking the number of topics
 
 Same eternal question as with NMF, and
-[`lda_k_sweep()`](https://gregorlueg.github.io/bixverse/reference/lda_k_sweep.md)
+[`lda_k_sweep()`](https://bixverse.github.io/bixverse/reference/lda_k_sweep.md)
 gives you three different answers to argue with. Arun 2010 compares the
 singular values of the topic-term matrix against the document length
 distribution; Cao Juan 2009 is the mean pairwise cosine similarity
@@ -1025,29 +1146,29 @@ sweep_res <- lda_k_sweep(binary_matrix, k_range = 5:12)
 sweep_res
 #> LdaKSweepResult (LDA topic count sweep)
 #>   k range:          5 to 12
-#>   Best k:           7
+#>   Best k:           11
 #>   Metrics:          arun_2010 and cao_juan_2009 lower is better, mimno_2011 higher
 #> 
-#>        k arun_2010 cao_juan_2009 mimno_2011     bound perplexity combined_score
-#>    <int>     <num>         <num>      <num>     <num>      <num>          <num>
-#> 1:     5 0.1965384     0.3704897 -0.8417829 -420619.5   132.8422       2.156485
-#> 2:     6 0.2237968     0.3719274 -0.7839351 -421039.3   133.4920       1.459771
-#> 3:     7 0.1491811     0.2624592 -0.8159173 -420890.6   133.2615       2.768540
-#> 4:     8 0.1538475     0.2307754 -0.8404074 -421117.0   133.6126       2.496255
-#> 5:     9 0.1266150     0.1805795 -0.9973935 -421115.2   133.6099       2.620408
-#> 6:    10 0.1481276     0.1686937 -1.1533851 -421396.5   134.0475       1.733441
-#> 7:    11 0.1441575     0.1252317 -1.2305098 -421223.9   133.7787       1.991016
-#> 8:    12 0.1403915     0.1120718 -1.1294571 -421359.1   133.9891       2.132750
-#>    converged
-#>       <lgcl>
-#> 1:      TRUE
-#> 2:      TRUE
-#> 3:      TRUE
-#> 4:      TRUE
-#> 5:      TRUE
-#> 6:      TRUE
-#> 7:      TRUE
-#> 8:      TRUE
+#>        k  arun_2010 cao_juan_2009 mimno_2011     bound perplexity
+#>    <int>      <num>         <num>      <num>     <num>      <num>
+#> 1:     5 0.15570210    0.21784370 -1.0884719 -406739.0   141.1026
+#> 2:     6 0.17367250    0.20475788 -1.0959805 -406822.1   141.2455
+#> 3:     7 0.18231660    0.20415375 -1.0360868 -407018.3   141.5831
+#> 4:     8 0.17998974    0.18852470 -0.9406788 -407446.6   142.3228
+#> 5:     9 0.13356773    0.13177620 -1.1682566 -407279.6   142.0340
+#> 6:    10 0.11377947    0.12116054 -1.1908887 -407386.8   142.2194
+#> 7:    11 0.10613219    0.10598842 -1.0998604 -407599.3   142.5876
+#> 8:    12 0.08150342    0.08002964 -1.2755369 -407586.0   142.5646
+#>    combined_score converged
+#>             <num>    <lgcl>
+#> 1:       1.822638      TRUE
+#> 2:       1.620232      TRUE
+#> 3:       1.489678      TRUE
+#> 4:       1.413360      TRUE
+#> 5:       1.799990      TRUE
+#> 6:       1.881152      TRUE
+#> 7:       2.091968      TRUE
+#> 8:       2.015407      TRUE
 ```
 
 ``` r
@@ -1067,11 +1188,11 @@ however good the raw metrics of a smaller `k` look. Sweep below the
 floor and you get a warning plus `NA` in `combined_score` for those
 rows; the metrics themselves are still reported, so read them off the
 table and pass the `k` you want to
-[`get_best_model()`](https://gregorlueg.github.io/bixverse/reference/get_best_model.md).
+[`get_best_model()`](https://bixverse.github.io/bixverse/reference/get_best_model.md).
 
 ### Reading the topics
 
-[`get_best_model()`](https://gregorlueg.github.io/bixverse/reference/get_best_model.md)
+[`get_best_model()`](https://bixverse.github.io/bixverse/reference/get_best_model.md)
 pulls the winning fit straight out of the sweep, no refitting.
 
 ``` r
@@ -1081,14 +1202,14 @@ lda_res <- get_best_model(sweep_res)
 lda_res
 #> LdaResult (latent Dirichlet allocation)
 #>   Documents:        2490
-#>   Terms:            224
-#>   Topics:           7
-#>   Bound (ELBO):     -420891
-#>   Perplexity:       133.261
-#>   Iterations:       80
+#>   Terms:            239
+#>   Topics:           11
+#>   Bound (ELBO):     -407599
+#>   Perplexity:       142.588
+#>   Iterations:       90
 ```
 
-[`get_top_terms()`](https://gregorlueg.github.io/bixverse/reference/get_top_terms.md)
+[`get_top_terms()`](https://bixverse.github.io/bixverse/reference/get_top_terms.md)
 is where the interpretation happens: per topic, the regulons carrying
 the most probability mass.
 
@@ -1097,15 +1218,19 @@ the most probability mass.
 top_tfs <- get_top_terms(lda_res, n = 8L)
 
 top_tfs[, .(tfs = paste(term, collapse = ", ")), by = topic]
-#>       topic                                                    tfs
-#>      <char>                                                 <char>
-#> 1: topic_01    ETS1, SFT2D1, GATA3, RUNX3, MAX, SF3B1, STUB1, XBP1
-#> 2: topic_02   ZNF207, REL, SPIB, ZNF622, NFYC, STUB1, STAT6, CXXC5
-#> 3: topic_03    RPL35, RPS10, RPL6, RPS4X, JUN, JUNB, SATB1, YEATS4
-#> 4: topic_04    LYL1, POU2F2, ATF3, CEBPD, MAFB, H2AFY, CEBPB, KLF4
-#> 5: topic_05 STAT3, SFPQ, HNRNPH3, CHURC1, JUNB, YEATS4, JUN, RPS4X
-#> 6: topic_06    ARID5B, NONO, YEATS4, UGP2, H1FX, TCF7, ELF1, SPAG7
-#> 7: topic_07 EWSR1, MLX, SUCLG1, NUCB1, ELF1, SPAG7, TSC22D4, PARP1
+#>        topic                                                        tfs
+#>       <char>                                                     <char>
+#>  1: topic_01     MAX, HDAC2, TERF1, CDC5L, ARID5A, EWSR1, GTF2F1, UTP18
+#>  2: topic_02           RPL35, TCF7, RPL6, RPS4X, LEF1, RPS10, JUNB, JUN
+#>  3: topic_03   SFT2D1, KLRG1, ASCL2, STAT4, TBX21, RUNX3, ZNF276, HSPA5
+#>  4: topic_04      GTF2A2, RFXANK, ZNF24, CANX, PRNP, ACAA1, SFT2D1, CAT
+#>  5: topic_05         LSM6, SND1, ZNF655, PQBP1, CANX, TAF9, HDAC1, PRNP
+#>  6: topic_06     NCBP2, ETS1, RBM17, HDAC2, KMT2A, NFATC3, NR4A2, RBM22
+#>  7: topic_07        POU2F2, LYL1, MAFB, KLF4, H2AFY, CEBPD, CEBPB, SPI1
+#>  8: topic_08          JUN, JUNB, RPS10, SATB1, GIT2, RPS4X, RPL6, RPL35
+#>  9: topic_09  ZNF101, GPBP1L1, PHF20, RELA, SMARCA5, TROVE2, ODC1, CHD2
+#> 10: topic_10       EZR, SPIB, CXXC5, NFATC3, SFT2D1, EWSR1, DDIT3, LYL1
+#> 11: topic_11 NR4A2, HNRNPH3, SPAG7, ARID5B, SNRNP70, ZNF207, CAT, ACAA1
 ```
 
 On PBMC3k the myeloid topic is usually unmistakable: `SPI1`, `CEBPD`,
@@ -1194,16 +1319,16 @@ A few practical notes before diving in:
 
 - NMF is non-convex: different random initialisations land in different
   local optima. The package therefore provides
-  [`nmf_sc()`](https://gregorlueg.github.io/bixverse/reference/nmf_sc.md)
+  [`nmf_sc()`](https://bixverse.github.io/bixverse/reference/nmf_sc.md)
   for a single run,
-  [`stabilised_nmf_sc()`](https://gregorlueg.github.io/bixverse/reference/stabilised_nmf_sc.md)
+  [`stabilised_nmf_sc()`](https://bixverse.github.io/bixverse/reference/stabilised_nmf_sc.md)
   for multiple restarts, and
-  [`consensus_nmf_sc()`](https://gregorlueg.github.io/bixverse/reference/consensus_nmf_sc.md)
+  [`consensus_nmf_sc()`](https://bixverse.github.io/bixverse/reference/consensus_nmf_sc.md)
   which takes those restarts and returns the programmes they agree on.
   The last one is the right default for any serious analysis.
 - Picking `k` is the eternal question. Too small and programmes get
   smushed together; too large and they fragment into redundant copies.
-  [`nmf_k_sweep_sc()`](https://gregorlueg.github.io/bixverse/reference/nmf_k_sweep_sc.md)
+  [`nmf_k_sweep_sc()`](https://bixverse.github.io/bixverse/reference/nmf_k_sweep_sc.md)
   turns that into something you can actually look at: stability against
   reconstruction error across a range of `k`. It is not a free lunch,
   but it beats licking your finger and seeing from where the wind comes…
@@ -1242,9 +1367,9 @@ dominated by inter-cell-type variation (T vs B vs monocyte). HVGs within
 T cells expose the genes that actually vary across T cell states, which
 is what we want NMF to factorise.
 
-[`get_hvg_data_sc()`](https://gregorlueg.github.io/bixverse/reference/get_hvg_data_sc.md)
+[`get_hvg_data_sc()`](https://bixverse.github.io/bixverse/reference/get_hvg_data_sc.md)
 is a non-mutating variant of
-[`find_hvg_sc()`](https://gregorlueg.github.io/bixverse/reference/find_hvg_sc.md):
+[`find_hvg_sc()`](https://bixverse.github.io/bixverse/reference/find_hvg_sc.md):
 it returns a data.table with the HVG metrics and an `is_hvg` flag,
 without overwriting the HVGs stored on the object. Convenient when you
 want HVGs for a specific downstream analysis without disturbing the
@@ -1261,7 +1386,7 @@ t_cell_hvg <- hvg_t_cell_data[(is_hvg), gene_id]
 
 ### Running a single NMF run
 
-[`nmf_sc()`](https://gregorlueg.github.io/bixverse/reference/nmf_sc.md)
+[`nmf_sc()`](https://bixverse.github.io/bixverse/reference/nmf_sc.md)
 runs one NMF on the chosen cells and genes. The default initialisation
 is NNDSVD, which is deterministic and usually gives a sensible starting
 point.
@@ -1284,40 +1409,40 @@ plus the parameters and convergence info.
 
 get_w(t_cell_nmf_results)[1:5, 1:5]
 #>                      comp_01      comp_02      comp_03      comp_04
-#> ENSG00000188976 2.723137e+00 1.432355e-03 9.977637e-11 5.442883e-01
-#> ENSG00000188290 9.982967e-11 1.000788e-10 9.977637e-11 1.019903e+00
-#> ENSG00000187608 9.982967e-11 2.335530e+00 9.977637e-11 5.951321e+00
-#> ENSG00000186827 9.982967e-11 1.000788e-10 7.881488e+00 1.000989e-10
-#> ENSG00000242485 5.869777e+00 1.620781e+00 2.888894e+00 2.343249e+00
+#> ENSG00000188976 2.723125e+00 1.431400e-03 9.977637e-11 5.442859e-01
+#> ENSG00000188290 9.982969e-11 1.000788e-10 9.977637e-11 1.019902e+00
+#> ENSG00000187608 9.982969e-11 2.335531e+00 9.977637e-11 5.951318e+00
+#> ENSG00000186827 9.982969e-11 1.000788e-10 7.881488e+00 1.000988e-10
+#> ENSG00000242485 5.869750e+00 1.620779e+00 2.888898e+00 2.343249e+00
 #>                      comp_05
 #> ENSG00000188976 9.997927e-11
 #> ENSG00000188290 9.997927e-11
 #> ENSG00000187608 9.997927e-11
 #> ENSG00000186827 9.997927e-11
-#> ENSG00000242485 7.421642e-01
+#> ENSG00000242485 7.421711e-01
 ```
 
 ``` r
 
 get_h(t_cell_nmf_results)[1:5, 1:5]
 #>         AAACATACAACCAC-1 AAACATTGATCAGC-1 AAACGCACTGGTAC-1 AAACGCTGACCAGT-1
-#> comp_01       0.02740671      0.028050294      0.026893618      0.024461560
-#> comp_02       0.03655292      0.005144075      0.003558843      0.052295499
-#> comp_03       0.01449549      0.041484673      0.034533948      0.019294560
-#> comp_04       0.01523998      0.004712630      0.026970372      0.003671883
-#> comp_05       0.03525556      0.016241923      0.026300590      0.040044870
+#> comp_01       0.02740667      0.028050266      0.026893642      0.024461554
+#> comp_02       0.03655299      0.005144161      0.003558781      0.052295472
+#> comp_03       0.01449552      0.041484676      0.034533985      0.019294579
+#> comp_04       0.01523990      0.004712631      0.026970135      0.003671803
+#> comp_05       0.03525550      0.016242014      0.026300585      0.040044803
 #>         AAACGCTGGTTCTT-1
-#> comp_01     2.420699e-02
-#> comp_02     5.561926e-02
-#> comp_03     8.185398e-03
-#> comp_04     9.990125e-11
-#> comp_05     4.513913e-02
+#> comp_01     2.420698e-02
+#> comp_02     5.561920e-02
+#> comp_03     8.185510e-03
+#> comp_04     9.990128e-11
+#> comp_05     4.513907e-02
 ```
 
 ### Running multiple NMF runs
 
 For anything beyond exploratory work you want multiple restarts.
-[`stabilised_nmf_sc()`](https://gregorlueg.github.io/bixverse/reference/stabilised_nmf_sc.md)
+[`stabilised_nmf_sc()`](https://bixverse.github.io/bixverse/reference/stabilised_nmf_sc.md)
 runs `n_runs` HALS NMFs with random initialisations (seeded by
 `seed + i`) and column-binds the resulting `W` matrices. Looking at this
 stabilised data allows you to identify components that constantly show
@@ -1342,17 +1467,17 @@ consensus analyses.
 
 get_w(t_cell_nmf_results_stabilised)[1:5, 1:5]
 #>                 run_01.comp_01 run_01.comp_02 run_01.comp_03 run_01.comp_04
-#> ENSG00000188976   4.358002e-01   8.766925e-02   1.219360e+00   5.561252e-01
-#> ENSG00000188290   9.991812e-11   9.992408e-11   1.000091e-10   1.001095e-10
-#> ENSG00000187608   9.991812e-11   1.480696e+01   1.000091e-10   1.001095e-10
-#> ENSG00000186827   9.991812e-11   9.992408e-11   3.460782e+00   3.155829e-01
-#> ENSG00000242485   1.895748e+00   3.730669e+00   4.022468e+00   2.696064e+00
+#> ENSG00000188976   4.357724e-01   8.766257e-02   1.219342e+00   5.561291e-01
+#> ENSG00000188290   9.991810e-11   9.992409e-11   1.000092e-10   1.001095e-10
+#> ENSG00000187608   9.991810e-11   1.480695e+01   1.000092e-10   1.001095e-10
+#> ENSG00000186827   9.991810e-11   9.992409e-11   3.460840e+00   3.155458e-01
+#> ENSG00000242485   1.895737e+00   3.730642e+00   4.022480e+00   2.696045e+00
 #>                 run_01.comp_05
-#> ENSG00000188976   9.994955e-11
-#> ENSG00000188290   9.994955e-11
-#> ENSG00000187608   3.495558e+00
-#> ENSG00000186827   9.994955e-11
-#> ENSG00000242485   1.590633e+00
+#> ENSG00000188976   9.994959e-11
+#> ENSG00000188290   9.994959e-11
+#> ENSG00000187608   3.495498e+00
+#> ENSG00000186827   9.994959e-11
+#> ENSG00000242485   1.590608e+00
 ```
 
 The H matrices are kept per-run, since each random initialisation gives
@@ -1367,7 +1492,7 @@ str(get_h(t_cell_nmf_results_stabilised))
 #>   ..- attr(*, "dimnames")=List of 2
 #>   .. ..$ : chr [1:10] "comp_01" "comp_02" "comp_03" "comp_04" ...
 #>   .. ..$ : chr [1:1241] "AAACATACAACCAC-1" "AAACATTGATCAGC-1" "AAACGCACTGGTAC-1" "AAACGCTGACCAGT-1" ...
-#>  $ run_02: num [1:10, 1:1241] 0.015165 0.052836 0.000686 0.029667 0.019061 ...
+#>  $ run_02: num [1:10, 1:1241] 0.015165 0.052836 0.000686 0.029668 0.01906 ...
 #>   ..- attr(*, "dimnames")=List of 2
 #>   .. ..$ : chr [1:10] "comp_01" "comp_02" "comp_03" "comp_04" ...
 #>   .. ..$ : chr [1:1241] "AAACATACAACCAC-1" "AAACATTGATCAGC-1" "AAACGCACTGGTAC-1" "AAACGCTGACCAGT-1" ...
@@ -1379,7 +1504,7 @@ str(get_h(t_cell_nmf_results_stabilised))
 #>   ..- attr(*, "dimnames")=List of 2
 #>   .. ..$ : chr [1:10] "comp_01" "comp_02" "comp_03" "comp_04" ...
 #>   .. ..$ : chr [1:1241] "AAACATACAACCAC-1" "AAACATTGATCAGC-1" "AAACGCACTGGTAC-1" "AAACGCTGACCAGT-1" ...
-#>  $ run_05: num [1:10, 1:1241] 0.03391 0.00669 0.01576 0.00545 0.01549 ...
+#>  $ run_05: num [1:10, 1:1241] 0.03392 0.00669 0.01576 0.00545 0.01549 ...
 #>   ..- attr(*, "dimnames")=List of 2
 #>   .. ..$ : chr [1:10] "comp_01" "comp_02" "comp_03" "comp_04" ...
 #>   .. ..$ : chr [1:1241] "AAACATACAACCAC-1" "AAACATTGATCAGC-1" "AAACGCACTGGTAC-1" "AAACGCTGACCAGT-1" ...
@@ -1395,7 +1520,7 @@ str(get_h(t_cell_nmf_results_stabilised))
 #>   ..- attr(*, "dimnames")=List of 2
 #>   .. ..$ : chr [1:10] "comp_01" "comp_02" "comp_03" "comp_04" ...
 #>   .. ..$ : chr [1:1241] "AAACATACAACCAC-1" "AAACATTGATCAGC-1" "AAACGCACTGGTAC-1" "AAACGCTGACCAGT-1" ...
-#>  $ run_09: num [1:10, 1:1241] 0.026987 0.021652 0.047797 0.00674 0.000311 ...
+#>  $ run_09: num [1:10, 1:1241] 0.02699 0.02165 0.0478 0.00674 0.00031 ...
 #>   ..- attr(*, "dimnames")=List of 2
 #>   .. ..$ : chr [1:10] "comp_01" "comp_02" "comp_03" "comp_04" ...
 #>   .. ..$ : chr [1:1241] "AAACATACAACCAC-1" "AAACATTGATCAGC-1" "AAACGCACTGGTAC-1" "AAACGCTGACCAGT-1" ...
@@ -1407,9 +1532,9 @@ str(get_h(t_cell_nmf_results_stabilised))
 
 The run with the lowest final reconstruction loss is the most natural
 starting point for a single-run analysis.
-[`get_best_run()`](https://gregorlueg.github.io/bixverse/reference/get_best_run.md)
+[`get_best_run()`](https://bixverse.github.io/bixverse/reference/get_best_run.md)
 returns it as an `NmfResult`, identical in shape to the output of
-[`nmf_sc()`](https://gregorlueg.github.io/bixverse/reference/nmf_sc.md).
+[`nmf_sc()`](https://bixverse.github.io/bixverse/reference/nmf_sc.md).
 
 ``` r
 
@@ -1428,7 +1553,7 @@ structure the restarts agree on, and the mean silhouette of those
 clusters says how strongly they agreed.
 
 Before fitting, though, you need a `k`.
-[`nmf_k_sweep_sc()`](https://gregorlueg.github.io/bixverse/reference/nmf_k_sweep_sc.md)
+[`nmf_k_sweep_sc()`](https://bixverse.github.io/bixverse/reference/nmf_k_sweep_sc.md)
 runs the consensus step across a range of ranks and reports stability
 against reconstruction error, keeping no factors, so a wide sweep stays
 affordable.
@@ -1449,21 +1574,21 @@ t_cell_k_sweep
 #>   Source class:     SingleCells
 #>   k range:          2 to 12
 #>   No runs per k:    10
-#>   Most stable k:    2 (stability = 0.9987)
+#>   Most stable k:    2 (stability = 0.9842)
 #> 
 #>         k stability best_error median_error consensus_failed n_dropped
 #>     <int>     <num>      <num>        <num>           <lgcl>     <int>
-#>  1:     2 0.9986604  0.3508898    0.3509011            FALSE         0
-#>  2:     3 0.7916269  0.3465411    0.3465964            FALSE         0
-#>  3:     4 0.7498689  0.3438452    0.3440285            FALSE         0
-#>  4:     5 0.7393170  0.3414643    0.3416360            FALSE         0
-#>  5:     6 0.7371441  0.3392377    0.3394868            FALSE         0
-#>  6:     7 0.7635832  0.3373089    0.3374109            FALSE         0
-#>  7:     8 0.7306562  0.3359866    0.3361585            FALSE         0
-#>  8:     9 0.6479651  0.3347014    0.3348347            FALSE         0
-#>  9:    10 0.6099336  0.3334610    0.3335584            FALSE         0
-#> 10:    11 0.6537655  0.3320943    0.3323079            FALSE         0
-#> 11:    12 0.6514520  0.3308644    0.3311531            FALSE         0
+#>  1:     2 0.9841538  0.3508911    0.3509006            FALSE         0
+#>  2:     3 0.8113620  0.3465369    0.3465714            FALSE         0
+#>  3:     4 0.7367827  0.3438325    0.3440393            FALSE         0
+#>  4:     5 0.6577850  0.3414940    0.3417103            FALSE         0
+#>  5:     6 0.7755479  0.3392981    0.3393848            FALSE         0
+#>  6:     7 0.7625743  0.3372703    0.3374062            FALSE         0
+#>  7:     8 0.6184825  0.3360121    0.3361495            FALSE         0
+#>  8:     9 0.6227815  0.3346631    0.3349209            FALSE         0
+#>  9:    10 0.6503780  0.3332238    0.3335181            FALSE         0
+#> 10:    11 0.6510699  0.3321434    0.3322881            FALSE         0
+#> 11:    12 0.5682000  0.3309643    0.3311331            FALSE         0
 #>     n_empty_clusters n_converged
 #>                <int>       <int>
 #>  1:                0          10
@@ -1503,7 +1628,7 @@ the true signal.)
 > far away get dropped, and if fewer than `k` survive the fit errors
 > instead of returning something degenerate. Sensible on real data with
 > enough restarts; with 8 it fires more often than it should.
-> [`get_stability()`](https://gregorlueg.github.io/bixverse/reference/get_stability.md)
+> [`get_stability()`](https://bixverse.github.io/bixverse/reference/get_stability.md)
 > gives you the `local_density` values to pick a real threshold from.
 
 ``` r
@@ -1531,25 +1656,25 @@ t_cell_nmf_consensus
 ```
 
 `W` and `H` come back in exactly the shape
-[`nmf_sc()`](https://gregorlueg.github.io/bixverse/reference/nmf_sc.md)
+[`nmf_sc()`](https://bixverse.github.io/bixverse/reference/nmf_sc.md)
 gives you, so everything downstream is unchanged. What is new is
-[`get_stability()`](https://gregorlueg.github.io/bixverse/reference/get_stability.md).
+[`get_stability()`](https://bixverse.github.io/bixverse/reference/get_stability.md).
 
 ``` r
 
 consensus_diag <- get_stability(t_cell_nmf_consensus)
 consensus_diag$stability
-#> [1] 0.7338869
+#> [1] 0.733887
 consensus_diag$cluster_sizes
 #>    cluster     n
 #>      <int> <int>
-#> 1:       1    10
+#> 1:       1     7
 #> 2:       2     9
-#> 3:       3    20
-#> 4:       4     7
+#> 3:       3    10
+#> 4:       4    10
 #> 5:       5     5
 #> 6:       6     9
-#> 7:       7    10
+#> 7:       7    20
 ```
 
 The per-component table records where each restart’s components landed.
@@ -1563,12 +1688,12 @@ cluster.
 head(consensus_diag$clusters)
 #>      component_id   run component pooled_idx cluster local_density silhouette
 #>            <char> <int>     <int>      <int>   <int>         <num>      <num>
-#> 1: run_01.comp_01     1         1          1       3   0.005035718  0.7756677
-#> 2: run_01.comp_02     1         2          2       3   0.014490883 -0.1025723
-#> 3: run_01.comp_03     1         3          3       2   0.017938832  0.8781839
-#> 4: run_01.comp_04     1         4          4       5   0.037289303  0.8850914
-#> 5: run_01.comp_05     1         5          5       6   0.035687149  0.7824675
-#> 6: run_01.comp_06     1         6          6       1   0.003090699  0.9680920
+#> 1: run_01.comp_01     1         1          1       7   0.005035718  0.7756736
+#> 2: run_01.comp_02     1         2          2       7   0.014491141 -0.1025280
+#> 3: run_01.comp_03     1         3          3       6   0.017939189  0.8781739
+#> 4: run_01.comp_04     1         4          4       5   0.037288625  0.8850932
+#> 5: run_01.comp_05     1         5          5       2   0.035687685  0.7824666
+#> 6: run_01.comp_06     1         6          6       3   0.003090421  0.9680925
 #>      kept
 #>    <lgcl>
 #> 1:   TRUE
@@ -1605,10 +1730,10 @@ directions:
   programme. Project them onto your UMAP, correlate against existing
   annotations, or use them as features for downstream clustering.
 - **Add activations to the obs table**:
-  [`get_data()`](https://gregorlueg.github.io/bixverse/reference/get_data.md)
+  [`get_data()`](https://bixverse.github.io/bixverse/reference/get_data.md)
   on an `NmfResult` or a `ConsensusNmfResult` returns a data.table of
   cell activations that slots into the SingleCells obs table via
-  [`add_sc_new_obs()`](https://gregorlueg.github.io/bixverse/reference/add_sc_new_obs.md),
+  [`add_sc_new_obs()`](https://bixverse.github.io/bixverse/reference/add_sc_new_obs.md),
   the same way module scores did earlier.
 
 We leave the choice of analysis here to you - the right downstream

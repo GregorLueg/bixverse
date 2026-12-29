@@ -1,7 +1,7 @@
 # Assign cell types per cell based on ScType
 
 The cluster-level ScType path
-([`score_clusters()`](https://gregorlueg.github.io/bixverse/reference/score_clusters.md))
+([`score_clusters()`](https://bixverse.github.io/bixverse/reference/score_clusters.md))
 stamps one label on every cell of a cluster, so a minority population
 sharing a Leiden community with a bigger one gets absorbed without
 anything flagging it. This runs the scoring per cell instead: the score
@@ -35,7 +35,7 @@ assign_sc_type(
 - sc_type_res:
 
   `ScTypeResults`, see
-  [`calc_sc_type_scores()`](https://gregorlueg.github.io/bixverse/reference/calc_sc_type_scores.md).
+  [`calc_sc_type_scores()`](https://bixverse.github.io/bixverse/reference/calc_sc_type_scores.md).
 
 - cluster_col:
 
@@ -46,7 +46,7 @@ assign_sc_type(
 - sctype_cell_params:
 
   List. Output of
-  [`params_sctype_cells()`](https://gregorlueg.github.io/bixverse/reference/params_sctype_cells.md).
+  [`params_sctype_cells()`](https://bixverse.github.io/bixverse/reference/params_sctype_cells.md).
 
 - .verbose:
 

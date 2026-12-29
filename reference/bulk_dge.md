@@ -3,7 +3,7 @@
 **\[deprecated\]**
 
 This constructor has been renamed to
-[`BulkDge()`](https://gregorlueg.github.io/bixverse/reference/BulkDge.md).
+[`BulkDge()`](https://bixverse.github.io/bixverse/reference/BulkDge.md).
 
 ## Usage
 
@@ -39,5 +39,5 @@ bulk_dge(
 ## Value
 
 Returns a
-[`BulkDge()`](https://gregorlueg.github.io/bixverse/reference/BulkDge.md)
+[`BulkDge()`](https://bixverse.github.io/bixverse/reference/BulkDge.md)
 object.

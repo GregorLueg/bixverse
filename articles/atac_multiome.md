@@ -11,12 +11,12 @@ label transfer, differential accessibility and peak to gene links.
 
 ATAC lives next to the RNA in a `SingleCellsMultiModal`: a second store
 under `atac/` with peaks as features, log-CPM as the norm until
-[`run_tfidf_sc()`](https://gregorlueg.github.io/bixverse/reference/run_tfidf_sc.md)
+[`run_tfidf_sc()`](https://bixverse.github.io/bixverse/reference/run_tfidf_sc.md)
 switches it to TF-IDF. Its cells are the RNA cells, in the same order,
 so the RNA cell filter applies to both. Read the [multi-modal
-vignette](https://gregorlueg.github.io/bixverse/articles/multi_modal_single_cells.html)
+vignette](https://bixverse.github.io/bixverse/articles/multi_modal_single_cells.html)
 first if you have not. ATAC without RNA has [its own
-vignette](https://gregorlueg.github.io/bixverse/articles/atac_only.html).
+vignette](https://bixverse.github.io/bixverse/articles/atac_only.html).
 
 The numerics are ports, checked against the originals on test data:
 Signac for the counting, QC, TF-IDF, LSI and gene activity, MACS3 for
@@ -40,7 +40,7 @@ library(data.table)
 
 ## The data
 
-[`download_pbmc_multiome()`](https://gregorlueg.github.io/bixverse/reference/download_pbmc_multiome.md)
+[`download_pbmc_multiome()`](https://bixverse.github.io/bixverse/reference/download_pbmc_multiome.md)
 fetches the filtered feature barcode matrix (RNA and Cell Ranger’s peak
 counts in one h5), the fragment file with its tabix index, Cell Ranger’s
 peaks, the GENCODE v32 annotation Cell Ranger ARC’s GRCh38 reference was
@@ -62,7 +62,7 @@ dir.create(exp_dir, showWarnings = FALSE)
 
 The RNA comes from the `Gene Expression` rows of the h5, the ATAC from
 its `Peaks` rows.
-[`add_atac_tenx_sc()`](https://gregorlueg.github.io/bixverse/reference/add_atac_tenx_sc.md)
+[`add_atac_tenx_sc()`](https://bixverse.github.io/bixverse/reference/add_atac_tenx_sc.md)
 writes the peak store for every cell of the RNA store, in its order; it
 counts Tn5 insertions, as Cell Ranger does.
 
@@ -145,6 +145,8 @@ profiles <- fragment_profiles_sc(sc_object, fragments = fragments, gtf = gtf)
 
 tss_profile_plot_sc(profiles$tss) + fragment_length_plot_sc(profiles$lengths)
 ```
+
+![](atac_multiome_files/figure-html/fragment%20profiles-1.png)
 
 ``` r
 
@@ -344,7 +346,7 @@ TF-IDF over the kept cells, then a truncated SVD of the TF-IDF. We keep
 peaks above the 25th percentile of total counts: the bottom quarter is
 mostly noise at this depth. The first LSI component of ATAC data usually
 tracks sequencing depth rather than cell identity;
-[`calculate_lsi_sc()`](https://gregorlueg.github.io/bixverse/reference/calculate_lsi_sc.md)
+[`calculate_lsi_sc()`](https://bixverse.github.io/bixverse/reference/calculate_lsi_sc.md)
 leaves it out of the embedding by default, and the depth plot shows
 whether that is right here (hollow points are the components left out).
 
@@ -367,6 +369,8 @@ sc_object <- calculate_lsi_sc(sc_object, .verbose = FALSE)
 
 lsi_depth_plot_sc(get_lsi_depth_cor(sc_object))
 ```
+
+![](atac_multiome_files/figure-html/lsi%20depth%20correlation-1.png)
 
 ``` r
 
@@ -396,6 +400,8 @@ embedding_plot_sc(
   point_size = 0.5
 )
 ```
+
+![](atac_multiome_files/figure-html/atac%20umap%20plot-1.png)
 
 The RNA clusters stay together on the ATAC UMAP: the two modalities come
 from the same nuclei.
@@ -508,6 +514,8 @@ feature_plot_sc(
 )
 ```
 
+![](atac_multiome_files/figure-html/gene%20activity%20of%20markers-1.png)
+
 ## Differential accessibility
 
 The marker functions take `modality = "atac"` and test peaks instead of
@@ -521,7 +529,7 @@ Don’t read these p-values as inference. Every cell counts as a
 replicate, so with a few hundred cells per cluster they go
 astronomically small with either test; use them to rank peaks. The
 closest gene from
-[`annotate_peaks_sc()`](https://gregorlueg.github.io/bixverse/reference/annotate_peaks_sc.md)
+[`annotate_peaks_sc()`](https://bixverse.github.io/bixverse/reference/annotate_peaks_sc.md)
 names them.
 
 ``` r
@@ -559,30 +567,30 @@ da[fdr < 0.05, .N, by = grp][order(grp)]
 ``` r
 
 head(da[fdr < 0.05][order(-lfc)], 10)
-#>                   feature_id   grp      lfc     prop1        prop2 z_scores
+#>                   feature_id   grp      lfc     prop1        prop2    mean1
 #>                       <char> <int>    <num>     <num>        <num>    <num>
-#>  1:  chr17:73561095-73561482    11 1.908164 0.3928571 0.0018989745 9.338511
-#>  2:   chr7:98642114-98642362    11 1.781399 0.3571429 0.0003797949 9.224580
-#>  3:   chr3:49711584-49711870    11 1.763607 0.3928571 0.0037979491 8.585456
-#>  4:  chr10:33715301-33715777    11 1.734024 0.3571429 0.0007595898 9.253073
-#>  5:   chr7:98641583-98642000    11 1.728459 0.3928571 0.0026585644 8.656052
-#>  6:  chr20:43711245-43711660    11 1.666939 0.3214286 0.0022787694 8.326826
-#>  7:    chr12:6188947-6189355    11 1.591882 0.3571429 0.0064565134 8.072657
-#>  8:  chr10:47441900-47442248    11 1.579680 0.2857143 0.0000000000 8.632262
-#>  9: chr8:134683214-134683621    11 1.573452 0.3571429 0.0041777440 7.832864
-#> 10:  chr14:89773085-89773520    11 1.544000 0.3214286 0.0026585644 8.001845
-#>         p_values          fdr closest_gene distance_to_tss
-#>            <num>        <num>       <char>           <num>
-#>  1: 4.884906e-21 1.732297e-16         SDK2           83156
-#>  2: 1.423377e-20 1.732297e-16        NPTX2           24954
-#>  3: 4.523840e-18 2.359570e-14       RNF123           22190
-#>  4: 1.090649e-20 1.732297e-16         NRP1         -379278
-#>  5: 2.441928e-18 1.783144e-14        NPTX2           24507
-#>  6: 4.151942e-17 1.684351e-13        MYBL2           44434
-#>  7: 3.439242e-16 9.389304e-13          CD9          -10563
-#>  8: 3.007519e-18 1.830125e-14        ANXA8           42083
-#>  9: 2.384393e-15 4.388435e-12         ZFAT           29631
-#> 10: 6.128433e-16 1.398470e-12      EFCAB11          181474
+#>  1:  chr17:73561095-73561482    11 1.908164 0.3928571 0.0018989745 1.916394
+#>  2:   chr7:98642114-98642362    11 1.781399 0.3571429 0.0003797949 1.783507
+#>  3:   chr3:49711584-49711870    11 1.763607 0.3928571 0.0037979491 1.780583
+#>  4:  chr10:33715301-33715777    11 1.734024 0.3571429 0.0007595898 1.737538
+#>  5:   chr7:98641583-98642000    11 1.728459 0.3928571 0.0026585644 1.741028
+#>  6:  chr20:43711245-43711660    11 1.666939 0.3214286 0.0022787694 1.676678
+#>  7:    chr12:6188947-6189355    11 1.591882 0.3571429 0.0064565134 1.616749
+#>  8:  chr10:47441900-47442248    11 1.579680 0.2857143 0.0000000000 1.579680
+#>  9: chr8:134683214-134683621    11 1.573452 0.3571429 0.0041777440 1.592549
+#> 10:  chr14:89773085-89773520    11 1.544000 0.3214286 0.0026585644 1.556046
+#>           mean2 z_scores     p_values          fdr closest_gene distance_to_tss
+#>           <num>    <num>        <num>        <num>       <char>           <num>
+#>  1: 0.008230585 9.338511 4.884906e-21 1.732297e-16         SDK2           83156
+#>  2: 0.002108332 9.224580 1.423377e-20 1.732297e-16        NPTX2           24954
+#>  3: 0.016975772 8.585456 4.523840e-18 2.359570e-14       RNF123           22190
+#>  4: 0.003513843 9.253073 1.090649e-20 1.732297e-16         NRP1         -379278
+#>  5: 0.012569874 8.656052 2.441928e-18 1.783144e-14        NPTX2           24507
+#>  6: 0.009738811 8.326826 4.151942e-17 1.684351e-13        MYBL2           44434
+#>  7: 0.024866930 8.072657 3.439242e-16 9.389304e-13          CD9          -10563
+#>  8: 0.000000000 8.632262 3.007519e-18 1.830125e-14        ANXA8           42083
+#>  9: 0.019097261 7.832864 2.384393e-15 4.388435e-12         ZFAT           29631
+#> 10: 0.012045865 8.001845 6.128433e-16 1.398470e-12      EFCAB11          181474
 ```
 
 A top peak’s accessibility on the WNN UMAP:
@@ -601,12 +609,14 @@ feature_plot_sc(
 )
 ```
 
+![](atac_multiome_files/figure-html/top%20peak%20plot-1.png)
+
 ## Peak to gene links
 
 A peak whose accessibility rises and falls with a nearby gene’s
 expression across cell states is a candidate regulatory element for that
 gene.
-[`peak_to_gene_sc()`](https://gregorlueg.github.io/bixverse/reference/peak_to_gene_sc.md)
+[`peak_to_gene_sc()`](https://bixverse.github.io/bixverse/reference/peak_to_gene_sc.md)
 sums both modalities over groups of cells, here fine WNN clusters,
 correlates every peak within 250 kb of a TSS with the gene, and tests
 the correlation. Fine clusters rather than the cells themselves: single

@@ -1,7 +1,7 @@
 # Pipeline step: identify highly variable genes
 
 Wraps
-[`find_hvg_sc()`](https://gregorlueg.github.io/bixverse/reference/find_hvg_sc.md)
+[`find_hvg_sc()`](https://bixverse.github.io/bixverse/reference/find_hvg_sc.md)
 as an `ScStep`.
 
 ## Usage
@@ -25,7 +25,7 @@ step_hvg_sc(
 - hvg_params:
 
   List, see
-  [`params_sc_hvg()`](https://gregorlueg.github.io/bixverse/reference/params_sc_hvg.md).
+  [`params_sc_hvg()`](https://bixverse.github.io/bixverse/reference/params_sc_hvg.md).
   This list contains
 
   - method - Which method to use. One of
@@ -41,7 +41,7 @@ step_hvg_sc(
 
   - mean_filter, min_mean, transform, use_min_width, min_width,
     min_window_count - The `"scran"` trend parameters, see
-    [`params_hvg_scran_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_hvg_scran_defaults.md)
+    [`params_hvg_scran_defaults()`](https://bixverse.github.io/bixverse/reference/params_hvg_scran_defaults.md)
 
 - streaming:
 

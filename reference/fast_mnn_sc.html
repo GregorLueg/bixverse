@@ -7,7 +7,7 @@ and generate a corrected embedding which is added to the function."><meta proper
 Haghverdi, et al. This version works on the PCA embedding and generates
 an embedding only and not a fully corrected count matrix. The function will
 iterate through the batches, identify the MNN and generate correction vectors
-and generate a corrected embedding which is added to the function."><meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png"></head><body>
+and generate a corrected embedding which is added to the function."><meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png"><link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -15,7 +15,7 @@ and generate a corrected embedding which is added to the function."><meta proper
 
     <a class="navbar-brand me-2" href="../index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,10 +64,12 @@ and generate a corrected embedding which is added to the function."><meta proper
     <li><a class="dropdown-item" href="../articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="../articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="../articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="../articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="../articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="../articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="../articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="../articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -91,7 +93,7 @@ and generate a corrected embedding which is added to the function."><meta proper
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul></div>
 
 
@@ -100,7 +102,7 @@ and generate a corrected embedding which is added to the function."><meta proper
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Run fastMNN</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse/blob/main/R/methods_sc_batch_corr.R" class="external-link"><code>R/methods_sc_batch_corr.R</code></a></small>
       <div class="d-none name"><code>fast_mnn_sc.Rd</code></div>
     </div>
 
@@ -147,13 +149,12 @@ be 0-indexed!</p></dd>
 
 <dt id="arg-fastmnn-params">fastmnn_params<a class="anchor" aria-label="anchor" href="#arg-fastmnn-params"></a></dt>
 <dd><p>A list, please see <code><a href="params_sc_fastmnn.html">params_sc_fastmnn()</a></code>. The
-list has the following parameters:</p><ul><li><p>sigma - Numeric. Bandwidth of the Gaussian smoothing kernel (as
-proportion of space radius).</p></li>
+list has the following parameters:</p><ul><li><p>ndist - Numeric. Number of median distances for the tricube kernel
+bandwidth.</p></li>
 <li><p>cos_norm - Logical. Apply cosine normalisation before computing
 distances.</p></li>
-<li><p>var_adj - Logical. Apply variance adjustment to avoid kissing
-effects.</p></li>
 <li><p>no_pcs - Integer. Number of PCs to use for MNN calculations.</p></li>
+<li><p>sparse_svd - Boolean. Shall the sparse SVD be used.</p></li>
 <li><p>knn - List of kNN parameters. See <code><a href="params_knn_defaults.html">params_knn_defaults()</a></code>
 for available parameters and their defaults.</p></li>
 <li><p>pca - List of PCA parameters, see <code><a href="params_sc_pca.html">params_sc_pca()</a></code>

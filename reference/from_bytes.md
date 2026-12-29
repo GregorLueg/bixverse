@@ -1,7 +1,7 @@
 # Read a SingleCellConnectivity back from bytes
 
 Inverse of
-[`to_bytes()`](https://gregorlueg.github.io/bixverse/reference/to_bytes.md).
+[`to_bytes()`](https://bixverse.github.io/bixverse/reference/to_bytes.md).
 Bytes from a different structure, an older byte layout or another float
 width error rather than decode into garbage.
 
@@ -16,7 +16,7 @@ from_bytes(bytes)
 - bytes:
 
   Raw vector written by
-  [`to_bytes()`](https://gregorlueg.github.io/bixverse/reference/to_bytes.md).
+  [`to_bytes()`](https://bixverse.github.io/bixverse/reference/to_bytes.md).
 
 ## Value
 

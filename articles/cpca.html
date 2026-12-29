@@ -18,7 +18,8 @@
 <link href="cpca_files/libs/quarto-html/light-border.css" rel="stylesheet">
 <!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="Contrastive PCA">
-<meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png">
+<meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png">
+<link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -28,7 +29,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,10 +84,12 @@
     <li><a class="dropdown-item" href="../articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="../articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="../articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="../articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="../articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="../articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="../articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="../articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -116,7 +119,7 @@
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul>
 </li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul>
 </div>
 
@@ -128,9 +131,9 @@
       <img src="../logo.png" class="logo" alt=""><h1>Contrastive PCA</h1>
 
       <p class="author">Gregor Lueg</p>
-      <p class="date">2026-11-29</p>
+      <p class="date">2026-12-29</p>
 
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse/blob/main/vignettes/cpca.qmd" class="external-link"><code>vignettes/cpca.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
     </div>
 
@@ -144,7 +147,7 @@
 <p><code>bixverse</code> provides an implementation of the contrastive PCA algorithm from <a href="https://www.nature.com/articles/s41467-018-04608-8" class="external-link">Abid, et al.</a>. This vignette will show you how to run the algorithm with some synthetic data.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse">bixverse</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://bixverse.github.io/bixverse/">bixverse</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-datatable.com" class="external-link">data.table</a></span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Attaching package: 'data.table'</span></span>
@@ -154,13 +157,13 @@
 </div>
 </section><section class="level2"><h2 id="intro">Intro<a class="anchor" aria-label="anchor" href="#intro"></a>
 </h2>
-<p>Standard PCA finds the directions of maximum variance in your data. This is often exactly what you want — but not always. In many biological settings, the dominant sources of variance are technical or contextual: batch effects, cell cycle, sequencing depth, or broad signals shared across all conditions. These swamp the more subtle biological variation you actually care about.</p>
+<p>Standard PCA finds the directions of maximum variance in your data. This is often exactly what you want, but not always. In many biological settings, the dominant sources of variance are technical or contextual: batch effects, cell cycle, sequencing depth, or broad signals shared across all conditions. These swamp the more subtle biological variation you actually care about.</p>
 <p>Contrastive PCA addresses this directly. Instead of decomposing the covariance of your target data alone, it works with the <strong>contrastive covariance matrix</strong>:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>α</mi></msub><mo>=</mo><msub><mi mathvariant="normal">Σ</mi><mrow><mi>t</mi><mi>a</mi><mi>r</mi><mi>g</mi><mi>e</mi><mi>t</mi></mrow></msub><mo>−</mo><mi>α</mi><mo>⋅</mo><msub><mi mathvariant="normal">Σ</mi><mrow><mi>b</mi><mi>a</mi><mi>c</mi><mi>k</mi><mi>g</mi><mi>r</mi><mi>o</mi><mi>u</mi><mi>n</mi><mi>d</mi></mrow></msub></mrow><annotation encoding="application/x-tex">C_\alpha = \Sigma_{target} - \alpha \cdot \Sigma_{background}</annotation></semantics></math></p>
-<p>where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Σ</mi><mrow><mi>t</mi><mi>a</mi><mi>r</mi><mi>g</mi><mi>e</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">\Sigma_{target}</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Σ</mi><mrow><mi>b</mi><mi>a</mi><mi>c</mi><mi>k</mi><mi>g</mi><mi>r</mi><mi>o</mi><mi>u</mi><mi>n</mi><mi>d</mi></mrow></msub><annotation encoding="application/x-tex">\Sigma_{background}</annotation></semantics></math> are the covariance matrices of your target and background datasets, respectively. The eigenvectors of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>α</mi></msub><annotation encoding="application/x-tex">C_\alpha</annotation></semantics></math> define the <strong>contrastive principal components</strong> — directions that capture variance enriched in the target relative to the background. The parameter <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\alpha \geq 0</annotation></semantics></math> controls how aggressively the background signal is subtracted.</p>
+<p>where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Σ</mi><mrow><mi>t</mi><mi>a</mi><mi>r</mi><mi>g</mi><mi>e</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">\Sigma_{target}</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Σ</mi><mrow><mi>b</mi><mi>a</mi><mi>c</mi><mi>k</mi><mi>g</mi><mi>r</mi><mi>o</mi><mi>u</mi><mi>n</mi><mi>d</mi></mrow></msub><annotation encoding="application/x-tex">\Sigma_{background}</annotation></semantics></math> are the covariance matrices of your target and background datasets, respectively. The eigenvectors of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>α</mi></msub><annotation encoding="application/x-tex">C_\alpha</annotation></semantics></math> define the <strong>contrastive principal components</strong>: directions that capture variance enriched in the target relative to the background. The parameter <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\alpha \geq 0</annotation></semantics></math> controls how aggressively the background signal is subtracted.</p>
 <p>At <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\alpha = 0</annotation></semantics></math>, contrastive PCA reduces to standard PCA on the target data. As <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math> increases, directions shared with the background are progressively suppressed, and the components increasingly reflect structure unique to the target. At very high <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>, you risk over-subtracting: genuine signal that happens to be partially present in the background gets removed as well.</p>
-<p><strong>Choosing <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math> is therefore the central modelling decision.</strong> There is no universally correct value — it depends on how much background signal you want to remove and how much target-specific signal remains. The typical workflow is to scan a range of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math> values and select one that produces meaningful separation in your target groups, which <code>bixverse</code> makes straightforward.</p>
-<p>One important caveat: contrastive PCA assumes your background dataset is a reasonable proxy for the unwanted variance. A poorly chosen background — one that shares little covariance with the dominant noise in your target — will produce components that are just standard PCs in disguise. Conversely, a background that is <em>too</em> similar to your target will over-subtract and destroy biological signal. The method works best when you have a principled choice of background, such as healthy controls alongside diseased samples, or an unlabelled reference population in a single-cell context.</p>
+<p><strong>Choosing <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math> is therefore the central modelling decision.</strong> There is no universally correct value. It depends on how much background signal you want to remove and how much target-specific signal remains. The typical workflow is to scan a range of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math> values and select one that produces meaningful separation in your target groups, which <code>bixverse</code> makes straightforward.</p>
+<p>One important caveat: contrastive PCA assumes your background dataset is a reasonable proxy for the unwanted variance. A poorly chosen background (one that shares little covariance with the dominant noise in your target) will produce components that are just standard PCs in disguise. Conversely, a background that is <em>too</em> similar to your target will over-subtract and destroy biological signal. The method works best when you have a principled choice of background, such as healthy controls alongside diseased samples, or an unlabelled reference population in a single-cell context.</p>
 </section><section class="level2"><h2 id="data">Data<a class="anchor" aria-label="anchor" href="#data"></a>
 </h2>
 <p>Let’s explore first the synthetic data (same as from the original authors).</p>
@@ -176,10 +179,10 @@
 </div>
 </div>
 </div>
-<p>The pre-dominant signal sits in the first third of features — essentially noise — which makes it quite difficult to distinguish the four groups in the target data. The background data reproduces the same dominant signal but lacks the more subtle structure. This makes it an ideal candidate for contrastive PCA: the background encodes what we want to remove, and the target contains what we want to recover.</p>
+<p>The pre-dominant signal sits in the first third of features. It is essentially noise, which makes it hard to distinguish the four groups in the target data. The background data reproduces the same dominant signal but lacks the more subtle structure. This makes it an ideal candidate for contrastive PCA: the background encodes what we want to remove, and the target contains what we want to recover.</p>
 </section><section class="level2"><h2 id="explore-the-alpha-parameter-space">Explore the alpha parameter space<a class="anchor" aria-label="anchor" href="#explore-the-alpha-parameter-space"></a>
 </h2>
-<p>Let’s prepare the data for downstream analysis. Contrastive PCA in <code>bixverse</code> operates on a <code>BulkCoExp</code> object — the same class used for co-expression module analysis — built on <a href="https://github.com/RConsortium/S7" class="external-link">S7</a>.</p>
+<p>Let’s prepare the data for downstream analysis. Contrastive PCA in <code>bixverse</code> operates on a <code>BulkCoExp</code> object, the same class used for co-expression module analysis, built on <a href="https://github.com/RConsortium/S7" class="external-link">S7</a>.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">raw_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="va">cpca_test_data</span><span class="op">$</span><span class="va">target</span><span class="op">)</span></span>
@@ -205,7 +208,7 @@
 <div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cpca_obj</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/contrastive_pca_processing.html">contrastive_pca_processing</a></span><span class="op">(</span></span>
 <span>  <span class="va">cpca_obj</span>,</span>
-<span>  background_mat <span class="op">=</span> <span class="va">background_mat</span></span>
+<span>  background_matrix <span class="op">=</span> <span class="va">background_mat</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; A total of 30 features/genes were identified</span></span></code></pre></div>
 </div>
@@ -226,7 +229,7 @@
 </div>
 </div>
 </div>
-<p>At <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\alpha = 0</annotation></semantics></math> the embedding is essentially standard PCA — dominated by the shared noise — and the four groups are indistinguishable. In the range of roughly <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>≈</mo><mn>1.5</mn></mrow><annotation encoding="application/x-tex">\alpha \approx 1.5</annotation></semantics></math> to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>10</mn><annotation encoding="application/x-tex">10</annotation></semantics></math>, the groups become clearly separated as the background signal is progressively removed. At higher values the embedding starts to degrade, consistent with over-subtraction. For this dataset, something in the range <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mn>2</mn><mo>,</mo><mn>5</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\alpha \in [2, 5]</annotation></semantics></math> looks reasonable.</p>
+<p>At <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\alpha = 0</annotation></semantics></math> the embedding is essentially standard PCA, dominated by the shared noise, and the four groups are indistinguishable. In the range of roughly <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>≈</mo><mn>1.5</mn></mrow><annotation encoding="application/x-tex">\alpha \approx 1.5</annotation></semantics></math> to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>10</mn><annotation encoding="application/x-tex">10</annotation></semantics></math>, the groups become clearly separated as the background signal is progressively removed. At higher values the embedding starts to degrade, consistent with over-subtraction. For this dataset, something in the range <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mn>2</mn><mo>,</mo><mn>5</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\alpha \in [2, 5]</annotation></semantics></math> looks reasonable.</p>
 </section><section class="level2"><h2 id="run-contrastive-pca-and-extract-the-results">Run contrastive PCA and extract the results<a class="anchor" aria-label="anchor" href="#run-contrastive-pca-and-extract-the-results"></a>
 </h2>
 <p>Once you have settled on an <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>, running the full decomposition and extracting the factors and loadings is straightforward:</p>

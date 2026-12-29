@@ -3,7 +3,7 @@
 Fits a single HALS-NMF `V ~ W H` to the bulk expression matrix with a
 fixed number of components `k`. `V` is samples x features (matches the
 layout of `raw_data` / `processed_data` on
-[`BulkCoExp()`](https://gregorlueg.github.io/bixverse/reference/BulkCoExp.md)).
+[`BulkCoExp()`](https://bixverse.github.io/bixverse/reference/BulkCoExp.md)).
 The result is rearranged so that:
 
 - `gene_loadings` (features x k) captures per-module gene contributions.
@@ -12,7 +12,7 @@ The result is rearranged so that:
 
 Module membership is derived by keeping the upper tail of each
 component's gene loadings, see
-[`params_module_membership()`](https://gregorlueg.github.io/bixverse/reference/params_module_membership.md).
+[`params_module_membership()`](https://bixverse.github.io/bixverse/reference/params_module_membership.md).
 A gene can belong to several modules, and a gene in no tail belongs to
 none.
 
@@ -35,9 +35,9 @@ nmf_bulk(
 - object:
 
   The class, see
-  [`BulkCoExp()`](https://gregorlueg.github.io/bixverse/reference/BulkCoExp.md).
+  [`BulkCoExp()`](https://bixverse.github.io/bixverse/reference/BulkCoExp.md).
   Ideally, you should run
-  [`preprocess_bulk_coexp()`](https://gregorlueg.github.io/bixverse/reference/preprocess_bulk_coexp.md)
+  [`preprocess_bulk_coexp()`](https://bixverse.github.io/bixverse/reference/preprocess_bulk_coexp.md)
   before applying this function. The NMF requires non-negative input, so
   the pre-processing should either skip scaling or use a strictly
   non-negative representation.
@@ -54,7 +54,7 @@ nmf_bulk(
 - nmf_hals_params:
 
   List. Output of
-  [`params_nmf_hals()`](https://gregorlueg.github.io/bixverse/reference/params_nmf_hals.md):
+  [`params_nmf_hals()`](https://bixverse.github.io/bixverse/reference/params_nmf_hals.md):
 
   - max_iter - Integer. Maximum number of HALS iterations.
 
@@ -70,7 +70,7 @@ nmf_bulk(
 
   List. Controls how the gene loadings are turned into module
   membership, see
-  [`params_module_membership()`](https://gregorlueg.github.io/bixverse/reference/params_module_membership.md).
+  [`params_module_membership()`](https://bixverse.github.io/bixverse/reference/params_module_membership.md).
   Membership is not exclusive: a gene loading strongly on several
   components appears in several modules, and a gene in no tail appears
   in none.

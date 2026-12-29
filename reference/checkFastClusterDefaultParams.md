@@ -1,7 +1,7 @@
 # Check FastCluster params
 
 Checkmate extension for the output of
-[`params_fast_cluster_default()`](https://gregorlueg.github.io/bixverse/reference/params_fast_cluster_default.md).
+[`params_fast_cluster_default()`](https://bixverse.github.io/bixverse/reference/params_fast_cluster_default.md).
 
 ## Usage
 

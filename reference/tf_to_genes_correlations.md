@@ -2,7 +2,7 @@
 
 This function will calculate the correlations between the identified TF
 to gene pairs. You need to have run
-[`identify_tf_to_genes()`](https://gregorlueg.github.io/bixverse/reference/identify_tf_to_genes.md)!
+[`identify_tf_to_genes()`](https://bixverse.github.io/bixverse/reference/identify_tf_to_genes.md)!
 
 Following SCENIC, the correlation is turned into a three-level sign at
 `rho_threshold`: `+1` for activating links, `-1` for repressing ones and
@@ -62,7 +62,7 @@ tf_to_genes_correlations(
 
   Boolean. Shall self loops (where TF controls its own expression) be
   removed. Defaults to `TRUE`. Note that
-  [`build_regulons()`](https://gregorlueg.github.io/bixverse/reference/build_regulons.md)
+  [`build_regulons()`](https://bixverse.github.io/bixverse/reference/build_regulons.md)
   adds the TF back to its own regulon, which is also what SCENIC does.
 
 - spearman:
@@ -111,12 +111,12 @@ grn <- tf_to_genes_correlations(grn, object = sc, .verbose = FALSE)
 head(get_tf_to_gene(grn))
 #>         tf    gene importance pairwise_cor cor_sign
 #>     <char>  <char>      <num>        <num>    <int>
-#> 1: gene_03 gene_01  0.3576578    0.5734442        1
-#> 2: gene_04 gene_01  0.1564250    0.5115237        1
-#> 3: gene_03 gene_02  0.2639831    0.5171185        1
-#> 4: gene_04 gene_02  0.1304403    0.4860079        1
-#> 5: gene_04 gene_03  0.1774745    0.5315632        1
-#> 6: gene_01 gene_03  0.1474840    0.5734442        1
+#> 1: gene_03 gene_01  0.4611261    0.5734442        1
+#> 2: gene_04 gene_01  0.2882722    0.5115237        1
+#> 3: gene_02 gene_01  0.2384717    0.5672961        1
+#> 4: gene_01 gene_02  0.3824506    0.5672961        1
+#> 5: gene_03 gene_02  0.3250813    0.5171185        1
+#> 6: gene_04 gene_02  0.2538756    0.4860079        1
 
 unlink(sc@dir_data, recursive = TRUE, force = TRUE)
 ```

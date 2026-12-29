@@ -7,7 +7,7 @@ makes the cost independent of how many pathways you throw at it, which
 is where it pulls away from permutation methods on large libraries.
 
 Hand back a `null_model` from
-[`blitzgsea_calibrate()`](https://gregorlueg.github.io/bixverse/reference/blitzgsea_calibrate.md)
+[`blitzgsea_calibrate()`](https://bixverse.github.io/bixverse/reference/blitzgsea_calibrate.md)
 to reuse a calibration across libraries. Left as `NULL`, one is
 calibrated on the fly.
 
@@ -36,7 +36,7 @@ calc_blitzgsea(
 - blitz_params:
 
   List. The blitzGSEA parameters, see
-  [`params_blitzgsea()`](https://gregorlueg.github.io/bixverse/reference/params_blitzgsea.md)
+  [`params_blitzgsea()`](https://bixverse.github.io/bixverse/reference/params_blitzgsea.md)
   wrapper function. This function generates a list containing:
 
   - min_size - Integer. Minimum size for the gene sets.
@@ -58,7 +58,7 @@ calc_blitzgsea(
 - null_model:
 
   Optional `BlitzGseaNull` object from
-  [`blitzgsea_calibrate()`](https://gregorlueg.github.io/bixverse/reference/blitzgsea_calibrate.md).
+  [`blitzgsea_calibrate()`](https://bixverse.github.io/bixverse/reference/blitzgsea_calibrate.md).
   Has to have been calibrated on the same signature and with the same
   `centre` setting. Defaults to `NULL`, in which case it is calibrated
   here.

@@ -1,7 +1,7 @@
 # Check scDblFinder params
 
 Checkmate extension for the output of
-[`params_scdblfinder()`](https://gregorlueg.github.io/bixverse/reference/params_scdblfinder.md).
+[`params_scdblfinder()`](https://bixverse.github.io/bixverse/reference/params_scdblfinder.md).
 
 ## Usage
 

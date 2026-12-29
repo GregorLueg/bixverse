@@ -1,7 +1,7 @@
 # Check MAGIC params
 
 Checkmate extension for the output of
-[`params_sc_magic()`](https://gregorlueg.github.io/bixverse/reference/params_sc_magic.md).
+[`params_sc_magic()`](https://bixverse.github.io/bixverse/reference/params_sc_magic.md).
 
 ## Usage
 

@@ -4,18 +4,18 @@
 
 This vignette walks through a multi-modal single cell workflow on a
 CITE-seq data set (10x’s 10k Human PBMC TotalSeq-B). The general
-`bixverse` philosophy — do not keep things in memory if you do not have
-to, keep heavy lifting in Rust, only round-trip to R when the user
-actually needs to look at something — still applies. The bit that
-changes is that there is now a second modality hanging off the main
-class: Antibody-Derived Tags (ADT). ATAC hangs off the same class; it
-has [its own
-vignette](https://gregorlueg.github.io/bixverse/articles/atac_multiome.html).
+`bixverse` philosophy still applies: do not keep things in memory if you
+do not have to, keep heavy lifting in Rust, only round-trip to R when
+the user actually needs to look at something. The bit that changes is
+that there is now a second modality hanging off the main class:
+Antibody-Derived Tags (ADT). ATAC hangs off the same class; it has [its
+own
+vignette](https://bixverse.github.io/bixverse/articles/atac_multiome.html).
 
 Before going further, please read the [design
-choices](https://gregorlueg.github.io/bixverse/articles/design_single_cell.html)
+choices](https://bixverse.github.io/bixverse/articles/design_single_cell.html)
 and the [introductory
-vignette](https://gregorlueg.github.io/bixverse/articles/thinking_single_cell.html)
+vignette](https://bixverse.github.io/bixverse/articles/thinking_single_cell.html)
 if you have not already. This vignette assumes you are comfortable with
 the `SingleCells` class, the on-disk count storage, and the
 cells-to-keep logic.
@@ -97,7 +97,7 @@ dozens of antibodies, sometimes a couple of hundred for the larger
 commercial panels. The cost-benefit calculus that justifies the on-disk
 binary format for RNA just does not hold here. Even a million cells
 times 200 proteins fits in memory without breaking a sweat. So the whole
-`ADTCounts` object — raw counts, normalised counts, a bit of metadata —
+`ADTCounts` object (raw counts, normalised counts, a bit of metadata)
 lives in memory as a plain matrix. The saving is in code complexity
 rather than RAM.
 
@@ -114,7 +114,7 @@ For normalisation, you currently have two options:
 
 Isotype controls help DSB tease apart per-cell technical noise from true
 biological signal.
-[`detect_adt_isotypes()`](https://gregorlueg.github.io/bixverse/reference/detect_adt_isotypes.md)
+[`detect_adt_isotypes()`](https://bixverse.github.io/bixverse/reference/detect_adt_isotypes.md)
 regexes the obvious patterns (`IgG.*`, `Ig.*ctrl`, etc.) and is fine for
 standard TotalSeq panels; for anything unusual just pass the column
 names directly via `isotype_names`.
@@ -144,9 +144,9 @@ sc_object <- add_adt_counts_sc(
 
 QC runs jointly across modalities. The RNA loader already populated
 `lib_size` and `nnz` on the obs table;
-[`add_adt_counts_sc()`](https://gregorlueg.github.io/bixverse/reference/add_adt_counts_sc.md)
+[`add_adt_counts_sc()`](https://bixverse.github.io/bixverse/reference/add_adt_counts_sc.md)
 added `adt_lib_size` and `adt_nnz` on top. We feed all four into
-MAD-based outlier detection. Two-sided is sensible across the board —
+MAD-based outlier detection. Two-sided is sensible across the board:
 extremely high ADT library size can also flag doublets or aggregates,
 not just dead cells.
 
@@ -253,10 +253,10 @@ head(sc_object)
 #>    outlier leiden_clustering
 #>     <lgcl>             <int>
 #> 1:   FALSE                 0
-#> 2:   FALSE                 6
+#> 2:   FALSE                 4
 #> 3:   FALSE                 0
 #> 4:   FALSE                 0
-#> 5:   FALSE                 1
+#> 5:   FALSE                 2
 #> 6:   FALSE                 0
 ```
 
@@ -399,8 +399,8 @@ feature_plot_sc(
 
 ![](multi_modal_single_cells_files/figure-html/cd3%20tsne%20plot%20-%20rna%20on%20adt%20tsne-1.png)
 
-For the reverse — ADT expression on the same ADT embedding — features
-just go by their panel name:
+For the reverse, ADT expression on the same ADT embedding, features just
+go by their panel name:
 
 ``` r
 
@@ -447,14 +447,14 @@ same method Seurat v4 introduced.
 The intuition is that different modalities carry different information
 for different cells. For something like monocyte versus B cell, the RNA
 signal is very strong. For CD4 versus CD8 T cell subsets, the protein
-signal is much cleaner — the mRNAs are barely differential at that
+signal is much cleaner. The mRNAs are barely differential at that
 resolution. WNN formalises this: for each cell, it asks how well that
 cell’s neighbours in one modality predict its profile in the *other*
 modality, and uses the answer to weight the two modalities per cell. The
 weighted neighbours are then merged into a single joint graph.
 
-The whole thing runs in Rust — per-cell weights, neighbour selection,
-graph merging — so it scales to hundreds of thousands of cells
+The whole thing runs in Rust (per-cell weights, neighbour selection,
+graph merging), so it scales to hundreds of thousands of cells
 comfortably. The resulting graph lands under `other_data$wnn` and can be
 embedded just like any other modality.
 
@@ -479,7 +479,7 @@ sc_object <- tsne_sc(
 
 A nice sanity check is to look at the same marker from both modalities,
 projected onto the WNN embedding. If WNN is doing its job, the two
-pictures should largely agree — even though they come from completely
+pictures should largely agree, even though they come from completely
 independent measurements.
 
 ``` r
@@ -510,5 +510,5 @@ p1 + p2
 ![](multi_modal_single_cells_files/figure-html/plots%20on%20tsne%20wnn-1.png)
 
 From here, the rest of the pipeline (clustering, marker detection, cell
-type annotation) works exactly as in the standard vignette — just point
+type annotation) works exactly as in the standard vignette. Just point
 the relevant functions at the WNN graph instead of the RNA one.

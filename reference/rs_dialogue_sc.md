@@ -69,10 +69,10 @@ rs_dialogue_sc(
 
   Named list. Contains the DIALOGUE parameters across all three stages,
   see
-  [`params_dialogue_pmd()`](https://gregorlueg.github.io/bixverse/reference/params_dialogue_pmd.md),
-  [`params_dialogue_hlm()`](https://gregorlueg.github.io/bixverse/reference/params_dialogue_hlm.md)
+  [`params_dialogue_pmd()`](https://bixverse.github.io/bixverse/reference/params_dialogue_pmd.md),
+  [`params_dialogue_hlm()`](https://bixverse.github.io/bixverse/reference/params_dialogue_hlm.md)
   and
-  [`params_dialogue_refine()`](https://gregorlueg.github.io/bixverse/reference/params_dialogue_refine.md).
+  [`params_dialogue_refine()`](https://bixverse.github.io/bixverse/reference/params_dialogue_refine.md).
   The three blocks share one flat list.
 
 - verbose:

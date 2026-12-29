@@ -1,7 +1,7 @@
 # Check blitzGSEA params
 
 Checkmate extension for the output of
-[`params_blitzgsea()`](https://gregorlueg.github.io/bixverse/reference/params_blitzgsea.md).
+[`params_blitzgsea()`](https://bixverse.github.io/bixverse/reference/params_blitzgsea.md).
 
 ## Usage
 

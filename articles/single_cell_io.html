@@ -18,7 +18,8 @@
 <link href="single_cell_io_files/libs/quarto-html/light-border.css" rel="stylesheet">
 <!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="Single-cell data I/O in bixverse">
-<meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png">
+<meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png">
+<link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -28,7 +29,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,10 +84,12 @@
     <li><a class="dropdown-item" href="../articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="../articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="../articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="../articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="../articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="../articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="../articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="../articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -116,7 +119,7 @@
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul>
 </li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul>
 </div>
 
@@ -128,9 +131,9 @@
       <img src="../logo.png" class="logo" alt=""><h1>Single-cell data I/O in bixverse</h1>
 
       <p class="author">Andrew Skelton and Gregor Lueg</p>
-      <p class="date">2026-11-29</p>
+      <p class="date">2026-12-29</p>
 
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse/blob/main/vignettes/single_cell_io.qmd" class="external-link"><code>vignettes/single_cell_io.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
     </div>
 
@@ -141,7 +144,7 @@
 
     <section class="level2"><h2 id="intro">Intro<a class="anchor" aria-label="anchor" href="#intro"></a>
 </h2>
-<p><code>bixverse</code> keeps single-cell counts on disk – in compact Rust binaries for the count matrix and a DuckDB for the <code>obs</code> / <code>var</code> metadata – so that millions of cells can be analysed on a laptop. Ingestion happens once, up front, through format-specific readers that stream the data into that on-disk layout and apply the basic cell/gene QC and normalisations along the way.</p>
+<p><code>bixverse</code> keeps single-cell counts on disk, in compact Rust binaries for the count matrix and a DuckDB for the <code>obs</code> / <code>var</code> metadata, so that millions of cells can be analysed on a laptop. Ingestion happens once, up front, through format-specific readers that stream the data into that on-disk layout and apply the basic cell/gene QC and normalisations along the way.</p>
 <p>This vignette walks through every reader on a small synthetic data set, so it runs end-to-end without any downloads. It covers:</p>
 <ul>
 <li>in-memory R objects (<code>load_r_data</code>)</li>
@@ -151,10 +154,10 @@
 <li>checkpointing to and from disk (<code>save_sc_exp_to_disk</code>, <code>load_existing</code>)</li>
 <li>archiving the counts for cold storage (<code>archive_sc_exp</code>)</li>
 </ul>
-<p>If you have not seen the <code>SingleCells</code> class before, read the <a href="https://gregorlueg.github.io/bixverse/articles/design_single_cell.html">design choices</a> vignette first.</p>
+<p>If you have not seen the <code>SingleCells</code> class before, read the <a href="https://bixverse.github.io/bixverse/articles/design_single_cell.html">design choices</a> vignette first.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse">bixverse</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://bixverse.github.io/bixverse/">bixverse</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-datatable.com" class="external-link">data.table</a></span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Attaching package: 'data.table'</span></span>
@@ -245,9 +248,9 @@
 <p>Two <code><a href="../reference/params_sc_mtx_io.html">params_sc_mtx_io()</a></code> arguments handle the common deviations from the strict CellRanger convention:</p>
 <ul>
 <li>
-<code>cells_as_rows</code> – whether the .mtx has cells on the rows. The CellRanger default is <code>FALSE</code> (genes are rows). Set to <code>TRUE</code> for externally produced matrices that are transposed.</li>
+<code>cells_as_rows</code>: whether the .mtx has cells on the rows. The CellRanger default is <code>FALSE</code> (genes are rows). Set to <code>TRUE</code> for externally produced matrices that are transposed.</li>
 <li>
-<code>has_hdr</code> – whether the barcodes/features flat files carry a header row. CellRanger itself writes headerless TSVs (<code>has_hdr = FALSE</code>), but CSV/TSV exports from downstream pipelines often carry one. The example below uses <code>has_hdr = TRUE</code> because <code><a href="../reference/write_cellranger_output.html">write_cellranger_output()</a></code> emits headers.</li>
+<code>has_hdr</code>: whether the barcodes/features flat files carry a header row. CellRanger itself writes headerless TSVs (<code>has_hdr = FALSE</code>), but CSV/TSV exports from downstream pipelines often carry one. The example below uses <code>has_hdr = TRUE</code> because <code><a href="../reference/write_cellranger_output.html">write_cellranger_output()</a></code> emits headers.</li>
 </ul>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
@@ -455,11 +458,11 @@
 </div>
 </section><section class="level3"><h3 id="export">Export<a class="anchor" aria-label="anchor" href="#export"></a>
 </h3>
-<p><code><a href="../reference/save_h5ad.html">save_h5ad()</a></code> goes in the other direction: it writes a loaded object to <code>.h5ad</code> for reading with ScanPy. Only kept cells are written; <code>assay</code> picks raw or normalised counts for <code>X</code>, and any cached PCA, embeddings or sNN graph go to <code>obsm</code>/<code>varm</code>/<code>obsp</code>. The counts are streamed in cell batches, so the full matrix never sits in memory.</p>
+<p><code><a href="../reference/save_h5ad.html">save_h5ad()</a></code> goes in the other direction: it writes a loaded object to <code>.h5ad</code> for reading with ScanPy. Only kept cells are written. The layout is ScanPy’s: the log-normalised counts in <code>X</code>, the raw ones in <code>layers["counts"]</code>. Want something else? <code>assay</code> picks the counts for <code>X</code> and <code>layers</code> the extra ones. Any cached PCA, embeddings or neighbour graph go to <code>obsm</code>/<code>varm</code>/<code>obsp</code>. The counts are streamed in cell batches, so the full matrix never sits in memory.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">h5_out</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">base</span>, <span class="st">"export.h5ad"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/save_h5ad.html">save_h5ad</a></span><span class="op">(</span><span class="va">sc_h5</span>, <span class="va">h5_out</span>, assay <span class="op">=</span> <span class="st">"raw"</span>, .verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/save_h5ad.html">save_h5ad</a></span><span class="op">(</span><span class="va">sc_h5</span>, <span class="va">h5_out</span>, .verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/read_h5ad_metadata.html">read_h5ad_metadata</a></span><span class="op">(</span><span class="va">h5_out</span><span class="op">)</span><span class="op">$</span><span class="va">dims</span></span>
 <span><span class="co">#&gt; obs var </span></span>
@@ -666,8 +669,14 @@
 <td><code><a href="../reference/load_seurat.html">load_seurat()</a></code></td>
 <td>–</td>
 </tr>
+<tr class="even">
+<td>SingleCellExperiment</td>
+<td><code><a href="../reference/load_sce.html">load_sce()</a></code></td>
+<td>–</td>
+</tr>
 </tbody>
 </table>
+<p>The h5ad loaders take AnnData Zarr stores as well. Going the other way, <code><a href="../reference/save_h5ad.html">save_h5ad()</a></code> and <code><a href="../reference/save_zarr.html">save_zarr()</a></code> (not on Windows) write the experiment for Python.</p>
 <p>Checkpoint with <code><a href="../reference/save_sc_exp_to_disk.html">save_sc_exp_to_disk()</a></code> and <code><a href="../reference/load_existing.html">load_existing()</a></code>; archive with <code><a href="../reference/archive_sc_exp.html">archive_sc_exp()</a></code>.</p>
 <p>All readers share the same <code>sc_qc_param</code> QC interface and write into the same on-disk <code>SingleCells</code> layout, so everything downstream (normalisation, HVGs, PCA, neighbours, clustering, …) is identical regardless of how the data came in.</p>
 </section><script id="quarto-html-after-body" type="application/javascript">

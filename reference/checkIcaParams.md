@@ -1,7 +1,7 @@
 # Check ICA params
 
 Checkmate extension for the output of
-[`params_ica_general()`](https://gregorlueg.github.io/bixverse/reference/params_ica_general.md).
+[`params_ica_general()`](https://bixverse.github.io/bixverse/reference/params_ica_general.md).
 
 ## Usage
 

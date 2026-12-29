@@ -6,7 +6,7 @@ This vignette runs two flavours of ligand-receptor analysis on the
 PBMC3k data set. It assumes you know your way around the `SingleCells`
 class and the basic processing pipeline. If not, have a look at the
 [PBMC processing
-vignette](https://gregorlueg.github.io/bixverse/articles/pbmc_single_cell.html)
+vignette](https://bixverse.github.io/bixverse/articles/pbmc_single_cell.html)
 first.
 
 The two approaches answer different questions:
@@ -85,7 +85,7 @@ sc_object <- find_clusters_sc(sc_object, res = 0.5)
 For demonstration purposes we use the Leiden cluster IDs directly as
 cell types. In a real analysis you’d annotate the clusters first (marker
 genes, a canonical panel,
-[`assign_sc_type()`](https://gregorlueg.github.io/bixverse/reference/assign_sc_type.md),
+[`assign_sc_type()`](https://bixverse.github.io/bixverse/reference/assign_sc_type.md),
 take your pick). Senders and receivers are biological concepts, and
 “cluster_3 talks to cluster_0” doesn’t tell anyone much.
 
@@ -112,7 +112,7 @@ celltype_counts
 
 Both methods want per-cluster marker genes, so let’s get them out of the
 way.
-[`find_all_markers_sc()`](https://gregorlueg.github.io/bixverse/reference/find_all_markers_sc.md)
+[`find_all_markers_sc()`](https://bixverse.github.io/bixverse/reference/find_all_markers_sc.md)
 runs a one-vs-rest Wilcoxon test per cluster.
 
 ``` r
@@ -136,7 +136,7 @@ setnames(
 
 ### The database
 
-[`get_cellphonedb_db()`](https://gregorlueg.github.io/bixverse/reference/get_cellphonedb_db.md)
+[`get_cellphonedb_db()`](https://bixverse.github.io/bixverse/reference/get_cellphonedb_db.md)
 pulls the CellPhoneDB v5 database and flattens it to one row per
 interaction. Each partner comes with the gene symbols of its subunits:
 one gene for a plain protein, several for a complex.
@@ -201,7 +201,7 @@ nrow(cpdb_sig)
 ```
 
 That’s a lot of dropped interactions.
-[`load_mtx()`](https://gregorlueg.github.io/bixverse/reference/load_mtx.md)
+[`load_mtx()`](https://bixverse.github.io/bixverse/reference/load_mtx.md)
 throws out genes seen in fewer than 10 cells, and much of CellPhoneDB
 (neurotransmitter transporters, neuronal receptors, …) is simply not
 expressed in blood:
@@ -609,7 +609,7 @@ Prioritisation needs the DE of ligands across senders and of receptors
 in the receiver (we’ve got that from the markers), plus the average
 expression of ligands and receptors per cluster. The latter calls into
 the streaming engine via
-[`compute_expression_info_sc()`](https://gregorlueg.github.io/bixverse/reference/compute_expression_info_sc.md).
+[`compute_expression_info_sc()`](https://bixverse.github.io/bixverse/reference/compute_expression_info_sc.md).
 
 ``` r
 
@@ -724,7 +724,7 @@ ggplot(
 
 ## Notes on DE methods
 
-[`find_all_markers_sc()`](https://gregorlueg.github.io/bixverse/reference/find_all_markers_sc.md)
+[`find_all_markers_sc()`](https://bixverse.github.io/bixverse/reference/find_all_markers_sc.md)
 runs a Wilcoxon test, which is convenient but inflates p-values in
 single cell data: each cell is treated as an independent observation.
 For inference that matters, go pseudo-bulk with `DESeq2` or `edgeR`:
@@ -733,7 +733,7 @@ For inference that matters, go pseudo-bulk with `DESeq2` or `edgeR`:
 2.  Run a standard bulk DE pipeline.
 3.  Feed the result into `cellphonedb_sc(method = "degs")` as a
     `cluster_id`, `gene` table, or into
-    [`prioritise_interactions()`](https://gregorlueg.github.io/bixverse/reference/prioritise_interactions.md)
+    [`prioritise_interactions()`](https://bixverse.github.io/bixverse/reference/prioritise_interactions.md)
     after renaming the columns to `cluster_id`, `gene`, `lfc`, `pval`.
 
 Neither function cares which method produced the DE table.

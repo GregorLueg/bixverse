@@ -15,7 +15,7 @@ results to the ScenicGrn object and add additionally a column &quot;in_motif&quo
 for a given TF to gene set to say if it was part of the motifs associated
 with this TF (or not). You have the option to limit this to only the
 the high confidence TFs (default), or also include the low confidence TFs
-(i.e., links from TF to motif that are less certain)."><meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png"></head><body>
+(i.e., links from TF to motif that are less certain)."><meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png"><link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -23,7 +23,7 @@ the high confidence TFs (default), or also include the low confidence TFs
 
     <a class="navbar-brand me-2" href="../index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -72,10 +72,12 @@ the high confidence TFs (default), or also include the low confidence TFs
     <li><a class="dropdown-item" href="../articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="../articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="../articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="../articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="../articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="../articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="../articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="../articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -99,7 +101,7 @@ the high confidence TFs (default), or also include the low confidence TFs
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul></div>
 
 
@@ -108,7 +110,7 @@ the high confidence TFs (default), or also include the low confidence TFs
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Run the SCENIC motif enrichment</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse/blob/main/R/classes_single_cell_others.R" class="external-link"><code>R/classes_single_cell_others.R</code></a></small>
       <div class="d-none name"><code>tf_to_genes_motif_enrichment.Rd</code></div>
     </div>
 
@@ -264,12 +266,12 @@ motif association be used. Defaults to <code>TRUE</code>.</p></dd>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="get_tf_to_gene.html">get_tf_to_gene</a></span><span class="op">(</span><span class="va">grn</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         tf    gene importance in_leading_edge</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     &lt;char&gt;  &lt;char&gt;      &lt;num&gt;          &lt;lgcl&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1: gene_01 gene_01  0.4622990            TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2: gene_01 gene_03  0.1474840            TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3: gene_01 gene_04  0.1460304            TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4: gene_01 gene_06  0.1945551            TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5: gene_01 gene_07  0.2030196            TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6: gene_01 gene_08  0.2132170            TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1: gene_01 gene_02  0.3824506            TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2: gene_01 gene_03  0.5205545            TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3: gene_01 gene_04  0.4474965            TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4: gene_01 gene_05  0.2883533            TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5: gene_01 gene_06  0.3230910            TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6: gene_01 gene_07  0.3498163            TRUE</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="va">sc</span><span class="op">@</span><span class="va">dir_data</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span>, force <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 </code></pre></div>

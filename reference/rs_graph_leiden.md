@@ -1,7 +1,7 @@
 # Leiden and Louvain clustering on a Rust neighbour graph
 
 **\[experimental\]** Same engine and parameters as
-[`rs_leiden_clustering()`](https://gregorlueg.github.io/bixverse/reference/rs_leiden_clustering.md),
+[`rs_leiden_clustering()`](https://bixverse.github.io/bixverse/reference/rs_leiden_clustering.md),
 but on the graph behind the pointer, so nothing is flattened into R
 vectors. Louvain is `refine = FALSE`.
 
@@ -20,7 +20,7 @@ rs_graph_leiden(ptr, leiden_params)
 - leiden_params:
 
   List. See
-  [`rs_leiden_clustering()`](https://gregorlueg.github.io/bixverse/reference/rs_leiden_clustering.md).
+  [`rs_leiden_clustering()`](https://bixverse.github.io/bixverse/reference/rs_leiden_clustering.md).
 
 ## Value
 

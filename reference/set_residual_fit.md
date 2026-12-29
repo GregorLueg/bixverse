@@ -29,7 +29,7 @@ set_residual_fit(x, residual_fit, ...)
 - residual_fit:
 
   `ScResidualFit` class, as returned by
-  [`fit_residuals_sc()`](https://gregorlueg.github.io/bixverse/reference/fit_residuals_sc.md).
+  [`fit_residuals_sc()`](https://bixverse.github.io/bixverse/reference/fit_residuals_sc.md).
 
 - ...:
 

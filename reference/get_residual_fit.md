@@ -1,7 +1,7 @@
 # Get the fitted residual model
 
 Returns the `ScResidualFit` written by
-[`fit_residuals_sc()`](https://gregorlueg.github.io/bixverse/reference/fit_residuals_sc.md).
+[`fit_residuals_sc()`](https://bixverse.github.io/bixverse/reference/fit_residuals_sc.md).
 This function is used for the single cell-related classes and methods.
 
 Warns and returns `NULL` when nothing was fitted, so it is safe to use

@@ -1,7 +1,7 @@
 # Extract the PAGA graph positioned on an embedding
 
 Puts every cluster of a
-[`run_paga_sc()`](https://gregorlueg.github.io/bixverse/reference/run_paga_sc.md)
+[`run_paga_sc()`](https://bixverse.github.io/bixverse/reference/run_paga_sc.md)
 result at the centroid of its cells in an embedding and returns the
 abstracted graph as node and edge tables. A node-link plot drawn from
 these sits where the reader already knows the biology is, which a free
@@ -36,7 +36,7 @@ extract_paga_plot_data(
 - paga_res:
 
   `PagaRes` class. The output of
-  [`run_paga_sc()`](https://gregorlueg.github.io/bixverse/reference/run_paga_sc.md),
+  [`run_paga_sc()`](https://bixverse.github.io/bixverse/reference/run_paga_sc.md),
   run on this object.
 
 - embedding:
@@ -75,9 +75,9 @@ extract_paga_plot_data(
 - ...:
 
   Additional arguments forwarded to
-  [`extract_embedding_data()`](https://gregorlueg.github.io/bixverse/reference/extract_embedding_data.md)
+  [`extract_embedding_data()`](https://bixverse.github.io/bixverse/reference/extract_embedding_data.md)
   and onward to
-  [`get_embedding()`](https://gregorlueg.github.io/bixverse/reference/get_embedding.md)
+  [`get_embedding()`](https://bixverse.github.io/bixverse/reference/get_embedding.md)
   (e.g. `modality`).
 
 ## Value

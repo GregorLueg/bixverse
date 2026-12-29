@@ -3,7 +3,7 @@
 Runs each step in order. The first step receives `object`; subsequent
 steps receive the result of the previous step. The chain is validated
 against the class of `object` before anything runs, see
-[`validate_pipeline()`](https://gregorlueg.github.io/bixverse/reference/validate_pipeline.md).
+[`validate_pipeline()`](https://bixverse.github.io/bixverse/reference/validate_pipeline.md).
 Errors propagate; nothing is caught.
 
 ## Usage

@@ -2,8 +2,8 @@
 
 ## Intro
 
-`bixverse` keeps single-cell counts on disk – in compact Rust binaries
-for the count matrix and a DuckDB for the `obs` / `var` metadata – so
+`bixverse` keeps single-cell counts on disk, in compact Rust binaries
+for the count matrix and a DuckDB for the `obs` / `var` metadata, so
 that millions of cells can be analysed on a laptop. Ingestion happens
 once, up front, through format-specific readers that stream the data
 into that on-disk layout and apply the basic cell/gene QC and
@@ -24,7 +24,7 @@ so it runs end-to-end without any downloads. It covers:
 - archiving the counts for cold storage (`archive_sc_exp`)
 
 If you have not seen the `SingleCells` class before, read the [design
-choices](https://gregorlueg.github.io/bixverse/articles/design_single_cell.html)
+choices](https://bixverse.github.io/bixverse/articles/design_single_cell.html)
 vignette first.
 
 ``` r
@@ -127,24 +127,24 @@ sc_r
 
 We write one sample out in CellRanger flat-file form and point an
 explicit
-[`params_sc_mtx_io()`](https://gregorlueg.github.io/bixverse/reference/params_sc_mtx_io.md)
+[`params_sc_mtx_io()`](https://bixverse.github.io/bixverse/reference/params_sc_mtx_io.md)
 at the trio (for real CellRanger output, the convenience helper
-[`get_cell_ranger_params()`](https://gregorlueg.github.io/bixverse/reference/get_cell_ranger_params.md)
+[`get_cell_ranger_params()`](https://bixverse.github.io/bixverse/reference/get_cell_ranger_params.md)
 auto-locates `matrix.mtx` / `barcodes.tsv` / `genes.tsv`).
 
 Two
-[`params_sc_mtx_io()`](https://gregorlueg.github.io/bixverse/reference/params_sc_mtx_io.md)
+[`params_sc_mtx_io()`](https://bixverse.github.io/bixverse/reference/params_sc_mtx_io.md)
 arguments handle the common deviations from the strict CellRanger
 convention:
 
-- `cells_as_rows` – whether the .mtx has cells on the rows. The
+- `cells_as_rows`: whether the .mtx has cells on the rows. The
   CellRanger default is `FALSE` (genes are rows). Set to `TRUE` for
   externally produced matrices that are transposed.
-- `has_hdr` – whether the barcodes/features flat files carry a header
+- `has_hdr`: whether the barcodes/features flat files carry a header
   row. CellRanger itself writes headerless TSVs (`has_hdr = FALSE`), but
   CSV/TSV exports from downstream pipelines often carry one. The example
   below uses `has_hdr = TRUE` because
-  [`write_cellranger_output()`](https://gregorlueg.github.io/bixverse/reference/write_cellranger_output.md)
+  [`write_cellranger_output()`](https://bixverse.github.io/bixverse/reference/write_cellranger_output.md)
   emits headers.
 
 ``` r
@@ -192,10 +192,10 @@ sc_mtx
 
 ### Multiple samples
 
-[`prescan_mtx_dirs()`](https://gregorlueg.github.io/bixverse/reference/prescan_mtx_dirs.md)
+[`prescan_mtx_dirs()`](https://bixverse.github.io/bixverse/reference/prescan_mtx_dirs.md)
 takes one directory per sample, builds the shared gene universe across
 them, and
-[`load_multi_mtx()`](https://gregorlueg.github.io/bixverse/reference/load_multi_mtx.md)
+[`load_multi_mtx()`](https://bixverse.github.io/bixverse/reference/load_multi_mtx.md)
 then stacks all cells into a single object with a global gene QC. The
 originating sample is recorded in the `exp_id` `obs` column.
 
@@ -301,17 +301,17 @@ single-sample load above; only the path through the reader differs.
 For headerless barcodes/features files (the strict CellRanger
 convention), set `has_hdr = FALSE`. The same flag applies uniformly
 across all input directories in
-[`prescan_mtx_dirs()`](https://gregorlueg.github.io/bixverse/reference/prescan_mtx_dirs.md)
+[`prescan_mtx_dirs()`](https://bixverse.github.io/bixverse/reference/prescan_mtx_dirs.md)
 for the multi-sample case.
 
 ## AnnData h5ad
 
 ### Single
 
-[`read_h5ad_metadata()`](https://gregorlueg.github.io/bixverse/reference/read_h5ad_metadata.md)
+[`read_h5ad_metadata()`](https://bixverse.github.io/bixverse/reference/read_h5ad_metadata.md)
 lets you inspect the `obs` / `var` and dimensions without loading the
 counts;
-[`load_h5ad()`](https://gregorlueg.github.io/bixverse/reference/load_h5ad.md)
+[`load_h5ad()`](https://bixverse.github.io/bixverse/reference/load_h5ad.md)
 ingests the matrix.
 
 ``` r
@@ -348,10 +348,10 @@ sc_h5
 
 ### Multiple
 
-[`prescan_h5ad_files()`](https://gregorlueg.github.io/bixverse/reference/prescan_h5ad_files.md)
+[`prescan_h5ad_files()`](https://bixverse.github.io/bixverse/reference/prescan_h5ad_files.md)
 accepts a named vector of paths (the names become the sample
 identifiers);
-[`load_multi_h5ad()`](https://gregorlueg.github.io/bixverse/reference/load_multi_h5ad.md)
+[`load_multi_h5ad()`](https://bixverse.github.io/bixverse/reference/load_multi_h5ad.md)
 mirrors the multi-MTX workflow.
 
 ``` r
@@ -385,17 +385,19 @@ sc_multi_h5
 
 ### Export
 
-[`save_h5ad()`](https://gregorlueg.github.io/bixverse/reference/save_h5ad.md)
+[`save_h5ad()`](https://bixverse.github.io/bixverse/reference/save_h5ad.md)
 goes in the other direction: it writes a loaded object to `.h5ad` for
-reading with ScanPy. Only kept cells are written; `assay` picks raw or
-normalised counts for `X`, and any cached PCA, embeddings or sNN graph
-go to `obsm`/`varm`/`obsp`. The counts are streamed in cell batches, so
-the full matrix never sits in memory.
+reading with ScanPy. Only kept cells are written. The layout is
+ScanPy’s: the log-normalised counts in `X`, the raw ones in
+`layers["counts"]`. Want something else? `assay` picks the counts for
+`X` and `layers` the extra ones. Any cached PCA, embeddings or neighbour
+graph go to `obsm`/`varm`/`obsp`. The counts are streamed in cell
+batches, so the full matrix never sits in memory.
 
 ``` r
 
 h5_out <- file.path(base, "export.h5ad")
-save_h5ad(sc_h5, h5_out, assay = "raw", .verbose = FALSE)
+save_h5ad(sc_h5, h5_out, .verbose = FALSE)
 
 read_h5ad_metadata(h5_out)$dims
 #> obs var 
@@ -406,10 +408,10 @@ read_h5ad_metadata(h5_out)$dims
 
 ### Single sample
 
-[`write_tenx_h5_sc()`](https://gregorlueg.github.io/bixverse/reference/write_tenx_h5_sc.md)
+[`write_tenx_h5_sc()`](https://bixverse.github.io/bixverse/reference/write_tenx_h5_sc.md)
 expects the counts plus a barcode vector and a `features` table (with at
 least `id` and `name`).
-[`load_tenx_h5()`](https://gregorlueg.github.io/bixverse/reference/load_tenx_h5.md)
+[`load_tenx_h5()`](https://bixverse.github.io/bixverse/reference/load_tenx_h5.md)
 reads the gene-expression modality (V3 files may also carry
 e.g. Antibody Capture, which is filtered out via `feature_type`).
 
@@ -450,12 +452,12 @@ sc_10x
 
 ### Multiple samples
 
-[`prescan_tenx_h5_files()`](https://gregorlueg.github.io/bixverse/reference/prescan_tenx_h5_files.md)
+[`prescan_tenx_h5_files()`](https://bixverse.github.io/bixverse/reference/prescan_tenx_h5_files.md)
 takes a named vector of `.h5` paths (the names become the sample
 identifiers), inspects each file for its CellRanger version (v2 vs v3),
 filters to the requested `feature_type`, and builds the global gene
 space.
-[`load_multi_tenx_h5()`](https://gregorlueg.github.io/bixverse/reference/load_multi_tenx_h5.md)
+[`load_multi_tenx_h5()`](https://bixverse.github.io/bixverse/reference/load_multi_tenx_h5.md)
 then mirrors the multi-MTX / multi-h5ad workflow.
 
 `gene_universe` controls how the feature space is reconciled across
@@ -524,16 +526,16 @@ get_sc_obs(sc_multi_10x)[, .N, by = exp_id]
 For multi-modal `.h5` files that carry both Gene Expression and Antibody
 Capture features, load the gene side as above and read the ADT side
 separately with
-[`read_tenx_h5_adt()`](https://gregorlueg.github.io/bixverse/reference/read_tenx_h5_adt.md),
+[`read_tenx_h5_adt()`](https://bixverse.github.io/bixverse/reference/read_tenx_h5_adt.md),
 then attach it to a `SingleCellsMultiModal` object via
-[`add_adt_counts_sc()`](https://gregorlueg.github.io/bixverse/reference/add_adt_counts_sc.md).
+[`add_adt_counts_sc()`](https://bixverse.github.io/bixverse/reference/add_adt_counts_sc.md).
 
 ## Checkpointing to disk
 
 Once an object is loaded, the in-memory mappings can be persisted so a
 fresh session can be restored without re-ingesting the counts. The
 on-disk binary and DuckDB already live in `dir_data`;
-[`save_sc_exp_to_disk()`](https://gregorlueg.github.io/bixverse/reference/save_sc_exp_to_disk.md)
+[`save_sc_exp_to_disk()`](https://bixverse.github.io/bixverse/reference/save_sc_exp_to_disk.md)
 adds the lightweight mapping cache.
 
 ``` r
@@ -562,14 +564,14 @@ sc_restored
 
 Project done, but you want to keep the data around? The two count
 binaries are lz4-compressed per chunk, but still take disk space.
-[`archive_sc_exp()`](https://gregorlueg.github.io/bixverse/reference/archive_sc_exp.md)
+[`archive_sc_exp()`](https://bixverse.github.io/bixverse/reference/archive_sc_exp.md)
 compresses `counts_cells.bin` into a single zstd `counts.bxa` and, by
 default, deletes both binaries. The gene-based file is not archived at
 all, it’s just a transpose of the cell-based one. Normalised values only
 go into the archive where they can’t be recomputed from the raw counts.
 `level` (1 to 22) trades write time for size; decompression speed barely
 changes. Run
-[`save_sc_exp_to_disk()`](https://gregorlueg.github.io/bixverse/reference/save_sc_exp_to_disk.md)
+[`save_sc_exp_to_disk()`](https://bixverse.github.io/bixverse/reference/save_sc_exp_to_disk.md)
 first, the archive only covers the counts.
 
 ``` r
@@ -592,7 +594,7 @@ list.files(dir_h5)
 ```
 
 Nothing changes on the way back in.
-[`load_existing()`](https://gregorlueg.github.io/bixverse/reference/load_existing.md)
+[`load_existing()`](https://bixverse.github.io/bixverse/reference/load_existing.md)
 spots that only the archive is there and rebuilds both binaries before
 loading.
 
@@ -609,18 +611,25 @@ all.equal(sc_archived[], sc_h5[])
 
 | Format | Single sample | Multiple samples |
 |----|----|----|
-| In-memory R | [`load_r_data()`](https://gregorlueg.github.io/bixverse/reference/load_r_data.md) | – |
-| 10x MTX | [`load_mtx()`](https://gregorlueg.github.io/bixverse/reference/load_mtx.md) | [`prescan_mtx_dirs()`](https://gregorlueg.github.io/bixverse/reference/prescan_mtx_dirs.md) + [`load_multi_mtx()`](https://gregorlueg.github.io/bixverse/reference/load_multi_mtx.md) |
-| AnnData h5ad | [`load_h5ad()`](https://gregorlueg.github.io/bixverse/reference/load_h5ad.md) | [`prescan_h5ad_files()`](https://gregorlueg.github.io/bixverse/reference/prescan_h5ad_files.md) + [`load_multi_h5ad()`](https://gregorlueg.github.io/bixverse/reference/load_multi_h5ad.md) |
-| 10x HDF5 | [`load_tenx_h5()`](https://gregorlueg.github.io/bixverse/reference/load_tenx_h5.md) | [`prescan_tenx_h5_files()`](https://gregorlueg.github.io/bixverse/reference/prescan_tenx_h5_files.md) + [`load_multi_tenx_h5()`](https://gregorlueg.github.io/bixverse/reference/load_multi_tenx_h5.md) |
-| Seurat | [`load_seurat()`](https://gregorlueg.github.io/bixverse/reference/load_seurat.md) | – |
+| In-memory R | [`load_r_data()`](https://bixverse.github.io/bixverse/reference/load_r_data.md) | – |
+| 10x MTX | [`load_mtx()`](https://bixverse.github.io/bixverse/reference/load_mtx.md) | [`prescan_mtx_dirs()`](https://bixverse.github.io/bixverse/reference/prescan_mtx_dirs.md) + [`load_multi_mtx()`](https://bixverse.github.io/bixverse/reference/load_multi_mtx.md) |
+| AnnData h5ad | [`load_h5ad()`](https://bixverse.github.io/bixverse/reference/load_h5ad.md) | [`prescan_h5ad_files()`](https://bixverse.github.io/bixverse/reference/prescan_h5ad_files.md) + [`load_multi_h5ad()`](https://bixverse.github.io/bixverse/reference/load_multi_h5ad.md) |
+| 10x HDF5 | [`load_tenx_h5()`](https://bixverse.github.io/bixverse/reference/load_tenx_h5.md) | [`prescan_tenx_h5_files()`](https://bixverse.github.io/bixverse/reference/prescan_tenx_h5_files.md) + [`load_multi_tenx_h5()`](https://bixverse.github.io/bixverse/reference/load_multi_tenx_h5.md) |
+| Seurat | [`load_seurat()`](https://bixverse.github.io/bixverse/reference/load_seurat.md) | – |
+| SingleCellExperiment | [`load_sce()`](https://bixverse.github.io/bixverse/reference/load_sce.md) | – |
+
+The h5ad loaders take AnnData Zarr stores as well. Going the other way,
+[`save_h5ad()`](https://bixverse.github.io/bixverse/reference/save_h5ad.md)
+and
+[`save_zarr()`](https://bixverse.github.io/bixverse/reference/save_zarr.md)
+(not on Windows) write the experiment for Python.
 
 Checkpoint with
-[`save_sc_exp_to_disk()`](https://gregorlueg.github.io/bixverse/reference/save_sc_exp_to_disk.md)
+[`save_sc_exp_to_disk()`](https://bixverse.github.io/bixverse/reference/save_sc_exp_to_disk.md)
 and
-[`load_existing()`](https://gregorlueg.github.io/bixverse/reference/load_existing.md);
+[`load_existing()`](https://bixverse.github.io/bixverse/reference/load_existing.md);
 archive with
-[`archive_sc_exp()`](https://gregorlueg.github.io/bixverse/reference/archive_sc_exp.md).
+[`archive_sc_exp()`](https://bixverse.github.io/bixverse/reference/archive_sc_exp.md).
 
 All readers share the same `sc_qc_param` QC interface and write into the
 same on-disk `SingleCells` layout, so everything downstream

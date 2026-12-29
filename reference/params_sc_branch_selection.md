@@ -1,7 +1,7 @@
 # Wrapper function for the branch cell selection parameters
 
 Parameters controlling which cells
-[`run_gene_trends_sc()`](https://gregorlueg.github.io/bixverse/reference/run_gene_trends_sc.md)
+[`run_gene_trends_sc()`](https://bixverse.github.io/bixverse/reference/run_gene_trends_sc.md)
 assigns to each branch. The threshold on a fate's probability is an
 expanding quantile over the pseudotime-sorted cells, made monotone with
 a cumulative maximum, so a fate's bar can only rise as differentiation

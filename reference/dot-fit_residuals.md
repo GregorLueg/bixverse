@@ -1,7 +1,7 @@
 # Fit a residual model over a set of cells
 
 Shared body of the
-[`fit_residuals_sc()`](https://gregorlueg.github.io/bixverse/reference/fit_residuals_sc.md)
+[`fit_residuals_sc()`](https://bixverse.github.io/bixverse/reference/fit_residuals_sc.md)
 methods. Resolves the parameters, the grouping and the covariates, then
 hands over to Rust.
 
@@ -57,9 +57,9 @@ hands over to Rust.
 - residual_params:
 
   List or `NULL`. Parameters, see
-  [`params_sc_sctransform()`](https://gregorlueg.github.io/bixverse/reference/params_sc_sctransform.md)
+  [`params_sc_sctransform()`](https://bixverse.github.io/bixverse/reference/params_sc_sctransform.md)
   or
-  [`params_sc_apr()`](https://gregorlueg.github.io/bixverse/reference/params_sc_apr.md).
+  [`params_sc_apr()`](https://bixverse.github.io/bixverse/reference/params_sc_apr.md).
   `NULL` takes the defaults for `method`.
 
 - gene_batch_size:

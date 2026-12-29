@@ -1,7 +1,7 @@
 # Pipeline step: graph-based clustering
 
 Wraps
-[`find_clusters_sc()`](https://gregorlueg.github.io/bixverse/reference/find_clusters_sc.md)
+[`find_clusters_sc()`](https://bixverse.github.io/bixverse/reference/find_clusters_sc.md)
 as an `ScStep`.
 
 ## Usage
@@ -26,7 +26,7 @@ step_clusters_sc(
 - res:
 
   Numeric. The modularity resolution parameter, see
-  [`leiden_clustering()`](https://gregorlueg.github.io/bixverse/reference/leiden_clustering.md).
+  [`leiden_clustering()`](https://bixverse.github.io/bixverse/reference/leiden_clustering.md).
 
 - name:
 
@@ -47,7 +47,7 @@ step_clusters_sc(
 - ...:
 
   Further parameters for
-  [`leiden_clustering()`](https://gregorlueg.github.io/bixverse/reference/leiden_clustering.md):
+  [`leiden_clustering()`](https://bixverse.github.io/bixverse/reference/leiden_clustering.md):
   `n_iterations`, `beta`, `min_gain`, `local_moving` and `node_order`.
 
 ## Value

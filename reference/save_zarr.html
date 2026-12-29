@@ -9,7 +9,7 @@ directory that anndata.read_zarr() opens. A failed write leaves no store
 behind.
 Not available on Windows, where it errors: the Zarr writer pulls in Blosc,
 whose bundled pthread shim clashes with the one Rust links there. Use
-save_h5ad() instead. Reading Zarr stores works on Windows."><meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png"></head><body>
+save_h5ad() instead. Reading Zarr stores works on Windows."><meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png"><link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -17,7 +17,7 @@ save_h5ad() instead. Reading Zarr stores works on Windows."><meta property="og:i
 
     <a class="navbar-brand me-2" href="../index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -66,10 +66,12 @@ save_h5ad() instead. Reading Zarr stores works on Windows."><meta property="og:i
     <li><a class="dropdown-item" href="../articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="../articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="../articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="../articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="../articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="../articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="../articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="../articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -93,7 +95,7 @@ save_h5ad() instead. Reading Zarr stores works on Windows."><meta property="og:i
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul></div>
 
 
@@ -102,7 +104,7 @@ save_h5ad() instead. Reading Zarr stores works on Windows."><meta property="og:i
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Write a <code>SingleCells</code> object to an AnnData Zarr store</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse/blob/main/R/methods_sc_io.R" class="external-link"><code>R/methods_sc_io.R</code></a></small>
       <div class="d-none name"><code>save_zarr.Rd</code></div>
     </div>
 
@@ -120,7 +122,8 @@ whose bundled pthread shim clashes with the one Rust links there. Use
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">save_zarr</span><span class="op">(</span></span>
 <span>  <span class="va">object</span>,</span>
 <span>  <span class="va">zarr_path</span>,</span>
-<span>  assay <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"raw"</span>, <span class="st">"norm"</span><span class="op">)</span>,</span>
+<span>  assay <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"norm"</span>, <span class="st">"raw"</span><span class="op">)</span>,</span>
+<span>  layers <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  genes <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  chunk_size <span class="op">=</span> <span class="fl">10000L</span>,</span>
 <span>  overwrite <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -141,8 +144,15 @@ whose bundled pthread shim clashes with the one Rust links there. Use
 
 
 <dt id="arg-assay">assay<a class="anchor" aria-label="anchor" href="#arg-assay"></a></dt>
-<dd><p>String. One of <code>c("raw", "norm")</code>. Which count assay to place
+<dd><p>String. One of <code>c("norm", "raw")</code>. Which count assay to place
 in <code>X</code>.</p></dd>
+
+
+<dt id="arg-layers">layers<a class="anchor" aria-label="anchor" href="#arg-layers"></a></dt>
+<dd><p>Optional named character vector. Extra layers to write, the
+names being the layers and the values one of <code>c("raw", "norm")</code>. <code>NULL</code>
+writes <code>c(counts = "raw")</code> for <code>assay = "norm"</code> and no layers for
+<code>assay = "raw"</code>. <code><a href="https://rdrr.io/r/base/character.html" class="external-link">character()</a></code> writes none.</p></dd>
 
 
 <dt id="arg-genes">genes<a class="anchor" aria-label="anchor" href="#arg-genes"></a></dt>

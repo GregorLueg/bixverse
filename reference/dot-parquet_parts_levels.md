@@ -25,7 +25,7 @@ column adds its values in row order, each only when not yet seen.
 - parts:
 
   List of parts, see
-  [`.parquet_parts_to_duckdb()`](https://gregorlueg.github.io/bixverse/reference/dot-parquet_parts_to_duckdb.md).
+  [`.parquet_parts_to_duckdb()`](https://bixverse.github.io/bixverse/reference/dot-parquet_parts_to_duckdb.md).
 
 - idx_col:
 

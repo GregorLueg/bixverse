@@ -19,9 +19,8 @@ rs_pairwise_gene_cors_mc(
 
 - sparse_data:
 
-  A named list that needs to have `data`, `indptr`, `indices`, `nrow`,
-  `ncol` and `cs_type`. Shape is (metacells, genes), holding the
-  normalised counts.
+  List. The meta cell counts, see
+  [`mc_counts_to_list()`](https://bixverse.github.io/bixverse/reference/mc_counts_to_list.md).
 
 - gene_indices_1:
 

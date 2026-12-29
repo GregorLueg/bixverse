@@ -1,7 +1,7 @@
 # Check CoReMo params
 
 Checkmate extension for the output of
-[`params_coremo()`](https://gregorlueg.github.io/bixverse/reference/params_coremo.md).
+[`params_coremo()`](https://bixverse.github.io/bixverse/reference/params_coremo.md).
 
 ## Usage
 

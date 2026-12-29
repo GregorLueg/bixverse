@@ -1,7 +1,7 @@
 # Check DSB params
 
 Checkmate extension for the output of
-[`params_sc_dsb()`](https://gregorlueg.github.io/bixverse/reference/params_sc_dsb.md).
+[`params_sc_dsb()`](https://bixverse.github.io/bixverse/reference/params_sc_dsb.md).
 
 ## Usage
 

@@ -1,7 +1,7 @@
 # Check ssGSEA params
 
 Checkmate extension for the output of
-[`params_ssgsea()`](https://gregorlueg.github.io/bixverse/reference/params_ssgsea.md).
+[`params_ssgsea()`](https://bixverse.github.io/bixverse/reference/params_ssgsea.md).
 
 ## Usage
 

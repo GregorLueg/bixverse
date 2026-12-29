@@ -23,7 +23,7 @@ rs_blitzgsea_calibrate(stats, blitz_params)
 - blitz_params:
 
   List. The blitzGSEA parameters, see
-  [`params_blitzgsea()`](https://gregorlueg.github.io/bixverse/reference/params_blitzgsea.md).
+  [`params_blitzgsea()`](https://bixverse.github.io/bixverse/reference/params_blitzgsea.md).
   Recognised elements are `permutations`, `anchors`, `symmetric`,
   `centre`, `ks_test` and `seed`; anything else is ignored and any
   missing element takes its default.

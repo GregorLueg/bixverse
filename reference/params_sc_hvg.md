@@ -22,7 +22,7 @@ params_sc_hvg(
   log-expression against its mean and ranks genes by the residual, as in
   scran's `modelGeneVar()`. `"residual"` ranks genes by the residual
   variance of a model fitted with
-  [`fit_residuals_sc()`](https://gregorlueg.github.io/bixverse/reference/fit_residuals_sc.md),
+  [`fit_residuals_sc()`](https://bixverse.github.io/bixverse/reference/fit_residuals_sc.md),
   and needs that fit on the object first. It also treats `hvg_no` as a
   per-group count and returns the union across groups, so a grouped fit
   can select more than `hvg_no` genes. One of
@@ -48,11 +48,11 @@ params_sc_hvg(
 - scran:
 
   List. Optional overrides for the `method = "scran"` trend. See
-  [`params_hvg_scran_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_hvg_scran_defaults.md)
+  [`params_hvg_scran_defaults()`](https://bixverse.github.io/bixverse/reference/params_hvg_scran_defaults.md)
   for available parameters: `mean_filter`, `min_mean`, `transform`,
   `use_min_width`, `min_width` and `min_window_count`. See
-  [`params_hvg_scran_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_hvg_scran_defaults.md)
-  for the available elements. Defaults to
+  [`params_hvg_scran_defaults()`](https://bixverse.github.io/bixverse/reference/params_hvg_scran_defaults.md)
+  for the available elements. Unknown elements are an error. Defaults to
   [`list()`](https://rdrr.io/r/base/list.html).
 
 ## Value
@@ -63,7 +63,7 @@ A named list with the following elements:
   variance of the log-expression against its mean and ranks genes by the
   residual, as in scran's `modelGeneVar()`. `"residual"` ranks genes by
   the residual variance of a model fitted with
-  [`fit_residuals_sc()`](https://gregorlueg.github.io/bixverse/reference/fit_residuals_sc.md),
+  [`fit_residuals_sc()`](https://bixverse.github.io/bixverse/reference/fit_residuals_sc.md),
   and needs that fit on the object first. It also treats `hvg_no` as a
   per-group count and returns the union across groups, so a grouped fit
   can select more than `hvg_no` genes. One of
@@ -81,5 +81,5 @@ A named list with the following elements:
   `c("equal_width", "equal_freq")`. Defaults to `"equal_width"`.
 
 - The elements of
-  [`params_hvg_scran_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_hvg_scran_defaults.md),
+  [`params_hvg_scran_defaults()`](https://bixverse.github.io/bixverse/reference/params_hvg_scran_defaults.md),
   overridden by `scran`, spliced in at this position.

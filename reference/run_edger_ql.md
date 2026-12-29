@@ -2,7 +2,7 @@
 
 Runs `filterByExpr()` -\> `calcNormFactors()` -\> `glmQLFit()` -\>
 `glmQLFTest()` in Rust via the `edge-rs` crate, gated against edgeR
-4.8.2.
+5.0.1.
 
 The tested axis does not have to be genes. Anything with a counts matrix
 of features x samples goes through here, which is why the Milo
@@ -12,7 +12,7 @@ By default this skips `estimateDisp()` and lets the fit estimate its own
 dispersion from the most abundant features. That is edgeR 4's own
 recommendation and where most of the runtime went. Set `legacy = TRUE`
 in
-[`params_edger_ql()`](https://gregorlueg.github.io/bixverse/reference/params_edger_ql.md)
+[`params_edger_ql()`](https://bixverse.github.io/bixverse/reference/params_edger_ql.md)
 for the pre-4.0 pipeline, which does run `estimateDisp()`.
 
 ## Usage
@@ -55,7 +55,7 @@ run_edger_ql(
 - edger_params:
 
   A list, see
-  [`params_edger_ql()`](https://gregorlueg.github.io/bixverse/reference/params_edger_ql.md).
+  [`params_edger_ql()`](https://bixverse.github.io/bixverse/reference/params_edger_ql.md).
   The list has the following parameters:
 
   - norm_method - String. Library size normalisation. One of
@@ -68,6 +68,10 @@ run_edger_ql(
   - robust - Boolean. Robust empirical Bayes squeezing.
 
   - legacy - Boolean. Take edgeR's pre-4.0 pipeline.
+
+  - lfc - Numeric. Log2 fold change threshold to test against.
+
+  - upshot - Boolean. UPSHOT rather than TREAT under a threshold.
 
 ## Value
 

@@ -36,7 +36,7 @@ get_params.ScNebula(object, to_json = FALSE, pretty_json = FALSE)
 - object:
 
   A class within bixverse that inherits from
-  [`BixverseBaseClass()`](https://gregorlueg.github.io/bixverse/reference/BixverseBaseClass.md)
+  [`BixverseBaseClass()`](https://bixverse.github.io/bixverse/reference/BixverseBaseClass.md)
   or defined S3 classes.
 
 - to_json:

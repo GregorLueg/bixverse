@@ -1,7 +1,7 @@
 # Wrapper function for MAGIC imputation parameters
 
 Parameters controlling the MAGIC imputation run by
-[`run_magic_sc()`](https://gregorlueg.github.io/bixverse/reference/run_magic_sc.md).
+[`run_magic_sc()`](https://bixverse.github.io/bixverse/reference/run_magic_sc.md).
 The defaults mirror the reference implementation.
 
 ## Usage

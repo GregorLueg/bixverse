@@ -6,7 +6,7 @@ modules for testing module detection methods. The ground truth comes
 back with the counts, so a recovered module or eigengene can be scored
 against what was actually simulated. Which generator to pick and what
 each parameter does is documented in
-[`params_synthetic_bulk_rnaseq()`](https://gregorlueg.github.io/bixverse/reference/params_synthetic_bulk_rnaseq.md).
+[`params_synthetic_bulk_rnaseq()`](https://bixverse.github.io/bixverse/reference/params_synthetic_bulk_rnaseq.md).
 
 ## Usage
 
@@ -19,7 +19,7 @@ synthetic_bulk_cor_matrix(synthetic_params = params_synthetic_bulk_rnaseq())
 - synthetic_params:
 
   List. The synthetic data parameters, see
-  [`params_synthetic_bulk_rnaseq()`](https://gregorlueg.github.io/bixverse/reference/params_synthetic_bulk_rnaseq.md).
+  [`params_synthetic_bulk_rnaseq()`](https://bixverse.github.io/bixverse/reference/params_synthetic_bulk_rnaseq.md).
 
 ## Value
 
@@ -28,7 +28,7 @@ A `synthetic_bulk_data` class containing:
 - counts - The count matrix. Rows are genes, columns are samples.
 
 - sparse_counts - A slot for sparse counts that can be added later, see
-  [`simulate_dropouts()`](https://gregorlueg.github.io/bixverse/reference/simulate_dropouts.md).
+  [`simulate_dropouts()`](https://bixverse.github.io/bixverse/reference/simulate_dropouts.md).
 
 - module_data - Per-gene ground truth: the gene identifier, its
   `membership` (`0` for background), its `loading` on the module factor

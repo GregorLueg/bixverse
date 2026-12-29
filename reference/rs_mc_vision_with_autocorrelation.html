@@ -13,7 +13,7 @@ but it can be useful to classify the delta of two stats (EMT, Th1; Th2) etc.
 Additionally, it will take a random gene list and calculate an
 auto-correlation score based on Geary's C to identify pathways that show
 significant patterns on the kNN graph generated on the provided embedding.
-This version works on MetaCell counts which are stored in memory directly."><meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png"></head><body>
+This version works on MetaCell counts which are stored in memory directly."><meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png"><link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -21,7 +21,7 @@ This version works on MetaCell counts which are stored in memory directly."><met
 
     <a class="navbar-brand me-2" href="../index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,10 +70,12 @@ This version works on MetaCell counts which are stored in memory directly."><met
     <li><a class="dropdown-item" href="../articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="../articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="../articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="../articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="../articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="../articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="../articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="../articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -97,7 +99,7 @@ This version works on MetaCell counts which are stored in memory directly."><met
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul></div>
 
 
@@ -106,7 +108,7 @@ This version works on MetaCell counts which are stored in memory directly."><met
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Calculate VISION pathway scores with auto-correlation (for meta cells)</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse/blob/main/R/extendr-wrappers.R" class="external-link"><code>R/extendr-wrappers.R</code></a></small>
       <div class="d-none name"><code>rs_mc_vision_with_autocorrelation.Rd</code></div>
     </div>
 
@@ -141,9 +143,8 @@ This version works on MetaCell counts which are stored in memory directly.</p>
 
 
 <dl><dt id="arg-sparse-data">sparse_data<a class="anchor" aria-label="anchor" href="#arg-sparse-data"></a></dt>
-<dd><p>A named list that needs to have <code>data</code>, <code>indptr</code>,
-<code>indices</code>, <code>nrow</code>, <code>ncol</code> and <code>cs_type</code>. Shape is (metacells, genes) and the
-data need to be the <strong>normalised</strong> counts.</p></dd>
+<dd><p>List. The meta cell counts, see
+<code><a href="mc_counts_to_list.html">mc_counts_to_list()</a></code>.</p></dd>
 
 
 <dt id="arg-embd">embd<a class="anchor" aria-label="anchor" href="#arg-embd"></a></dt>

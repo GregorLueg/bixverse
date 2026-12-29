@@ -1,7 +1,7 @@
 # Resolve what a NEBULA Wald test is testing
 
 The single cell counterpart of
-[`.resolve_tested()`](https://gregorlueg.github.io/bixverse/reference/dot-resolve_tested.md).
+[`.resolve_tested()`](https://bixverse.github.io/bixverse/reference/dot-resolve_tested.md).
 NEBULA tests one coefficient or one contrast, not a set of them, so this
 returns a scalar `coef` or a single weight vector rather than edgeR's
 `n_contrasts` form.

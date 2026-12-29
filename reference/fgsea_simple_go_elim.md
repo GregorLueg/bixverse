@@ -26,7 +26,7 @@ fgsea_simple_go_elim(
 - object:
 
   The underlying class, see
-  [`GeneOntologyElim()`](https://gregorlueg.github.io/bixverse/reference/GeneOntologyElim.md).
+  [`GeneOntologyElim()`](https://bixverse.github.io/bixverse/reference/GeneOntologyElim.md).
 
 - stats:
 
@@ -44,7 +44,7 @@ fgsea_simple_go_elim(
 - gsea_params:
 
   List. The GSEA parameters, see
-  [`params_gsea()`](https://gregorlueg.github.io/bixverse/reference/params_gsea.md)
+  [`params_gsea()`](https://bixverse.github.io/bixverse/reference/params_gsea.md)
   wrapper function. This function generates a list containing:
 
   - min_size - Integer. Minimum size for the gene sets.

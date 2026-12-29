@@ -13,15 +13,15 @@ naive versus memory CD4.
 The fix is to throw the global feature selection away and redo it on the
 cells you actually care about. That is what `SingleCellsSubset` is for.
 It gives you a view onto a subset of a
-[`SingleCells`](https://gregorlueg.github.io/bixverse/reference/SingleCells.html)
+[`SingleCells`](https://bixverse.github.io/bixverse/reference/SingleCells.html)
 object that shares the on-disk counts with the parent, but carries its
 own empty cache, so HVG, PCA, neighbours and clusters all get recomputed
 from scratch on the subset alone.
 
 This vignette assumes you have read the [design
-choices](https://gregorlueg.github.io/bixverse/articles/design_single_cell.html)
+choices](https://bixverse.github.io/bixverse/articles/design_single_cell.html)
 and the [PBMC
-walkthrough](https://gregorlueg.github.io/bixverse/articles/pbmc_single_cell.html).
+walkthrough](https://bixverse.github.io/bixverse/articles/pbmc_single_cell.html).
 The standard chain is not re-explained here.
 
 ``` r
@@ -273,7 +273,7 @@ worth being explicit. The subset keeps two index spaces around:
   1-indexed. Everything that reaches Rust gets translated into this
   space, 0-indexed, before the call.
 
-[`get_cell_indices()`](https://gregorlueg.github.io/bixverse/reference/get_cell_indices.md)
+[`get_cell_indices()`](https://bixverse.github.io/bixverse/reference/get_cell_indices.md)
 lets you ask for either.
 
 ``` r
@@ -389,22 +389,21 @@ sub_markers[fdr <= 0.05][order(grp, -lfc)][,
 ]
 #>       grp gene_symbol       lfc          fdr
 #>     <int>      <char>     <num>        <num>
-#>  1:     0      S100A4 1.5875844 1.065196e-99
-#>  2:     0       ANXA1 0.9319309 3.323405e-38
-#>  3:     0     S100A11 0.8178020 1.367033e-37
-#>  4:     0        IL32 0.8165761 6.728923e-35
-#>  5:     0        KLF6 0.8092959 4.525507e-29
-#>  6:     1        CCR7 0.5913675 5.085379e-24
-#>  7:     1        CD8B 0.4277980 5.316365e-14
-#>  8:     1     C6orf48 0.4167541 2.340991e-12
+#>  1:     0      S100A4 1.5875844 1.065211e-99
+#>  2:     0       ANXA1 0.9319309 3.323706e-38
+#>  3:     0     S100A11 0.8178020 1.367161e-37
+#>  4:     0        IL32 0.8165761 6.729658e-35
+#>  5:     0        KLF6 0.8092959 4.526227e-29
+#>  6:     1        CCR7 0.5913675 5.086520e-24
+#>  7:     1        CD8B 0.4277980 5.319860e-14
+#>  8:     1     C6orf48 0.4167541 2.342949e-12
 #>  9:     1         CD7 0.3480897 2.232093e-07
-#> 10:     1      MALAT1 0.3310148 1.064990e-42
+#> 10:     1      MALAT1 0.3310148 1.065067e-42
 ```
 
 S100A4, ANXA1 and IL32 on one side, CCR7, SELL and CD8B on the other.
 That is the memory versus naive split, and the global clustering had no
-way of seeing it. Cluster 2 is two cells, which is Leiden being Leiden
-at this resolution.
+way of seeing it.
 
 The expression plots work on the subset too, so you can go straight to a
 dot plot without touching the parent.
@@ -444,7 +443,7 @@ dot_plot_sc(
 So far everything lives in the subset, in memory. To make the labels
 permanent, or to plot them on the parent’s global UMAP, push them into
 the parent’s DuckDB.
-[`merge_subset_obs()`](https://gregorlueg.github.io/bixverse/reference/merge_subset_obs.md)
+[`merge_subset_obs()`](https://bixverse.github.io/bixverse/reference/merge_subset_obs.md)
 does the join on `cell_idx` for you.
 
 ``` r
@@ -478,9 +477,9 @@ That is the behaviour you want, and the downstream methods respect it.
 
 Results that already carry their own `cell_idx` skip the helper
 entirely.
-[`fast_cluster_sc()`](https://gregorlueg.github.io/bixverse/reference/fast_cluster_sc.md)
+[`fast_cluster_sc()`](https://bixverse.github.io/bixverse/reference/fast_cluster_sc.md)
 returns memberships keyed in parent space, so
-[`add_sc_new_obs()`](https://gregorlueg.github.io/bixverse/reference/add_sc_new_obs.md)
+[`add_sc_new_obs()`](https://bixverse.github.io/bixverse/reference/add_sc_new_obs.md)
 takes them directly.
 
 ``` r
@@ -501,14 +500,14 @@ head(sc_object)[, .(cell_id, cell_type, t_subcluster, res_1, res_0.5)]
 #> 3: AAACATTGATCAGC-1   T cells    T cells_0     0       0
 #> 4: AAACCGTGCTTCCG-1 Monocytes         <NA>    NA      NA
 #> 5: AAACCGTGTATGCG-1        NK         <NA>    NA      NA
-#> 6: AAACGCACTGGTAC-1   T cells    T cells_0     2       0
+#> 6: AAACGCACTGGTAC-1   T cells    T cells_0     0       0
 ```
 
 ## Pipelines
 
 Once you are doing this for more than one cell type, writing out HVG,
 PCA, neighbours and clusters by hand five times gets old.
-[`sc_pipeline()`](https://gregorlueg.github.io/bixverse/reference/sc_pipeline.md)
+[`sc_pipeline()`](https://bixverse.github.io/bixverse/reference/sc_pipeline.md)
 lets you declare the chain once.
 
 ``` r
@@ -562,15 +561,14 @@ b_cells
 
 ### One pipeline, every group
 
-[`apply_pipeline_per_group()`](https://gregorlueg.github.io/bixverse/reference/apply_pipeline_per_group.md)
+[`apply_pipeline_per_group()`](https://bixverse.github.io/bixverse/reference/apply_pipeline_per_group.md)
 builds the subset for you and returns a named list.
 
 Sizing matters here. PCA with 20 components needs more than 20 cells, so
 a rare population that the annotation happened to call will fall over
 and take the whole run with it. Restrict the groups explicitly rather
-than hoping for the best. On this data set the coarse annotation only
-returned four lineages and all of them clear the bar, so nothing gets
-dropped, but the guard costs nothing.
+than hoping for the best. On this data set the guard drops the dendritic
+cells: there are only a couple of dozen of them.
 
 ``` r
 
@@ -620,9 +618,9 @@ with the global HVGs is nowhere near complete. Running one global PCA
 and hoping it resolves everything was never going to work.
 
 Writing all of that back is one call.
-[`merge_subset_obs()`](https://gregorlueg.github.io/bixverse/reference/merge_subset_obs.md)
+[`merge_subset_obs()`](https://bixverse.github.io/bixverse/reference/merge_subset_obs.md)
 takes the list straight from
-[`apply_pipeline_per_group()`](https://gregorlueg.github.io/bixverse/reference/apply_pipeline_per_group.md),
+[`apply_pipeline_per_group()`](https://bixverse.github.io/bixverse/reference/apply_pipeline_per_group.md),
 checks that no cell shows up twice, and does a single join.
 
 ``` r
@@ -675,10 +673,10 @@ All three meta cell generators run on a subset, so you can aggregate per
 patient and never mix two donors into one meta cell. The catch used to
 be the last step: you ended up with one `MetaCells` object per patient
 and no way to run SCENIC or NMF across the lot.
-[`merge_meta_cells()`](https://gregorlueg.github.io/bixverse/reference/merge_meta_cells.md)
+[`merge_meta_cells()`](https://bixverse.github.io/bixverse/reference/merge_meta_cells.md)
 closes that.
 
-[`step_metacells_sc()`](https://gregorlueg.github.io/bixverse/reference/step_metacells_sc.md)
+[`step_metacells_sc()`](https://bixverse.github.io/bixverse/reference/step_metacells_sc.md)
 puts the generation into the chain itself. It is the one step that
 changes the class of the object, so a pipeline that ends on it hands you
 `MetaCells` rather than `SingleCellsSubset`. Everything before it still
@@ -708,7 +706,7 @@ meta_cells <- merge_meta_cells(per_patient)
 
 A few things worth knowing:
 
-- [`meta_cells_per_group()`](https://gregorlueg.github.io/bixverse/reference/meta_cells_per_group.md)
+- [`meta_cells_per_group()`](https://bixverse.github.io/bixverse/reference/meta_cells_per_group.md)
   does the whole thing in one call if you do not need the per-patient
   objects. Same arguments, plus `method` and `mc_params`.
 - The merged obs table gains a `source_id` column and the meta cell ids
@@ -722,15 +720,15 @@ A few things worth knowing:
 - PCA, kNN, sNN and HVG are dropped on merge. They were fitted per
   patient and mean nothing side by side. Recompute them on the merged
   object, which is the whole reason for merging.
-- [`validate_pipeline()`](https://gregorlueg.github.io/bixverse/reference/validate_pipeline.md)
+- [`validate_pipeline()`](https://bixverse.github.io/bixverse/reference/validate_pipeline.md)
   checks a chain against a starting class before anything runs.
-  [`apply_pipeline()`](https://gregorlueg.github.io/bixverse/reference/apply_pipeline.md)
+  [`apply_pipeline()`](https://bixverse.github.io/bixverse/reference/apply_pipeline.md)
   and
-  [`apply_pipeline_per_group()`](https://gregorlueg.github.io/bixverse/reference/apply_pipeline_per_group.md)
+  [`apply_pipeline_per_group()`](https://bixverse.github.io/bixverse/reference/apply_pipeline_per_group.md)
   call it for you, so putting
-  [`step_harmony_sc()`](https://gregorlueg.github.io/bixverse/reference/step_harmony_sc.md)
+  [`step_harmony_sc()`](https://bixverse.github.io/bixverse/reference/step_harmony_sc.md)
   after
-  [`step_metacells_sc()`](https://gregorlueg.github.io/bixverse/reference/step_metacells_sc.md)
+  [`step_metacells_sc()`](https://bixverse.github.io/bixverse/reference/step_metacells_sc.md)
   errors immediately instead of after twenty minutes of PCA.
 
 ## Caveats and what is next
@@ -739,12 +737,12 @@ A few sharp edges to be aware of before you build on this.
 
 Meta cell memberships come back as positions in the *parent* obs table,
 which is what makes them joinable back onto the original object.
-[`get_pseudobulked_sc()`](https://gregorlueg.github.io/bixverse/reference/get_pseudobulked_sc.md)
+[`get_pseudobulked_sc()`](https://bixverse.github.io/bixverse/reference/get_pseudobulked_sc.md)
 runs on subsets too if aggregation is all you are after.
 
 Subsets are RNA only. If you hand `modality = "adt"` to a getter you get
 an error, so multi-modal work stays on
-[`SingleCellsMultiModal`](https://gregorlueg.github.io/bixverse/articles/multi_modal_single_cells.html).
+[`SingleCellsMultiModal`](https://bixverse.github.io/bixverse/articles/multi_modal_single_cells.html).
 
 Subsets nest conceptually but not in code: you cannot build a
 `SingleCellsSubset` from another `SingleCellsSubset`. If you want a

@@ -1,7 +1,7 @@
 # Check synthetic ADT params
 
 Checkmate extension for the output of
-[`params_sc_synthetic_data_adt()`](https://gregorlueg.github.io/bixverse/reference/params_sc_synthetic_data_adt.md).
+[`params_sc_synthetic_data_adt()`](https://bixverse.github.io/bixverse/reference/params_sc_synthetic_data_adt.md).
 
 ## Usage
 

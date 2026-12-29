@@ -1,9 +1,9 @@
 # Constructor for the DialogueResult class
 
 Wraps what
-[`rs_dialogue_sc()`](https://gregorlueg.github.io/bixverse/reference/rs_dialogue_sc.md)
+[`rs_dialogue_sc()`](https://bixverse.github.io/bixverse/reference/rs_dialogue_sc.md)
 and
-[`rs_mc_dialogue()`](https://gregorlueg.github.io/bixverse/reference/rs_mc_dialogue.md)
+[`rs_mc_dialogue()`](https://bixverse.github.io/bixverse/reference/rs_mc_dialogue.md)
 return, mapping every index back into cell, gene, cell type and sample
 names.
 
@@ -22,7 +22,7 @@ new_dialogue_result(dialogue_res, prepped, gene_names, source_class, params)
 - prepped:
 
   List. Output of
-  [`.prep_dialogue_inputs()`](https://gregorlueg.github.io/bixverse/reference/dot-prep_dialogue_inputs.md).
+  [`.prep_dialogue_inputs()`](https://bixverse.github.io/bixverse/reference/dot-prep_dialogue_inputs.md).
 
 - gene_names:
 

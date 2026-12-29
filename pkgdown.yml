@@ -10,6 +10,7 @@ articles:
   bulk_dge: bulk_dge.html
   cell_sweep: cell_sweep.html
   cell_type_annotation: cell_type_annotation.html
+  copy_number_inference: copy_number_inference.html
   cpca: cpca.html
   design_single_cell: design_single_cell.html
   dialogue: dialogue.html
@@ -26,6 +27,7 @@ articles:
   pathway_activity: pathway_activity.html
   pbmc_single_cell: pbmc_single_cell.html
   rust_functions: rust_functions.html
+  sample_trajectories: sample_trajectories.html
   single_cell_batch_corrections: single_cell_batch_corrections.html
   single_cell_big_data: single_cell_big_data.html
   single_cell_io: single_cell_io.html
@@ -34,7 +36,7 @@ articles:
   single_cell_visualisation: single_cell_visualisation.html
   thinking_single_cell: thinking_single_cell.html
   trajectory_inference: trajectory_inference.html
-last_built: 2026-11-29T20:08Z
+last_built: 2026-12-29T22:26Z
 urls:
-  reference: https://gregorlueg.github.io/bixverse/reference
-  article: https://gregorlueg.github.io/bixverse/articles
+  reference: https://bixverse.github.io/bixverse/reference
+  article: https://bixverse.github.io/bixverse/articles

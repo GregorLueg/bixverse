@@ -40,7 +40,7 @@ map_symphony_query(
 - params:
 
   List. Output of
-  [`params_symphony_map()`](https://gregorlueg.github.io/bixverse/reference/params_symphony_map.md).
+  [`params_symphony_map()`](https://bixverse.github.io/bixverse/reference/params_symphony_map.md).
 
 - .verbose:
 

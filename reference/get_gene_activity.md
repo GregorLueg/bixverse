@@ -1,7 +1,7 @@
 # Open an experiment's gene activity store
 
 Opens the store
-[`gene_activity_sc()`](https://gregorlueg.github.io/bixverse/reference/gene_activity_sc.md)
+[`gene_activity_sc()`](https://bixverse.github.io/bixverse/reference/gene_activity_sc.md)
 wrote, with the cell filter of `object`.
 
 ## Usage

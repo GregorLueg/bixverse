@@ -16,9 +16,8 @@ rs_mc_vision(sparse_data, gs_list, verbose)
 
 - sparse_data:
 
-  A named list that needs to have `data`, `indptr`, `indices`, `nrow`,
-  `ncol` and `cs_type`. Shape is (metacells, genes) and the data need to
-  be the **normalised** counts.
+  List. The meta cell counts, see
+  [`mc_counts_to_list()`](https://bixverse.github.io/bixverse/reference/mc_counts_to_list.md).
 
 - gs_list:
 

@@ -4,7 +4,7 @@ Runs the consensus clustering step across a range of `k` and reports
 stability against reconstruction error, without keeping any factors.
 Pick the `k` where stability is still high and the error curve has not
 yet flattened out, then run
-[`consensus_nmf_bulk()`](https://gregorlueg.github.io/bixverse/reference/consensus_nmf_bulk.md)
+[`consensus_nmf_bulk()`](https://bixverse.github.io/bixverse/reference/consensus_nmf_bulk.md)
 there.
 
 ## Usage
@@ -27,7 +27,7 @@ nmf_k_sweep_bulk(
 - object:
 
   The class, see
-  [`BulkCoExp()`](https://gregorlueg.github.io/bixverse/reference/BulkCoExp.md).
+  [`BulkCoExp()`](https://bixverse.github.io/bixverse/reference/BulkCoExp.md).
 
 - k_range:
 
@@ -44,12 +44,12 @@ nmf_k_sweep_bulk(
 - nmf_hals_params:
 
   List. Output of
-  [`params_nmf_hals()`](https://gregorlueg.github.io/bixverse/reference/params_nmf_hals.md).
+  [`params_nmf_hals()`](https://bixverse.github.io/bixverse/reference/params_nmf_hals.md).
 
 - nmf_consensus_params:
 
   List. Output of
-  [`params_nmf_consensus()`](https://gregorlueg.github.io/bixverse/reference/params_nmf_consensus.md).
+  [`params_nmf_consensus()`](https://bixverse.github.io/bixverse/reference/params_nmf_consensus.md).
 
 - seed:
 
@@ -100,9 +100,9 @@ sweep_res
 #> 
 #>        k stability  best_error median_error consensus_failed n_dropped
 #>    <int>     <num>       <num>        <num>           <lgcl>     <int>
-#> 1:     3 0.9999921 0.110235887  0.110236112            FALSE         0
-#> 2:     4 0.9998356 0.003672419  0.003675283            FALSE         0
-#> 3:     5 0.9234360 0.003480078  0.003504362            FALSE         0
+#> 1:     3 0.9999927 0.110236402  0.110236754            FALSE         0
+#> 2:     4 0.9998602 0.003672922  0.003675932            FALSE         0
+#> 3:     5 0.8414135 0.003348582  0.003465222            FALSE         0
 #>    n_empty_clusters n_converged
 #>               <int>       <int>
 #> 1:                0           5

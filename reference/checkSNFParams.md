@@ -1,7 +1,7 @@
 # Check SNF params
 
 Checkmate extension for the output of
-[`params_snf()`](https://gregorlueg.github.io/bixverse/reference/params_snf.md).
+[`params_snf()`](https://bixverse.github.io/bixverse/reference/params_snf.md).
 
 ## Usage
 

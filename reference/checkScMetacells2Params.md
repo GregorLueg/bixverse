@@ -1,7 +1,7 @@
 # Check MetaCells2 params
 
 Checkmate extension for the output of
-[`params_sc_metacells2()`](https://gregorlueg.github.io/bixverse/reference/params_sc_metacells2.md).
+[`params_sc_metacells2()`](https://bixverse.github.io/bixverse/reference/params_sc_metacells2.md).
 
 ## Usage
 

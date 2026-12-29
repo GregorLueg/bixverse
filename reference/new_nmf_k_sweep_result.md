@@ -16,10 +16,10 @@ new_nmf_k_sweep_result(sweep_res, source_class, params)
 - sweep_res:
 
   Named list. Output of
-  [`rs_nmf_k_sweep_bulk()`](https://gregorlueg.github.io/bixverse/reference/rs_nmf_k_sweep_bulk.md),
-  [`rs_nmf_k_sweep_sc()`](https://gregorlueg.github.io/bixverse/reference/rs_nmf_k_sweep_sc.md)
+  [`rs_nmf_k_sweep_bulk()`](https://bixverse.github.io/bixverse/reference/rs_nmf_k_sweep_bulk.md),
+  [`rs_nmf_k_sweep_sc()`](https://bixverse.github.io/bixverse/reference/rs_nmf_k_sweep_sc.md)
   or
-  [`rs_nmf_k_sweep_mc()`](https://gregorlueg.github.io/bixverse/reference/rs_nmf_k_sweep_mc.md).
+  [`rs_nmf_k_sweep_mc()`](https://bixverse.github.io/bixverse/reference/rs_nmf_k_sweep_mc.md).
   Must contain `k`, `stability`, `best_error`, `median_error`,
   `consensus_failed`, `n_dropped`, `n_empty_clusters` and `n_converged`.
 

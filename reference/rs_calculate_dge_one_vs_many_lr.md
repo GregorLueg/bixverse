@@ -1,7 +1,7 @@
 # Calculate one-vs-many specific markers with logistic regression p-values
 
 **\[experimental\]** The logistic regression twin of
-[`rs_calculate_dge_one_vs_many()`](https://gregorlueg.github.io/bixverse/reference/rs_calculate_dge_one_vs_many.md):
+[`rs_calculate_dge_one_vs_many()`](https://bixverse.github.io/bixverse/reference/rs_calculate_dge_one_vs_many.md):
 AUROC summaries as there, p-values from the likelihood ratio test.
 
 ## Usage
@@ -55,4 +55,4 @@ rs_calculate_dge_one_vs_many_lr(
 ## Value
 
 The list described in
-[`rs_calculate_dge_one_vs_many()`](https://gregorlueg.github.io/bixverse/reference/rs_calculate_dge_one_vs_many.md).
+[`rs_calculate_dge_one_vs_many()`](https://bixverse.github.io/bixverse/reference/rs_calculate_dge_one_vs_many.md).

@@ -35,6 +35,9 @@ get_data(x, ...)
 
 # S3 method for class 'ConsensusNmfResult'
 get_data(x, ...)
+
+# S3 method for class 'ScCnvRes'
+get_data(x, ...)
 ```
 
 ## Arguments
@@ -67,8 +70,8 @@ head(get_data(res), 3)
 #>    cell_idx res_1
 #>       <int> <int>
 #> 1:        1     2
-#> 2:        2     1
-#> 3:        3     0
+#> 2:        2     0
+#> 3:        3     1
 
 unlink(sc@dir_data, recursive = TRUE, force = TRUE)
 ```

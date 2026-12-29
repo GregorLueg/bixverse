@@ -21,9 +21,9 @@ new_stabilised_nmf_result(
 - nmf_res:
 
   Named list. Output of
-  [`rs_nmf_multi_sc()`](https://gregorlueg.github.io/bixverse/reference/rs_nmf_multi_sc.md)
+  [`rs_nmf_multi_sc()`](https://bixverse.github.io/bixverse/reference/rs_nmf_multi_sc.md)
   or
-  [`rs_nmf_multi_mc()`](https://gregorlueg.github.io/bixverse/reference/rs_nmf_multi_mc.md).
+  [`rs_nmf_multi_mc()`](https://bixverse.github.io/bixverse/reference/rs_nmf_multi_mc.md).
   Must contain `w_all`, `h_per_run`, `losses`, `converged`, `best_idx`.
 
 - gene_ids:

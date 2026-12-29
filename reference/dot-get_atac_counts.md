@@ -1,7 +1,7 @@
 # Read counts from the ATAC store of a multi-modal object
 
 The ATAC twin of the RNA path of
-[`get_sc_counts()`](https://gregorlueg.github.io/bixverse/reference/get_sc_counts.md):
+[`get_sc_counts()`](https://bixverse.github.io/bixverse/reference/get_sc_counts.md):
 same cell filter, same matrix shapes, the features named by their
 `feature_id`.
 
@@ -52,4 +52,4 @@ same cell filter, same matrix shapes, the features named by their
 ## Value
 
 A sparse matrix, as
-[`get_sc_counts()`](https://gregorlueg.github.io/bixverse/reference/get_sc_counts.md).
+[`get_sc_counts()`](https://bixverse.github.io/bixverse/reference/get_sc_counts.md).

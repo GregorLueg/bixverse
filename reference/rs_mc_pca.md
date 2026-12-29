@@ -16,9 +16,8 @@ rs_mc_pca(sparse_data, no_pcs, pca_params, clr_offsets, seed, verbose)
 
 - sparse_data:
 
-  A named list that needs to have `data`, `indptr`, `indices`, `nrow`,
-  `ncol` and `cs_type`. Shape is (metacells, genes), holding the
-  normalised counts of the genes to use.
+  List. The meta cell counts, see
+  [`mc_counts_to_list()`](https://bixverse.github.io/bixverse/reference/mc_counts_to_list.md).
 
 - no_pcs:
 
@@ -27,7 +26,7 @@ rs_mc_pca(sparse_data, no_pcs, pca_params, clr_offsets, seed, verbose)
 - pca_params:
 
   Named list. Contains the parameters to use for this PCA run, see
-  [`params_sc_pca()`](https://gregorlueg.github.io/bixverse/reference/params_sc_pca.md).
+  [`params_sc_pca()`](https://bixverse.github.io/bixverse/reference/params_sc_pca.md).
 
 - clr_offsets:
 

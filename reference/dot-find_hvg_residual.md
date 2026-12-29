@@ -1,7 +1,7 @@
 # Residual-based HVG selection
 
 Shared body of the residual branch in
-[`find_hvg_sc()`](https://gregorlueg.github.io/bixverse/reference/find_hvg_sc.md).
+[`find_hvg_sc()`](https://bixverse.github.io/bixverse/reference/find_hvg_sc.md).
 The selection itself happens in Rust, so this resolves the fit, calls
 over and writes the result back.
 

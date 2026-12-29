@@ -1,7 +1,7 @@
 # Load several Parquet metadata tables into one DuckDB table
 
 The multi-file counterpart of
-[`.parquet_to_duckdb()`](https://gregorlueg.github.io/bixverse/reference/dot-parquet_to_duckdb.md).
+[`.parquet_to_duckdb()`](https://bixverse.github.io/bixverse/reference/dot-parquet_to_duckdb.md).
 Stacks the parts in order with `UNION ALL BY NAME` (columns missing from
 a part become `NULL`), adds `exp_id`, prefixes the identifier with it
 and renumbers the index. Column order is the index, the identifier,
@@ -47,7 +47,7 @@ and renumbers the index. Column order is the index, the identifier,
 - enum_literal_max:
 
   Integer. Most levels cast with an inline ENUM, see
-  [SC_ENUM_LITERAL_MAX](https://gregorlueg.github.io/bixverse/reference/SC_ENUM_LITERAL_MAX.md).
+  [SC_ENUM_LITERAL_MAX](https://bixverse.github.io/bixverse/reference/SC_ENUM_LITERAL_MAX.md).
 
 ## Value
 

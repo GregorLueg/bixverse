@@ -2,7 +2,7 @@
 
 Checkmate extension for asserting a ligand-receptor database as returned
 by
-[`get_cellphonedb_db()`](https://gregorlueg.github.io/bixverse/reference/get_cellphonedb_db.md).
+[`get_cellphonedb_db()`](https://bixverse.github.io/bixverse/reference/get_cellphonedb_db.md).
 
 ## Usage
 

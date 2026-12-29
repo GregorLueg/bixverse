@@ -36,4 +36,4 @@ rs_tenx_frame_to_parquet(h5_path, version, frame, keep, out_path)
 ## Value
 
 See
-[`rs_h5ad_frame_to_parquet()`](https://gregorlueg.github.io/bixverse/reference/rs_h5ad_frame_to_parquet.md).
+[`rs_h5ad_frame_to_parquet()`](https://bixverse.github.io/bixverse/reference/rs_h5ad_frame_to_parquet.md).

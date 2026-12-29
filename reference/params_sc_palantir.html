@@ -13,7 +13,7 @@ builds internally on the multiscale space, and knn is what controls that
 one. It is a different knob from k in the kNN parameter block, which sizes
 the backend index. Palantir overrides k and ann_dist for its internal
 search, so only knn_method and the backend tuning parameters have an
-effect."><meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png"></head><body>
+effect."><meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png"><link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -21,7 +21,7 @@ effect."><meta property="og:image" content="https://gregorlueg.github.io/bixvers
 
     <a class="navbar-brand me-2" href="../index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,10 +70,12 @@ effect."><meta property="og:image" content="https://gregorlueg.github.io/bixvers
     <li><a class="dropdown-item" href="../articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="../articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="../articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="../articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="../articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="../articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="../articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="../articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -97,7 +99,7 @@ effect."><meta property="og:image" content="https://gregorlueg.github.io/bixvers
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul></div>
 
 
@@ -106,7 +108,7 @@ effect."><meta property="og:image" content="https://gregorlueg.github.io/bixvers
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Wrapper function for Palantir parameters</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse/blob/main/R/params-generated.R" class="external-link"><code>R/params-generated.R</code></a></small>
       <div class="d-none name"><code>params_sc_palantir.Rd</code></div>
     </div>
 
@@ -206,9 +208,10 @@ solver. Defaults to <code>1e-08</code>.</p></dd>
 <dd><p>List. Optional overrides for the kNN parameters of the
 internal multiscale search. See <code><a href="params_knn_defaults.html">params_knn_defaults()</a></code> for
 available parameters: <code>k</code>, <code>knn_method</code>, <code>ann_dist</code>, <code>search_budget</code>,
-<code>n_trees</code>, <code>delta</code>, <code>diversify_prob</code>, <code>ef_budget</code>, <code>m</code>, <code>ef_construction</code>,
-<code>ef_search</code>, <code>n_list</code> and <code>n_probe</code>. See <code><a href="params_knn_defaults.html">params_knn_defaults()</a></code> for the
-available elements. Defaults to <code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code>.</p></dd>
+<code>n_trees</code>, <code>delta</code>, <code>diversify_prob</code>, <code>epsilon</code>, <code>m</code>, <code>ef_construction</code>,
+<code>ef_search</code>, <code>n_list</code>, <code>n_probe</code>, <code>pipnn_r</code> and <code>pipnn_ef_search</code>. See
+<code><a href="params_knn_defaults.html">params_knn_defaults()</a></code> for the available elements. Unknown elements are an
+error. Defaults to <code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

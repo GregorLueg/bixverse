@@ -1,7 +1,7 @@
 # Generate an LdaKSweepResult instance
 
 Takes the raw Rust output of
-[`rs_lda_k_sweep()`](https://gregorlueg.github.io/bixverse/reference/rs_lda_k_sweep.md)
+[`rs_lda_k_sweep()`](https://bixverse.github.io/bixverse/reference/rs_lda_k_sweep.md)
 and turns the per-`k` metrics into a data.table, keeping the fitted
 models as an attribute so the winning one can be pulled out without
 refitting.
@@ -17,7 +17,7 @@ new_lda_k_sweep_result(sweep_res, doc_ids, term_ids, params)
 - sweep_res:
 
   List. The raw return of
-  [`rs_lda_k_sweep()`](https://gregorlueg.github.io/bixverse/reference/rs_lda_k_sweep.md).
+  [`rs_lda_k_sweep()`](https://bixverse.github.io/bixverse/reference/rs_lda_k_sweep.md).
 
 - doc_ids:
 

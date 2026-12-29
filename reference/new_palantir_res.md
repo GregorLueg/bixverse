@@ -1,7 +1,7 @@
 # Helper function to generate the Palantir results
 
 Takes the raw Rust output of
-[`rs_palantir()`](https://gregorlueg.github.io/bixverse/reference/rs_palantir.md)
+[`rs_palantir()`](https://bixverse.github.io/bixverse/reference/rs_palantir.md)
 and maps every cell index back onto the cell names the kNN graph was
 built over.
 
@@ -16,7 +16,7 @@ new_palantir_res(rs_res, used_cells, modality, terminal_labels = NULL)
 - rs_res:
 
   List. The raw return of
-  [`rs_palantir()`](https://gregorlueg.github.io/bixverse/reference/rs_palantir.md).
+  [`rs_palantir()`](https://bixverse.github.io/bixverse/reference/rs_palantir.md).
 
 - used_cells:
 

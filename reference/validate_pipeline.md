@@ -3,7 +3,7 @@
 Walks the pipeline and tracks which class each step would receive. Steps
 declare the classes their generic has methods for, and most steps hand
 back what they were given;
-[`step_metacells_sc()`](https://gregorlueg.github.io/bixverse/reference/step_metacells_sc.md)
+[`step_metacells_sc()`](https://bixverse.github.io/bixverse/reference/step_metacells_sc.md)
 does not, it turns a `SingleCells`/`SingleCellsSubset` into a
 `MetaCells`. Without this you would only find out about a mismatch when
 S7 fails to dispatch, i.e. after the expensive steps already ran.

@@ -27,9 +27,8 @@ rs_nebula_mc(
 
 - sparse_data:
 
-  A named list that needs to have `data`, `indptr`, `indices`, `nrow`,
-  `ncol` and `cs_type`. Shape (metacells, genes), holding the raw
-  counts.
+  List. The meta cell counts, see
+  [`mc_counts_to_list()`](https://bixverse.github.io/bixverse/reference/mc_counts_to_list.md).
 
 - metacells_to_keep:
 
@@ -58,7 +57,7 @@ rs_nebula_mc(
 - nebula_params:
 
   Named list. The NEBULA parameters, see
-  [`params_nebula()`](https://gregorlueg.github.io/bixverse/reference/params_nebula.md),
+  [`params_nebula()`](https://bixverse.github.io/bixverse/reference/params_nebula.md),
   plus either `coef` (a 0-indexed(!) coefficient) or `contrast` (one
   weight per coefficient).
 
@@ -70,7 +69,7 @@ rs_nebula_mc(
 ## Value
 
 A list with the same elements
-[`rs_nebula_sc()`](https://gregorlueg.github.io/bixverse/reference/rs_nebula_sc.md)
+[`rs_nebula_sc()`](https://bixverse.github.io/bixverse/reference/rs_nebula_sc.md)
 returns.
 
 ## References

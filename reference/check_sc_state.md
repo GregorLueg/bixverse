@@ -8,7 +8,7 @@ same as known bad.
 Named in snake case rather than the `checkXxx` camel case of the other
 checkmate extensions in this package, because it validates object state
 rather than a `params_*()` list and sits alongside
-[`get_sc_cache_status()`](https://gregorlueg.github.io/bixverse/reference/get_sc_cache_status.md).
+[`get_sc_cache_status()`](https://bixverse.github.io/bixverse/reference/get_sc_cache_status.md).
 
 ## Usage
 

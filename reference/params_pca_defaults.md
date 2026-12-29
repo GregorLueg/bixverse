@@ -20,7 +20,7 @@ A named list with the following elements:
   eigendecomposes it. `"auto"` takes Lanczos on the sparse path and
   `"covariance"` on the dense one. `"exact"` is Lanczos on the sparse
   path and a full SVD on the dense one. See
-  [`params_sc_pca()`](https://gregorlueg.github.io/bixverse/reference/params_sc_pca.md)
+  [`params_sc_pca()`](https://bixverse.github.io/bixverse/reference/params_sc_pca.md)
   for the trade-offs. One of
   `c("randomised", "auto", "covariance", "exact")`. Defaults to
   `"randomised"`.

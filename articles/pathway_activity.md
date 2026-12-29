@@ -7,7 +7,7 @@ given pathway are concordantly up- or down-regulated in each sample.
 Several algorithms tackle this by collapsing a gene-by-sample expression
 matrix into a pathway-by-sample score matrix, the most widely used being
 [GSVA](https://bmcbioinformatics.biomedcentral.com/articles/10.1186/1471-2105-14-7)
-and [ssGSEA](https://www.nature.com/articles/nature08460). `biverse`
+and [ssGSEA](https://www.nature.com/articles/nature08460). `bixverse`
 provides fast versions of both with some tricks under the hood to make
 them faster than the original implementations. Moreover, if you have
 multiple contrasts (different drugs vs. DMSO for example). `bixverse`
@@ -73,12 +73,12 @@ bixverse_res_gaussian <- calc_gsva(
 )
 
 bixverse_res_gaussian[1:5, 1:5]
-#>               s1          s2          s3         s4          s5
-#> gs1  0.330549851  0.27120499 -0.14761545 0.03932514 -0.07835098
-#> gs2  0.020948324  0.26843516 -0.17869448 0.10321580 -0.17206226
-#> gs3  0.005625621  0.05727453 -0.31827781 0.18302032 -0.27567973
-#> gs4 -0.057836122 -0.08068370  0.00624915 0.11715489  0.13417633
-#> gs5 -0.101267472  0.08504406  0.16382133 0.04488198 -0.01764611
+#>              s1          s2          s3           s4          s5
+#> gs1  0.26161075 -0.09086388 -0.05356144  0.005507477  0.08686291
+#> gs2  0.01866190  0.13441166 -0.05466573 -0.044016956 -0.10536459
+#> gs3 -0.08484139 -0.10500988  0.11074205  0.312020787  0.02396676
+#> gs4  0.06202697  0.08436627 -0.13517747 -0.016847376  0.08214556
+#> gs5  0.07410834  0.04029205  0.28998894  0.009742348  0.10031605
 ```
 
 If the original `GSVA` Bioconductor package is available we can verify
@@ -117,16 +117,21 @@ microbenchmark::microbenchmark(
   bixverse = calc_gsva(exp = X, pathways = gs, kernel = "gaussian"),
   times = 3L
 )
+#> Warning in microbenchmark::microbenchmark(gsva = {: less accurate nanosecond
+#> times to avoid potential integer overflows
 #> Unit: milliseconds
-#>      expr       min        lq      mean   median        uq       max neval
-#>      gsva 3007.5257 3016.2270 3020.6159 3024.928 3027.1609 3029.3936     3
-#>  bixverse  225.3304  227.6152  230.5762  229.900  233.1991  236.4982     3
+#>      expr        min         lq       mean     median         uq        max
+#>      gsva 1264.46464 1265.90497 1288.15634 1267.34530 1300.00219 1332.65908
+#>  bixverse   46.23012   46.45382   49.78287   46.67752   51.55924   56.44097
+#>  neval cld
+#>      3  a 
+#>      3   b
 ```
 
 ### Poisson kernel
 
 For count data a Poisson kernel is more appropriate. The only change is
-setting `kernel = "poisson` (to note: prior to `"0.4.1"`, this was
+setting `kernel = "poisson"` (to note: prior to `"0.4.1"`, this was
 controlled via a Boolean flag `gaussian = FALSE` - this still works, but
 will throw a deprecation warning now):
 
@@ -139,12 +144,12 @@ bixverse_res_poisson <- calc_gsva(
 )
 
 bixverse_res_poisson[1:5, 1:5]
-#>              s1          s2           s3          s4          s5
-#> gs1 -0.14279174  0.02752725  0.002713897  0.11335376 -0.22356984
-#> gs2  0.20636750  0.23049903  0.037875759  0.05206118  0.08133925
-#> gs3 -0.09542478 -0.25481678 -0.020042077  0.09803837 -0.45126811
-#> gs4 -0.05354725 -0.05634640 -0.020257054  0.06671581  0.09396979
-#> gs5 -0.19950141 -0.04172910  0.029074541 -0.02468590  0.02240333
+#>              s1          s2          s3           s4            s5
+#> gs1  0.02152977  0.19872768  0.31100464 -0.005250479 -3.382483e-01
+#> gs2  0.04420571  0.02929366 -0.07261615 -0.157494644 -1.105593e-01
+#> gs3  0.10136450  0.02391751 -0.13294624  0.359062958 -1.137679e-05
+#> gs4  0.15889341 -0.24424329  0.14431258  0.108020820  1.711209e-01
+#> gs5 -0.33664782  0.05744236  0.39364374 -0.053543884 -1.572994e-01
 ```
 
 And vs. the original
@@ -177,12 +182,12 @@ microbenchmark::microbenchmark(
   times = 3L
 )
 #> Unit: milliseconds
-#>      expr        min         lq       mean     median         uq        max
-#>      gsva 15529.8644 15549.8402 15561.2016 15569.8159 15576.8702 15583.9245
-#>  bixverse   345.4707   346.4898   347.2877   347.5089   348.1962   348.8835
-#>  neval
-#>      3
-#>      3
+#>      expr         min          lq       mean     median         uq        max
+#>      gsva 11178.19367 11180.33360 11184.1066 11182.4735 11187.0631 11191.6527
+#>  bixverse    97.53096    99.51627   100.2546   101.5016   101.6163   101.7311
+#>  neval cld
+#>      3  a 
+#>      3   b
 ```
 
 ## ssGSEA
@@ -200,12 +205,12 @@ bixverse_res_ssgsea <- calc_ssgsea(
 )
 
 bixverse_res_ssgsea[1:5, 1:5]
-#>             s1         s2          s3         s4          s5
-#> gs1 0.18366388 0.26814822  0.08519973 0.15895446  0.02027652
-#> gs2 0.10267089 0.26177899  0.04636668 0.14167563 -0.03516097
-#> gs3 0.21138318 0.14711378 -0.10512794 0.42809074 -0.04276905
-#> gs4 0.06275931 0.04945732  0.16626347 0.18547244  0.16465230
-#> gs5 0.04268310 0.14676158  0.15823311 0.09536812  0.11947279
+#>             s1          s2          s3         s4         s5
+#> gs1 0.18258912 -0.03932583 0.114524529 0.17379945 0.17276298
+#> gs2 0.11407800  0.14802942 0.071538810 0.07818861 0.07313796
+#> gs3 0.02677720 -0.00208546 0.144205530 0.21981946 0.10155343
+#> gs4 0.11458901  0.13814582 0.009181467 0.11446902 0.09237021
+#> gs5 0.06908943  0.15152233 0.173244860 0.11486713 0.10659451
 ```
 
 Let’s compare again against the GSVA version:
@@ -238,9 +243,9 @@ microbenchmark::microbenchmark(
   times = 3L
 )
 #> Unit: milliseconds
-#>      expr       min        lq      mean    median        uq       max neval
-#>      gsva 568.31300 573.59514 579.71890 578.87728 585.42185 591.96643     3
-#>  bixverse  37.11827  38.24597  39.25805  39.37367  40.32794  41.28222     3
+#>      expr        min        lq     mean    median        uq       max neval cld
+#>      gsva 341.760871 345.59056 351.0546 349.42025 355.70149 361.98273     3  a 
+#>  bixverse   9.598018  10.09779  10.4305  10.59756  10.84673  11.09591     3   b
 ```
 
 ## singscore
@@ -264,11 +269,11 @@ ranks <- calc_singscore_rank(exp = X)
 
 ranks[1:5, 1:5]
 #>      s1   s2   s3   s4   s5
-#> g1  560 6369 6561 1050 7462
-#> g2 7650 1512 3398 8156 8604
-#> g3 5239 8526 5464 7369 7724
-#> g4 5201 9122 8988 7691 5577
-#> g5 9083 2990 5809 5259  828
+#> g1 9838 2468 3290 5357 8735
+#> g2 4180 4217 6263 6658 9126
+#> g3 3433 1506 7930 1604 2751
+#> g4  232 8688 6665 7219 9993
+#> g5 9911 5158 4862   11 5828
 ```
 
 If your data comes from a small targeted panel (NanoString, RT-qPCR)
@@ -306,22 +311,22 @@ singscore_res <- calc_singscore(
 )
 
 head(singscore_res)
-#>     total_score total_dispersion    up_score up_dispersion   down_score
-#>           <num>            <num>       <num>         <num>        <num>
-#> 1:  0.056769190         3523.775  0.06224930      3281.740 -0.005480108
-#> 2:  0.007879840         3452.239  0.09380909      3531.558 -0.085929254
-#> 3:  0.010082393         3916.294 -0.02951837      3945.205  0.039600759
-#> 4:  0.006349438         3929.267  0.02575784      3828.079 -0.019408398
-#> 5: -0.007290391         3317.693 -0.06551559      3651.649  0.058225195
-#> 6:  0.058885693         3580.855  0.03825712      3186.853  0.020628573
+#>    total_score total_dispersion     up_score up_dispersion  down_score
+#>          <num>            <num>        <num>         <num>       <num>
+#> 1:  0.03183259         4294.728  0.042629999      4922.239 -0.01079741
+#> 2: -0.09752389         3401.831 -0.065831102      2760.605 -0.03169279
+#> 3:  0.01534933         3587.897  0.002078174      3605.689  0.01327115
+#> 4:  0.03458464         4355.144  0.017606020      4831.801  0.01697862
+#> 5:  0.05585692         3856.619  0.026982854      3983.752  0.02887407
+#> 6:  0.05647628         3292.118  0.012614586      2858.457  0.04386170
 #>    down_dispersion sample_id
 #>              <num>    <char>
-#> 1:        3765.810        s1
-#> 2:        3372.920        s2
-#> 3:        3887.383        s3
-#> 4:        4030.454        s4
-#> 5:        2983.737        s5
-#> 6:        3974.857        s6
+#> 1:        3667.217        s1
+#> 2:        4043.056        s2
+#> 3:        3570.106        s3
+#> 4:        3878.487        s4
+#> 5:        3729.486        s5
+#> 6:        3725.779        s6
 ```
 
 If the direction of the signature is unknown (a gene ontology term, for
@@ -349,22 +354,22 @@ singscore_perm <- calc_singscore(
 )
 
 head(singscore_perm)
-#>     total_score total_dispersion    up_score up_dispersion   down_score
-#>           <num>            <num>       <num>         <num>        <num>
-#> 1:  0.056769190         3523.775  0.06224930      3281.740 -0.005480108
-#> 2:  0.007879840         3452.239  0.09380909      3531.558 -0.085929254
-#> 3:  0.010082393         3916.294 -0.02951837      3945.205  0.039600759
-#> 4:  0.006349438         3929.267  0.02575784      3828.079 -0.019408398
-#> 5: -0.007290391         3317.693 -0.06551559      3651.649  0.058225195
-#> 6:  0.058885693         3580.855  0.03825712      3186.853  0.020628573
+#>    total_score total_dispersion     up_score up_dispersion  down_score
+#>          <num>            <num>        <num>         <num>       <num>
+#> 1:  0.03183259         4294.728  0.042629999      4922.239 -0.01079741
+#> 2: -0.09752389         3401.831 -0.065831102      2760.605 -0.03169279
+#> 3:  0.01534933         3587.897  0.002078174      3605.689  0.01327115
+#> 4:  0.03458464         4355.144  0.017606020      4831.801  0.01697862
+#> 5:  0.05585692         3856.619  0.026982854      3983.752  0.02887407
+#> 6:  0.05647628         3292.118  0.012614586      2858.457  0.04386170
 #>    down_dispersion sample_id  pval
 #>              <num>    <char> <num>
-#> 1:        3765.810        s1 0.008
-#> 2:        3372.920        s2 0.020
-#> 3:        3887.383        s3 0.022
-#> 4:        4030.454        s4 0.141
-#> 5:        2983.737        s5 0.940
-#> 6:        3974.857        s6 0.038
+#> 1:        3667.217        s1 0.001
+#> 2:        4043.056        s2 1.000
+#> 3:        3570.106        s3 0.001
+#> 4:        3878.487        s4 0.001
+#> 5:        3729.486        s5 0.677
+#> 6:        3725.779        s6 0.005
 
 dim(attr(singscore_perm, "null_distribution"))
 #> [1] 1000  100
@@ -387,12 +392,12 @@ singscore_multi_res <- calc_singscore_multi(
 )
 
 singscore_multi_res$scores[1:5, 1:5]
-#>               s1          s2          s3         s4          s5
-#> gs1  0.062249298  0.09380909 -0.02951837 0.02575784 -0.06551559
-#> gs2  0.005480108  0.08592925 -0.03960076 0.01940840 -0.05822520
-#> gs3  0.070441574  0.02884904 -0.10914574 0.15035315 -0.08140968
-#> gs4 -0.023666113 -0.03550555  0.01565447 0.03150942  0.03971898
-#> gs5 -0.031368709  0.01039516  0.03387029 0.00372427  0.00692126
+#>               s1          s2           s3          s4           s5
+#> gs1  0.042629999 -0.06583110  0.002078174  0.01760602  0.026982854
+#> gs2  0.010797405  0.03169279 -0.013271153 -0.01697862 -0.028874066
+#> gs3 -0.047403224 -0.05355175  0.024786568  0.08955173  0.006794488
+#> gs4  0.002461435  0.01716801 -0.049263917 -0.00278672  0.014079477
+#> gs5 -0.035559338  0.04396109  0.042951542  0.01528501  0.030736884
 ```
 
 The returned list contains a `scores` matrix and a matching
@@ -418,7 +423,6 @@ sing_res <- simpleScore(
 )
 
 cor(singscore_res$total_score, sing_res$TotalScore)
-#> [1] 1
 ```
 
 And the speed difference:
@@ -436,10 +440,6 @@ microbenchmark::microbenchmark(
   },
   times = 5L
 )
-#> Unit: milliseconds
-#>       expr      min       lq     mean   median       uq      max neval
-#>  singscore 77.43444 77.93019 78.21651 77.93786 78.60168 79.17839     5
-#>   bixverse 14.08434 14.23234 15.02830 14.69540 14.89443 17.23498     5
 ```
 
 ## ULM and MLM
@@ -455,7 +455,7 @@ all genes on the weights of a source’s targets, and take the t-value of
 the slope as the activity. The univariate version (ULM) fits one model
 per source; the multivariate one (MLM) puts all sources into one model,
 so overlapping regulons compete for the signal.
-[`calc_lm_activity()`](https://gregorlueg.github.io/bixverse/reference/calc_lm_activity.md)
+[`calc_lm_activity()`](https://bixverse.github.io/bixverse/reference/calc_lm_activity.md)
 is the Rust version of both.
 
 The network comes in decoupler’s long format: `source`, `target` and an
@@ -490,12 +490,12 @@ ulm_res <- calc_lm_activity(
 # planted samples first, the rest after
 round(ulm_res$es[c(1:3, 11:13), 1:4], 2)
 #>       gs1  gs10  gs11  gs12
-#> s1   7.41 -0.32 -0.19 -0.99
-#> s2   5.33 -2.18  1.29  0.12
-#> s3   3.39 -0.69 -0.93  0.53
-#> s11 -0.20 -1.10 -0.37 -1.28
-#> s12  0.43  0.76  0.37 -0.23
-#> s13  0.76 -0.64  2.41 -0.05
+#> s1   4.26  1.17  0.57  0.65
+#> s2   3.35  0.19 -1.48 -1.42
+#> s3   5.35  0.53  0.76  0.20
+#> s11 -0.84  0.41  0.55 -1.22
+#> s12 -1.54  1.81 -0.42 -0.28
+#> s13 -1.25 -0.93  1.23 -0.04
 ```
 
 `es` holds the t-values (`stat = "coef"` gives you the slope instead),
@@ -513,7 +513,7 @@ mlm_res <- calc_lm_activity(
 )
 
 cor(ulm_res$es[, "gs1"], mlm_res$es[, "gs1"])
-#> [1] 0.9991594
+#> [1] 0.9994665
 ```
 
 A few things to be aware of:
@@ -674,12 +674,9 @@ microbenchmark::microbenchmark(
   times = 5L
 )
 #> Unit: milliseconds
-#>      expr        min         lq       mean     median         uq        max
-#>     mitch 154.376993 156.528510 157.952303 157.928925 158.387083 162.540003
-#>  bixverse   2.994966   3.418073   4.336914   3.906616   4.479865   6.885048
-#>  neval
-#>      5
-#>      5
+#>      expr       min        lq      mean    median        uq       max neval cld
+#>     mitch 71.053287 71.812115 77.292364 73.117965 77.320178 93.158273     5  a 
+#>  bixverse  1.659762  1.846435  2.144349  1.947131  2.317115  2.951303     5   b
 ```
 
 As with the GSVA and ssGSEA implementations, you should observe

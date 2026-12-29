@@ -42,12 +42,13 @@ params_sc_bbknn(
 - knn:
 
   List. Optional overrides for kNN parameters. See
-  [`params_knn_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_defaults.md)
+  [`params_knn_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_defaults.md)
   for available parameters: `k`, `knn_method`, `ann_dist`,
-  `search_budget`, `n_trees`, `delta`, `diversify_prob`, `ef_budget`,
-  `m`, `ef_construction`, `ef_search`, `n_list` and `n_probe`. See
-  [`params_knn_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_defaults.md)
-  for the available elements. Defaults to
+  `search_budget`, `n_trees`, `delta`, `diversify_prob`, `epsilon`, `m`,
+  `ef_construction`, `ef_search`, `n_list`, `n_probe`, `pipnn_r` and
+  `pipnn_ef_search`. See
+  [`params_knn_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_defaults.md)
+  for the available elements. Unknown elements are an error. Defaults to
   [`list()`](https://rdrr.io/r/base/list.html).
 
 ## Value
@@ -71,5 +72,5 @@ A named list with the following elements:
   implementation. Defaults to `NULL`.
 
 - The elements of
-  [`params_knn_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_defaults.md),
+  [`params_knn_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_defaults.md),
   overridden by `knn`, spliced in at this position.

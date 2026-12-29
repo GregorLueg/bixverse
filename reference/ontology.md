@@ -3,7 +3,7 @@
 **\[deprecated\]**
 
 This constructor has been renamed to
-[`OntologySim()`](https://gregorlueg.github.io/bixverse/reference/OntologySim.md).
+[`OntologySim()`](https://bixverse.github.io/bixverse/reference/OntologySim.md).
 
 ## Usage
 
@@ -25,5 +25,5 @@ ontology(parent_child_dt, .verbose = TRUE)
 ## Value
 
 Returns a
-[`OntologySim()`](https://gregorlueg.github.io/bixverse/reference/OntologySim.md)
+[`OntologySim()`](https://bixverse.github.io/bixverse/reference/OntologySim.md)
 object.

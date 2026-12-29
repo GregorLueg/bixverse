@@ -1,7 +1,7 @@
 # Check Scrublet params
 
 Checkmate extension for the output of
-[`params_scrublet()`](https://gregorlueg.github.io/bixverse/reference/params_scrublet.md).
+[`params_scrublet()`](https://bixverse.github.io/bixverse/reference/params_scrublet.md).
 
 ## Usage
 

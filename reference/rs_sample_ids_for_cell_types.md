@@ -1,7 +1,7 @@
 # Helper function to generate sample identifiers based on cells
 
 **\[experimental\]** Extract out of
-[`rs_synthetic_sc_data_with_cell_types()`](https://gregorlueg.github.io/bixverse/reference/rs_synthetic_sc_data_with_cell_types.md)
+[`rs_synthetic_sc_data_with_cell_types()`](https://bixverse.github.io/bixverse/reference/rs_synthetic_sc_data_with_cell_types.md)
 to quickly iterate over different sample to cell type patterns
 
 ## Usage
@@ -16,7 +16,7 @@ rs_sample_ids_for_cell_types(cell_type_indices, n_samples, sample_bias, seed)
 
   Integer vector. Each integer represents a cell type (0-based, as
   returned by
-  [`rs_synthetic_sc_data_with_cell_types()`](https://gregorlueg.github.io/bixverse/reference/rs_synthetic_sc_data_with_cell_types.md)).
+  [`rs_synthetic_sc_data_with_cell_types()`](https://bixverse.github.io/bixverse/reference/rs_synthetic_sc_data_with_cell_types.md)).
 
 - n_samples:
 

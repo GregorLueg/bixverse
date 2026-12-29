@@ -47,7 +47,7 @@ meld_sc(
 - meld_params:
 
   A list, please see
-  [`params_meld()`](https://gregorlueg.github.io/bixverse/reference/params_meld.md).
+  [`params_meld()`](https://bixverse.github.io/bixverse/reference/params_meld.md).
   The list has the following parameters:
 
   - beta - Numeric. Smoothing strength; larger values produce smoother
@@ -71,7 +71,7 @@ meld_sc(
     divided by their column sum before filtering.
 
   - knn - List of kNN parameters. See
-    [`params_knn_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_defaults.md)
+    [`params_knn_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_defaults.md)
     for available parameters and their defaults.
 
 - seed:
@@ -112,12 +112,12 @@ sc <- demo_single_cells(
 res <- meld_sc(sc, sample_id_col = "sample_id", .verbose = FALSE)
 head(res$norm_scores[, 1:3])
 #>           sample_1  sample_2  sample_3
-#> cell_001 0.1588678 0.1845703 0.1803752
-#> cell_002 0.1761789 0.1402428 0.1614471
-#> cell_003 0.1657999 0.1734127 0.1570165
-#> cell_004 0.1586326 0.1845855 0.1816392
-#> cell_005 0.1730233 0.1479915 0.1652255
-#> cell_006 0.1659203 0.1731278 0.1562330
+#> cell_001 0.1588678 0.1845703 0.1803751
+#> cell_002 0.1761789 0.1402428 0.1614472
+#> cell_003 0.1657999 0.1734128 0.1570165
+#> cell_004 0.1586326 0.1845856 0.1816392
+#> cell_005 0.1730233 0.1479914 0.1652255
+#> cell_006 0.1659203 0.1731279 0.1562331
 
 unlink(sc@dir_data, recursive = TRUE, force = TRUE)
 ```

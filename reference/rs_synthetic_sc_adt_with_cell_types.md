@@ -9,7 +9,7 @@ protein. Counts follow a negative-binomial draw with an additive
 background plus per-cell-type signal, a per-cell capture efficiency
 factor, and an optional per-batch staining multiplier. Cell type and
 batch assignment match
-[`rs_synthetic_sc_data_with_cell_types()`](https://gregorlueg.github.io/bixverse/reference/rs_synthetic_sc_data_with_cell_types.md)
+[`rs_synthetic_sc_data_with_cell_types()`](https://bixverse.github.io/bixverse/reference/rs_synthetic_sc_data_with_cell_types.md)
 cell-for-cell for matched inputs, so RNA and ADT can be paired for
 multi-modal tests.
 

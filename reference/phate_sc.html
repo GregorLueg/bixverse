@@ -37,7 +37,7 @@ denoises the manifold, and computes potential distances that are finally
 embedded via metric MDS.
 Because PHATE inherently smooths over the kNN graph, it pairs naturally
 with MetaCells: the combination yields a particularly clean view of
-continuous biological processes on denoised data."><meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png"></head><body>
+continuous biological processes on denoised data."><meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png"><link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -45,7 +45,7 @@ continuous biological processes on denoised data."><meta property="og:image" con
 
     <a class="navbar-brand me-2" href="../index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -94,10 +94,12 @@ continuous biological processes on denoised data."><meta property="og:image" con
     <li><a class="dropdown-item" href="../articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="../articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="../articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="../articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="../articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="../articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="../articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="../articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -121,7 +123,7 @@ continuous biological processes on denoised data."><meta property="og:image" con
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul></div>
 
 
@@ -130,12 +132,12 @@ continuous biological processes on denoised data."><meta property="og:image" con
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Run PHATE on a SingleCells/MetaCells object</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse/blob/main/R/methods_sc_plots_helpers.R" class="external-link"><code>R/methods_sc_plots_helpers.R</code></a></small>
       <div class="d-none name"><code>phate_sc.Rd</code></div>
     </div>
 
     <div class="ref-description section level2">
-    <p>Wrapper around <code><a href="https://gregorlueg.github.io/manifoldsR/reference/phate.html" class="external-link">manifoldsR::phate()</a></code> for the <code>SingleCells</code> and <code>MetaCells</code>
+    <p>Wrapper around <code><a href="https://bixverse.github.io/manifoldsR/reference/phate.html" class="external-link">manifoldsR::phate()</a></code> for the <code>SingleCells</code> and <code>MetaCells</code>
 classes. PHATE (Potential of Heat-diffusion for Affinity-based Trajectory
 Embedding) produces a low-dimensional embedding that preserves both local and
 global structure by operating on a diffusion process over the data manifold.
@@ -149,7 +151,7 @@ the object (usually 15 wide) cannot supply. <code>use_knn = TRUE</code> reuses t
 graph anyway and gives a narrower kernel. <code>modality = "wnn"</code> always uses the
 integrated WNN graph. The algorithm then constructs a diffusion operator,
 raises it to a
-power (the diffusion time <code>t</code>, see <code><a href="https://gregorlueg.github.io/manifoldsR/reference/params_phate.html" class="external-link">manifoldsR::params_phate()</a></code>) that
+power (the diffusion time <code>t</code>, see <code><a href="https://bixverse.github.io/manifoldsR/reference/params_phate.html" class="external-link">manifoldsR::params_phate()</a></code>) that
 denoises the manifold, and computes potential distances that are finally
 embedded via metric MDS.</p>
 <p>Because PHATE inherently smooths over the kNN graph, it pairs naturally
@@ -168,9 +170,10 @@ continuous biological processes on denoised data.</p>
 <span>  modality <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"rna"</span>, <span class="st">"adt"</span>, <span class="st">"atac"</span>, <span class="st">"wnn"</span><span class="op">)</span>,</span>
 <span>  n_dim <span class="op">=</span> <span class="fl">2L</span>,</span>
 <span>  k <span class="op">=</span> <span class="fl">5L</span>,</span>
-<span>  knn_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"kmknn"</span>, <span class="st">"hnsw"</span>, <span class="st">"annoy"</span>, <span class="st">"nndescent"</span>, <span class="st">"balltree"</span>, <span class="st">"ivf"</span>, <span class="st">"exhaustive"</span><span class="op">)</span>,</span>
-<span>  nn_params <span class="op">=</span> <span class="fu">manifoldsR</span><span class="fu">::</span><span class="fu"><a href="https://gregorlueg.github.io/manifoldsR/reference/params_nn.html" class="external-link">params_nn</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>  phate_params <span class="op">=</span> <span class="fu">manifoldsR</span><span class="fu">::</span><span class="fu"><a href="https://gregorlueg.github.io/manifoldsR/reference/params_phate.html" class="external-link">params_phate</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  knn_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"kmknn"</span>, <span class="st">"hnsw"</span>, <span class="st">"annoy"</span>, <span class="st">"nndescent"</span>, <span class="st">"balltree"</span>, <span class="st">"ivf"</span>, <span class="st">"pipnn"</span>,</span>
+<span>    <span class="st">"exhaustive"</span><span class="op">)</span>,</span>
+<span>  nn_params <span class="op">=</span> <span class="fu">manifoldsR</span><span class="fu">::</span><span class="fu"><a href="https://bixverse.github.io/manifoldsR/reference/params_nn.html" class="external-link">params_nn</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  phate_params <span class="op">=</span> <span class="fu">manifoldsR</span><span class="fu">::</span><span class="fu"><a href="https://bixverse.github.io/manifoldsR/reference/params_phate.html" class="external-link">params_phate</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  seed <span class="op">=</span> <span class="fl">42L</span>,</span>
 <span>  .verbose <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -222,16 +225,16 @@ Defaults to <code>5L</code>.</p></dd>
 
 <dt id="arg-knn-method">knn_method<a class="anchor" aria-label="anchor" href="#arg-knn-method"></a></dt>
 <dd><p>String. Approximate nearest neighbour algorithm. One of
-<code>c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf", "exhaustive")</code>. Defaults to <code>"kmknn"</code>. Only used when neighbours are
+<code>c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf", "pipnn", "exhaustive")</code>. Defaults to <code>"kmknn"</code>. Only used when neighbours are
 computed from the embedding.</p></dd>
 
 
 <dt id="arg-nn-params">nn_params<a class="anchor" aria-label="anchor" href="#arg-nn-params"></a></dt>
-<dd><p>Named list. See <code><a href="https://gregorlueg.github.io/manifoldsR/reference/params_nn.html" class="external-link">manifoldsR::params_nn()</a></code>.</p></dd>
+<dd><p>Named list. See <code><a href="https://bixverse.github.io/manifoldsR/reference/params_nn.html" class="external-link">manifoldsR::params_nn()</a></code>.</p></dd>
 
 
 <dt id="arg-phate-params">phate_params<a class="anchor" aria-label="anchor" href="#arg-phate-params"></a></dt>
-<dd><p>Named list. See <code><a href="https://gregorlueg.github.io/manifoldsR/reference/params_phate.html" class="external-link">manifoldsR::params_phate()</a></code>.</p></dd>
+<dd><p>Named list. See <code><a href="https://bixverse.github.io/manifoldsR/reference/params_phate.html" class="external-link">manifoldsR::params_phate()</a></code>.</p></dd>
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>

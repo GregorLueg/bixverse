@@ -15,7 +15,7 @@ rs_hotspot_cluster_genes(z_matrix, fdr_threshold, min_size)
 
   Numerical matrix. Symmetric gene x gene Z-scores with a zero diagonal,
   as returned by
-  [`rs_hotspot_gene_cor()`](https://gregorlueg.github.io/bixverse/reference/rs_hotspot_gene_cor.md).
+  [`rs_hotspot_gene_cor()`](https://bixverse.github.io/bixverse/reference/rs_hotspot_gene_cor.md).
   Must be finite.
 
 - fdr_threshold:

@@ -38,13 +38,13 @@ consensus_nmf_sc(
 
   Optional character. Cell ids (or meta cell ids) to restrict the NMF
   to. If `NULL`, uses
-  [`get_cells_to_keep()`](https://gregorlueg.github.io/bixverse/reference/get_cells_to_keep.md)
+  [`get_cells_to_keep()`](https://bixverse.github.io/bixverse/reference/get_cells_to_keep.md)
   for `SingleCells` and all meta cells for `MetaCells`.
 
 - gene_ids:
 
   Optional character. Gene ids to restrict the NMF to. If `NULL`, uses
-  [`get_hvg()`](https://gregorlueg.github.io/bixverse/reference/get_hvg.md)
+  [`get_hvg()`](https://bixverse.github.io/bixverse/reference/get_hvg.md)
   on the object.
 
 - preprocessing:
@@ -59,14 +59,14 @@ consensus_nmf_sc(
 - nmf_hals_params:
 
   List, see
-  [`params_nmf_hals()`](https://gregorlueg.github.io/bixverse/reference/params_nmf_hals.md).
+  [`params_nmf_hals()`](https://bixverse.github.io/bixverse/reference/params_nmf_hals.md).
   The `nmf_init` field is ignored, restarts always use random
   initialisation.
 
 - nmf_consensus_params:
 
   List, see
-  [`params_nmf_consensus()`](https://gregorlueg.github.io/bixverse/reference/params_nmf_consensus.md).
+  [`params_nmf_consensus()`](https://bixverse.github.io/bixverse/reference/params_nmf_consensus.md).
 
 - n_runs:
 
@@ -88,7 +88,7 @@ A `ConsensusNmfResult` object.
 ## Details
 
 Use
-[`nmf_k_sweep_sc()`](https://gregorlueg.github.io/bixverse/reference/nmf_k_sweep_sc.md)
+[`nmf_k_sweep_sc()`](https://bixverse.github.io/bixverse/reference/nmf_k_sweep_sc.md)
 first if you do not already know `k`.
 
 Memory is the thing to watch. The restarts are dense and all live at
@@ -101,7 +101,7 @@ The density filter is the part that bites. If it leaves fewer than `k`
 components the fit errors rather than returning something degenerate.
 With few restarts the filter is jumpy, so either raise `n_runs` or set
 `density_threshold = 2` in
-[`params_nmf_consensus()`](https://gregorlueg.github.io/bixverse/reference/params_nmf_consensus.md)
+[`params_nmf_consensus()`](https://bixverse.github.io/bixverse/reference/params_nmf_consensus.md)
 to switch it off.
 
 ## References

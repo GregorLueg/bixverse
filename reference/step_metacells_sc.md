@@ -3,17 +3,17 @@
 Wraps the meta cell generators as an `ScStep`. Unlike the other steps
 this one changes the class of the object: it takes a `SingleCells` or
 `SingleCellsSubset` and returns a
-[`MetaCells()`](https://gregorlueg.github.io/bixverse/reference/MetaCells.md).
+[`MetaCells()`](https://bixverse.github.io/bixverse/reference/MetaCells.md).
 Steps that follow it need `MetaCells` methods, which
-[`validate_pipeline()`](https://gregorlueg.github.io/bixverse/reference/validate_pipeline.md)
+[`validate_pipeline()`](https://bixverse.github.io/bixverse/reference/validate_pipeline.md)
 checks up front.
 
 Combined with
-[`apply_pipeline_per_group()`](https://gregorlueg.github.io/bixverse/reference/apply_pipeline_per_group.md)
+[`apply_pipeline_per_group()`](https://bixverse.github.io/bixverse/reference/apply_pipeline_per_group.md)
 this gives you per-group pre-processing (HVG, PCA, batch correction
 within a patient, kNN) followed by source-pure meta cells, which you
 then hand to
-[`merge_meta_cells()`](https://gregorlueg.github.io/bixverse/reference/merge_meta_cells.md).
+[`merge_meta_cells()`](https://bixverse.github.io/bixverse/reference/merge_meta_cells.md).
 
 ## Usage
 

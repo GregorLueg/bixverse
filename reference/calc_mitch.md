@@ -50,8 +50,8 @@ gene_sets <- list(
 )
 res <- calc_mitch(contrast_mat, gene_sets)
 res[, c("pathway_names", "manova_pval", "s_dist")]
-#>    pathway_names manova_pval     s_dist
-#>           <char>       <num>      <num>
-#> 1:       hit_set   0.0000000 1.02835712
-#> 2:        bg_set   0.8558181 0.04953152
+#>    pathway_names  manova_pval     s_dist
+#>           <char>        <num>      <num>
+#> 1:       hit_set 3.022408e-20 1.02835712
+#> 2:        bg_set 8.558181e-01 0.04953152
 ```

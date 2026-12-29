@@ -4,7 +4,7 @@ Seurat's `FindTransferAnchors(reduction = "cca")` between the kept cells
 of both experiments on shared genes, then `TransferData()`: the anchor
 labels weighted per query cell in `weight_embedding`. For RNA to ATAC
 the query is the gene activity from
-[`gene_activity_sc()`](https://gregorlueg.github.io/bixverse/reference/gene_activity_sc.md)
+[`gene_activity_sc()`](https://bixverse.github.io/bixverse/reference/gene_activity_sc.md)
 and the weights come from the ATAC LSI, as in the Signac vignette; RNA
 to RNA works the same with the query PCA.
 
@@ -57,7 +57,7 @@ transfer_labels_seurat_sc(
 - transfer_params:
 
   List. Output of
-  [`params_sc_seurat_transfer()`](https://gregorlueg.github.io/bixverse/reference/params_sc_seurat_transfer.md).
+  [`params_sc_seurat_transfer()`](https://bixverse.github.io/bixverse/reference/params_sc_seurat_transfer.md).
 
 - seed:
 

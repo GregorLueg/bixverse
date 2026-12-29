@@ -32,15 +32,15 @@ casting the categorical columns to ENUMs.
 - info:
 
   List. Output of
-  [`rs_h5ad_frame_to_parquet()`](https://gregorlueg.github.io/bixverse/reference/rs_h5ad_frame_to_parquet.md)
+  [`rs_h5ad_frame_to_parquet()`](https://bixverse.github.io/bixverse/reference/rs_h5ad_frame_to_parquet.md)
   or
-  [`rs_tenx_frame_to_parquet()`](https://gregorlueg.github.io/bixverse/reference/rs_tenx_frame_to_parquet.md)
+  [`rs_tenx_frame_to_parquet()`](https://bixverse.github.io/bixverse/reference/rs_tenx_frame_to_parquet.md)
   for that file.
 
 - enum_literal_max:
 
   Integer. Most levels cast with an inline ENUM, see
-  [SC_ENUM_LITERAL_MAX](https://gregorlueg.github.io/bixverse/reference/SC_ENUM_LITERAL_MAX.md).
+  [SC_ENUM_LITERAL_MAX](https://bixverse.github.io/bixverse/reference/SC_ENUM_LITERAL_MAX.md).
 
 ## Value
 

@@ -1,7 +1,7 @@
 # Check VISION params
 
 Checkmate extension for the output of
-[`params_sc_vision()`](https://gregorlueg.github.io/bixverse/reference/params_sc_vision.md).
+[`params_sc_vision()`](https://bixverse.github.io/bixverse/reference/params_sc_vision.md).
 
 ## Usage
 

@@ -1,7 +1,7 @@
 # Construct the fitted residual model side-car
 
 Thin wrapper over the list
-[`rs_sc_fit_residuals()`](https://gregorlueg.github.io/bixverse/reference/rs_sc_fit_residuals.md)
+[`rs_sc_fit_residuals()`](https://bixverse.github.io/bixverse/reference/rs_sc_fit_residuals.md)
 returns, with the provenance R knows about and Rust does not.
 
 `covariate_names` is kept separately even though the covariates carry
@@ -21,7 +21,7 @@ new_sc_residual_fit(res, method, params, group_column = NULL)
 - res:
 
   List. The result of
-  [`rs_sc_fit_residuals()`](https://gregorlueg.github.io/bixverse/reference/rs_sc_fit_residuals.md).
+  [`rs_sc_fit_residuals()`](https://bixverse.github.io/bixverse/reference/rs_sc_fit_residuals.md).
 
 - method:
 

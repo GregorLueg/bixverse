@@ -1,7 +1,7 @@
 # Check Seurat rPCA params
 
 Checkmate extension for the output of
-[`params_sc_seurat_rpca()`](https://gregorlueg.github.io/bixverse/reference/params_sc_seurat_rpca.md).
+[`params_sc_seurat_rpca()`](https://bixverse.github.io/bixverse/reference/params_sc_seurat_rpca.md).
 
 ## Usage
 

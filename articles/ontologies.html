@@ -18,7 +18,8 @@
 <link href="ontologies_files/libs/quarto-html/light-border.css" rel="stylesheet">
 <!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="Ontologies">
-<meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png">
+<meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png">
+<link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -28,7 +29,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,10 +84,12 @@
     <li><a class="dropdown-item" href="../articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="../articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="../articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="../articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="../articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="../articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="../articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="../articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -116,7 +119,7 @@
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul>
 </li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul>
 </div>
 
@@ -128,9 +131,9 @@
       <img src="../logo.png" class="logo" alt=""><h1>Ontologies</h1>
 
       <p class="author">Gregor Lueg</p>
-      <p class="date">2026-11-29</p>
+      <p class="date">2026-12-29</p>
 
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse/blob/main/vignettes/ontologies.qmd" class="external-link"><code>vignettes/ontologies.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
     </div>
 
@@ -141,11 +144,11 @@
 
     <section class="level2"><h2 id="ontologies">Ontologies<a class="anchor" aria-label="anchor" href="#ontologies"></a>
 </h2>
-<p><code>bixverse</code> provides methods for computing semantic similarities over ontologies — disease ontologies, gene ontologies, phenotype ontologies, and so on. The heavy lifting is done yet again in Rust with heavy parallelism being exploited. This makes this (usually) faster than the alternative packages.</p>
-<p>This vignette walks through the core workflow: building the ancestry from a parent–child table, deriving information content, and computing different flavours of semantic similarity.</p>
+<p><code>bixverse</code> provides methods for computing semantic similarities over ontologies: disease ontologies, gene ontologies, phenotype ontologies, and so on. The heavy lifting is done yet again in Rust with heavy parallelism being exploited. This makes this (usually) faster than the alternative packages.</p>
+<p>This vignette walks through the core workflow: building the ancestry from a parent-child table, deriving information content, and computing different flavours of semantic similarity.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse">bixverse</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://bixverse.github.io/bixverse/">bixverse</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-datatable.com" class="external-link">data.table</a></span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Attaching package: 'data.table'</span></span>
@@ -185,17 +188,17 @@
 <p>Armed with ancestors and IC values we can build pairwise similarity matrices over the entire ontology. <code>bixverse</code> supports three IC-based measures:</p>
 <ul>
 <li>
-<strong>Resnik</strong> similarity — the IC of the most informative common ancestor.</li>
+<strong>Resnik</strong> similarity: the IC of the most informative common ancestor.</li>
 <li>
-<strong>Lin</strong> similarity — Resnik similarity normalised by the IC of the two terms.</li>
+<strong>Lin</strong> similarity: Resnik similarity normalised by the IC of the two terms.</li>
 <li>
-<strong>Combined</strong> — the average of the (normalised) Resnik and Lin scores.</li>
+<strong>Combined</strong>: the average of the (normalised) Resnik and Lin scores.</li>
 </ul>
 <p>All matrices are rescaled to the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0, 1]</annotation></semantics></math> interval.</p>
 <div>
 <blockquote>
 <p><strong>Note</strong></p>
-<p>The full matrix generations are not run during Vignette generation. While fast, the GitHub runners are VERY memory limited making this impossible.</p>
+<p>The full matrix generations are not run in this vignette. They are fast, but the full matrices need a lot of memory.</p>
 </blockquote>
 </div>
 <div class="cell">
@@ -247,7 +250,7 @@
 </div>
 </section></section><section class="level2"><h2 id="wang-similarities">Wang similarities<a class="anchor" aria-label="anchor" href="#wang-similarities"></a>
 </h2>
-<p>In addition to the IC-based measures above, <code>bixverse</code> implements the <a href="https://academic.oup.com/bioinformatics/article/23/10/1274/197095" class="external-link">Wang similarity</a>. This approach operates directly on the DAG structure of the ontology and lets you assign an edge weight to each relationship type. For ontologies with multiple relationship types — the Gene Ontology, for instance — this gives you fine-grained control over how different edges contribute to similarity.</p>
+<p>In addition to the IC-based measures above, <code>bixverse</code> implements the <a href="https://academic.oup.com/bioinformatics/article/23/10/1274/197095" class="external-link">Wang similarity</a>. This approach operates directly on the DAG structure of the ontology and lets you assign an edge weight to each relationship type. For ontologies with multiple relationship types (the Gene Ontology, for instance) this gives you fine-grained control over how different edges contribute to similarity.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># The HPO only has one relationship type; for the GO you would specify</span></span>
@@ -257,7 +260,7 @@
 <span></span>
 <span><span class="va">wang_similarity</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calculate_wang_sim_mat.html">calculate_wang_sim_mat</a></span><span class="op">(</span></span>
 <span>  parent_child_dt <span class="op">=</span> <span class="va">hpo_data</span>,</span>
-<span>  weight <span class="op">=</span> <span class="va">wang_weights</span></span>
+<span>  weights <span class="op">=</span> <span class="va">wang_weights</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">wang_similarity</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">]</span></span></code></pre></div>
@@ -271,7 +274,7 @@
 <span><span class="va">wang_similarity_subset</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calculate_wang_sim.html">calculate_wang_sim</a></span><span class="op">(</span></span>
 <span>  terms <span class="op">=</span> <span class="va">random_term_sample</span>,</span>
 <span>  parent_child_dt <span class="op">=</span> <span class="va">hpo_data</span>,</span>
-<span>  weight <span class="op">=</span> <span class="va">wang_weights</span></span>
+<span>  weights <span class="op">=</span> <span class="va">wang_weights</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">wang_similarity_subset</span><span class="op">)</span></span>

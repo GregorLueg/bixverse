@@ -3,7 +3,7 @@
 **\[experimental\]** Runs optional `filterByExpr` -\> `calcNormFactors`
 -\> `voomLmFit` (or limma-trend) -\> `contrasts.fit` -\> `eBayes` -\>
 `topTable` for one coefficient or contrast, implemented in Rust via the
-`edge-rs` crate and gated against limma 3.66.0.
+`edge-rs` crate and gated against limma 4.0.1.
 
 ## Usage
 
@@ -32,7 +32,7 @@ rs_limma_voom(counts, design, lib_size, limma_params)
 - limma_params:
 
   Named list. The limma parameters, see
-  [`params_limma_voom()`](https://gregorlueg.github.io/bixverse/reference/params_limma_voom.md),
+  [`params_limma_voom()`](https://bixverse.github.io/bixverse/reference/params_limma_voom.md),
   plus either `coef` (a single 0-indexed(!) design column) or `contrast`
   (column-major weights with `n_contrasts` columns).
 

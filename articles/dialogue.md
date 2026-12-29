@@ -29,9 +29,9 @@ Three stages, and it is worth knowing the shape before you run it:
     surviving genes by non-negative least squares.
 
 If you have not read the [design
-choices](https://gregorlueg.github.io/bixverse/articles/design_single_cell.html)
+choices](https://bixverse.github.io/bixverse/articles/design_single_cell.html)
 and the [introductory
-vignette](https://gregorlueg.github.io/bixverse/articles/thinking_single_cell.html),
+vignette](https://bixverse.github.io/bixverse/articles/thinking_single_cell.html),
 please do so first; this one assumes you know how `SingleCells`, subsets
 and on-disk storage work.
 
@@ -198,7 +198,7 @@ every cell of that type has to be in there.
 
 Three parameter bundles, one per stage. The defaults follow upstream’s
 `DLG.get.param`, and the two knobs worth thinking about live in
-[`params_dialogue_pmd()`](https://gregorlueg.github.io/bixverse/reference/params_dialogue_pmd.md):
+[`params_dialogue_pmd()`](https://bixverse.github.io/bixverse/reference/params_dialogue_pmd.md):
 `k` is how many programmes you are asking for, with no sweep to help you
 pick it, and `n_permutations` sets the resolution of the empirical
 p-value.
@@ -236,7 +236,7 @@ it looks, and we come back to it below.
 
 ## Reading the output
 
-[`get_results()`](https://gregorlueg.github.io/bixverse/reference/get_results.md)
+[`get_results()`](https://bixverse.github.io/bixverse/reference/get_results.md)
 gives the programme table: one row per programme per ordered pair of
 cell types, with the empirical p-value and the correlation between the
 two cell types’ sample-level scores.
@@ -516,12 +516,12 @@ doing this check, and it is why you do it.
 A few things worth knowing before you point this at your own data.
 
 - **`k` has no sweep.** Unlike
-  [`nmf_k_sweep_sc()`](https://gregorlueg.github.io/bixverse/reference/nmf_k_sweep_sc.md),
+  [`nmf_k_sweep_sc()`](https://bixverse.github.io/bixverse/reference/nmf_k_sweep_sc.md),
   there is no diagnostic to pick the number of programmes. Run a few
   values and look at whether the extra programmes hold up across every
   pair.
 - **`satterthwaite` dominates the runtime.** Turning it off in
-  [`params_dialogue_hlm()`](https://gregorlueg.github.io/bixverse/reference/params_dialogue_hlm.md)
+  [`params_dialogue_hlm()`](https://bixverse.github.io/bixverse/reference/params_dialogue_hlm.md)
   falls back to the residual count for the degrees of freedom, which is
   faster and usually close enough for a first pass.
 - **The random intercept level is a real modelling choice.** We used the
@@ -531,9 +531,9 @@ A few things worth knowing before you point this at your own data.
   that then fall below `abn_c`.
 - **Meta cells have to be built within samples.** Otherwise the random
   intercept has no well-defined level.
-  [`meta_cells_per_group()`](https://gregorlueg.github.io/bixverse/reference/meta_cells_per_group.md)
+  [`meta_cells_per_group()`](https://bixverse.github.io/bixverse/reference/meta_cells_per_group.md)
   with `group_col` set to your sample column does exactly that, and
-  [`dialogue_sc()`](https://gregorlueg.github.io/bixverse/reference/dialogue_sc.md)
+  [`dialogue_sc()`](https://bixverse.github.io/bixverse/reference/dialogue_sc.md)
   dispatches on `MetaCells` the same way it does on `SingleCells`. You
   have to aggregate the features over each meta cell’s membership
   yourself.

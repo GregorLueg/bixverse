@@ -3,7 +3,7 @@
 Fits one model per requested topic count and scores each with three
 model selection metrics, then combines them into a single rescaled
 score. Use it to pick `k`, then pull the winning model out with
-[`get_best_model()`](https://gregorlueg.github.io/bixverse/reference/get_best_model.md).
+[`get_best_model()`](https://bixverse.github.io/bixverse/reference/get_best_model.md).
 
 ## Usage
 
@@ -34,7 +34,7 @@ lda_k_sweep(
 - lda_params:
 
   List, see
-  [`params_lda()`](https://gregorlueg.github.io/bixverse/reference/params_lda.md).
+  [`params_lda()`](https://bixverse.github.io/bixverse/reference/params_lda.md).
 
 - top_topics_coh:
 
@@ -74,7 +74,7 @@ however good the raw metrics of a smaller `k` look, and a sweep over
 `NA` in `combined_score`, keep their metrics, and trigger a warning. If
 you suspect a handful of topics, read `arun_2010` and `cao_juan_2009`
 off the table yourself and pass the `k` you want to
-[`get_best_model()`](https://gregorlueg.github.io/bixverse/reference/get_best_model.md).
+[`get_best_model()`](https://bixverse.github.io/bixverse/reference/get_best_model.md).
 
 Cost is one full fit per `k`. The corpus is built once and shared, and
 each fit is already parallel over documents, so the topic counts run

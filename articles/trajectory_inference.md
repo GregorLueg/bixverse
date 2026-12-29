@@ -4,7 +4,7 @@
 
 Two trajectory methods live in `bixverse`, both operating on the kNN
 graph you already built with
-[`find_neighbours_sc()`](https://gregorlueg.github.io/bixverse/reference/find_neighbours_sc.md).
+[`find_neighbours_sc()`](https://bixverse.github.io/bixverse/reference/find_neighbours_sc.md).
 
 **Palantir** ([Setty et al.,
 2019](https://doi.org/10.1038/s41587-019-0068-4)) models differentiation
@@ -101,11 +101,11 @@ sc_object
 
 The data ships pre-filtered, so there is no QC step here. On your own
 data you would run
-[`run_cell_qc()`](https://gregorlueg.github.io/bixverse/reference/run_cell_qc.md)
+[`run_cell_qc()`](https://bixverse.github.io/bixverse/reference/run_cell_qc.md)
 and
-[`set_cells_to_keep()`](https://gregorlueg.github.io/bixverse/reference/set_cells_to_keep.md)
+[`set_cells_to_keep()`](https://bixverse.github.io/bixverse/reference/set_cells_to_keep.md)
 first, as in the [PBMC
-vignette](https://gregorlueg.github.io/bixverse/articles/pbmc_single_cell.html).
+vignette](https://bixverse.github.io/bixverse/articles/pbmc_single_cell.html).
 
 ## Feature selection, PCA and neighbours
 
@@ -154,7 +154,6 @@ sc_object <- umap_sc(sc_object)
 #> embd_to_use, : Using the cached kNN graph with 30 neighbours; `k = 15`,
 #> `knn_method` and `nn_params` only apply with `use_knn = FALSE`.
 #> Running UMAP.
-#> Using n_epochs = 500 (Adam optimiser or dataset <=10k samples)
 ```
 
 ``` r
@@ -196,7 +195,7 @@ three times, so every cell becomes a weighted average of its
 neighbourhood. It is the same adaptive-bandwidth kernel Palantir uses
 for its diffusion map, so the two agree on what a neighbourhood is.
 
-[`run_magic_sc()`](https://gregorlueg.github.io/bixverse/reference/run_magic_sc.md)
+[`run_magic_sc()`](https://bixverse.github.io/bixverse/reference/run_magic_sc.md)
 writes the result onto the object as a cached layer. It takes a gene
 list rather than doing everything, and that is deliberate: the output is
 dense, and the whole point of the on-disk store is not holding a dense
@@ -238,7 +237,7 @@ inflation is a property of the graph rather than of the biology. Do not
 feed these values into Hotspot, SCENIC, differential correlation or
 CoReMo: those methods measure exactly the quantity MAGIC manufactures,
 and they will report the graph back to you as a finding.
-[`extract_dot_plot_data()`](https://gregorlueg.github.io/bixverse/reference/extract_dot_plot_data.md)
+[`extract_dot_plot_data()`](https://bixverse.github.io/bixverse/reference/extract_dot_plot_data.md)
 has no `layer` argument for the same reason.
 
 The layer is tracked like every other cached artefact, so it goes stale
@@ -249,18 +248,18 @@ when the graph under it moves.
 get_sc_cache_status(sc_object)
 #>    modality       artefact   name stamped  stale reason               id
 #>      <char>         <char> <char>  <lgcl> <lgcl> <char>           <char>
-#> 1:      rna            pca   <NA>    TRUE  FALSE   <NA> dfbde415daf63218
-#> 2:      rna      embedding   umap    TRUE  FALSE   <NA> 8b688f58945ae92e
-#> 3:      rna            knn   <NA>    TRUE  FALSE   <NA> 48ad926be1c6ab66
-#> 4:      rna connectivities   <NA>    TRUE  FALSE   <NA> 904f56027793075b
-#> 5:      rna          magic   <NA>    TRUE  FALSE   <NA> a0b84d62b4d72543
+#> 1:      rna            pca   <NA>    TRUE  FALSE   <NA> 86afe2b5dba90b28
+#> 2:      rna      embedding   umap    TRUE  FALSE   <NA> 32c8d9ed8ebb1b49
+#> 3:      rna            knn   <NA>    TRUE  FALSE   <NA> afc2895d2c13990d
+#> 4:      rna connectivities   <NA>    TRUE  FALSE   <NA> 3e9a207d2628118f
+#> 5:      rna          magic   <NA>    TRUE  FALSE   <NA> 912db5162f7623e1
 #>                                 from
 #>                               <list>
 #> 1:                                  
-#> 2: dfbde415daf63218,48ad926be1c6ab66
-#> 3:                  dfbde415daf63218
-#> 4:                  48ad926be1c6ab66
-#> 5:                  48ad926be1c6ab66
+#> 2: 86afe2b5dba90b28,afc2895d2c13990d
+#> 3:                  86afe2b5dba90b28
+#> 4:                  afc2895d2c13990d
+#> 5:                  afc2895d2c13990d
 ```
 
 ## PAGA
@@ -275,7 +274,7 @@ paga_res <- run_paga_sc(
   sc_object,
   cluster_col = "leiden_clusters"
 )
-#> Running PAGA over the rna kNN graph (4142 cells, 9 clusters).
+#> Running PAGA over the rna kNN graph (4142 cells, 7 clusters).
 ```
 
 `connectivities` is the full abstracted graph, `connectivities_tree` its
@@ -287,27 +286,23 @@ cluster, with a zero diagonal.
 paga_res$sizes
 #>    cluster n_cells
 #>     <char>   <int>
-#> 1:       0     697
-#> 2:       1     674
-#> 3:       2     632
-#> 4:       3     523
-#> 5:       4     450
-#> 6:       5     431
-#> 7:       6     415
-#> 8:       7     187
-#> 9:       8     133
+#> 1:       0     991
+#> 2:       1     843
+#> 3:       2     615
+#> 4:       3     554
+#> 5:       4     521
+#> 6:       5     486
+#> 7:       6     132
 
 round(as.matrix(paga_res$connectivities), 3)
-#>       0     1     2     3     4     5     6     7     8
-#> 0 0.000 0.476 0.001 0.000 0.001 0.002 0.026 0.001 0.383
-#> 1 0.476 0.000 0.029 0.069 0.597 0.004 0.195 0.000 0.329
-#> 2 0.001 0.029 0.000 0.442 0.122 0.005 0.331 0.001 0.000
-#> 3 0.000 0.069 0.442 0.000 0.433 0.005 0.054 0.000 0.001
-#> 4 0.001 0.597 0.122 0.433 0.000 0.016 0.256 0.000 0.080
-#> 5 0.002 0.004 0.005 0.005 0.016 0.000 0.004 0.699 0.594
-#> 6 0.026 0.195 0.331 0.054 0.256 0.004 0.000 0.000 0.004
-#> 7 0.001 0.000 0.001 0.000 0.000 0.699 0.000 0.000 0.000
-#> 8 0.383 0.329 0.000 0.001 0.080 0.594 0.004 0.000 0.000
+#>       0     1     2     3     4     5     6
+#> 0 0.000 0.198 0.003 0.001 0.001 0.048 0.429
+#> 1 0.198 0.000 0.006 0.106 0.292 0.189 0.075
+#> 2 0.003 0.006 0.000 0.003 0.003 0.001 0.401
+#> 3 0.001 0.106 0.003 0.000 0.518 0.361 0.007
+#> 4 0.001 0.292 0.003 0.518 0.000 0.040 0.004
+#> 5 0.048 0.189 0.001 0.361 0.040 0.000 0.001
+#> 6 0.429 0.075 0.401 0.007 0.004 0.001 0.000
 ```
 
 [`paga_plot_sc()`](https://gregorlueg.github.io/bixverse.plots/reference/paga_plot_sc.html)
@@ -336,7 +331,7 @@ paga_plot_sc(sc_object, paga_res, embedding = "umap", tree_only = TRUE)
 ![](trajectory_inference_files/figure-html/paga%20tree%20plot-1.png)
 
 If you want the node and edge tables to draw yourself, they come out of
-[`extract_paga_plot_data()`](https://gregorlueg.github.io/bixverse/reference/extract_paga_plot_data.md),
+[`extract_paga_plot_data()`](https://bixverse.github.io/bixverse/reference/extract_paga_plot_data.md),
 which is what the plot is built on.
 
 ## Palantir
@@ -359,8 +354,9 @@ terminal_states <- c(
 
 `knn = 30` is the neighbour count for the geodesic graph Palantir builds
 on the multiscale space, a different knob from the `k` of the input kNN
-graph. `num_waypoints` stays at its default of 1200; the reference
-notebook uses 500.
+graph. `num_waypoints` stays at its default of 1200, a target rather
+than a count (the run below lands on fewer); the reference notebook uses
+500.
 
 Two things do not mirror the reference, and both change what you get.
 
@@ -405,7 +401,7 @@ the kNN graph was disconnected and had to be bridged, which usually
 means `k` is too small for the data. A note about the diffusion
 eigensolve not converging means the embedding is under-resolved, and
 every distance taken on it is suspect; raise `lanczos_max_restarts` in
-[`params_sc_palantir()`](https://gregorlueg.github.io/bixverse/reference/params_sc_palantir.md)
+[`params_sc_palantir()`](https://bixverse.github.io/bixverse/reference/params_sc_palantir.md)
 before believing anything downstream.
 
 ### Results back onto the object
@@ -585,7 +581,7 @@ data.table(
 
 ## Gene trends
 
-[`run_gene_trends_sc()`](https://gregorlueg.github.io/bixverse/reference/run_gene_trends_sc.md)
+[`run_gene_trends_sc()`](https://bixverse.github.io/bixverse/reference/run_gene_trends_sc.md)
 does two things. First it assigns cells to branches: for each fate, the
 probability threshold is an expanding quantile over the
 pseudotime-sorted cells, made monotone with a cumulative maximum, so a
@@ -696,7 +692,7 @@ often they bite:
   reported. Raise `lanczos_max_restarts`.
 - **`repair_edges > 0`.** The kNN graph was disconnected and Palantir
   bridged it to carry on. Raise `k` on
-  [`find_neighbours_sc()`](https://gregorlueg.github.io/bixverse/reference/find_neighbours_sc.md)
+  [`find_neighbours_sc()`](https://bixverse.github.io/bixverse/reference/find_neighbours_sc.md)
   rather than living with the bridges.
 - **`stranded_waypoints > 0`.** Waypoints from which no terminal state
   is reachable. Their cells lose fate probability mass, so rows sum
@@ -726,7 +722,7 @@ often they bite:
   log-normalised expression. Almost any gene resolves into a smooth
   monotone or single-peaked curve. That is a presentation choice, not
   inference. Shorten `length_scale` in
-  [`params_sc_gene_trends()`](https://gregorlueg.github.io/bixverse/reference/params_sc_gene_trends.md)
+  [`params_sc_gene_trends()`](https://bixverse.github.io/bixverse/reference/params_sc_gene_trends.md)
   before believing a bump.
 - **Double smoothing.** MAGIC averages over the graph and the GP
   averages over pseudotime. Running both is defensible for a figure and
@@ -734,6 +730,6 @@ often they bite:
   `use_magic = TRUE`, that is worth knowing about it.
 - **A stale imputed layer.** The layer is stamped against the kNN graph
   it came from, so
-  [`get_sc_cache_status()`](https://gregorlueg.github.io/bixverse/reference/get_sc_cache_status.md)
+  [`get_sc_cache_status()`](https://bixverse.github.io/bixverse/reference/get_sc_cache_status.md)
   flags it once the graph or the cell filter moves.
   `run_gene_trends_sc(use_magic = TRUE)` refuses to fit a stale one.

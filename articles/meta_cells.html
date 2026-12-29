@@ -18,7 +18,8 @@
 <link href="meta_cells_files/libs/quarto-html/light-border.css" rel="stylesheet">
 <!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="Meta cells with bixverse">
-<meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png">
+<meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png">
+<link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -28,7 +29,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,10 +84,12 @@
     <li><a class="dropdown-item" href="../articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="../articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="../articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="../articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="../articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="../articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="../articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="../articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -116,7 +119,7 @@
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul>
 </li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul>
 </div>
 
@@ -128,9 +131,9 @@
       <img src="../logo.png" class="logo" alt=""><h1>Meta cells with bixverse</h1>
 
       <p class="author">Gregor Lueg</p>
-      <p class="date">2026-11-29</p>
+      <p class="date">2026-12-29</p>
 
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse/blob/main/vignettes/meta_cells.qmd" class="external-link"><code>vignettes/meta_cells.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
     </div>
 
@@ -152,8 +155,8 @@
 <p>One implementation detail worth flagging upfront. In <code>bixverse</code>, the <code>SingleCells</code> class keeps counts on disk in DuckDB and binary Rust-based files and streams them in as needed. The <code>MetaCells</code> class does not. After aggregation the count matrix is small enough to hold entirely in memory as a sparse matrix, and all downstream operations (HVG, PCA, neighbours, clustering, embeddings) run against this in-memory representation (most of the code still makes usage of Rust’s incredible performance nonetheless). Practically that means the meta cell pipeline is substantially faster than the equivalent operations on the parent <code>SingleCells</code> object for two reasons: data is already in memory and more importantly, it is simply less data.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse">bixverse</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse.plots/">bixverse.plots</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://bixverse.github.io/bixverse/">bixverse</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse.plots/" class="external-link">bixverse.plots</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-datatable.com" class="external-link">data.table</a></span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -411,9 +414,9 @@
 <span><span class="co">#&gt; Single cell experiment (Meta Cells).</span></span>
 <span><span class="co">#&gt;   Meta cell method: metacells2</span></span>
 <span><span class="co">#&gt;   Merged: FALSE</span></span>
-<span><span class="co">#&gt;   No meta cells: 211</span></span>
+<span><span class="co">#&gt;   No meta cells: 209</span></span>
 <span><span class="co">#&gt;   No genes: 12464</span></span>
-<span><span class="co">#&gt;   No cells aggregated: 6844</span></span>
+<span><span class="co">#&gt;   No cells aggregated: 6846</span></span>
 <span><span class="co">#&gt;   No obs rows in source: 6881</span></span>
 <span><span class="co">#&gt;   HVG calculated: FALSE</span></span>
 <span><span class="co">#&gt;   PCA calculated: FALSE</span></span>
@@ -450,12 +453,12 @@
 <span><span class="va">mc2_cell_info</span><span class="op">[</span>, <span class="va">.N</span>, by <span class="op">=</span> <span class="fu">.</span><span class="op">(</span><span class="va">level</span>, <span class="va">dissolved</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;    level dissolved     N</span></span>
 <span><span class="co">#&gt;    &lt;int&gt;    &lt;lgcl&gt; &lt;int&gt;</span></span>
-<span><span class="co">#&gt; 1:     1     FALSE  6766</span></span>
-<span><span class="co">#&gt; 2:     2     FALSE   105</span></span>
-<span><span class="co">#&gt; 3:     2      TRUE    10</span></span>
+<span><span class="co">#&gt; 1:     1     FALSE  6745</span></span>
+<span><span class="co">#&gt; 2:     2     FALSE   133</span></span>
+<span><span class="co">#&gt; 3:     2      TRUE     3</span></span>
 <span></span>
 <span><span class="va">metacells2</span><span class="op">@</span><span class="va">original_assignment</span><span class="op">$</span><span class="va">n_unassigned</span></span>
-<span><span class="co">#&gt; [1] 37</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 35</span></span></code></pre></div>
 </div>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
@@ -512,9 +515,9 @@
 <span><span class="co">#&gt;        method      mean    median</span></span>
 <span><span class="co">#&gt;        &lt;char&gt;     &lt;num&gt;     &lt;num&gt;</span></span>
 <span><span class="co">#&gt; 1:    hdWGCNA 0.8829231 0.9615385</span></span>
-<span><span class="co">#&gt; 2:   SEACells 0.9031525 0.9933333</span></span>
+<span><span class="co">#&gt; 2:   SEACells 0.9016556 1.0000000</span></span>
 <span><span class="co">#&gt; 3: SuperCells 0.8950413 0.9807621</span></span>
-<span><span class="co">#&gt; 4: MetaCells2 0.8571434 0.9200000</span></span></code></pre></div>
+<span><span class="co">#&gt; 4: MetaCells2 0.8697503 0.9318182</span></span></code></pre></div>
 </div>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb20"><pre class="downlit sourceCode r">
@@ -630,18 +633,18 @@
 <span><span class="op">]</span></span>
 <span><span class="co">#&gt;        method mean_separation median_separation mean_compactness</span></span>
 <span><span class="co">#&gt;        &lt;char&gt;           &lt;num&gt;             &lt;num&gt;            &lt;num&gt;</span></span>
-<span><span class="co">#&gt; 1:    hdWGCNA       0.2326507         0.1663729       0.04082780</span></span>
-<span><span class="co">#&gt; 2:   SEACells       0.3213961         0.2840501       0.04896947</span></span>
-<span><span class="co">#&gt; 3: SuperCells       0.3198127         0.2929980       0.03281371</span></span>
-<span><span class="co">#&gt; 4: MetaCells2       0.2618516         0.1561576       0.07143915</span></span>
+<span><span class="co">#&gt; 1:    hdWGCNA       0.2326507         0.1663729       0.04082781</span></span>
+<span><span class="co">#&gt; 2:   SEACells       0.3182361         0.2828005       0.04720276</span></span>
+<span><span class="co">#&gt; 3: SuperCells       0.3198127         0.2929981       0.03281372</span></span>
+<span><span class="co">#&gt; 4: MetaCells2       0.2688864         0.1551103       0.07402982</span></span>
 <span><span class="co">#&gt;    median_compactness</span></span>
 <span><span class="co">#&gt;                 &lt;num&gt;</span></span>
 <span><span class="co">#&gt; 1:         0.02315009</span></span>
-<span><span class="co">#&gt; 2:         0.02365703</span></span>
+<span><span class="co">#&gt; 2:         0.02320210</span></span>
 <span><span class="co">#&gt; 3:         0.01845257</span></span>
-<span><span class="co">#&gt; 4:         0.03412578</span></span></code></pre></div>
+<span><span class="co">#&gt; 4:         0.03247506</span></span></code></pre></div>
 </div>
-<p>Some differences are visible here. hdWGCNA has the worst separation and close to the best compactness (not unexpected given the bootstrapping method only sampling direct neighbours). Of the three kNN-based methods, SEACells has the worst compactness (not unsurprising as the meta cells here capture more sparse regions of the manifold) and middling separation; SuperCells (version 2.0, the default setting here) is in the middle. MetaCells2 comes out least compact, mostly in the low density regions. Keep in mind that it is judged on someone else’s turf here: the diffusion map sits on the PCA kNN graph, while MetaCells2 never saw it and built its own graph from the raw counts of the genes it selected per pile.</p>
+<p>Some differences are visible here. hdWGCNA has the worst separation and close to the best compactness (not unexpected given the bootstrapping method only sampling direct neighbours). Of the three kNN-based methods, SEACells has the worst mean compactness (not surprising as the meta cells here capture more sparse regions of the manifold) and close to the best separation; SuperCells (version 2.0, the default setting here) comes out best on both. MetaCells2 comes out least compact, mostly in the low density regions. Keep in mind that it is judged on someone else’s turf here: the diffusion map sits on the PCA kNN graph, while MetaCells2 never saw it and built its own graph from the raw counts of the genes it selected per pile.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">per_region_stats</span> <span class="op">&lt;-</span> <span class="va">metrics_dt</span><span class="op">[</span>,</span>
@@ -658,32 +661,32 @@
 <span><span class="va">per_region_stats</span><span class="op">[</span><span class="op">]</span></span>
 <span><span class="co">#&gt;         method region mean_separation median_separation mean_compactness</span></span>
 <span><span class="co">#&gt;         &lt;char&gt; &lt;fctr&gt;           &lt;num&gt;             &lt;num&gt;            &lt;num&gt;</span></span>
-<span><span class="co">#&gt;  1: MetaCells2   high      0.05752352        0.04663888       0.02720877</span></span>
-<span><span class="co">#&gt;  2: MetaCells2    mid      0.22779249        0.19596621       0.04135192</span></span>
-<span><span class="co">#&gt;  3: MetaCells2    low      0.61979731        0.49444696       0.19628499</span></span>
-<span><span class="co">#&gt;  4:   SEACells   high      0.06652776        0.06283286       0.01667763</span></span>
-<span><span class="co">#&gt;  5:   SEACells    mid      0.25857126        0.26385796       0.01785811</span></span>
-<span><span class="co">#&gt;  6:   SEACells    low      0.44106590        0.44159928       0.08043025</span></span>
-<span><span class="co">#&gt;  7: SuperCells   high      0.09451444        0.07819333       0.01365782</span></span>
-<span><span class="co">#&gt;  8: SuperCells    mid      0.24823791        0.22219864       0.01436966</span></span>
-<span><span class="co">#&gt;  9: SuperCells    low      0.46775772        0.45324725       0.05878098</span></span>
-<span><span class="co">#&gt; 10:    hdWGCNA   high      0.06242696        0.06095420       0.02076542</span></span>
-<span><span class="co">#&gt; 11:    hdWGCNA    mid      0.19561286        0.18104117       0.02410487</span></span>
-<span><span class="co">#&gt; 12:    hdWGCNA    low      0.49825519        0.43084696       0.10096627</span></span>
+<span><span class="co">#&gt;  1: MetaCells2   high      0.06567731        0.05250181       0.02618353</span></span>
+<span><span class="co">#&gt;  2: MetaCells2    mid      0.23595790        0.20623598       0.04154190</span></span>
+<span><span class="co">#&gt;  3: MetaCells2    low      0.61425611        0.54763103       0.20692299</span></span>
+<span><span class="co">#&gt;  4:   SEACells   high      0.08948838        0.06988781       0.02360949</span></span>
+<span><span class="co">#&gt;  5:   SEACells    mid      0.26366670        0.24406677       0.02344507</span></span>
+<span><span class="co">#&gt;  6:   SEACells    low      0.42296889        0.39165014       0.07091310</span></span>
+<span><span class="co">#&gt;  7: SuperCells   high      0.09451442        0.07819338       0.01365783</span></span>
+<span><span class="co">#&gt;  8: SuperCells    mid      0.24823791        0.22219869       0.01436966</span></span>
+<span><span class="co">#&gt;  9: SuperCells    low      0.46775776        0.45324728       0.05878099</span></span>
+<span><span class="co">#&gt; 10:    hdWGCNA   high      0.06242694        0.06095411       0.02076542</span></span>
+<span><span class="co">#&gt; 11:    hdWGCNA    mid      0.19561287        0.18104106       0.02410487</span></span>
+<span><span class="co">#&gt; 12:    hdWGCNA    low      0.49825510        0.43084693       0.10096629</span></span>
 <span><span class="co">#&gt;     median_compactness</span></span>
 <span><span class="co">#&gt;                  &lt;num&gt;</span></span>
-<span><span class="co">#&gt;  1:         0.02364378</span></span>
-<span><span class="co">#&gt;  2:         0.03385934</span></span>
-<span><span class="co">#&gt;  3:         0.18127379</span></span>
-<span><span class="co">#&gt;  4:         0.01518425</span></span>
-<span><span class="co">#&gt;  5:         0.01513393</span></span>
-<span><span class="co">#&gt;  6:         0.06902380</span></span>
+<span><span class="co">#&gt;  1:         0.02336414</span></span>
+<span><span class="co">#&gt;  2:         0.03086701</span></span>
+<span><span class="co">#&gt;  3:         0.14903697</span></span>
+<span><span class="co">#&gt;  4:         0.01434769</span></span>
+<span><span class="co">#&gt;  5:         0.01546187</span></span>
+<span><span class="co">#&gt;  6:         0.05903702</span></span>
 <span><span class="co">#&gt;  7:         0.01380735</span></span>
 <span><span class="co">#&gt;  8:         0.01233245</span></span>
 <span><span class="co">#&gt;  9:         0.04762437</span></span>
 <span><span class="co">#&gt; 10:         0.01830033</span></span>
 <span><span class="co">#&gt; 11:         0.01969376</span></span>
-<span><span class="co">#&gt; 12:         0.09383412</span></span></code></pre></div>
+<span><span class="co">#&gt; 12:         0.09383411</span></span></code></pre></div>
 </div>
 <p>We can also look at this per density region in the manifold where we can observe that compactness is smallest in the high density regions, whereas separation is the highest in the low density regions. And below as plots:</p>
 <section class="level4"><h4 id="compactness-plots">Compactness plots<a class="anchor" aria-label="anchor" href="#compactness-plots"></a>
@@ -744,7 +747,7 @@
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">metrics_dt</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">method</span>, y <span class="op">=</span> <span class="va">separation</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_boxplot.html" class="external-link">geom_boxplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">region</span><span class="op">)</span>, outlier.size <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_bw</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Method"</span>, y <span class="op">=</span> <span class="st">"Compactness"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Method"</span>, y <span class="op">=</span> <span class="st">"Separation"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_fill_manual</a></span><span class="op">(</span></span>
 <span>    values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span></span>
 <span>      <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#2c2d54"</span>, <span class="st">"#969bc7"</span>, <span class="st">"#6f9954"</span><span class="op">)</span>,</span>
@@ -809,8 +812,8 @@
 <span><span class="op">]</span></span>
 <span><span class="co">#&gt;    assignment median_compactness median_separation</span></span>
 <span><span class="co">#&gt;        &lt;char&gt;              &lt;num&gt;             &lt;num&gt;</span></span>
-<span><span class="co">#&gt; 1:   SEACells         0.02365703         0.2840501</span></span>
-<span><span class="co">#&gt; 2:     random         0.72651970         0.2580668</span></span></code></pre></div>
+<span><span class="co">#&gt; 1:   SEACells          0.0232021         0.2828005</span></span>
+<span><span class="co">#&gt; 2:     random          0.7356819         0.2664374</span></span></code></pre></div>
 </div>
 <p>The SEACells numbers match what <code><a href="../reference/calc_manifold_metrics.html">calc_manifold_metrics()</a></code> wrote into the obs table above. The random assignment is the floor: meta cells that are spread across the manifold have a large variance and their centroids all collapse towards the middle, so compactness goes up and separation goes down.</p>
 </section></section><section class="level2"><h2 id="working-with-the-metacells-class">Working with the MetaCells class<a class="anchor" aria-label="anchor" href="#working-with-the-metacells-class"></a>
@@ -850,12 +853,11 @@
 <span><span class="co">#&gt; Running leiden clustering at resolution 1.</span></span>
 <span></span>
 <span><span class="va">seacells</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/umap_sc.html">umap_sc</a></span><span class="op">(</span><span class="va">seacells</span>, k <span class="op">=</span> <span class="fl">10L</span>, knn_method <span class="op">=</span> <span class="st">"exhaustive"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Running UMAP.</span></span>
-<span><span class="co">#&gt; Using n_epochs = 500 (Adam optimiser or dataset &lt;=10k samples)</span></span></code></pre></div>
+<span><span class="co">#&gt; Running UMAP.</span></span></code></pre></div>
 </div>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb33"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html">embedding_plot_sc</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html" class="external-link">embedding_plot_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">seacells</span>,</span>
 <span>  embedding <span class="op">=</span> <span class="st">"umap"</span>,</span>
 <span>  colour_by <span class="op">=</span> <span class="st">"leiden_clusters"</span>,</span>
@@ -871,7 +873,7 @@
 <p>The plot is much sparser than the equivalent UMAP on the original cells, which is the point: each dot is a denoised aggregate of ~15-20 cells, and the structure that survives aggregation is the structure that’s robust to sparsity.</p>
 </section><section class="level3"><h3 id="co-expression-module-detection-on-meta-cells">Co-expression module detection on meta cells<a class="anchor" aria-label="anchor" href="#co-expression-module-detection-on-meta-cells"></a>
 </h3>
-<p>Meta cells compress information and reduce sparsity. That makes them ideal for co-expression module detection methods and we can use a SCENIC implementation within bixverse <a href="https://gregorlueg.github.io/bixverse/articles/analysis_single_cell.html#scenic">akin to the single cell version</a> also on MetaCells.</p>
+<p>Meta cells compress information and reduce sparsity. That makes them ideal for co-expression module detection methods and we can use a SCENIC implementation within bixverse <a href="https://bixverse.github.io/bixverse/articles/bag_of_genes_single_cells.html#scenic">akin to the single cell version</a> also on MetaCells.</p>
 <p>Let’s run this quickly…</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb34"><pre class="downlit sourceCode r">
@@ -915,9 +917,9 @@
 <span></span>
 <span><span class="co"># no motif filter here, so the leading edge column does not exist yet</span></span>
 <span><span class="va">tf_to_gene_ls</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/build_regulons.html">build_regulons</a></span><span class="op">(</span><span class="va">scenic_res</span>, use_leading_edge <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Built 588 regulons (114 dropped below 10 genes). Median size: 329</span></span></code></pre></div>
+<span><span class="co">#&gt; Built 991 regulons (168 dropped below 10 genes). Median size: 122</span></span></code></pre></div>
 </div>
-<p>In a proper situation we would filter down the TF to gene associations via motifs, please refer to the details in this <a href="https://gregorlueg.github.io/bixverse/articles/analysis_single_cell.html#scenic">vignette</a>. We will skip this step for now and just run AUCell to show how it works. Which statistic you get is controlled by <code><a href="../reference/params_sc_aucell.html">params_sc_aucell()</a></code>. The default is <code>"recovery"</code>, the original AUCell recovery curve, which is what SCENIC uses. <code>"wilcox"</code> (Mann-Whitney AUC over the full ranking) and <code>"ap"</code> (average precision) are the other two options.</p>
+<p>In a proper situation we would filter down the TF to gene associations via motifs, please refer to the details in this <a href="https://bixverse.github.io/bixverse/articles/bag_of_genes_single_cells.html#scenic">vignette</a>. We will skip this step for now and just run AUCell to show how it works. Which statistic you get is controlled by <code><a href="../reference/params_sc_aucell.html">params_sc_aucell()</a></code>. The default is <code>"recovery"</code>, the original AUCell recovery curve, which is what SCENIC uses. <code>"wilcox"</code> (Mann-Whitney AUC over the full ranking) and <code>"ap"</code> (average precision) are the other two options.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">auc_res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/aucell_sc.html">aucell_sc</a></span><span class="op">(</span></span>
@@ -971,21 +973,21 @@
 <span><span class="co">#&gt;   Source class:     MetaCells</span></span>
 <span><span class="co">#&gt;   k range:          2 to 12</span></span>
 <span><span class="co">#&gt;   No runs per k:    10</span></span>
-<span><span class="co">#&gt;   Most stable k:    3 (stability = 0.9997)</span></span>
+<span><span class="co">#&gt;   Most stable k:    2 (stability = 0.9997)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;         k stability best_error median_error consensus_failed n_dropped</span></span>
 <span><span class="co">#&gt;     &lt;int&gt;     &lt;num&gt;      &lt;num&gt;        &lt;num&gt;           &lt;lgcl&gt;     &lt;int&gt;</span></span>
-<span><span class="co">#&gt;  1:     2 0.9996843 0.16768028   0.16769168            FALSE         0</span></span>
-<span><span class="co">#&gt;  2:     3 0.9997291 0.13544092   0.13544953            FALSE         0</span></span>
-<span><span class="co">#&gt;  3:     4 0.9962170 0.11839260   0.11842105            FALSE         0</span></span>
-<span><span class="co">#&gt;  4:     5 0.9072847 0.10590894   0.10593960            FALSE         0</span></span>
-<span><span class="co">#&gt;  5:     6 0.9991045 0.09516031   0.09518839            FALSE         0</span></span>
-<span><span class="co">#&gt;  6:     7 0.9027738 0.08884250   0.08885510            FALSE         0</span></span>
-<span><span class="co">#&gt;  7:     8 0.7152771 0.08465393   0.08481232            FALSE         0</span></span>
-<span><span class="co">#&gt;  8:     9 0.8986410 0.08057596   0.08068566            FALSE         0</span></span>
-<span><span class="co">#&gt;  9:    10 0.9917010 0.07672017   0.07676742            FALSE         0</span></span>
-<span><span class="co">#&gt; 10:    11 0.7893055 0.07455800   0.07481121            FALSE         0</span></span>
-<span><span class="co">#&gt; 11:    12 0.8797433 0.07288437   0.07298966            FALSE         0</span></span>
+<span><span class="co">#&gt;  1:     2 0.9997329 0.17232826   0.17233157            FALSE         0</span></span>
+<span><span class="co">#&gt;  2:     3 0.9996866 0.13977815   0.13978499            FALSE         0</span></span>
+<span><span class="co">#&gt;  3:     4 0.9959505 0.12208804   0.12213528            FALSE         0</span></span>
+<span><span class="co">#&gt;  4:     5 0.8475296 0.10935941   0.10940887            FALSE         0</span></span>
+<span><span class="co">#&gt;  5:     6 0.9991863 0.09840687   0.09841765            FALSE         0</span></span>
+<span><span class="co">#&gt;  6:     7 0.8684725 0.09176278   0.09284264            FALSE         0</span></span>
+<span><span class="co">#&gt;  7:     8 0.8803866 0.08752897   0.08762524            FALSE         0</span></span>
+<span><span class="co">#&gt;  8:     9 0.8794798 0.08341907   0.08356959            FALSE         0</span></span>
+<span><span class="co">#&gt;  9:    10 0.9751888 0.07950347   0.07952617            FALSE         0</span></span>
+<span><span class="co">#&gt; 10:    11 0.9583824 0.07717557   0.07729176            FALSE         0</span></span>
+<span><span class="co">#&gt; 11:    12 0.8648799 0.07556459   0.07568581            FALSE         0</span></span>
 <span><span class="co">#&gt;     n_empty_clusters n_converged</span></span>
 <span><span class="co">#&gt;                &lt;int&gt;       &lt;int&gt;</span></span>
 <span><span class="co">#&gt;  1:                0          10</span></span>
@@ -1010,12 +1012,12 @@
 </div>
 </div>
 </div>
-<p>The usual rule is to take the last <code>k</code> before stability falls away, while the error curve is still coming down. Here it does not fall away so much as bounce: stability stays high across the whole range and dips and recovers, which says the meta cells support several plausible ranks rather than one obvious answer. It peaks at 7 and 10 here. We will go with the smaller rank for this vignette, but in reality it might be worth exploring both.</p>
+<p>The usual rule is to take the last <code>k</code> before stability falls away, while the error curve is still coming down. Here it does not fall away so much as bounce: stability stays high across the whole range and dips and recovers, which says the meta cells support several plausible ranks rather than one obvious answer. It recovers at 6 and again at 10 here. We will go with the smaller rank for this vignette, but in reality it might be worth exploring both.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb39"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mc_nmf</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/consensus_nmf_sc.html">consensus_nmf_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">seacells</span>,</span>
-<span>  k <span class="op">=</span> <span class="fl">7L</span>,</span>
+<span>  k <span class="op">=</span> <span class="fl">6L</span>,</span>
 <span>  n_runs <span class="op">=</span> <span class="fl">10L</span>,</span>
 <span>  nmf_consensus_params <span class="op">=</span> <span class="fu"><a href="../reference/params_nmf_consensus.html">params_nmf_consensus</a></span><span class="op">(</span>density_threshold <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
@@ -1025,11 +1027,11 @@
 <span><span class="co">#&gt;   Source class:     MetaCells</span></span>
 <span><span class="co">#&gt;   No genes:         2000</span></span>
 <span><span class="co">#&gt;   No cells:         250</span></span>
-<span><span class="co">#&gt;   No components:    7</span></span>
+<span><span class="co">#&gt;   No components:    6</span></span>
 <span><span class="co">#&gt;   No runs:          10</span></span>
-<span><span class="co">#&gt;   Stability:        0.7823</span></span>
-<span><span class="co">#&gt;   Relative error:   0.09407</span></span>
-<span><span class="co">#&gt;   Dropped:          0 / 70 components</span></span>
+<span><span class="co">#&gt;   Stability:        0.9993</span></span>
+<span><span class="co">#&gt;   Relative error:   0.09841</span></span>
+<span><span class="co">#&gt;   Dropped:          0 / 60 components</span></span>
 <span><span class="co">#&gt;   Preprocessing:    none</span></span></code></pre></div>
 </div>
 <p><code><a href="../reference/get_stability.html">get_stability()</a></code> gives you the diagnostics: the mean silhouette of the clusters, the relative reconstruction errors, and a row per pooled component recording where it landed.</p>
@@ -1037,19 +1039,18 @@
 <div class="sourceCode cell-code" id="cb40"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mc_nmf_diag</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_stability.html">get_stability</a></span><span class="op">(</span><span class="va">mc_nmf</span><span class="op">)</span></span>
 <span><span class="va">mc_nmf_diag</span><span class="op">$</span><span class="va">stability</span></span>
-<span><span class="co">#&gt; [1] 0.7823151</span></span>
+<span><span class="co">#&gt; [1] 0.9992744</span></span>
 <span><span class="va">mc_nmf_diag</span><span class="op">$</span><span class="va">cluster_sizes</span></span>
 <span><span class="co">#&gt;    cluster     n</span></span>
 <span><span class="co">#&gt;      &lt;int&gt; &lt;int&gt;</span></span>
-<span><span class="co">#&gt; 1:       1     5</span></span>
+<span><span class="co">#&gt; 1:       1    10</span></span>
 <span><span class="co">#&gt; 2:       2    10</span></span>
-<span><span class="co">#&gt; 3:       3    11</span></span>
-<span><span class="co">#&gt; 4:       4    15</span></span>
-<span><span class="co">#&gt; 5:       5    14</span></span>
-<span><span class="co">#&gt; 6:       6     5</span></span>
-<span><span class="co">#&gt; 7:       7    10</span></span></code></pre></div>
+<span><span class="co">#&gt; 3:       3    10</span></span>
+<span><span class="co">#&gt; 4:       4    10</span></span>
+<span><span class="co">#&gt; 5:       5    10</span></span>
+<span><span class="co">#&gt; 6:       6    10</span></span></code></pre></div>
 </div>
-<p>With 20 restarts, a cluster of 20 is a programme every run found. A thin one is a programme only some initialisations saw.</p>
+<p>With 10 restarts, a cluster of 10 is a programme every run found. A thin one is a programme only some initialisations saw.</p>
 <p><code>W</code> (genes x k) and <code>H</code> (k x meta cells) come back in the same shape the single-run <code><a href="../reference/nmf_sc.html">nmf_sc()</a></code> gives you, so the activations drop straight onto the UMAP:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb41"><pre class="downlit sourceCode r">
@@ -1095,16 +1096,16 @@
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">top_genes</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">mc_w</span><span class="op">)</span></span>
 <span><span class="va">top_genes</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span></span>
 <span><span class="co">#&gt; $comp_01</span></span>
-<span><span class="co">#&gt;  [1] "MPO"    "ATP8B4" "AZU1"   "LRMDA"  "FNDC3B" "KCNQ5"  "EREG"   "ELANE" </span></span>
-<span><span class="co">#&gt;  [9] "LYST"   "LYZ"   </span></span>
+<span><span class="co">#&gt;  [1] "DIAPH3" "ASPM"   "TOP2A"  "POLQ"   "MKI67"  "RRM2"   "CIT"    "NUSAP1"</span></span>
+<span><span class="co">#&gt;  [9] "KIF15"  "AURKB" </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $comp_02</span></span>
-<span><span class="co">#&gt;  [1] "IGLL1"      "MSI2"       "NEGR1"      "DNTT"       "MIR181A1HG"</span></span>
-<span><span class="co">#&gt;  [6] "SSBP2"      "EBF1"       "CHST11"     "RPL12"      "PLCB1"     </span></span>
+<span><span class="co">#&gt;  [1] "AFF3"      "CST3"      "PLD4"      "RUNX2"     "SAMHD1"    "IRF8"     </span></span>
+<span><span class="co">#&gt;  [7] "FAM160A1"  "SULF2"     "IQGAP2"    "RAB11FIP1"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $comp_03</span></span>
-<span><span class="co">#&gt;  [1] "DIAPH3" "ASPM"   "TOP2A"  "POLQ"   "MKI67"  "RRM2"   "CIT"    "NUSAP1"</span></span>
-<span><span class="co">#&gt;  [9] "KIF15"  "AURKB"</span></span></code></pre></div>
+<span><span class="co">#&gt;  [1] "MPO"    "ATP8B4" "LRMDA"  "FNDC3B" "AZU1"   "KCNQ5"  "EREG"   "ELANE" </span></span>
+<span><span class="co">#&gt;  [9] "LYZ"    "LYST"</span></span></code></pre></div>
 </div>
 </section></section><section class="level2"><h2 id="pseudo-bulking">Pseudo-bulking<a class="anchor" aria-label="anchor" href="#pseudo-bulking"></a>
 </h2>

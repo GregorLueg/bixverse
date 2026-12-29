@@ -3,7 +3,7 @@
 in the given analysis + the values that are to be added to the obs table
 in the DuckDB."><meta property="og:description" content="Helper method that creates data.tables with cell indices which were used
 in the given analysis + the values that are to be added to the obs table
-in the DuckDB."><meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png"></head><body>
+in the DuckDB."><meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png"><link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -11,7 +11,7 @@ in the DuckDB."><meta property="og:image" content="https://gregorlueg.github.io/
 
     <a class="navbar-brand me-2" href="../index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -60,10 +60,12 @@ in the DuckDB."><meta property="og:image" content="https://gregorlueg.github.io/
     <li><a class="dropdown-item" href="../articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="../articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="../articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="../articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="../articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="../articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="../articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="../articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -87,7 +89,7 @@ in the DuckDB."><meta property="og:image" content="https://gregorlueg.github.io/
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul></div>
 
 
@@ -96,7 +98,7 @@ in the DuckDB."><meta property="og:image" content="https://gregorlueg.github.io/
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Get the ready obs data from various sub method</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse/blob/main/R/base_generics_sc.R" class="external-link"><code>R/base_generics_sc.R</code></a>, <a href="https://github.com/bixverse/bixverse/blob/main/R/classes_single_cell_others.R" class="external-link"><code>R/classes_single_cell_others.R</code></a>, <a href="https://github.com/bixverse/bixverse/blob/main/R/methods_sc_cnv.R" class="external-link"><code>R/methods_sc_cnv.R</code></a></small>
       <div class="d-none name"><code>get_data.Rd</code></div>
     </div>
 
@@ -135,6 +137,9 @@ in the DuckDB.</p>
 <span><span class="fu">get_data</span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'ConsensusNmfResult'</span></span>
+<span><span class="fu">get_data</span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'ScCnvRes'</span></span>
 <span><span class="fu">get_data</span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -170,8 +175,8 @@ in the analysis and additional columns to be added to the obs table.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    cell_idx res_1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       &lt;int&gt; &lt;int&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1:        1     2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2:        2     1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3:        3     0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2:        2     0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3:        3     1</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="va">sc</span><span class="op">@</span><span class="va">dir_data</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span>, force <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 </code></pre></div>

@@ -15,7 +15,7 @@ get_results.DialogueResult(object, ...)
 - object:
 
   The underlying
-  [`BixverseBaseClass()`](https://gregorlueg.github.io/bixverse/reference/BixverseBaseClass.md)
+  [`BixverseBaseClass()`](https://bixverse.github.io/bixverse/reference/BixverseBaseClass.md)
   class. The class functionality is usually inherited by other S7
   classes in `bixverse`.
 

@@ -18,7 +18,8 @@
 <link href="bulk_coexpression_modules_files/libs/quarto-html/light-border.css" rel="stylesheet">
 <!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="Bulk co-expression modules">
-<meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png">
+<meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png">
+<link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -28,7 +29,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,10 +84,12 @@
     <li><a class="dropdown-item" href="../articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="../articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="../articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="../articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="../articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="../articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="../articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="../articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -116,7 +119,7 @@
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul>
 </li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul>
 </div>
 
@@ -128,9 +131,9 @@
       <img src="../logo.png" class="logo" alt=""><h1>Bulk co-expression modules</h1>
 
       <p class="author">Gregor Lueg</p>
-      <p class="date">2026-11-29</p>
+      <p class="date">2026-12-29</p>
 
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse/blob/main/vignettes/bulk_coexpression_modules.qmd" class="external-link"><code>vignettes/bulk_coexpression_modules.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
     </div>
 
@@ -146,19 +149,19 @@
 <li>
 <strong>CoReMo</strong> (<a href="https://www.nature.com/articles/s41467-018-06008-4" class="external-link">Srivastava, et al.</a>: hierarchical clustering on an RBF-transformed correlation matrix. Fast, deterministic, gives you signed modules and per-sample eigengenes.</li>
 <li>
-<strong>Graph-based Leiden</strong> (<a href="https://www.nature.com/articles/s41588-023-01327-9" class="external-link">Barrio-Hernandez, et al.</a>) — build a sparse affinity graph from correlations, then cluster with Leiden. Great when you want tunable resolution and hierarchical sub-clustering.</li>
+<strong>Graph-based Leiden</strong> (<a href="https://www.nature.com/articles/s41588-023-01327-9" class="external-link">Barrio-Hernandez, et al.</a>) builds a sparse affinity graph from correlations, then clusters with Leiden. Great when you want tunable resolution and hierarchical sub-clustering.</li>
 <li>
-<strong>ICA</strong> — independent component analysis with stability across random initialisations. Each component picks up an independent signal; the genes in the tails of a component’s loading distribution define its module.</li>
+<strong>ICA</strong>: independent component analysis with stability across random initialisations. Each component picks up an independent signal; the genes in the tails of a component’s loading distribution define its module.</li>
 <li>
-<strong>DGRDL</strong> (<a href="https://doi.org/10.1016/j.cels.2022.09.005" class="external-link">Pan, et al.</a>) — dual graph-regularised dictionary learning. Sparse decomposition regularised by feature- and sample-side Laplacians.</li>
+<strong>DGRDL</strong> (<a href="https://doi.org/10.1016/j.cels.2022.09.005" class="external-link">Pan, et al.</a>) is dual graph-regularised dictionary learning. Sparse decomposition regularised by feature- and sample-side Laplacians.</li>
 <li>
-<strong>NMF (HALS)</strong> — non-negative matrix factorisation with hierarchical alternating least squares. Non-negative loadings give a natural “parts-based” module interpretation and per-sample module activity. Comes in three flavours: one run, best-of-many restarts, or consensus across restarts (cNMF), which also hands you a way to choose <code>k</code>.</li>
+<strong>NMF (HALS)</strong>: non-negative matrix factorisation with hierarchical alternating least squares. Non-negative loadings give a natural “parts-based” module interpretation and per-sample module activity. Comes in three flavours: one run, best-of-many restarts, or consensus across restarts (cNMF), which also hands you a way to choose <code>k</code>.</li>
 </ul>
 <p>One structural difference matters throughout. CoReMo and Leiden partition genes: one gene, one module. The three factorisation methods do not, and should not. A gene can load on several components, so <code><a href="../reference/get_modules.html">get_modules()</a></code> returns one row per (gene, component) pair for ICA, NMF and DGRDL, and genes in no component’s tail appear nowhere. <code><a href="../reference/params_module_membership.html">params_module_membership()</a></code> controls that thresholding. Do not assume <code>gene</code> is a unique key.</p>
 <p>None of these is uniformly best. This vignette walks through all five on the same synthetic dataset with planted ground-truth modules, so you can see the inputs, the outputs, and how well each recovers the true structure.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse">bixverse</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://bixverse.github.io/bixverse/">bixverse</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-datatable.com" class="external-link">data.table</a></span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Attaching package: 'data.table'</span></span>
@@ -174,13 +177,13 @@
 <p><code><a href="../reference/params_synthetic_bulk_rnaseq.html">params_synthetic_bulk_rnaseq()</a></code> controls the whole thing. The parameter that matters most here is <code>generator</code>, which picks how loadings and factors are drawn:</p>
 <ul>
 <li>
-<strong><code>hub_modular</code></strong> — LogNormal loadings on a Normal factor. Some genes end up far more connected than others, which is the WGCNA-style default and our starting point.</li>
+<strong><code>hub_modular</code></strong>: LogNormal loadings on a Normal factor. Some genes end up far more connected than others, which is the WGCNA-style default and our starting point.</li>
 <li>
-<strong><code>modular</code></strong> — Beta(5, 2) loadings on a Normal factor. Homogeneous within-module correlation, no hubs.</li>
+<strong><code>modular</code></strong>: Beta(5, 2) loadings on a Normal factor. Homogeneous within-module correlation, no hubs.</li>
 <li>
-<strong><code>non_negative_factor</code></strong> — LogNormal loadings on a Gamma factor. The activity matrix is non-negative by construction, so NMF has a ground truth it can reach.</li>
+<strong><code>non_negative_factor</code></strong>: LogNormal loadings on a Gamma factor. The activity matrix is non-negative by construction, so NMF has a ground truth it can reach.</li>
 <li>
-<strong><code>non_gaussian_factor</code></strong> — LogNormal loadings on a Laplace factor. Non-Gaussian sources satisfy ICA identifiability.</li>
+<strong><code>non_gaussian_factor</code></strong>: LogNormal loadings on a Laplace factor. Non-Gaussian sources satisfy ICA identifiability.</li>
 </ul>
 <p>We’ll start with <code>hub_modular</code> for the head-to-head, then come back to the generator choice at the end. It turns out to matter more than you’d guess.</p>
 <div class="cell">
@@ -256,7 +259,7 @@
 <p>Preprocessing keeps the top 50% of genes by MAD; 500 features carried through to the module-detection methods below. The <code>BulkCoExp</code> object mutates in place as each method runs, so we’ll make copies for each branch.</p>
 </section><section class="level2"><h2 id="method-1-coremo">Method 1: CoReMo<a class="anchor" aria-label="anchor" href="#method-1-coremo"></a>
 </h2>
-<p>CoReMo shrinks weak correlations via an RBF, hierarchically clusters the result, and picks the cut that maximises the within-module weighted median R². The epsilon parameter controls how aggressively the RBF suppresses weak correlations — you usually tune it against a scale-free topology fit.</p>
+<p>CoReMo shrinks weak correlations via an RBF, hierarchically clusters the result, and picks the cut that maximises the within-module weighted median R². The epsilon parameter controls how aggressively the RBF suppresses weak correlations. You usually tune it against a scale-free topology fit.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">coexp_coremo</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cor_module_processing.html">cor_module_processing</a></span><span class="op">(</span></span>
@@ -485,11 +488,11 @@
 <span><span class="va">ica_modules</span><span class="op">[</span>, <span class="va">.N</span>, by <span class="op">=</span> <span class="va">module_id</span><span class="op">]</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">N</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;    module_id     N</span></span>
 <span><span class="co">#&gt;       &lt;char&gt; &lt;int&gt;</span></span>
-<span><span class="co">#&gt; 1:      IC_1   136</span></span>
-<span><span class="co">#&gt; 2:      IC_4    78</span></span>
-<span><span class="co">#&gt; 3:      IC_2    65</span></span>
-<span><span class="co">#&gt; 4:      IC_3    55</span></span>
-<span><span class="co">#&gt; 5:      IC_5    55</span></span>
+<span><span class="co">#&gt; 1:      IC_5   116</span></span>
+<span><span class="co">#&gt; 2:      IC_4    85</span></span>
+<span><span class="co">#&gt; 3:      IC_3    84</span></span>
+<span><span class="co">#&gt; 4:      IC_2    72</span></span>
+<span><span class="co">#&gt; 5:      IC_1    66</span></span>
 <span></span>
 <span><span class="co"># Sparse and overlapping, which is the whole point of a factorisation.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/pkg/data.table/man/data.table.html" class="external-link">data.table</a></span><span class="op">(</span></span>
@@ -499,7 +502,7 @@
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;     rows unique_genes in_multiple_modules</span></span>
 <span><span class="co">#&gt;    &lt;int&gt;        &lt;int&gt;               &lt;int&gt;</span></span>
-<span><span class="co">#&gt; 1:   389          208                 164</span></span></code></pre></div>
+<span><span class="co">#&gt; 1:   423          219                 161</span></span></code></pre></div>
 </div>
 </section><section class="level2"><h2 id="method-4-dgrdl">Method 4: DGRDL<a class="anchor" aria-label="anchor" href="#method-4-dgrdl"></a>
 </h2>
@@ -654,7 +657,7 @@
 <span><span class="va">stab</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_nmf_stability.html">get_nmf_stability</a></span><span class="op">(</span><span class="va">coexp_nmf_stab</span><span class="op">)</span></span>
 <span><span class="va">stab</span></span>
 <span><span class="co">#&gt; $losses</span></span>
-<span><span class="co">#&gt; [1] 6901265228 6885273325 6903864049 6878840096 6887485166</span></span>
+<span><span class="co">#&gt; [1] 6901265244 6885273325 6903863972 6878840079 6887485183</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $converged</span></span>
 <span><span class="co">#&gt; [1] TRUE TRUE TRUE TRUE TRUE</span></span>
@@ -684,17 +687,17 @@
 <span><span class="co">#&gt;   Source class:     BulkCoExp</span></span>
 <span><span class="co">#&gt;   k range:          2 to 8</span></span>
 <span><span class="co">#&gt;   No runs per k:    10</span></span>
-<span><span class="co">#&gt;   Most stable k:    4 (stability = 0.9752)</span></span>
+<span><span class="co">#&gt;   Most stable k:    4 (stability = 0.9715)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;        k stability best_error median_error consensus_failed n_dropped</span></span>
 <span><span class="co">#&gt;    &lt;int&gt;     &lt;num&gt;      &lt;num&gt;        &lt;num&gt;           &lt;lgcl&gt;     &lt;int&gt;</span></span>
-<span><span class="co">#&gt; 1:     2 0.7546717 0.13438072   0.13449627            FALSE         0</span></span>
-<span><span class="co">#&gt; 2:     3 0.7082610 0.09671029   0.09806779            FALSE         0</span></span>
-<span><span class="co">#&gt; 3:     4 0.9751885 0.06291160   0.06299967            FALSE         0</span></span>
-<span><span class="co">#&gt; 4:     5 0.8825423 0.05916342   0.06091455            FALSE         0</span></span>
-<span><span class="co">#&gt; 5:     6 0.7702740 0.05695935   0.05906541            FALSE         0</span></span>
-<span><span class="co">#&gt; 6:     7 0.7021799 0.05512725   0.05638576            FALSE         0</span></span>
-<span><span class="co">#&gt; 7:     8 0.5892700 0.05385696   0.05448819            FALSE         0</span></span>
+<span><span class="co">#&gt; 1:     2 0.7340811 0.13438472   0.13564236            FALSE         0</span></span>
+<span><span class="co">#&gt; 2:     3 0.7231136 0.09672822   0.09810084            FALSE         0</span></span>
+<span><span class="co">#&gt; 3:     4 0.9714838 0.06294633   0.06309620            FALSE         0</span></span>
+<span><span class="co">#&gt; 4:     5 0.8983906 0.05916668   0.06116143            FALSE         0</span></span>
+<span><span class="co">#&gt; 5:     6 0.8133541 0.05685234   0.05901724            FALSE         0</span></span>
+<span><span class="co">#&gt; 6:     7 0.7426479 0.05459511   0.05626379            FALSE         0</span></span>
+<span><span class="co">#&gt; 7:     8 0.7544004 0.05349901   0.05493032            FALSE         0</span></span>
 <span><span class="co">#&gt;    n_empty_clusters n_converged</span></span>
 <span><span class="co">#&gt;               &lt;int&gt;       &lt;int&gt;</span></span>
 <span><span class="co">#&gt; 1:                0          10</span></span>
@@ -753,12 +756,12 @@
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">consensus_stab</span><span class="op">$</span><span class="va">clusters</span><span class="op">)</span></span>
 <span><span class="co">#&gt;      component_id   run component pooled_idx cluster local_density silhouette</span></span>
 <span><span class="co">#&gt;            &lt;char&gt; &lt;int&gt;     &lt;int&gt;      &lt;int&gt;   &lt;int&gt;         &lt;num&gt;      &lt;num&gt;</span></span>
-<span><span class="co">#&gt; 1: run_01.comp_01     1         1          1       2  5.220118e-06  0.9999714</span></span>
-<span><span class="co">#&gt; 2: run_01.comp_02     1         2          2       1  9.438175e-03  0.9763555</span></span>
-<span><span class="co">#&gt; 3: run_01.comp_03     1         3          3       4  7.572240e-03  0.9526643</span></span>
-<span><span class="co">#&gt; 4: run_01.comp_04     1         4          4       3  1.848401e-04  0.9952859</span></span>
-<span><span class="co">#&gt; 5: run_02.comp_01     2         1          5       3  5.203952e-05  0.9968476</span></span>
-<span><span class="co">#&gt; 6: run_02.comp_02     2         2          6       2  6.306892e-07  0.9999903</span></span>
+<span><span class="co">#&gt; 1: run_01.comp_01     1         1          1       3  5.220112e-06  0.9999714</span></span>
+<span><span class="co">#&gt; 2: run_01.comp_02     1         2          2       2  9.438181e-03  0.9763555</span></span>
+<span><span class="co">#&gt; 3: run_01.comp_03     1         3          3       1  7.572225e-03  0.9526644</span></span>
+<span><span class="co">#&gt; 4: run_01.comp_04     1         4          4       4  1.848398e-04  0.9952859</span></span>
+<span><span class="co">#&gt; 5: run_02.comp_01     2         1          5       4  5.203976e-05  0.9968476</span></span>
+<span><span class="co">#&gt; 6: run_02.comp_02     2         2          6       3  6.306931e-07  0.9999903</span></span>
 <span><span class="co">#&gt;      kept</span></span>
 <span><span class="co">#&gt;    &lt;lgcl&gt;</span></span>
 <span><span class="co">#&gt; 1:   TRUE</span></span>
@@ -774,10 +777,10 @@
 <span><span class="va">nmf_consensus_modules</span><span class="op">[</span>, <span class="va">.N</span>, by <span class="op">=</span> <span class="va">module_id</span><span class="op">]</span></span>
 <span><span class="co">#&gt;    module_id     N</span></span>
 <span><span class="co">#&gt;       &lt;char&gt; &lt;int&gt;</span></span>
-<span><span class="co">#&gt; 1:   comp_01    54</span></span>
-<span><span class="co">#&gt; 2:   comp_02     3</span></span>
-<span><span class="co">#&gt; 3:   comp_03    66</span></span>
-<span><span class="co">#&gt; 4:   comp_04    57</span></span></code></pre></div>
+<span><span class="co">#&gt; 1:   comp_01    57</span></span>
+<span><span class="co">#&gt; 2:   comp_02    54</span></span>
+<span><span class="co">#&gt; 3:   comp_03     3</span></span>
+<span><span class="co">#&gt; 4:   comp_04    66</span></span></code></pre></div>
 </div>
 </section></section><section class="level2"><h2 id="recovery-of-planted-modules">Recovery of planted modules<a class="anchor" aria-label="anchor" href="#recovery-of-planted-modules"></a>
 </h2>
@@ -819,9 +822,9 @@
 <span><span class="co">#&gt;           &lt;char&gt;     &lt;num&gt;</span></span>
 <span><span class="co">#&gt; 1:        Leiden 0.8366667</span></span>
 <span><span class="co">#&gt; 2:        CoReMo 0.7500000</span></span>
-<span><span class="co">#&gt; 3:           NMF 0.6811551</span></span>
-<span><span class="co">#&gt; 4: Consensus NMF 0.5900000</span></span>
-<span><span class="co">#&gt; 5:           ICA 0.5475788</span></span>
+<span><span class="co">#&gt; 3:           ICA 0.6847265</span></span>
+<span><span class="co">#&gt; 4:           NMF 0.6811551</span></span>
+<span><span class="co">#&gt; 5: Consensus NMF 0.5900000</span></span>
 <span><span class="co">#&gt; 6:         DGRDL 0.1505952</span></span></code></pre></div>
 </div>
 <div class="cell">
@@ -984,10 +987,10 @@
 <span><span class="va">grid_res</span></span>
 <span><span class="co">#&gt;              generator     metric CoReMo   ICA   NMF</span></span>
 <span><span class="co">#&gt;                 &lt;char&gt;     &lt;char&gt;  &lt;num&gt; &lt;num&gt; &lt;num&gt;</span></span>
-<span><span class="co">#&gt; 1:         hub_modular    jaccard  0.750 0.548 0.681</span></span>
-<span><span class="co">#&gt; 2:         hub_modular factor_cor  0.985 0.352 0.988</span></span>
-<span><span class="co">#&gt; 3:             modular    jaccard  0.790 0.397 0.690</span></span>
-<span><span class="co">#&gt; 4:             modular factor_cor  0.983 0.616 0.986</span></span>
+<span><span class="co">#&gt; 1:         hub_modular    jaccard  0.750 0.685 0.681</span></span>
+<span><span class="co">#&gt; 2:         hub_modular factor_cor  0.985 0.767 0.988</span></span>
+<span><span class="co">#&gt; 3:             modular    jaccard  0.790 0.269 0.690</span></span>
+<span><span class="co">#&gt; 4:             modular factor_cor  0.983 0.641 0.986</span></span>
 <span><span class="co">#&gt; 5: non_negative_factor    jaccard  0.563 0.705 0.486</span></span>
 <span><span class="co">#&gt; 6: non_negative_factor factor_cor  0.959 0.722 0.966</span></span>
 <span><span class="co">#&gt; 7: non_gaussian_factor    jaccard  0.617 0.487 0.596</span></span>
@@ -1019,7 +1022,7 @@
 </div>
 </div>
 <p>Two things to read out of that.</p>
-<p><strong>ICA’s factor recovery is best on <code>non_gaussian_factor</code>, exactly as advertised.</strong> The Laplace-factor generator is the one built for ICA and it wins on the metric identifiability is actually about. NMF’s factor recovery sits above 0.96 on all four, so that metric does not discriminate for NMF at all: it recovers per-sample activity almost perfectly regardless.</p>
+<p><strong>ICA’s factor recovery is the lowest on every generator, <code>non_gaussian_factor</code> included.</strong> That is the Laplace-factor generator, the one that should suit ICA, and at 0.67 it only comes third of its four. Satisfying the identifiability assumption is not enough on its own here. NMF’s factor recovery sits above 0.96 on all four, so that metric does not discriminate for NMF at all: it recovers per-sample activity almost perfectly regardless.</p>
 <p><strong>ICA’s Jaccard on <code>modular</code> collapses, and the reason is instructive.</strong> Membership for the factorisation methods comes from keeping the tails of each component’s loading distribution, which quietly assumes there <em>is</em> a tail. That assumption depends entirely on how the loadings were drawn:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb32"><pre class="downlit sourceCode r">

@@ -1,7 +1,7 @@
 # Default parameters for generation of synthetic CellSweep data
 
 Shapes the fixture with a planted ambient profile that
-[`generate_cellsweep_test_data()`](https://gregorlueg.github.io/bixverse/reference/generate_cellsweep_test_data.md)
+[`generate_cellsweep_test_data()`](https://bixverse.github.io/bixverse/reference/generate_cellsweep_test_data.md)
 builds. The defaults give 600 real barcodes over 3 cell types plus 2000
 empty droplets, on 200 genes.
 

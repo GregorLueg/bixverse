@@ -39,7 +39,7 @@ res <- scdblfinder_sc(
 )
 print(res)
 #> ScDblFinderRes: 500 cells, 12 doublets (2.4%)
-#>   Threshold:        0.5460
+#>   Threshold:        0.5462
 #>   Score range:      [0.0238, 0.9582]
 #>   Final clusters:   3
 #>   Features available: FALSE

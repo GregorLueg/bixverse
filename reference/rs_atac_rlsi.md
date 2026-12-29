@@ -89,7 +89,7 @@ rs_atac_rlsi(
 - knn_params:
 
   List. The kNN parameters, see
-  [`params_knn_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_defaults.md).
+  [`params_knn_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_defaults.md).
 
 - seed:
 

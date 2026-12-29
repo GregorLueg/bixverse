@@ -14,7 +14,7 @@ rs_sc_type_cluster_assignment(sc_type_res, cluster_labels)
 - sc_type_res:
 
   List. The ScType results, see
-  [`rs_sc_type()`](https://gregorlueg.github.io/bixverse/reference/rs_sc_type.md).
+  [`rs_sc_type()`](https://bixverse.github.io/bixverse/reference/rs_sc_type.md).
 
 - cluster_labels:
 

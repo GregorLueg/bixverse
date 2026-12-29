@@ -4,7 +4,7 @@ Walks each input directory, reads the features file to build the
 **intersection** of gene IDs across inputs (matched by the first column,
 typically Ensembl gene IDs), decompresses any `.mtx.gz` files into a
 temporary directory, and builds the file tasks expected by
-[`load_multi_mtx()`](https://gregorlueg.github.io/bixverse/reference/load_multi_mtx.md).
+[`load_multi_mtx()`](https://bixverse.github.io/bixverse/reference/load_multi_mtx.md).
 
 Each input directory must contain the standard 10x trio: a `.mtx` (or
 `.mtx.gz`) file, a barcodes file, and a features/genes file. File names

@@ -16,6 +16,7 @@ find_all_markers_sc(
   method = NULL,
   alternative = c("greater", "less", "twosided"),
   min_prop = 0.05,
+  tie_correct = TRUE,
   modality = c("rna", "atac"),
   .verbose = TRUE
 )
@@ -50,6 +51,11 @@ find_all_markers_sc(
   Numeric. The minimum proportion of cells that need to express the gene
   to be tested in the group or in the rest.
 
+- tie_correct:
+
+  Boolean. Correct the Wilcoxon variance for ties. `FALSE` gives
+  scanpy's default, with smaller absolute `z_scores`. `"lr"` refuses it.
+
 - modality:
 
   String. One of `c("rna", "atac")`. `"atac"` tests the features of the
@@ -64,7 +70,8 @@ find_all_markers_sc(
 
 ## Value
 
-data.table with the DGE results from the test.
+data.table with the DGE results from the test. `mean1` and `mean2` are
+the mean normalised values of the two groups, zeros included.
 
 ## Examples
 
@@ -79,22 +86,22 @@ res <- find_all_markers_sc(
   .verbose = FALSE
 )
 head(res)
-#>      grp gene_id      lfc     prop1     prop2 z_scores     p_values
-#>    <int>  <char>    <num>     <num>     <num>    <num>        <num>
-#> 1:     0 gene_01 3.210998 0.9881657 0.7280967 16.50923 1.574405e-61
-#> 2:     0 gene_02 3.121287 0.9881657 0.7129909 16.00128 6.258756e-58
-#> 3:     0 gene_03 3.216173 0.9881657 0.7311178 16.73269 3.786896e-63
-#> 4:     0 gene_04 3.098070 0.9644970 0.6706949 15.48957 2.039930e-54
-#> 5:     0 gene_05 2.711567 0.8284023 0.4290030 12.43066 8.906978e-36
-#> 6:     0 gene_06 3.202758 0.9822485 0.6767372 16.24343 1.243042e-59
-#>             fdr
-#>           <num>
-#> 1: 1.968006e-60
-#> 2: 5.215630e-57
-#> 3: 9.467241e-62
-#> 4: 1.457093e-53
-#> 5: 4.948321e-35
-#> 6: 1.243042e-58
+#>      grp gene_id      lfc     prop1     prop2    mean1    mean2 z_scores
+#>    <int>  <char>    <num>     <num>     <num>    <num>    <num>    <num>
+#> 1:     0 gene_01 3.210998 0.9881657 0.7280967 6.216880 3.005882 16.50923
+#> 2:     0 gene_02 3.121287 0.9881657 0.7129909 6.074617 2.953330 16.00128
+#> 3:     0 gene_03 3.216173 0.9881657 0.7311178 6.292330 3.076157 16.73269
+#> 4:     0 gene_04 3.098070 0.9644970 0.6706949 5.779990 2.681920 15.48957
+#> 5:     0 gene_05 2.711567 0.8284023 0.4290030 4.372812 1.661246 12.43066
+#> 6:     0 gene_06 3.202758 0.9822485 0.6767372 6.020341 2.817584 16.24343
+#>        p_values          fdr
+#>           <num>        <num>
+#> 1: 1.574468e-61 1.968085e-60
+#> 2: 6.259038e-58 5.215865e-57
+#> 3: 3.787039e-63 9.467598e-62
+#> 4: 2.040035e-54 1.457168e-53
+#> 5: 8.908069e-36 4.948927e-35
+#> 6: 1.243094e-59 1.243094e-58
 
 unlink(sc@dir_data, recursive = TRUE, force = TRUE)
 ```

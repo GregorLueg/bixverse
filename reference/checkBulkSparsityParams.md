@@ -1,7 +1,7 @@
 # Check bulk sparsity params
 
 Checkmate extension for the output of
-[`params_bulk_sparsity()`](https://gregorlueg.github.io/bixverse/reference/params_bulk_sparsity.md).
+[`params_bulk_sparsity()`](https://bixverse.github.io/bixverse/reference/params_bulk_sparsity.md).
 
 ## Usage
 

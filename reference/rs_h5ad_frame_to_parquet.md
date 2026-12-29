@@ -20,7 +20,8 @@ rs_h5ad_frame_to_parquet(h5_path, frame, keep, id_col, out_path)
 
 - frame:
 
-  String. One of `c("obs", "var")`.
+  String. One of `c("obs", "var", "raw/var")`, the last for the genes of
+  `raw.X`.
 
 - keep:
 

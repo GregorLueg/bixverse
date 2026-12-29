@@ -6,9 +6,9 @@ nominal false discovery rate when the cells within a sample are not
 independent, which they never are.
 
 This is a convenience wrapper: it pseudo-bulks with
-[`get_pseudobulked_sc()`](https://gregorlueg.github.io/bixverse/reference/get_pseudobulked_sc.md)
+[`get_pseudobulked_sc()`](https://bixverse.github.io/bixverse/reference/get_pseudobulked_sc.md)
 and hands the aggregate to
-[`run_edger_ql()`](https://gregorlueg.github.io/bixverse/reference/run_edger_ql.md).
+[`run_edger_ql()`](https://bixverse.github.io/bixverse/reference/run_edger_ql.md).
 Reach for the two separately if you want to inspect or reuse the
 aggregated matrix.
 
@@ -22,6 +22,7 @@ pseudobulk_dge_sc(
   coef = NULL,
   contrast = NULL,
   edger_params = params_edger_ql(),
+  modality = c("rna", "atac"),
   .verbose = TRUE
 )
 ```
@@ -46,17 +47,21 @@ pseudobulk_dge_sc(
 - coef:
 
   Optional integer or character. See
-  [`run_edger_ql()`](https://gregorlueg.github.io/bixverse/reference/run_edger_ql.md).
+  [`run_edger_ql()`](https://bixverse.github.io/bixverse/reference/run_edger_ql.md).
 
 - contrast:
 
   Optional numeric vector or matrix. See
-  [`run_edger_ql()`](https://gregorlueg.github.io/bixverse/reference/run_edger_ql.md).
+  [`run_edger_ql()`](https://bixverse.github.io/bixverse/reference/run_edger_ql.md).
 
 - edger_params:
 
   A list, see
-  [`params_edger_ql()`](https://gregorlueg.github.io/bixverse/reference/params_edger_ql.md).
+  [`params_edger_ql()`](https://bixverse.github.io/bixverse/reference/params_edger_ql.md).
+
+- modality:
+
+  String. One of `c("rna", "atac")`. Which counts to pseudo-bulk.
 
 - .verbose:
 
@@ -67,7 +72,7 @@ pseudobulk_dge_sc(
 ## Value
 
 A data.table, see
-[`run_edger_ql()`](https://gregorlueg.github.io/bixverse/reference/run_edger_ql.md).
+[`run_edger_ql()`](https://bixverse.github.io/bixverse/reference/run_edger_ql.md).
 The `feature_id` column holds the gene identifiers.
 
 ## References

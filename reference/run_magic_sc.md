@@ -12,7 +12,7 @@ binary store is never touched, so pick the genes you want to plot or fit
 and impute those. Genome-wide imputation is not offered.
 
 Each call replaces the whole layer. Read it back with
-[`get_magic()`](https://gregorlueg.github.io/bixverse/reference/get_magic.md),
+[`get_magic()`](https://bixverse.github.io/bixverse/reference/get_magic.md),
 or hand it to any of the extractors with `layer = "magic"`.
 
 ## Usage
@@ -49,7 +49,7 @@ run_magic_sc(
 - magic_params:
 
   List. See
-  [`params_sc_magic()`](https://gregorlueg.github.io/bixverse/reference/params_sc_magic.md).
+  [`params_sc_magic()`](https://bixverse.github.io/bixverse/reference/params_sc_magic.md).
 
 - .verbose:
 
@@ -75,7 +75,7 @@ The operator preserves per-cell mass, so imputed values sit on the scale
 of whatever went in. Imputing raw counts and imputing log-normalised
 counts are different operations rather than the same one rescaled, see
 the `layer` element of
-[`params_sc_magic()`](https://gregorlueg.github.io/bixverse/reference/params_sc_magic.md).
+[`params_sc_magic()`](https://bixverse.github.io/bixverse/reference/params_sc_magic.md).
 
 ## References
 

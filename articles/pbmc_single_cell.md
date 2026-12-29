@@ -4,9 +4,9 @@
 
 This vignette walks through a standard single cell analysis on the
 PBMC3k data set using `bixverse`. If you have not read the [design
-choices](https://gregorlueg.github.io/bixverse/articles/design_single_cell.html)
+choices](https://bixverse.github.io/bixverse/articles/design_single_cell.html)
 and the [introductory
-vignette](https://gregorlueg.github.io/bixverse/articles/thinking_single_cell.html),
+vignette](https://bixverse.github.io/bixverse/articles/thinking_single_cell.html),
 please do so first; this vignette assumes familiarity with how the
 `SingleCells` class, on-disk storage and cells-to-keep logic work.
 
@@ -278,22 +278,22 @@ all_markers <- find_all_markers_sc(
 all_markers[, gene_symbol := ensembl_to_symbol[gene_id]]
 
 head(all_markers[fdr <= 0.05][order(-abs(lfc))])
-#>      grp         gene_id      lfc     prop1      prop2 z_scores      p_values
-#>    <int>          <char>    <num>     <num>      <num>    <num>         <num>
-#> 1:     2 ENSG00000163220 4.083062 0.9955752 0.21540727 38.09158 8.829462e-318
-#> 2:     5 ENSG00000105374 4.068440 1.0000000 0.25599316 24.94156 1.318245e-137
-#> 3:     5 ENSG00000115523 3.972590 0.9415584 0.13313356 28.53064 2.442397e-179
-#> 4:     2 ENSG00000090382 3.946893 0.9977876 0.52060843 33.78891 1.434898e-250
-#> 5:     2 ENSG00000143546 3.624055 0.9734513 0.12266929 40.52367  0.000000e+00
-#> 6:     5 ENSG00000100453 3.410837 0.9610389 0.06592466 34.80510 1.018358e-265
-#>              fdr gene_symbol
-#>            <num>      <char>
-#> 1: 1.327951e-314      S100A9
-#> 2: 4.704107e-135        NKG7
-#> 3: 2.266056e-176        GNLY
-#> 4: 7.193623e-248         LYZ
-#> 5:  0.000000e+00      S100A8
-#> 6: 4.724163e-262        GZMB
+#>      grp         gene_id      lfc     prop1      prop2    mean1     mean2
+#>    <int>          <char>    <num>     <num>      <num>    <num>     <num>
+#> 1:     2 ENSG00000163220 4.083062 0.9955752 0.21540727 4.518241 0.4351794
+#> 2:     5 ENSG00000105374 4.068440 1.0000000 0.25599316 4.727354 0.6589136
+#> 3:     5 ENSG00000115523 3.972590 0.9415584 0.13313356 4.240205 0.2676145
+#> 4:     2 ENSG00000090382 3.946893 0.9977876 0.52060843 5.070333 1.1234402
+#> 5:     2 ENSG00000143546 3.624055 0.9734513 0.12266929 3.850290 0.2262343
+#> 6:     5 ENSG00000100453 3.410837 0.9610389 0.06592466 3.550277 0.1394408
+#>    z_scores      p_values           fdr gene_symbol
+#>       <num>         <num>         <num>      <char>
+#> 1: 38.09158 8.829477e-318 1.327953e-314      S100A9
+#> 2: 24.94156 1.318255e-137 4.704144e-135        NKG7
+#> 3: 28.53064 2.442408e-179 2.266066e-176        GNLY
+#> 4: 33.78891 1.434901e-250 7.193639e-248         LYZ
+#> 5: 40.52367  0.000000e+00  0.000000e+00      S100A8
+#> 6: 34.80510 1.018360e-265 4.724173e-262        GZMB
 ```
 
 ### Fast clustering
@@ -304,7 +304,7 @@ Louvain or Leiden on a graph over the centroids, across a set of
 resolutions. The centroid graph options, seed stability statistics and
 how the result compares against the full graph clustering are covered in
 the [clustering and annotation
-vignette](https://gregorlueg.github.io/bixverse/articles/cell_type_annotation.html).
+vignette](https://bixverse.github.io/bixverse/articles/cell_type_annotation.html).
 
 ``` r
 
@@ -320,12 +320,12 @@ fast_clusted_dt <- get_data(fast_cluster_res)
 head(fast_clusted_dt)
 #>    cell_idx res_2 res_1 res_0.5
 #>       <int> <int> <int>   <int>
-#> 1:        1     2     3       0
-#> 2:        2     4     4       3
-#> 3:        3     1     2       0
-#> 4:        4     3     0       1
-#> 5:        5     0     1       2
-#> 6:        6     1     2       0
+#> 1:        1     2     2       0
+#> 2:        2     4     3       3
+#> 3:        3     3     0       0
+#> 4:        4     5     1       1
+#> 5:        5     2     2       2
+#> 6:        6     1     0       0
 ```
 
 If you want to explore the k-means memberships or centroids, there are
@@ -358,12 +358,12 @@ head(sc_object)
 #> 6:        6 AAACGCACTGGTAC-1   779     2154    TRUE 0.016713092 0.3635097
 #>    outlier leiden_clusters res_2 res_1 res_0.5
 #>     <lgcl>           <int> <int> <int>   <int>
-#> 1:   FALSE               0     2     3       0
-#> 2:   FALSE               3     4     4       3
-#> 3:   FALSE               0     1     2       0
-#> 4:   FALSE               2     3     0       1
-#> 5:   FALSE               5     0     1       2
-#> 6:   FALSE               0     1     2       0
+#> 1:   FALSE               0     2     2       0
+#> 2:   FALSE               3     4     3       3
+#> 3:   FALSE               0     3     0       0
+#> 4:   FALSE               2     5     1       1
+#> 5:   FALSE               5     2     2       2
+#> 6:   FALSE               0     1     0       0
 ```
 
 ### Dimensionality reduction
@@ -374,7 +374,6 @@ Let us run quickly UMAP and tSNE.
 
 sc_object <- umap_sc(sc_object)
 #> Running UMAP.
-#> Using n_epochs = 500 (Adam optimiser or dataset <=10k samples)
 
 sc_object <- tsne_sc(
   sc_object,

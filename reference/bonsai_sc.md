@@ -12,7 +12,7 @@ al.
 No HVG selection needed. By default every gene goes in, streamed through
 Sanity in chunks, and only the genes with enough signal over their own
 noise (`min_signal_to_noise` in
-[`params_sc_bonsai()`](https://gregorlueg.github.io/bixverse/reference/params_sc_bonsai.md))
+[`params_sc_bonsai()`](https://bixverse.github.io/bixverse/reference/params_sc_bonsai.md))
 are kept for the tree. That is the gene selection of the Bonsai paper,
 and it keeps memory at one chunk plus the survivors. Pass `hvg` to
 restrict the candidates.
@@ -24,7 +24,7 @@ linear in the number of genes it has to fit; on the CPU that is the
 larger share once all genes go in.
 
 The object itself is not touched. Store the leaf coordinates with
-[`set_bonsai_embedding()`](https://gregorlueg.github.io/bixverse/reference/set_bonsai_embedding.md)
+[`set_bonsai_embedding()`](https://bixverse.github.io/bixverse/reference/set_bonsai_embedding.md)
 if you want them next to the other embeddings.
 
 On `MetaCells` every metacell is a leaf. Their raw counts are sums over
@@ -56,14 +56,14 @@ bonsai_sc(
 
   Optional integer. Restrict the candidate genes to these, e.g. the
   output of
-  [`get_hvg()`](https://gregorlueg.github.io/bixverse/reference/get_hvg.md)
+  [`get_hvg()`](https://bixverse.github.io/bixverse/reference/get_hvg.md)
   plus one. Please provide 1-indexed genes here! If `NULL`, every gene
   in the object is a candidate.
 
 - bonsai_params:
 
   List. See
-  [`params_sc_bonsai()`](https://gregorlueg.github.io/bixverse/reference/params_sc_bonsai.md).
+  [`params_sc_bonsai()`](https://bixverse.github.io/bixverse/reference/params_sc_bonsai.md).
 
 - .verbose:
 

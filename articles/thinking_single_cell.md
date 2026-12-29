@@ -4,7 +4,7 @@
 
 Before diving into this vignette, it would be really recommended to read
 the [design
-choices](https://gregorlueg.github.io/bixverse/articles/design_single_cell.html)
+choices](https://bixverse.github.io/bixverse/articles/design_single_cell.html)
 to understand **why** single cell has been implemented the way it is in
 this package. This will make understanding the downstream text much
 easier. The aim of this vignette is to take some small synthetic data
@@ -42,11 +42,11 @@ str(single_cell_test_data)
 #>   ..$ cell_id    : chr [1:1000] "cell_0001" "cell_0002" "cell_0003" "cell_0004" ...
 #>   ..$ cell_grp   : chr [1:1000] "cell_type_1" "cell_type_2" "cell_type_3" "cell_type_1" ...
 #>   ..$ batch_index: num [1:1000] 1 1 1 1 1 1 1 1 1 1 ...
-#>   ..- attr(*, ".internal.selfref")=<pointer: 0x5c67fb511e20> 
+#>   ..- attr(*, ".internal.selfref")=<pointer: 0x1055ab9d0> 
 #>  $ var   :Classes 'data.table' and 'data.frame': 100 obs. of  2 variables:
 #>   ..$ gene_id   : chr [1:100] "gene_001" "gene_002" "gene_003" "gene_004" ...
 #>   ..$ ensembl_id: chr [1:100] "ens_001" "ens_002" "ens_003" "ens_004" ...
-#>   ..- attr(*, ".internal.selfref")=<pointer: 0x5c67fb511e20>
+#>   ..- attr(*, ".internal.selfref")=<pointer: 0x1055ab9d0>
 ```
 
 We have a count matrix with pseudo raw counts, an obs table and a var
@@ -221,7 +221,7 @@ What is cells to keep? Well, these are the (0-based) indices of cells
 that shall be included in the analysis, think HVG selection, PCA, kNN
 generation, etc. This used to be **THE** foot gun of this package, and
 it is still the thing to keep in your head. The
-[`get_cells_to_keep()`](https://gregorlueg.github.io/bixverse/reference/get_cells_to_keep.md)
+[`get_cells_to_keep()`](https://bixverse.github.io/bixverse/reference/get_cells_to_keep.md)
 indices will be the ones loaded in by Rust. The other cells are not
 lost, they are still on disk (a massive difference between filtering in
 memory and on-disk work!). Also the DuckDB state will get updated, but
@@ -441,14 +441,14 @@ sc_object <- find_neighbours_sc(sc_object, .verbose = FALSE)
 get_sc_cache_status(sc_object)
 #>    modality       artefact   name stamped  stale reason               id
 #>      <char>         <char> <char>  <lgcl> <lgcl> <char>           <char>
-#> 1:      rna            pca   <NA>    TRUE  FALSE   <NA> 80a626b167d45846
-#> 2:      rna            knn   <NA>    TRUE  FALSE   <NA> b0260c331bfe3d75
-#> 3:      rna connectivities   <NA>    TRUE  FALSE   <NA> a9a401f20722c265
+#> 1:      rna            pca   <NA>    TRUE  FALSE   <NA> 280d085c90f93ec0
+#> 2:      rna            knn   <NA>    TRUE  FALSE   <NA> 3d63902a41e26df6
+#> 3:      rna connectivities   <NA>    TRUE  FALSE   <NA> 8c163a87fc084aaa
 #>                from
 #>              <list>
 #> 1:                 
-#> 2: 80a626b167d45846
-#> 3: b0260c331bfe3d75
+#> 2: 280d085c90f93ec0
+#> 3: 3d63902a41e26df6
 ```
 
 The `from` column is what makes this more than a cell counter. The kNN
@@ -468,14 +468,14 @@ get_sc_cache_status(sc_object)
 #> 3:      rna connectivities   <NA>    TRUE   TRUE
 #>                                                         reason               id
 #>                                                         <char>           <char>
-#> 1:                                                        <NA> 599687a7e5bada73
-#> 2: the artefact it was derived from was re-computed or removed b0260c331bfe3d75
-#> 3:                             its upstream `rna:knn` is stale a9a401f20722c265
+#> 1:                                                        <NA> 6b15d1e38cf5467a
+#> 2: the artefact it was derived from was re-computed or removed 3d63902a41e26df6
+#> 3:                             its upstream `rna:knn` is stale 8c163a87fc084aaa
 #>                from
 #>              <list>
 #> 1:                 
-#> 2: 80a626b167d45846
-#> 3: b0260c331bfe3d75
+#> 2: 280d085c90f93ec0
+#> 3: 3d63902a41e26df6
 ```
 
 The PCA is fine. The kNN is stale because the PCA it points at no longer
@@ -502,8 +502,8 @@ sc_object
 
 Reading a stale artefact warns. Anything that hands cached indices to
 Rust or writes a result back onto the object,
-[`find_neighbours_sc()`](https://gregorlueg.github.io/bixverse/reference/find_neighbours_sc.md),
-[`find_clusters_sc()`](https://gregorlueg.github.io/bixverse/reference/find_clusters_sc.md),
+[`find_neighbours_sc()`](https://bixverse.github.io/bixverse/reference/find_neighbours_sc.md),
+[`find_clusters_sc()`](https://bixverse.github.io/bixverse/reference/find_clusters_sc.md),
 the meta cell generators, PAGA, Palantir, errors outright rather than
 computing nonsense:
 
@@ -523,17 +523,17 @@ sc_object <- find_neighbours_sc(sc_object, .verbose = FALSE)
 get_sc_cache_status(sc_object)
 #>    modality       artefact   name stamped  stale reason               id
 #>      <char>         <char> <char>  <lgcl> <lgcl> <char>           <char>
-#> 1:      rna            pca   <NA>    TRUE  FALSE   <NA> 599687a7e5bada73
-#> 2:      rna            knn   <NA>    TRUE  FALSE   <NA> 38f8ea53b375e035
-#> 3:      rna connectivities   <NA>    TRUE  FALSE   <NA> 09749aed91c6f26b
+#> 1:      rna            pca   <NA>    TRUE  FALSE   <NA> 6b15d1e38cf5467a
+#> 2:      rna            knn   <NA>    TRUE  FALSE   <NA> f75be1eb413264dd
+#> 3:      rna connectivities   <NA>    TRUE  FALSE   <NA> c687990f3c4dc400
 #>                from
 #>              <list>
 #> 1:                 
-#> 2: 599687a7e5bada73
-#> 3: 38f8ea53b375e035
+#> 2: 6b15d1e38cf5467a
+#> 3: f75be1eb413264dd
 ```
 
-[`set_cells_to_keep()`](https://gregorlueg.github.io/bixverse/reference/set_cells_to_keep.md)
+[`set_cells_to_keep()`](https://bixverse.github.io/bixverse/reference/set_cells_to_keep.md)
 warns about exactly the same thing, listing what it just invalidated. If
 you want everything to be an error, set
 `options(bixverse.cache_check = "error")`; `"none"` turns the lot off,
@@ -547,7 +547,7 @@ of the same PCA look identical to it. Neither of those can produce an
 index mismatch, which is what this is here to stop.
 
 If you want to go back to a clean slate,
-[`reset_cells_to_keep()`](https://gregorlueg.github.io/bixverse/reference/reset_cells_to_keep.md)
+[`reset_cells_to_keep()`](https://bixverse.github.io/bixverse/reference/reset_cells_to_keep.md)
 restores every cell in the binary file and wipes the cache. It asks
 first, because a PCA that took forty minutes is not the package’s to
 bin, and in a script you have to pass `force = TRUE` since there is
@@ -628,10 +628,15 @@ microbenchmark::microbenchmark(
   },
   times = 10L
 )
-#> Unit: milliseconds
-#>               expr      min       lq     mean   median       uq      max neval
-#>    the_correct_way 1.139288 1.151265 1.292984 1.176913 1.316240 1.879755    10
-#>  the_incorrect_way 2.188011 2.192828 2.386485 2.217539 2.252486 3.716965    10
+#> Warning in microbenchmark::microbenchmark(the_correct_way = {: less accurate
+#> nanosecond times to avoid potential integer overflows
+#> Unit: microseconds
+#>               expr      min       lq      mean   median       uq      max neval
+#>    the_correct_way  746.077  756.860  852.7016  814.137  871.168 1198.471    10
+#>  the_incorrect_way 1391.581 1407.038 1493.9621 1455.295 1494.860 1835.160    10
+#>  cld
+#>   a 
+#>    b
 ```
 
 The difference seems marginal here, but it WILL bite you if you do this

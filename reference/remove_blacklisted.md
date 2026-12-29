@@ -13,7 +13,7 @@ remove_blacklisted(peaks, blacklist)
 - peaks:
 
   data.frame. Regions with `chrom`, `start`, `end`, e.g. from
-  [`call_peaks_sc()`](https://gregorlueg.github.io/bixverse/reference/call_peaks_sc.md).
+  [`call_peaks_sc()`](https://bixverse.github.io/bixverse/reference/call_peaks_sc.md).
 
 - blacklist:
 

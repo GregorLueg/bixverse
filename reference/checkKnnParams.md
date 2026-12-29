@@ -1,7 +1,7 @@
 # Check kNN params
 
 Checkmate extension for the output of
-[`params_knn_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_defaults.md).
+[`params_knn_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_defaults.md).
 
 ## Usage
 

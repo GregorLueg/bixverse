@@ -4,7 +4,7 @@ The cells come from exactly one of `barcodes`, `cellranger` or
 `min_fragments`; with the last, every barcode with at least that many
 fragments (outside `exclude_chroms`), sorted, as Cell Ranger orders
 them. See
-[`barcode_fragment_counts()`](https://gregorlueg.github.io/bixverse/reference/barcode_fragment_counts.md)
+[`barcode_fragment_counts()`](https://bixverse.github.io/bixverse/reference/barcode_fragment_counts.md)
 for the knee plot to pick it from. Pass exactly one of `peaks` and
 `tile_width`.
 
@@ -52,7 +52,7 @@ load_atac_fragments(
 - mode:
 
   String. What one count is, see
-  [`add_atac_fragments_sc()`](https://gregorlueg.github.io/bixverse/reference/add_atac_fragments_sc.md).
+  [`add_atac_fragments_sc()`](https://bixverse.github.io/bixverse/reference/add_atac_fragments_sc.md).
 
 - barcodes:
 

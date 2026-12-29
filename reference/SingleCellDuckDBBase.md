@@ -291,7 +291,7 @@ every cell in the obs table
 Flips `to_keep` back on for every row. Filtering never deletes rows, it
 only flips this flag, so nothing was lost and nothing needs rebuilding.
 A single statement rather than a round trip through
-[`set_cells_to_keep()`](https://gregorlueg.github.io/bixverse/reference/set_cells_to_keep.md),
+[`set_cells_to_keep()`](https://bixverse.github.io/bixverse/reference/set_cells_to_keep.md),
 which would write a temp table the size of the whole obs table just to
 switch every flag back on.
 

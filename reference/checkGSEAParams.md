@@ -1,7 +1,7 @@
 # Check GSEA params
 
 Checkmate extension for the output of
-[`params_gsea()`](https://gregorlueg.github.io/bixverse/reference/params_gsea.md).
+[`params_gsea()`](https://bixverse.github.io/bixverse/reference/params_gsea.md).
 
 ## Usage
 

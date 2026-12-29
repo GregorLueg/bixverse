@@ -9,7 +9,15 @@ on the method, please refer to Dann, et al.
 ## Usage
 
 ``` r
-new_sc_miloR_res(nhoods, sample_counts, spatial_dist, nhood_overlap, params)
+new_sc_miloR_res(
+  nhoods,
+  sample_counts,
+  spatial_dist,
+  nhood_overlap,
+  cell_idx,
+  sample_codes,
+  params
+)
 ```
 
 ## Arguments
@@ -33,6 +41,15 @@ new_sc_miloR_res(nhoods, sample_counts, spatial_dist, nhood_overlap, params)
   Numeric. The cells each neighbourhood shares with all the others, the
   `"graph-overlap"` weighting for the spatial FDR. Taken at construction
   because it is a function of the neighbourhood matrix alone.
+
+- cell_idx:
+
+  Integer. 0-indexed position in the store of each row of `nhoods`.
+
+- sample_codes:
+
+  Integer. 0-indexed sample (column of `sample_counts`) of each row of
+  `nhoods`.
 
 - params:
 

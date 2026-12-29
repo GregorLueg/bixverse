@@ -24,23 +24,16 @@ generate_sc_knn(
 - neighbours_params:
 
   List. Output of
-  [`params_sc_neighbours()`](https://gregorlueg.github.io/bixverse/reference/params_sc_neighbours.md).
+  [`params_sc_neighbours()`](https://bixverse.github.io/bixverse/reference/params_sc_neighbours.md).
   A list with the following items:
 
-  - full_snn - Boolean. Shall the full shared nearest neighbour graph be
-    generated that generates edges between all cells instead of between
-    only neighbours. (Not used in this function.)
-
-  - pruning - Numeric. Weights below this threshold will be set to 0 in
-    the generation of the sNN graph. (Not used in this function.)
-
-  - snn_similarity - String. One of `c("rank", "jaccard")`. Defines how
-    the weight from the SNN graph is calculated. For details, please see
-    [`params_sc_neighbours()`](https://gregorlueg.github.io/bixverse/reference/params_sc_neighbours.md).
-    (Not used in this function.)
+  - knn_sym, snn_similarity, pruning, rescue, local_connectivity,
+    mix_ratio, binary - How the kNN becomes a graph, see
+    [`params_knn_graph_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_graph_defaults.md).
+    Not used for this function.
 
   - knn - List of kNN parameters. See
-    [`params_knn_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_defaults.md)
+    [`params_knn_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_defaults.md)
     for available parameters and their defaults.
 
 - seed:

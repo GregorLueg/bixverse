@@ -29,7 +29,7 @@ Run scDblFinder doublet detection on a set of cells
 - scdblfinder_params:
 
   List of scDblFinder parameters from
-  [`params_scdblfinder()`](https://gregorlueg.github.io/bixverse/reference/params_scdblfinder.md).
+  [`params_scdblfinder()`](https://bixverse.github.io/bixverse/reference/params_scdblfinder.md).
 
 - return_features:
 
@@ -40,7 +40,7 @@ Run scDblFinder doublet detection on a set of cells
 
   Optional logical. Whether to stream the count data. If `NULL`,
   resolved automatically via
-  [`auto_streaming()`](https://gregorlueg.github.io/bixverse/reference/auto_streaming.md).
+  [`auto_streaming()`](https://bixverse.github.io/bixverse/reference/auto_streaming.md).
 
 - seed:
 

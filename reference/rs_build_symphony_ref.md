@@ -49,7 +49,7 @@ rs_build_symphony_ref(
 - pca_params:
 
   List. Output of
-  [`params_sc_pca()`](https://gregorlueg.github.io/bixverse/reference/params_sc_pca.md).
+  [`params_sc_pca()`](https://bixverse.github.io/bixverse/reference/params_sc_pca.md).
 
 - no_pcs:
 
@@ -58,9 +58,9 @@ rs_build_symphony_ref(
 - harmony_params:
 
   List. Output of
-  [`params_sc_harmony()`](https://gregorlueg.github.io/bixverse/reference/params_sc_harmony.md)
+  [`params_sc_harmony()`](https://bixverse.github.io/bixverse/reference/params_sc_harmony.md)
   or
-  [`params_sc_harmony_v2()`](https://gregorlueg.github.io/bixverse/reference/params_sc_harmony_v2.md),
+  [`params_sc_harmony_v2()`](https://bixverse.github.io/bixverse/reference/params_sc_harmony_v2.md),
   matching `harmony_version`.
 
 - harmony_version:

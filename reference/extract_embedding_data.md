@@ -28,7 +28,7 @@ extract_embedding_data(object, embedding, obs_cols = NULL, ...)
 - ...:
 
   Additional arguments forwarded to
-  [`get_embedding()`](https://gregorlueg.github.io/bixverse/reference/get_embedding.md)
+  [`get_embedding()`](https://bixverse.github.io/bixverse/reference/get_embedding.md)
   (e.g. `modality`).
 
 ## Value

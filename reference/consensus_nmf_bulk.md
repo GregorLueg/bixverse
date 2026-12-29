@@ -8,7 +8,7 @@ silhouette of those clusters (`stability`) tells you how much they
 agreed.
 
 Prefer this over
-[`stabilised_nmf_bulk()`](https://gregorlueg.github.io/bixverse/reference/stabilised_nmf_bulk.md),
+[`stabilised_nmf_bulk()`](https://bixverse.github.io/bixverse/reference/stabilised_nmf_bulk.md),
 which just picks the lowest-loss restart and tells you nothing about
 whether that restart is reproducible.
 
@@ -33,9 +33,9 @@ consensus_nmf_bulk(
 - object:
 
   The class, see
-  [`BulkCoExp()`](https://gregorlueg.github.io/bixverse/reference/BulkCoExp.md).
+  [`BulkCoExp()`](https://bixverse.github.io/bixverse/reference/BulkCoExp.md).
   Ideally, you should run
-  [`preprocess_bulk_coexp()`](https://gregorlueg.github.io/bixverse/reference/preprocess_bulk_coexp.md)
+  [`preprocess_bulk_coexp()`](https://bixverse.github.io/bixverse/reference/preprocess_bulk_coexp.md)
   before applying this function. The NMF requires non-negative input, so
   the pre-processing should either skip scaling or use a strictly
   non-negative representation.
@@ -56,21 +56,21 @@ consensus_nmf_bulk(
 - nmf_hals_params:
 
   List. Output of
-  [`params_nmf_hals()`](https://gregorlueg.github.io/bixverse/reference/params_nmf_hals.md).
+  [`params_nmf_hals()`](https://bixverse.github.io/bixverse/reference/params_nmf_hals.md).
   The `nmf_init` field is ignored, restarts always use random
   initialisation.
 
 - nmf_consensus_params:
 
   List. Output of
-  [`params_nmf_consensus()`](https://gregorlueg.github.io/bixverse/reference/params_nmf_consensus.md).
+  [`params_nmf_consensus()`](https://bixverse.github.io/bixverse/reference/params_nmf_consensus.md).
   Controls the clustering of the pooled components.
 
 - membership_params:
 
   List. Controls how the gene loadings are turned into module
   membership, see
-  [`params_module_membership()`](https://gregorlueg.github.io/bixverse/reference/params_module_membership.md).
+  [`params_module_membership()`](https://bixverse.github.io/bixverse/reference/params_module_membership.md).
 
 - seed:
 
@@ -90,7 +90,7 @@ under `params$nmf_fit`.
 ## Details
 
 Use
-[`nmf_k_sweep_bulk()`](https://gregorlueg.github.io/bixverse/reference/nmf_k_sweep_bulk.md)
+[`nmf_k_sweep_bulk()`](https://bixverse.github.io/bixverse/reference/nmf_k_sweep_bulk.md)
 first if you do not already know `k`.
 
 The density filter is the part that bites. Components whose mean cosine

@@ -19,7 +19,7 @@ rs_sc_knn_w_dist(embd, knn_params, validate_index, verbose, seed)
 - knn_params:
 
   List. The kNN parameters defined by
-  [`params_sc_neighbours()`](https://gregorlueg.github.io/bixverse/reference/params_sc_neighbours.md).
+  [`params_sc_neighbours()`](https://bixverse.github.io/bixverse/reference/params_sc_neighbours.md).
 
 - validate_index:
 

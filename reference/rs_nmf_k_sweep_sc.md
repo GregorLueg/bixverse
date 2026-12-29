@@ -4,7 +4,7 @@
 `k_range` stays cheap in memory. The counts are loaded once and reused
 across every k. Pick the k where stability is high and the error curve
 has not yet flattened, then call
-[`rs_nmf_consensus_sc()`](https://gregorlueg.github.io/bixverse/reference/rs_nmf_consensus_sc.md)
+[`rs_nmf_consensus_sc()`](https://bixverse.github.io/bixverse/reference/rs_nmf_consensus_sc.md)
 there.
 
 ## Usage

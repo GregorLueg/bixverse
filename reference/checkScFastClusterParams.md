@@ -1,7 +1,7 @@
 # Check fast clustering params
 
 Checkmate extension for the output of
-[`params_sc_fast_cluster()`](https://gregorlueg.github.io/bixverse/reference/params_sc_fast_cluster.md).
+[`params_sc_fast_cluster()`](https://bixverse.github.io/bixverse/reference/params_sc_fast_cluster.md).
 
 ## Usage
 

@@ -34,7 +34,7 @@ rs_sc_doublet_detection(
 - boost_params:
 
   List. Parameter list, see
-  [`params_boost()`](https://gregorlueg.github.io/bixverse/reference/params_boost.md).
+  [`params_boost()`](https://bixverse.github.io/bixverse/reference/params_boost.md).
 
 - seed:
 

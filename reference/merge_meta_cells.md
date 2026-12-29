@@ -1,10 +1,10 @@
 # Merge meta cell objects into one
 
 Row-binds several
-[`MetaCells()`](https://gregorlueg.github.io/bixverse/reference/MetaCells.md)
+[`MetaCells()`](https://bixverse.github.io/bixverse/reference/MetaCells.md)
 objects into a single one. The typical use case is sample-pure meta
 cells: generate meta cells per patient (see
-[`meta_cells_per_group()`](https://gregorlueg.github.io/bixverse/reference/meta_cells_per_group.md)),
+[`meta_cells_per_group()`](https://bixverse.github.io/bixverse/reference/meta_cells_per_group.md)),
 then merge them so that methods like SCENIC, AUCell or NMF can run
 across the full set.
 
@@ -59,8 +59,8 @@ A single `MetaCells` object with all meta cells of the inputs and
 `is_merged` set to `TRUE`. The observation table gains a `source_id`
 column; `original_cell_idx` stays in the index space of its own source,
 which is why methods that resolve it against the source single cell data
-([`calc_diffusion_coordinates()`](https://gregorlueg.github.io/bixverse/reference/calc_diffusion_coordinates.md),
-[`calc_manifold_metrics()`](https://gregorlueg.github.io/bixverse/reference/calc_manifold_metrics.md))
+([`calc_diffusion_coordinates()`](https://bixverse.github.io/bixverse/reference/calc_diffusion_coordinates.md),
+[`calc_manifold_metrics()`](https://bixverse.github.io/bixverse/reference/calc_manifold_metrics.md))
 refuse to run on the result. `other_data` holds the source identifiers
 under `sources`.
 

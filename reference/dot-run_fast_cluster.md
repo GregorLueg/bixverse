@@ -1,9 +1,9 @@
 # Run the fast clustering on an embedding and wrap the results
 
 Shared by the `SingleCells` and `SingleCellsSubset` methods of
-[`fast_cluster_sc()`](https://gregorlueg.github.io/bixverse/reference/fast_cluster_sc.md).
+[`fast_cluster_sc()`](https://bixverse.github.io/bixverse/reference/fast_cluster_sc.md).
 Resolves the `NULL` defaults of
-[`params_sc_fast_cluster()`](https://gregorlueg.github.io/bixverse/reference/params_sc_fast_cluster.md)
+[`params_sc_fast_cluster()`](https://bixverse.github.io/bixverse/reference/params_sc_fast_cluster.md)
 before handing over to Rust.
 
 ## Usage
@@ -38,7 +38,7 @@ before handing over to Rust.
 - fc_params:
 
   List. Output of
-  [`params_sc_fast_cluster()`](https://gregorlueg.github.io/bixverse/reference/params_sc_fast_cluster.md).
+  [`params_sc_fast_cluster()`](https://bixverse.github.io/bixverse/reference/params_sc_fast_cluster.md).
 
 - n_seeds:
 
@@ -62,4 +62,4 @@ before handing over to Rust.
 ## Value
 
 `SingleCellFastClusters` S3 object, see
-[`fast_cluster_sc()`](https://gregorlueg.github.io/bixverse/reference/fast_cluster_sc.md).
+[`fast_cluster_sc()`](https://bixverse.github.io/bixverse/reference/fast_cluster_sc.md).

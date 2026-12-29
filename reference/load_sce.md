@@ -11,7 +11,7 @@ the right one rather than letting the default find whatever is there.
 
 `reducedDims` and `altExps` are not carried over. Run the embedding on
 this side, and use
-[`SingleCellsMultiModal()`](https://gregorlueg.github.io/bixverse/reference/SingleCellsMultiModal.md)
+[`SingleCellsMultiModal()`](https://bixverse.github.io/bixverse/reference/SingleCellsMultiModal.md)
 for ADT.
 
 ## Usage
@@ -48,7 +48,7 @@ load_sce(
 - sc_qc_param:
 
   List. Output of
-  [`params_sc_min_quality()`](https://gregorlueg.github.io/bixverse/reference/params_sc_min_quality.md).
+  [`params_sc_min_quality()`](https://bixverse.github.io/bixverse/reference/params_sc_min_quality.md).
   A list with the following elements:
 
   - min_unique_genes - Integer. Minimum number of genes to be detected
@@ -60,7 +60,7 @@ load_sce(
   - min_cells - Integer. Minimum number of cells a gene needs to be
     detected to be included.
 
-  - target_size - Float. Target size to normalise to. Defaults to `1e5`.
+  - target_size - Float. Target size to normalise to. Defaults to `1e4`.
 
 - csc_mem_gb:
 

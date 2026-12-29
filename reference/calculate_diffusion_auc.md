@@ -22,7 +22,7 @@ calculate_diffusion_auc(
 - object:
 
   `NetworkDiffusions` object. The underlying class
-  [`NetworkDiffusions()`](https://gregorlueg.github.io/bixverse/reference/NetworkDiffusions.md).
+  [`NetworkDiffusions()`](https://bixverse.github.io/bixverse/reference/NetworkDiffusions.md).
 
 - hit_nodes:
 

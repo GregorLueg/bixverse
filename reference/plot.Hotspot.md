@@ -1,7 +1,7 @@
 # Plot the Hotspot Z-score matrix
 
 Heatmap of the pairwise gene-gene Z-scores. With module membership from
-[`generate_hotspot_membership()`](https://gregorlueg.github.io/bixverse/reference/generate_hotspot_membership.md)
+[`generate_hotspot_membership()`](https://bixverse.github.io/bixverse/reference/generate_hotspot_membership.md)
 the plot keeps the `top_k` largest modules, orders genes within each
 module by hierarchical clustering and separates and labels the module
 blocks, so the block structure is actually readable. Without membership

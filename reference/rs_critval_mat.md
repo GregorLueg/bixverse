@@ -1,7 +1,7 @@
 # Calculate the critical value
 
 **\[experimental\]** Same as
-[`rs_critval()`](https://gregorlueg.github.io/bixverse/reference/rs_critval.md),
+[`rs_critval()`](https://bixverse.github.io/bixverse/reference/rs_critval.md),
 but the values are taken from the upper triangle (diagonal excluded) of
 a symmetric matrix.
 

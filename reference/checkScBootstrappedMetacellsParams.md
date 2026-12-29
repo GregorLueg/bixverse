@@ -1,7 +1,7 @@
 # Check bootstrapped metacell params
 
 Checkmate extension for the output of
-[`params_sc_bt_metacells()`](https://gregorlueg.github.io/bixverse/reference/params_sc_bt_metacells.md).
+[`params_sc_bt_metacells()`](https://bixverse.github.io/bixverse/reference/params_sc_bt_metacells.md).
 
 ## Usage
 

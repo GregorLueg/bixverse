@@ -37,7 +37,7 @@ add_atac_fragments_sc(
 
   Optional. A BED file or a data.frame with `chrom`, `start`, `end`
   (0-based, half-open), e.g. from
-  [`call_peaks_sc()`](https://gregorlueg.github.io/bixverse/reference/call_peaks_sc.md).
+  [`call_peaks_sc()`](https://bixverse.github.io/bixverse/reference/call_peaks_sc.md).
 
 - tile_width:
 

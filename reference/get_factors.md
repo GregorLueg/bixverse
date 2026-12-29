@@ -3,7 +3,7 @@
 Returns one factor matrix by key, or the whole named list of factor
 matrices if `which` is `NULL`. Keys are method-specific; see the
 `factors` argument of
-[`new_bulk_module_result()`](https://gregorlueg.github.io/bixverse/reference/new_bulk_module_result.md)
+[`new_bulk_module_result()`](https://bixverse.github.io/bixverse/reference/new_bulk_module_result.md)
 for the shared vocabulary.
 
 ## Usage

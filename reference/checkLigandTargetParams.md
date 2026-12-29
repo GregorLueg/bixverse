@@ -1,7 +1,7 @@
 # Check ligand-target params
 
 Checkmate extension for the output of
-[`params_ligand_target()`](https://gregorlueg.github.io/bixverse/reference/params_ligand_target.md).
+[`params_ligand_target()`](https://bixverse.github.io/bixverse/reference/params_ligand_target.md).
 
 ## Usage
 

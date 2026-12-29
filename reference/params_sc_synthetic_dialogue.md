@@ -1,7 +1,7 @@
 # Default parameters for generation of synthetic DIALOGUE data
 
 Shapes the fixture with a planted multicellular programme that
-[`generate_dialogue_test_data()`](https://gregorlueg.github.io/bixverse/reference/generate_dialogue_test_data.md)
+[`generate_dialogue_test_data()`](https://bixverse.github.io/bixverse/reference/generate_dialogue_test_data.md)
 builds. The defaults give 14 samples x 25 cells x 3 cell types = 1050
 cells over 400 genes.
 

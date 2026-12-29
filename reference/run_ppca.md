@@ -23,7 +23,7 @@ run_ppca(x, ppca_params = params_ppca(), .verbose = TRUE)
 - ppca_params:
 
   List, see
-  [`params_ppca()`](https://gregorlueg.github.io/bixverse/reference/params_ppca.md).
+  [`params_ppca()`](https://bixverse.github.io/bixverse/reference/params_ppca.md).
   `n_pcs` must not exceed `min(dim(x))`.
 
 - .verbose:

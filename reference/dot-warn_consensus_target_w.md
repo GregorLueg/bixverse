@@ -17,7 +17,7 @@ before someone waits an hour for it.
 - nmf_consensus_params:
 
   List. Output of
-  [`params_nmf_consensus()`](https://gregorlueg.github.io/bixverse/reference/params_nmf_consensus.md).
+  [`params_nmf_consensus()`](https://bixverse.github.io/bixverse/reference/params_nmf_consensus.md).
 
 - n_samples:
 

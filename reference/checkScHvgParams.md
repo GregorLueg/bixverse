@@ -1,7 +1,7 @@
 # Check HVG params
 
 Checkmate extension for the output of
-[`params_sc_hvg()`](https://gregorlueg.github.io/bixverse/reference/params_sc_hvg.md).
+[`params_sc_hvg()`](https://bixverse.github.io/bixverse/reference/params_sc_hvg.md).
 
 ## Usage
 

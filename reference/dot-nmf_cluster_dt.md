@@ -3,11 +3,11 @@
 Turns the flat vectors the Rust side returns into one row per pooled
 component. Rust pools component `j` of restart `r` at position
 `k * r + j`, which is the order
-[`new_stabilised_nmf_result()`](https://gregorlueg.github.io/bixverse/reference/new_stabilised_nmf_result.md)
+[`new_stabilised_nmf_result()`](https://bixverse.github.io/bixverse/reference/new_stabilised_nmf_result.md)
 builds its `w_all` column names in, so `component_id` joins straight
 onto the columns of
-[`get_w()`](https://gregorlueg.github.io/bixverse/reference/get_w.md) on
-a stabilised fit.
+[`get_w()`](https://bixverse.github.io/bixverse/reference/get_w.md) on a
+stabilised fit.
 
 ## Usage
 

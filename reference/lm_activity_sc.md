@@ -3,7 +3,7 @@
 Rust implementation of decoupler's univariate (ULM) and multivariate
 (MLM) linear model activity scores, per cell (or meta cell) on the
 normalised counts. See
-[`calc_lm_activity()`](https://gregorlueg.github.io/bixverse/reference/calc_lm_activity.md)
+[`calc_lm_activity()`](https://bixverse.github.io/bixverse/reference/calc_lm_activity.md)
 for the model. Cells are read and scored in chunks, so memory stays
 bounded on large data.
 
@@ -41,7 +41,7 @@ lm_activity_sc(object, net, lm_params = params_lm_activity(), .verbose = TRUE)
 - lm_params:
 
   List. The parameters, see
-  [`params_lm_activity()`](https://gregorlueg.github.io/bixverse/reference/params_lm_activity.md).
+  [`params_lm_activity()`](https://bixverse.github.io/bixverse/reference/params_lm_activity.md).
 
 - .verbose:
 

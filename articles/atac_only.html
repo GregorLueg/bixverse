@@ -18,7 +18,8 @@
 <link href="atac_only_files/libs/quarto-html/light-border.css" rel="stylesheet">
 <!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="Single cell ATAC without RNA">
-<meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png">
+<meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png">
+<link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -28,7 +29,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,10 +84,12 @@
     <li><a class="dropdown-item" href="../articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="../articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="../articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="../articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="../articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="../articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="../articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="../articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -116,7 +119,7 @@
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul>
 </li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul>
 </div>
 
@@ -128,9 +131,9 @@
       <img src="../logo.png" class="logo" alt=""><h1>Single cell ATAC without RNA</h1>
 
       <p class="author">Gregor Lueg</p>
-      <p class="date">2026-11-29</p>
+      <p class="date">2026-12-29</p>
 
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse/blob/main/vignettes/atac_only.qmd" class="external-link"><code>vignettes/atac_only.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
     </div>
 
@@ -142,12 +145,12 @@
     <section class="level2"><h2 id="intro">Intro<a class="anchor" aria-label="anchor" href="#intro"></a>
 </h2>
 <p>Most single cell ATAC data has no RNA next to it: Cell Ranger ATAC runs, or public fragment files. This vignette starts from a fragment file alone: cells called from the fragment counts, QC and multiplets, peaks per cluster, TF-IDF and LSI, clusters and differential accessibility, then gene activity and labels transferred from an RNA reference.</p>
-<p>The fragments are the ATAC half of the 10x PBMC 3k multiome used in the <a href="https://gregorlueg.github.io/bixverse/articles/atac_multiome.html">multiome vignette</a>. That has a use here: its RNA half is a reference built from the very same nuclei, so we can check the transferred labels against the RNA clusters of each cell, which a real ATAC-only data set cannot offer.</p>
+<p>The fragments are the ATAC half of the 10x PBMC 3k multiome used in the <a href="https://bixverse.github.io/bixverse/articles/atac_multiome.html">multiome vignette</a>. That has a use here: its RNA half is a reference built from the very same nuclei, so we can check the transferred labels against the RNA clusters of each cell, which a real ATAC-only data set cannot offer.</p>
 <p>An ATAC-only experiment is a <code>SingleCellsAtac</code>: its own store holds the peaks or tiles, and the ATAC functions take it exactly as they take the ATAC side of a <code>SingleCellsMultiModal</code>. <code>modality = "atac"</code> and the default both name its store.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse">bixverse</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse.plots/">bixverse.plots</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://bixverse.github.io/bixverse/">bixverse</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse.plots/" class="external-link">bixverse.plots</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://patchwork.data-imaginist.com" class="external-link">patchwork</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-datatable.com" class="external-link">data.table</a></span><span class="op">)</span></span>
@@ -186,7 +189,7 @@
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_log10</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_y_log10</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Barcode rank"</span>, y <span class="op">=</span> <span class="st">"Fragments"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/theme_bx.html">theme_bx</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/theme_bx.html" class="external-link">theme_bx</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div>
 <figure><p><img src="atac_only_files/figure-html/knee%20plot-1.png" width="672"></p>
@@ -230,7 +233,13 @@
 <div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">profiles</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fragment_profiles_sc.html">fragment_profiles_sc</a></span><span class="op">(</span><span class="va">first</span>, fragments <span class="op">=</span> <span class="va">fragments</span>, gtf <span class="op">=</span> <span class="va">gtf</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">tss_profile_plot_sc</span><span class="op">(</span><span class="va">profiles</span><span class="op">$</span><span class="va">tss</span><span class="op">)</span> <span class="op">+</span> <span class="fu">fragment_length_plot_sc</span><span class="op">(</span><span class="va">profiles</span><span class="op">$</span><span class="va">lengths</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/tss_profile_plot_sc.html" class="external-link">tss_profile_plot_sc</a></span><span class="op">(</span><span class="va">profiles</span><span class="op">$</span><span class="va">tss</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/fragment_length_plot_sc.html" class="external-link">fragment_length_plot_sc</a></span><span class="op">(</span><span class="va">profiles</span><span class="op">$</span><span class="va">lengths</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div>
+<figure><p><img src="atac_only_files/figure-html/fragment%20profiles-1.png" width="960"></p>
+</figure>
+</div>
+</div>
 </div>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
@@ -310,7 +319,13 @@
 </div>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">lsi_depth_plot_sc</span><span class="op">(</span><span class="fu"><a href="../reference/get_lsi_depth_cor.html">get_lsi_depth_cor</a></span><span class="op">(</span><span class="va">atac</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/lsi_depth_plot_sc.html" class="external-link">lsi_depth_plot_sc</a></span><span class="op">(</span><span class="fu"><a href="../reference/get_lsi_depth_cor.html">get_lsi_depth_cor</a></span><span class="op">(</span><span class="va">atac</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div>
+<figure><p><img src="atac_only_files/figure-html/lsi%20depth%20correlation-1.png" width="672"></p>
+</figure>
+</div>
+</div>
 </div>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
@@ -323,7 +338,7 @@
 <span><span class="va">atac</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/find_clusters_sc.html">find_clusters_sc</a></span><span class="op">(</span><span class="va">atac</span>, res <span class="op">=</span> <span class="fl">0.8</span>, .verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">atac</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/umap_sc.html">umap_sc</a></span><span class="op">(</span><span class="va">atac</span>, embd_to_use <span class="op">=</span> <span class="st">"lsi"</span>, .verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html">embedding_plot_sc</a></span><span class="op">(</span></span>
+<span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html" class="external-link">embedding_plot_sc</a></span><span class="op">(</span></span>
 <span>  <span class="va">atac</span>,</span>
 <span>  embedding <span class="op">=</span> <span class="st">"umap"</span>,</span>
 <span>  colour_by <span class="op">=</span> <span class="st">"leiden_clustering"</span>,</span>
@@ -352,30 +367,30 @@
 <span><span class="va">da</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge</a></span><span class="op">(</span><span class="va">da</span>, <span class="va">annotation</span>, by <span class="op">=</span> <span class="st">"feature_id"</span>, all.x <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">da</span><span class="op">[</span><span class="va">fdr</span> <span class="op">&lt;</span> <span class="fl">0.05</span><span class="op">]</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">lfc</span><span class="op">)</span><span class="op">]</span>, <span class="fl">10</span><span class="op">)</span></span>
-<span><span class="co">#&gt;                   feature_id   grp      lfc     prop1        prop2 z_scores</span></span>
+<span><span class="co">#&gt;                   feature_id   grp      lfc     prop1        prop2    mean1</span></span>
 <span><span class="co">#&gt;                       &lt;char&gt; &lt;int&gt;    &lt;num&gt;     &lt;num&gt;        &lt;num&gt;    &lt;num&gt;</span></span>
-<span><span class="co">#&gt;  1:   chr7:98642109-98642369    11 2.572098 0.5238096 0.0004100041 9.989734</span></span>
-<span><span class="co">#&gt;  2:  chr10:33715301-33715777    11 2.246233 0.4761905 0.0012300123 9.140167</span></span>
-<span><span class="co">#&gt;  3:   chr7:98641559-98642020    11 2.126829 0.4761905 0.0028700286 8.652970</span></span>
-<span><span class="co">#&gt;  4:   chr3:53190375-53190965    11 2.042240 0.4761905 0.0065600658 8.244228</span></span>
-<span><span class="co">#&gt;  5:  chr14:89773085-89773520    11 2.030936 0.4285714 0.0028700286 8.253377</span></span>
-<span><span class="co">#&gt;  6: chr3:134956410-134956769    11 1.952577 0.3809524 0.0008200082 8.299813</span></span>
-<span><span class="co">#&gt;  7: chr2:176491200-176491557    11 1.939827 0.4285714 0.0028700286 8.010924</span></span>
-<span><span class="co">#&gt;  8:  chr20:38725341-38725627    11 1.895438 0.3809524 0.0032800329 7.818633</span></span>
-<span><span class="co">#&gt;  9: chr9:106757643-106757934    11 1.892387 0.3809524 0.0000000000 8.895523</span></span>
-<span><span class="co">#&gt; 10:  chr15:58454448-58454750    11 1.890009 0.3333333 0.0008200082 8.126713</span></span>
-<span><span class="co">#&gt;         p_values          fdr closest_gene</span></span>
-<span><span class="co">#&gt;            &lt;num&gt;        &lt;num&gt;       &lt;char&gt;</span></span>
-<span><span class="co">#&gt;  1: 8.451750e-24 3.035953e-19        NPTX2</span></span>
-<span><span class="co">#&gt;  2: 3.117797e-20 5.599719e-16         NRP1</span></span>
-<span><span class="co">#&gt;  3: 2.508814e-18 2.252978e-14        NPTX2</span></span>
-<span><span class="co">#&gt;  4: 8.311467e-17 3.731953e-13        PRKCD</span></span>
-<span><span class="co">#&gt;  5: 7.698999e-17 3.731953e-13      EFCAB11</span></span>
-<span><span class="co">#&gt;  6: 5.213770e-17 3.121397e-13        EPHB1</span></span>
-<span><span class="co">#&gt;  7: 5.692503e-16 1.572926e-12         MTX2</span></span>
-<span><span class="co">#&gt;  8: 2.670012e-15 5.328305e-12      SLC32A1</span></span>
-<span><span class="co">#&gt;  9: 2.907231e-19 3.481021e-15       ZNF462</span></span>
-<span><span class="co">#&gt; 10: 2.205437e-16 6.601791e-13      ALDH1A2</span></span></code></pre></div>
+<span><span class="co">#&gt;  1:   chr7:98642109-98642369    11 2.572098 0.5238096 0.0004100041 2.574300</span></span>
+<span><span class="co">#&gt;  2:  chr10:33715301-33715777    11 2.246233 0.4761905 0.0012300123 2.251927</span></span>
+<span><span class="co">#&gt;  3:   chr7:98641559-98642020    11 2.126829 0.4761905 0.0028700286 2.139344</span></span>
+<span><span class="co">#&gt;  4:   chr3:53190375-53190965    11 2.042240 0.4761905 0.0065600658 2.067720</span></span>
+<span><span class="co">#&gt;  5:  chr14:89773085-89773520    11 2.030936 0.4285714 0.0028700286 2.043713</span></span>
+<span><span class="co">#&gt;  6: chr3:134956410-134956769    11 1.952577 0.3809524 0.0008200082 1.956126</span></span>
+<span><span class="co">#&gt;  7: chr2:176491200-176491557    11 1.939827 0.4285714 0.0028700286 1.952560</span></span>
+<span><span class="co">#&gt;  8:  chr20:38725341-38725627    11 1.895438 0.3809524 0.0032800329 1.911038</span></span>
+<span><span class="co">#&gt;  9: chr9:106757643-106757934    11 1.892387 0.3809524 0.0000000000 1.892387</span></span>
+<span><span class="co">#&gt; 10:  chr15:58454448-58454750    11 1.890009 0.3333333 0.0008200082 1.893910</span></span>
+<span><span class="co">#&gt;           mean2 z_scores     p_values          fdr closest_gene</span></span>
+<span><span class="co">#&gt;           &lt;num&gt;    &lt;num&gt;        &lt;num&gt;        &lt;num&gt;       &lt;char&gt;</span></span>
+<span><span class="co">#&gt;  1: 0.002201839 9.989734 8.451750e-24 3.035953e-19        NPTX2</span></span>
+<span><span class="co">#&gt;  2: 0.005694119 9.140167 3.117797e-20 5.599719e-16         NRP1</span></span>
+<span><span class="co">#&gt;  3: 0.012514755 8.652970 2.508814e-18 2.252978e-14        NPTX2</span></span>
+<span><span class="co">#&gt;  4: 0.025480514 8.244228 8.311467e-17 3.731953e-13        PRKCD</span></span>
+<span><span class="co">#&gt;  5: 0.012777092 8.253377 7.698999e-17 3.731953e-13      EFCAB11</span></span>
+<span><span class="co">#&gt;  6: 0.003548341 8.299813 5.213770e-17 3.121397e-13        EPHB1</span></span>
+<span><span class="co">#&gt;  7: 0.012732370 8.010924 5.692503e-16 1.572926e-12         MTX2</span></span>
+<span><span class="co">#&gt;  8: 0.015599427 7.818633 2.670012e-15 5.328305e-12      SLC32A1</span></span>
+<span><span class="co">#&gt;  9: 0.000000000 8.895523 2.907231e-19 3.481021e-15       ZNF462</span></span>
+<span><span class="co">#&gt; 10: 0.003901094 8.126713 2.205437e-16 6.601791e-13      ALDH1A2</span></span></code></pre></div>
 </div>
 </section><section class="level2"><h2 id="labels-from-an-rna-reference">Labels from an RNA reference<a class="anchor" aria-label="anchor" href="#labels-from-an-rna-reference"></a>
 </h2>
@@ -435,7 +450,7 @@
 <span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">umap_dt</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">UMAP_1</span>, <span class="va">UMAP_2</span>, colour <span class="op">=</span> <span class="va">predicted</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">0.5</span>, alpha <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/theme_bx.html">theme_bx</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/theme_bx.html" class="external-link">theme_bx</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div>
 <figure><p><img src="atac_only_files/figure-html/predicted%20labels%20on%20the%20umap-1.png" width="672"></p>

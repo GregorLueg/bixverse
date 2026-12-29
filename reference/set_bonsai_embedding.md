@@ -20,7 +20,7 @@ set_bonsai_embedding(object, tree, name = "bonsai")
 - tree:
 
   A `BonsaiTree`, from
-  [`bonsai_sc()`](https://gregorlueg.github.io/bixverse/reference/bonsai_sc.md)
+  [`bonsai_sc()`](https://bixverse.github.io/bixverse/reference/bonsai_sc.md)
   on this object.
 
 - name:

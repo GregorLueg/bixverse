@@ -15,7 +15,7 @@ not use one of the established libraries? We have in R
 in Python [ScanPy](https://scanpy.readthedocs.io/en/stable/) and even
 now GPU-accelerated
 [RAPIDS-singlecell](https://rapids-singlecell.readthedocs.io/en/latest/)
-leveraging CUDA and Nvidia GPUs. In Rust, we have
+running on CUDA and Nvidia GPUs. In Rust, we have
 [SingleRust](https://singlerust.com) which is porting ScanPy over… What
 the hell is the point, you might ask? Well, the design philosophy in
 this package is quite different from all of the above. Whether better or
@@ -161,10 +161,10 @@ more people and makes plotting (ggplot2 and its extensions for the win)
 much easier. From there we can make some design decisions.
 
 1.  ***We do not keep data in memory if not needed!*** Most analyses
-    leveraging counts only need subsets of cells and genes. We can also
-    avoid holding metadata in memory via DuckDB. Data will be streamed
-    from disk when needed and Rust’s compiler will free memory once it
-    is no longer needed, sometimes enforced explicitly with
+    using counts only need subsets of cells and genes. We can also avoid
+    holding metadata in memory via DuckDB. Data will be streamed from
+    disk when needed and Rust’s compiler will free memory once it is no
+    longer needed, sometimes enforced explicitly with
     [`drop()`](https://rdrr.io/r/base/drop.html). Raw counts? Nope.
     Normalised counts? Nope. Scaled counts? Nope. We just removed up to
     40 GB of unnecessary stuff from memory (in our 1M cell example).
@@ -312,7 +312,7 @@ one page fault at a time.
 Got stores from an older version of the package? v4 stores still open
 and work, you just get a warning nudging you to convert them. v3 stores
 no longer open.
-[`upgrade_sc_store()`](https://gregorlueg.github.io/bixverse/reference/upgrade_sc_store.md)
+[`upgrade_sc_store()`](https://bixverse.github.io/bixverse/reference/upgrade_sc_store.md)
 converts either in place: it writes the v5 files next to the old ones,
 checks them, and only then swaps them in, keeping `.v3.bak` or `.v4.bak`
 copies unless you tell it otherwise.
@@ -364,12 +364,12 @@ implement a highly specialised version for single cell. Some examples:
 
 - Of course there is also a library for everyone’s favourite 2D
   embedding generation:
-  [manifoldsR](https://github.com/GregorLueg/manifoldsR). Same
-  philosophy: parallelise what can be parallelised, use CPU-friendly
-  memory layouts, avoid round trips to the interpreter. Million-cell
-  UMAP? Done in minutes on a laptop. Even good old tSNE, infamous for
-  being slow has two different FFT-accelerated versions (see [Linderman,
-  et al.](https://www.nature.com/articles/s41592-018-0308-4) for the OG
+  [manifoldsR](https://github.com/bixverse/manifoldsR). Same philosophy:
+  parallelise what can be parallelised, use CPU-friendly memory layouts,
+  avoid round trips to the interpreter. Million-cell UMAP? Done in
+  minutes on a laptop. Even good old tSNE, infamous for being slow has
+  two different FFT-accelerated versions (see [Linderman, et
+  al.](https://www.nature.com/articles/s41592-018-0308-4) for the OG
   variant). Also the “quick and dirty” Barnes-Hut approximation is
   provided.
 
@@ -465,7 +465,7 @@ NOT in memory, we need to carefully synchronise state between:
   None of which means you get to stop thinking about on-disk state. It
   only means you find out before the biology is wrong rather than after.
   The worked example lives in the [thinking about single
-  cells](https://gregorlueg.github.io/bixverse/articles/thinking_single_cell.html)
+  cells](https://bixverse.github.io/bixverse/articles/thinking_single_cell.html)
   vignette.
 
 - The “ecosystem” (quotation marks because at the moment it is just this
@@ -489,14 +489,16 @@ trends along pseudotime), so is a decent spread of batch correction
 (Harmony, Harmony v2, fastMNN, BBKNN, Seurat CCA and rPCA, with kBET,
 ASW and LISI to score whether any of it worked), differential expression
 and abundance (Wilcoxon markers, pseudobulk into limma-voom and edgeR
-quasi-likelihood, NEBULA, Milo, MELD), the full SCENIC stack with
-cisTarget, meta cells via SEACells and SuperCell, DIALOGUE, Hotspot,
-VISION, NMF, multi-modal CITE-seq with WNN graphs, and Symphony
-reference mapping. The plotting helpers moved out into
+quasi-likelihood, NEBULA, Milo, MiloDE, MELD), the full SCENIC stack
+with cisTarget, meta cells via SEACells, SuperCell, MetaCells2 and
+hdWGCNA, DIALOGUE, Hotspot, VISION, AUCell, UCell, NMF, copy number
+inference, sample trajectories with scSLIDE, multi-modal CITE-seq with
+WNN graphs, single cell ATAC, and Symphony reference mapping. The
+plotting helpers moved out into
 [bixverse.plots](https://github.com/GregorLueg/bixverse.plots) rather
 than bloating the parent package further. The [reference
-index](https://gregorlueg.github.io/bixverse/reference/index.html) is
-the honest list.
+index](https://bixverse.github.io/bixverse/reference/index.html) is the
+honest list.
 
 What is still ahead:
 
@@ -510,7 +512,7 @@ What is still ahead:
   if you are analysing many Visium or similar data sets, it can become
   quite heavy, and a lot of current frameworks are built on top of
   single cell ones anyway. There are also some interesting methods that
-  leverage the spatial grid information directly, which I find genuinely
+  use the spatial grid information directly, which I find genuinely
   exciting. None of it exists yet though, and to be clear about what
   does: the graph autocorrelation in VISION and Hotspot runs over the
   kNN graph, not over tissue coordinates. There are some prototype
@@ -538,7 +540,7 @@ What is still ahead:
 - **Deep learning integration:** I like R as a bit of a quirky underdog
   stats language, but it cannot compete with the Deep Learning support
   in Python. So there is now a first stab at a Python package,
-  [`bixverse`](https://gregorlueg.github.io/bixverse-rs/), living in the
+  [`bixverse`](https://bixverse.github.io/bixverse-rs/), living in the
   `bixverse-rs` repo. It opens the same binary files the R package
   writes and streams shuffled minibatches out of them, raw, normalised
   or both, sparse by default. Decoding never leaves Rust and the GIL is

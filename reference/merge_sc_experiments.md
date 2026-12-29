@@ -62,7 +62,7 @@ merge_sc_experiments(
 - sc_qc_param:
 
   List. Output of
-  [`params_sc_min_quality()`](https://gregorlueg.github.io/bixverse/reference/params_sc_min_quality.md).
+  [`params_sc_min_quality()`](https://bixverse.github.io/bixverse/reference/params_sc_min_quality.md).
   Only `target_size` is consulted here; no QC filtering is applied
   during merge.
 

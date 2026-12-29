@@ -32,7 +32,7 @@ modules_from_loadings(loadings, membership_params = params_module_membership())
 - membership_params:
 
   List. See
-  [`params_module_membership()`](https://gregorlueg.github.io/bixverse/reference/params_module_membership.md).
+  [`params_module_membership()`](https://bixverse.github.io/bixverse/reference/params_module_membership.md).
 
 ## Value
 

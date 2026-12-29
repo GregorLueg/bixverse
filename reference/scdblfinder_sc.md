@@ -27,7 +27,7 @@ scdblfinder_sc(
 - scdblfinder_params:
 
   List. Parameters from
-  [`params_scdblfinder()`](https://gregorlueg.github.io/bixverse/reference/params_scdblfinder.md).
+  [`params_scdblfinder()`](https://bixverse.github.io/bixverse/reference/params_scdblfinder.md).
 
 - return_features:
 
@@ -110,7 +110,7 @@ scdblfinder_sc(
   .verbose = FALSE
 )
 #> ScDblFinderRes: 500 cells, 12 doublets (2.4%)
-#>   Threshold:        0.5460
+#>   Threshold:        0.5462
 #>   Score range:      [0.0238, 0.9582]
 #>   Final clusters:   3
 #>   Features available: FALSE

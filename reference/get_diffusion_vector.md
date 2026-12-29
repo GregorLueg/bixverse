@@ -1,9 +1,9 @@
 # Get the diffusion vector
 
 Returns the diffusion vector if you ran
-[`tied_diffusion()`](https://gregorlueg.github.io/bixverse/reference/tied_diffusion.md)
+[`tied_diffusion()`](https://bixverse.github.io/bixverse/reference/tied_diffusion.md)
 or
-[`diffuse_seed_nodes()`](https://gregorlueg.github.io/bixverse/reference/diffuse_seed_nodes.md).
+[`diffuse_seed_nodes()`](https://bixverse.github.io/bixverse/reference/diffuse_seed_nodes.md).
 
 ## Usage
 
@@ -16,7 +16,7 @@ get_diffusion_vector(object)
 - object:
 
   The underlying class
-  [`NetworkDiffusions()`](https://gregorlueg.github.io/bixverse/reference/NetworkDiffusions.md).
+  [`NetworkDiffusions()`](https://bixverse.github.io/bixverse/reference/NetworkDiffusions.md).
 
 ## Value
 

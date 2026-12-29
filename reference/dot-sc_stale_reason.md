@@ -21,7 +21,7 @@ kNN stale but the graph still resolves its untouched parent and passes.
 - artefacts:
 
   List as returned by
-  [`.sc_artefacts()`](https://gregorlueg.github.io/bixverse/reference/dot-sc_artefacts.md).
+  [`.sc_artefacts()`](https://bixverse.github.io/bixverse/reference/dot-sc_artefacts.md).
 
 - cells_hash:
 

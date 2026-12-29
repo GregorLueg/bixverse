@@ -33,12 +33,14 @@ aucell_sc(
 - gs_list:
 
   Named list. The elements have the gene identifiers of the respective
-  gene sets.
+  gene sets. An element can also be a list with `"pos"` and `"neg"`
+  (either can be left out), which gives the delta score
+  `max(0, score(pos) - w_neg * score(neg))`.
 
 - aucell_params:
 
   List with the AUCell parameters, see
-  [`params_sc_aucell()`](https://gregorlueg.github.io/bixverse/reference/params_sc_aucell.md)
+  [`params_sc_aucell()`](https://bixverse.github.io/bixverse/reference/params_sc_aucell.md)
   with the following elements:
 
   - auc_type - String. Which statistic to calculate. One of
@@ -50,6 +52,8 @@ aucell_sc(
 
   - standardise - Boolean. Shall each gene set's scores be z-scored
     across the cells.
+
+  - w_neg - Numeric. Weight of the negative half of a signed gene set.
 
 - streaming:
 

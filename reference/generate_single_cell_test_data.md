@@ -19,7 +19,7 @@ generate_single_cell_test_data(
 
   List. Contains the parameters for the generation of synthetic data,
   see:
-  [`params_sc_synthetic_data()`](https://gregorlueg.github.io/bixverse/reference/params_sc_synthetic_data.md).
+  [`params_sc_synthetic_data()`](https://bixverse.github.io/bixverse/reference/params_sc_synthetic_data.md).
   Has the following elements:
 
   - n_cells - Integer. Number of cells.

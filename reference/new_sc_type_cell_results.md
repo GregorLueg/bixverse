@@ -13,7 +13,7 @@ new_sc_type_cell_results(res)
 - res:
 
   List. The raw output of
-  [`rs_sc_type_assign_cells()`](https://gregorlueg.github.io/bixverse/reference/rs_sc_type_assign_cells.md).
+  [`rs_sc_type_assign_cells()`](https://bixverse.github.io/bixverse/reference/rs_sc_type_assign_cells.md).
 
 ## Value
 

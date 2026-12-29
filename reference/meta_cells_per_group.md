@@ -3,7 +3,7 @@
 Splits `object` by `group_col`, optionally runs `pipeline` on each
 subset, generates meta cells per group and merges the results into a
 single
-[`MetaCells()`](https://gregorlueg.github.io/bixverse/reference/MetaCells.md)
+[`MetaCells()`](https://bixverse.github.io/bixverse/reference/MetaCells.md)
 object. This gives you meta cells that never mix cells from two
 patients/samples, while still being one object you can run SCENIC,
 AUCell or NMF over.
@@ -61,7 +61,7 @@ meta_cells_per_group(
 - feature_space:
 
   String. One of `c("intersect", "union")`. Passed to
-  [`merge_meta_cells()`](https://gregorlueg.github.io/bixverse/reference/merge_meta_cells.md).
+  [`merge_meta_cells()`](https://bixverse.github.io/bixverse/reference/merge_meta_cells.md).
   Irrelevant here as all groups share the gene space of the parent
   object.
 
@@ -72,7 +72,7 @@ meta_cells_per_group(
 ## Value
 
 A merged
-[`MetaCells()`](https://gregorlueg.github.io/bixverse/reference/MetaCells.md)
+[`MetaCells()`](https://bixverse.github.io/bixverse/reference/MetaCells.md)
 object with a `source_id` column in its observation table.
 
 ## Examples

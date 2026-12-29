@@ -5,13 +5,13 @@ Downloads the mouse ageing thymus droplet experiment as a
 ages, with real change in cell type proportions between them.
 
 That compositional change is what makes it the example for
-[`get_miloR_abundances_sc()`](https://gregorlueg.github.io/bixverse/reference/get_miloR_abundances_sc.md)
+[`get_miloR_abundances_sc()`](https://bixverse.github.io/bixverse/reference/get_miloR_abundances_sc.md)
 and
-[`meld_sc()`](https://gregorlueg.github.io/bixverse/reference/meld_sc.md).
+[`meld_sc()`](https://bixverse.github.io/bixverse/reference/meld_sc.md).
 A stimulation experiment moves cells in embedding space without moving
 the proportions, so almost every neighbourhood comes out significant and
 the result says nothing. Load it with
-[`load_sce()`](https://gregorlueg.github.io/bixverse/reference/load_sce.md).
+[`load_sce()`](https://bixverse.github.io/bixverse/reference/load_sce.md).
 
 ## Usage
 
@@ -34,7 +34,7 @@ String. The path to the qs2 file holding the `SingleCellExperiment`.
 Sourced from the `MouseThymusAgeing` Bioconductor package. See
 `data-raw/zenodo_sce_datasets.R` for the preparation. The object carries
 no gene names, so
-[`load_sce()`](https://gregorlueg.github.io/bixverse/reference/load_sce.md)
+[`load_sce()`](https://bixverse.github.io/bixverse/reference/load_sce.md)
 falls back to the Ensembl identifiers in the `rowData`, and 336 genes
 with no annotation at all get a generated identifier.
 

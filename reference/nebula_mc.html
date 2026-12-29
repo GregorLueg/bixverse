@@ -17,7 +17,7 @@ overdispersion becomes the spread between aggregates within a subject rather
 than between cells, so it is smaller and it absorbs whatever the aggregation
 smoothed away. The subject-level term keeps its meaning. Read the two as a
 variance decomposition over meta cells and do not compare them against a
-single cell run."><meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png"></head><body>
+single cell run."><meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png"><link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -25,7 +25,7 @@ single cell run."><meta property="og:image" content="https://gregorlueg.github.i
 
     <a class="navbar-brand me-2" href="../index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -74,10 +74,12 @@ single cell run."><meta property="og:image" content="https://gregorlueg.github.i
     <li><a class="dropdown-item" href="../articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="../articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="../articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="../articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="../articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="../articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="../articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="../articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -101,7 +103,7 @@ single cell run."><meta property="og:image" content="https://gregorlueg.github.i
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul></div>
 
 
@@ -110,7 +112,7 @@ single cell run."><meta property="og:image" content="https://gregorlueg.github.i
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Run NEBULA on meta cells</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse/blob/main/R/methods_mc_analysis.R" class="external-link"><code>R/methods_mc_analysis.R</code></a></small>
       <div class="d-none name"><code>nebula_mc.Rd</code></div>
     </div>
 
@@ -262,12 +264,12 @@ detailed verbosity.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6:             0.03321679            1.091277           1          FALSE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    cell_overdispersion_shrunk</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                         &lt;num&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1:                   1.119266</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2:                   1.060792</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3:                   1.018305</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4:                   1.104992</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5:                   1.326333</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6:                   1.061949</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1:                   1.117990</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2:                   1.062519</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3:                   1.021167</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4:                   1.109421</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5:                   1.298412</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6:                   1.066956</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="va">sc</span><span class="op">@</span><span class="va">dir_data</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span>, force <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 </code></pre></div>

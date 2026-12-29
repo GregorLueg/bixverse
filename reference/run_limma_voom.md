@@ -2,7 +2,7 @@
 
 Runs the limma-voom workflow (`calcNormFactors()` -\> `voomLmFit()` -\>
 `contrasts.fit()` -\> `eBayes()` -\> `topTable()`) in Rust via the
-`edge-rs` crate, gated against limma `3.66.0`. The design is
+`edge-rs` crate, gated against limma `4.0.1`. The design is
 `~ 0 + main_contrast + co_variates` and every requested contrast is
 tested separately. limma and edgeR are not needed.
 
@@ -53,7 +53,7 @@ run_limma_voom(
 - limma_params:
 
   List. The limma parameters, see
-  [`params_limma_voom()`](https://gregorlueg.github.io/bixverse/reference/params_limma_voom.md).
+  [`params_limma_voom()`](https://bixverse.github.io/bixverse/reference/params_limma_voom.md).
 
 - lib_size:
 

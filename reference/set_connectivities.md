@@ -30,9 +30,9 @@ set_connectivities(x, connectivities, ...)
 
   `SingleCellConnectivity` or undirected igraph. The neighbour graph for
   subsequent clustering, see
-  [`find_neighbours_sc()`](https://gregorlueg.github.io/bixverse/reference/find_neighbours_sc.md).
+  [`find_neighbours_sc()`](https://bixverse.github.io/bixverse/reference/find_neighbours_sc.md).
   An igraph is converted with
-  [`as_sc_connectivity()`](https://gregorlueg.github.io/bixverse/reference/as_sc_connectivity.md)
+  [`as_sc_connectivity()`](https://bixverse.github.io/bixverse/reference/as_sc_connectivity.md)
   on entry.
 
 - ...:

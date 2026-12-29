@@ -1,7 +1,7 @@
 # Check Symphony map params
 
 Checkmate extension for the output of
-[`params_symphony_map()`](https://gregorlueg.github.io/bixverse/reference/params_symphony_map.md).
+[`params_symphony_map()`](https://bixverse.github.io/bixverse/reference/params_symphony_map.md).
 
 ## Usage
 

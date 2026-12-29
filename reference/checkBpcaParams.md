@@ -1,7 +1,7 @@
 # Check BPCA params
 
 Checkmate extension for the output of
-[`params_bpca()`](https://gregorlueg.github.io/bixverse/reference/params_bpca.md).
+[`params_bpca()`](https://bixverse.github.io/bixverse/reference/params_bpca.md).
 
 ## Usage
 

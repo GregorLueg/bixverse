@@ -13,7 +13,7 @@ get_sim_matrix(object, as_data_table = FALSE, .verbose = TRUE)
 - object:
 
   `OntologySim class`. See
-  [`OntologySim()`](https://gregorlueg.github.io/bixverse/reference/OntologySim.md).
+  [`OntologySim()`](https://bixverse.github.io/bixverse/reference/OntologySim.md).
 
 - as_data_table:
 

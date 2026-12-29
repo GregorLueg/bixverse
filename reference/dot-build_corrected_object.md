@@ -32,7 +32,7 @@ gene from index `j` of the old one.
 - res:
 
   List. The result of
-  [`rs_sct_corrected_counts()`](https://gregorlueg.github.io/bixverse/reference/rs_sct_corrected_counts.md).
+  [`rs_sct_corrected_counts()`](https://bixverse.github.io/bixverse/reference/rs_sct_corrected_counts.md).
 
 - cell_indices:
 

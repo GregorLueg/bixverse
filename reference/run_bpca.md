@@ -22,7 +22,7 @@ run_bpca(x, bpca_params = params_bpca(), .verbose = TRUE)
 - bpca_params:
 
   List, see
-  [`params_bpca()`](https://gregorlueg.github.io/bixverse/reference/params_bpca.md).
+  [`params_bpca()`](https://bixverse.github.io/bixverse/reference/params_bpca.md).
   `n_pcs` must not exceed `min(dim(x))`.
 
 - .verbose:

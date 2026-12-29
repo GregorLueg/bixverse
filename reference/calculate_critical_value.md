@@ -14,7 +14,7 @@ calculate_critical_value(x, alpha, permutations = 100000L, seed = 10101L)
 - x:
 
   Numerical matrix or `OntologySim` class, see
-  [`OntologySim()`](https://gregorlueg.github.io/bixverse/reference/OntologySim.md).
+  [`OntologySim()`](https://bixverse.github.io/bixverse/reference/OntologySim.md).
   This function tends to be slower on matrices compared to the
   `OntologySim` class.
 

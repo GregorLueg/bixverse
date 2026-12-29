@@ -38,7 +38,7 @@ rs_sc_knn_graph(knn_mat, knn_dist, graph_params, verbose)
 ## Value
 
 External pointer to the Rust graph. See
-[`rs_graph_info()`](https://gregorlueg.github.io/bixverse/reference/rs_graph_info.md),
-[`rs_graph_to_edges()`](https://gregorlueg.github.io/bixverse/reference/rs_graph_to_edges.md)
+[`rs_graph_info()`](https://bixverse.github.io/bixverse/reference/rs_graph_info.md),
+[`rs_graph_to_edges()`](https://bixverse.github.io/bixverse/reference/rs_graph_to_edges.md)
 and
-[`rs_graph_to_bytes()`](https://gregorlueg.github.io/bixverse/reference/rs_graph_to_bytes.md).
+[`rs_graph_to_bytes()`](https://bixverse.github.io/bixverse/reference/rs_graph_to_bytes.md).

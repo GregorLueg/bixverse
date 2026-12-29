@@ -1,7 +1,7 @@
 # Check AUCell params
 
 Checkmate extension for the output of
-[`params_sc_aucell()`](https://gregorlueg.github.io/bixverse/reference/params_sc_aucell.md).
+[`params_sc_aucell()`](https://bixverse.github.io/bixverse/reference/params_sc_aucell.md).
 
 ## Usage
 

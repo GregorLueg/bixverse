@@ -1,7 +1,7 @@
 # Check analytic Pearson params
 
 Checkmate extension for the output of
-[`params_sc_apr()`](https://gregorlueg.github.io/bixverse/reference/params_sc_apr.md).
+[`params_sc_apr()`](https://bixverse.github.io/bixverse/reference/params_sc_apr.md).
 
 ## Usage
 

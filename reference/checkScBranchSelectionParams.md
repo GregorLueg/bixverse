@@ -1,7 +1,7 @@
 # Check branch selection params
 
 Checkmate extension for the output of
-[`params_sc_branch_selection()`](https://gregorlueg.github.io/bixverse/reference/params_sc_branch_selection.md).
+[`params_sc_branch_selection()`](https://bixverse.github.io/bixverse/reference/params_sc_branch_selection.md).
 
 ## Usage
 

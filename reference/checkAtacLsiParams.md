@@ -1,7 +1,7 @@
 # Check LSI params
 
 Checkmate extension for the output of
-[`params_atac_lsi()`](https://gregorlueg.github.io/bixverse/reference/params_atac_lsi.md).
+[`params_atac_lsi()`](https://bixverse.github.io/bixverse/reference/params_atac_lsi.md).
 
 ## Usage
 

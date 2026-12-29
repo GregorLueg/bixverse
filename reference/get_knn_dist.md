@@ -2,7 +2,7 @@
 
 Getter for an integer matrix of samples x distances. Useful in
 combination with
-[`get_knn_mat()`](https://gregorlueg.github.io/bixverse/reference/get_knn_mat.md).
+[`get_knn_mat()`](https://bixverse.github.io/bixverse/reference/get_knn_mat.md).
 
 ## Usage
 

@@ -2,7 +2,7 @@
 
 The normalised ADT counts, or for ATAC the normalised counts of the
 requested features read from the ATAC store (log-CPM, or TF-IDF after
-[`run_tfidf_sc()`](https://gregorlueg.github.io/bixverse/reference/run_tfidf_sc.md)),
+[`run_tfidf_sc()`](https://bixverse.github.io/bixverse/reference/run_tfidf_sc.md)),
 as a dense matrix over the kept cells.
 
 ## Usage

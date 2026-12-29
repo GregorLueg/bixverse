@@ -1,7 +1,7 @@
 # Calculate meta cell purity without mutating object state
 
 Like
-[`calc_meta_cell_purity()`](https://gregorlueg.github.io/bixverse/reference/calc_meta_cell_purity.md)
+[`calc_meta_cell_purity()`](https://bixverse.github.io/bixverse/reference/calc_meta_cell_purity.md)
 but does not mutate `object`. Returns a data.table with the purity per
 meta cell instead of stamping the columns onto the observation table.
 Useful for comparing several label columns, or for sweeping meta cell

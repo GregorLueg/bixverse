@@ -1,7 +1,7 @@
 # Check Bonsai params
 
 Checkmate extension for the output of
-[`params_sc_bonsai()`](https://gregorlueg.github.io/bixverse/reference/params_sc_bonsai.md).
+[`params_sc_bonsai()`](https://bixverse.github.io/bixverse/reference/params_sc_bonsai.md).
 
 ## Usage
 

@@ -1,7 +1,7 @@
 # Check binary heatmap params
 
 Checkmate extension for the output of
-[`params_binary_heatmap()`](https://gregorlueg.github.io/bixverse/reference/params_binary_heatmap.md).
+[`params_binary_heatmap()`](https://bixverse.github.io/bixverse/reference/params_binary_heatmap.md).
 
 ## Usage
 

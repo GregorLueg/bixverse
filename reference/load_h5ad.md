@@ -37,7 +37,7 @@ load_h5ad(
 - sc_qc_param:
 
   List. Output of
-  [`params_sc_min_quality()`](https://gregorlueg.github.io/bixverse/reference/params_sc_min_quality.md).
+  [`params_sc_min_quality()`](https://bixverse.github.io/bixverse/reference/params_sc_min_quality.md).
   A list with the following elements:
 
   - min_unique_genes - Integer. Minimum number of genes to be detected
@@ -49,12 +49,12 @@ load_h5ad(
   - min_cells - Integer. Minimum number of cells a gene needs to be
     detected to be included.
 
-  - target_size - Float. Target size to normalise to. Defaults to `1e5`.
+  - target_size - Float. Target size to normalise to. Defaults to `1e4`.
 
 - raw_count_slot:
 
   Where raw counts live. `"auto"` detects per file via
-  [`detect_raw_count_slot()`](https://gregorlueg.github.io/bixverse/reference/detect_raw_count_slot.md);
+  [`detect_raw_count_slot()`](https://bixverse.github.io/bixverse/reference/detect_raw_count_slot.md);
   otherwise one of `"X"`, `"raw.X"`, `"layers.counts"`.
 
 - cell_id_col:

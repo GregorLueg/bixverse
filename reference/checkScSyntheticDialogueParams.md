@@ -1,7 +1,7 @@
 # Check synthetic DIALOGUE params
 
 Checkmate extension for the output of
-[`params_sc_synthetic_dialogue()`](https://gregorlueg.github.io/bixverse/reference/params_sc_synthetic_dialogue.md).
+[`params_sc_synthetic_dialogue()`](https://bixverse.github.io/bixverse/reference/params_sc_synthetic_dialogue.md).
 
 ## Usage
 

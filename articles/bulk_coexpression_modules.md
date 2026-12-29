@@ -11,18 +11,18 @@ on a shared `BulkCoExp` class:
   clustering on an RBF-transformed correlation matrix. Fast,
   deterministic, gives you signed modules and per-sample eigengenes.
 - **Graph-based Leiden** ([Barrio-Hernandez, et
-  al.](https://www.nature.com/articles/s41588-023-01327-9)) — build a
-  sparse affinity graph from correlations, then cluster with Leiden.
+  al.](https://www.nature.com/articles/s41588-023-01327-9)) builds a
+  sparse affinity graph from correlations, then clusters with Leiden.
   Great when you want tunable resolution and hierarchical
   sub-clustering.
-- **ICA** — independent component analysis with stability across random
+- **ICA**: independent component analysis with stability across random
   initialisations. Each component picks up an independent signal; the
   genes in the tails of a component’s loading distribution define its
   module.
 - **DGRDL** ([Pan, et al.](https://doi.org/10.1016/j.cels.2022.09.005))
-  — dual graph-regularised dictionary learning. Sparse decomposition
+  is dual graph-regularised dictionary learning. Sparse decomposition
   regularised by feature- and sample-side Laplacians.
-- **NMF (HALS)** — non-negative matrix factorisation with hierarchical
+- **NMF (HALS)**: non-negative matrix factorisation with hierarchical
   alternating least squares. Non-negative loadings give a natural
   “parts-based” module interpretation and per-sample module activity.
   Comes in three flavours: one run, best-of-many restarts, or consensus
@@ -31,10 +31,10 @@ on a shared `BulkCoExp` class:
 One structural difference matters throughout. CoReMo and Leiden
 partition genes: one gene, one module. The three factorisation methods
 do not, and should not. A gene can load on several components, so
-[`get_modules()`](https://gregorlueg.github.io/bixverse/reference/get_modules.md)
+[`get_modules()`](https://bixverse.github.io/bixverse/reference/get_modules.md)
 returns one row per (gene, component) pair for ICA, NMF and DGRDL, and
 genes in no component’s tail appear nowhere.
-[`params_module_membership()`](https://gregorlueg.github.io/bixverse/reference/params_module_membership.md)
+[`params_module_membership()`](https://bixverse.github.io/bixverse/reference/params_module_membership.md)
 controls that thresholding. Do not assume `gene` is a unique key.
 
 None of these is uniformly best. This vignette walks through all five on
@@ -57,25 +57,25 @@ library(ggplot2)
 
 ## Data
 
-[`synthetic_bulk_cor_matrix()`](https://gregorlueg.github.io/bixverse/reference/synthetic_bulk_cor_matrix.md)
+[`synthetic_bulk_cor_matrix()`](https://bixverse.github.io/bixverse/reference/synthetic_bulk_cor_matrix.md)
 generates a bulk RNA-seq count matrix with heteroskedasticity plus a
 user-specified number of planted co-expression modules. Counts come from
 a negative binomial with a mean-dispersion trend, and a module is built
 by putting its genes on a shared latent factor.
 
-[`params_synthetic_bulk_rnaseq()`](https://gregorlueg.github.io/bixverse/reference/params_synthetic_bulk_rnaseq.md)
+[`params_synthetic_bulk_rnaseq()`](https://bixverse.github.io/bixverse/reference/params_synthetic_bulk_rnaseq.md)
 controls the whole thing. The parameter that matters most here is
 `generator`, which picks how loadings and factors are drawn:
 
-- **`hub_modular`** — LogNormal loadings on a Normal factor. Some genes
+- **`hub_modular`**: LogNormal loadings on a Normal factor. Some genes
   end up far more connected than others, which is the WGCNA-style
   default and our starting point.
-- **`modular`** — Beta(5, 2) loadings on a Normal factor. Homogeneous
+- **`modular`**: Beta(5, 2) loadings on a Normal factor. Homogeneous
   within-module correlation, no hubs.
-- **`non_negative_factor`** — LogNormal loadings on a Gamma factor. The
+- **`non_negative_factor`**: LogNormal loadings on a Gamma factor. The
   activity matrix is non-negative by construction, so NMF has a ground
   truth it can reach.
-- **`non_gaussian_factor`** — LogNormal loadings on a Laplace factor.
+- **`non_gaussian_factor`**: LogNormal loadings on a Laplace factor.
   Non-Gaussian sources satisfy ICA identifiability.
 
 We’ll start with `hub_modular` for the head-to-head, then come back to
@@ -182,7 +182,7 @@ branch.
 CoReMo shrinks weak correlations via an RBF, hierarchically clusters the
 result, and picks the cut that maximises the within-module weighted
 median R². The epsilon parameter controls how aggressively the RBF
-suppresses weak correlations — you usually tune it against a scale-free
+suppresses weak correlations. You usually tune it against a scale-free
 topology fit.
 
 ``` r
@@ -445,11 +445,11 @@ ica_modules <- get_modules(ica_res)
 ica_modules[, .N, by = module_id][order(-N)]
 #>    module_id     N
 #>       <char> <int>
-#> 1:      IC_1   136
-#> 2:      IC_4    78
-#> 3:      IC_2    65
-#> 4:      IC_3    55
-#> 5:      IC_5    55
+#> 1:      IC_5   116
+#> 2:      IC_4    85
+#> 3:      IC_3    84
+#> 4:      IC_2    72
+#> 5:      IC_1    66
 
 # Sparse and overlapping, which is the whole point of a factorisation.
 data.table(
@@ -459,7 +459,7 @@ data.table(
 )
 #>     rows unique_genes in_multiple_modules
 #>    <int>        <int>               <int>
-#> 1:   389          208                 164
+#> 1:   423          219                 161
 ```
 
 ## Method 4: DGRDL
@@ -540,7 +540,7 @@ dim(get_factors(dgrdl_res, which = "loadings"))
 #> [1]   4 500
 ```
 
-[`get_modules()`](https://gregorlueg.github.io/bixverse/reference/get_modules.md)
+[`get_modules()`](https://bixverse.github.io/bixverse/reference/get_modules.md)
 keeps the tails of each dictionary atom, so a gene active in several
 atoms shows up in several modules:
 
@@ -587,9 +587,9 @@ nmf_modules[, .N, by = module_id]
 #> 4:   comp_04    71
 ```
 
-[`get_nmf_gene_loadings()`](https://gregorlueg.github.io/bixverse/reference/get_nmf_gene_loadings.md)
+[`get_nmf_gene_loadings()`](https://bixverse.github.io/bixverse/reference/get_nmf_gene_loadings.md)
 gives the features x k matrix, and
-[`get_nmf_sample_activity()`](https://gregorlueg.github.io/bixverse/reference/get_nmf_sample_activity.md)
+[`get_nmf_sample_activity()`](https://bixverse.github.io/bixverse/reference/get_nmf_sample_activity.md)
 gives the samples x k matrix. A quick heatmap of gene loadings shows the
 parts-based decomposition:
 
@@ -624,9 +624,9 @@ ggplot(heat_long, aes(component, gene, fill = loading)) +
 NMF gene loadings, top 40 genes per component.
 
 For a more robust fit,
-[`stabilised_nmf_bulk()`](https://gregorlueg.github.io/bixverse/reference/stabilised_nmf_bulk.md)
+[`stabilised_nmf_bulk()`](https://bixverse.github.io/bixverse/reference/stabilised_nmf_bulk.md)
 runs several restarts and returns per-run losses via
-[`get_nmf_stability()`](https://gregorlueg.github.io/bixverse/reference/get_nmf_stability.md).
+[`get_nmf_stability()`](https://bixverse.github.io/bixverse/reference/get_nmf_stability.md).
 
 ``` r
 
@@ -643,7 +643,7 @@ coexp_nmf_stab <- stabilised_nmf_bulk(
 stab <- get_nmf_stability(coexp_nmf_stab)
 stab
 #> $losses
-#> [1] 6901265228 6885273325 6903864049 6878840096 6887485166
+#> [1] 6901265244 6885273325 6903863972 6878840079 6887485183
 #> 
 #> $converged
 #> [1] TRUE TRUE TRUE TRUE TRUE
@@ -654,7 +654,7 @@ stab
 
 ### Consensus NMF
 
-[`stabilised_nmf_bulk()`](https://gregorlueg.github.io/bixverse/reference/stabilised_nmf_bulk.md)
+[`stabilised_nmf_bulk()`](https://bixverse.github.io/bixverse/reference/stabilised_nmf_bulk.md)
 picks the restart with the lowest loss, which tells you nothing about
 whether that restart is reproducible. Consensus NMF asks the better
 question: pool the components of every restart, throw away the ones that
@@ -664,7 +664,7 @@ restarts agree on. That agreement gets a number, the mean silhouette of
 those clusters, and it is the honest way to judge whether `k` is right.
 
 Which brings us to picking `k`.
-[`nmf_k_sweep_bulk()`](https://gregorlueg.github.io/bixverse/reference/nmf_k_sweep_bulk.md)
+[`nmf_k_sweep_bulk()`](https://bixverse.github.io/bixverse/reference/nmf_k_sweep_bulk.md)
 runs the whole thing across a range and reports stability against
 reconstruction error, no factors kept, so it stays cheap.
 
@@ -686,17 +686,17 @@ k_sweep
 #>   Source class:     BulkCoExp
 #>   k range:          2 to 8
 #>   No runs per k:    10
-#>   Most stable k:    4 (stability = 0.9752)
+#>   Most stable k:    4 (stability = 0.9715)
 #> 
 #>        k stability best_error median_error consensus_failed n_dropped
 #>    <int>     <num>      <num>        <num>           <lgcl>     <int>
-#> 1:     2 0.7546717 0.13438072   0.13449627            FALSE         0
-#> 2:     3 0.7082610 0.09671029   0.09806779            FALSE         0
-#> 3:     4 0.9751885 0.06291160   0.06299967            FALSE         0
-#> 4:     5 0.8825423 0.05916342   0.06091455            FALSE         0
-#> 5:     6 0.7702740 0.05695935   0.05906541            FALSE         0
-#> 6:     7 0.7021799 0.05512725   0.05638576            FALSE         0
-#> 7:     8 0.5892700 0.05385696   0.05448819            FALSE         0
+#> 1:     2 0.7340811 0.13438472   0.13564236            FALSE         0
+#> 2:     3 0.7231136 0.09672822   0.09810084            FALSE         0
+#> 3:     4 0.9714838 0.06294633   0.06309620            FALSE         0
+#> 4:     5 0.8983906 0.05916668   0.06116143            FALSE         0
+#> 5:     6 0.8133541 0.05685234   0.05901724            FALSE         0
+#> 6:     7 0.7426479 0.05459511   0.05626379            FALSE         0
+#> 7:     8 0.7544004 0.05349901   0.05493032            FALSE         0
 #>    n_empty_clusters n_converged
 #>               <int>       <int>
 #> 1:                0          10
@@ -731,7 +731,7 @@ down.
 > degenerate. That is the right behaviour on real data, but with only 10
 > restarts on a small synthetic matrix it fires more often than it
 > should. Plot `local_density` from
-> [`get_nmf_stability()`](https://gregorlueg.github.io/bixverse/reference/get_nmf_stability.md)
+> [`get_nmf_stability()`](https://bixverse.github.io/bixverse/reference/get_nmf_stability.md)
 > to pick a real threshold for your data.
 
 Now fit at the chosen `k`:
@@ -771,12 +771,12 @@ line up directly.
 head(consensus_stab$clusters)
 #>      component_id   run component pooled_idx cluster local_density silhouette
 #>            <char> <int>     <int>      <int>   <int>         <num>      <num>
-#> 1: run_01.comp_01     1         1          1       2  5.220118e-06  0.9999714
-#> 2: run_01.comp_02     1         2          2       1  9.438175e-03  0.9763555
-#> 3: run_01.comp_03     1         3          3       4  7.572240e-03  0.9526643
-#> 4: run_01.comp_04     1         4          4       3  1.848401e-04  0.9952859
-#> 5: run_02.comp_01     2         1          5       3  5.203952e-05  0.9968476
-#> 6: run_02.comp_02     2         2          6       2  6.306892e-07  0.9999903
+#> 1: run_01.comp_01     1         1          1       3  5.220112e-06  0.9999714
+#> 2: run_01.comp_02     1         2          2       2  9.438181e-03  0.9763555
+#> 3: run_01.comp_03     1         3          3       1  7.572225e-03  0.9526644
+#> 4: run_01.comp_04     1         4          4       4  1.848398e-04  0.9952859
+#> 5: run_02.comp_01     2         1          5       4  5.203976e-05  0.9968476
+#> 6: run_02.comp_02     2         2          6       3  6.306931e-07  0.9999903
 #>      kept
 #>    <lgcl>
 #> 1:   TRUE
@@ -793,10 +793,10 @@ nmf_consensus_modules <- get_nmf_modules(coexp_nmf_consensus)
 nmf_consensus_modules[, .N, by = module_id]
 #>    module_id     N
 #>       <char> <int>
-#> 1:   comp_01    54
-#> 2:   comp_02     3
-#> 3:   comp_03    66
-#> 4:   comp_04    57
+#> 1:   comp_01    57
+#> 2:   comp_02    54
+#> 3:   comp_03     3
+#> 4:   comp_04    66
 ```
 
 ## Recovery of planted modules
@@ -843,9 +843,9 @@ recovery
 #>           <char>     <num>
 #> 1:        Leiden 0.8366667
 #> 2:        CoReMo 0.7500000
-#> 3:           NMF 0.6811551
-#> 4: Consensus NMF 0.5900000
-#> 5:           ICA 0.5475788
+#> 3:           ICA 0.6847265
+#> 4:           NMF 0.6811551
+#> 5: Consensus NMF 0.5900000
 #> 6:         DGRDL 0.1505952
 ```
 
@@ -1039,10 +1039,10 @@ grid_res <- rbindlist(lapply(
 grid_res
 #>              generator     metric CoReMo   ICA   NMF
 #>                 <char>     <char>  <num> <num> <num>
-#> 1:         hub_modular    jaccard  0.750 0.548 0.681
-#> 2:         hub_modular factor_cor  0.985 0.352 0.988
-#> 3:             modular    jaccard  0.790 0.397 0.690
-#> 4:             modular factor_cor  0.983 0.616 0.986
+#> 1:         hub_modular    jaccard  0.750 0.685 0.681
+#> 2:         hub_modular factor_cor  0.985 0.767 0.988
+#> 3:             modular    jaccard  0.790 0.269 0.690
+#> 4:             modular factor_cor  0.983 0.641 0.986
 #> 5: non_negative_factor    jaccard  0.563 0.705 0.486
 #> 6: non_negative_factor factor_cor  0.959 0.722 0.966
 #> 7: non_gaussian_factor    jaccard  0.617 0.487 0.596
@@ -1076,12 +1076,13 @@ disagree.
 
 Two things to read out of that.
 
-**ICA’s factor recovery is best on `non_gaussian_factor`, exactly as
-advertised.** The Laplace-factor generator is the one built for ICA and
-it wins on the metric identifiability is actually about. NMF’s factor
-recovery sits above 0.96 on all four, so that metric does not
-discriminate for NMF at all: it recovers per-sample activity almost
-perfectly regardless.
+**ICA’s factor recovery is the lowest on every generator,
+`non_gaussian_factor` included.** That is the Laplace-factor generator,
+the one that should suit ICA, and at 0.67 it only comes third of its
+four. Satisfying the identifiability assumption is not enough on its own
+here. NMF’s factor recovery sits above 0.96 on all four, so that metric
+does not discriminate for NMF at all: it recovers per-sample activity
+almost perfectly regardless.
 
 **ICA’s Jaccard on `modular` collapses, and the reason is instructive.**
 Membership for the factorisation methods comes from keeping the tails of
@@ -1141,7 +1142,7 @@ twice as good as another may simply have been handed a friendlier
 dataset. And if a factorisation returns almost no modules, check the
 kurtosis of its loadings before blaming the algorithm: you may just need
 a different `cutoff` in
-[`params_module_membership()`](https://gregorlueg.github.io/bixverse/reference/params_module_membership.md),
+[`params_module_membership()`](https://bixverse.github.io/bixverse/reference/params_module_membership.md),
 or a generator whose loadings have a tail at all.
 
 ## Wrap-up
@@ -1159,7 +1160,7 @@ Different methods suit different questions:
 - **DGRDL** if you want a sparse dictionary regularised by feature and
   sample neighbour graphs. Sparsity is a tunable constraint, not a
   byproduct. It comes last on recovery here, and note that
-  [`dgrdl_grid_search()`](https://gregorlueg.github.io/bixverse/reference/dgrdl_grid_search.md)
+  [`dgrdl_grid_search()`](https://bixverse.github.io/bixverse/reference/dgrdl_grid_search.md)
   ranks by reconstruction error, which is not the same objective as
   recovering planted modules. Remember to centre the input!
 - **NMF** if you want non-negative, parts-based decompositions with a
@@ -1169,6 +1170,6 @@ Different methods suit different questions:
 For a real dataset, run more than one and cross-check. The synthetic
 setup here has a clean signal to noise regime; real bulk data (GTEx,
 TCGA, recount3) will happily show larger gaps between methods.
-[`simulate_dropouts()`](https://gregorlueg.github.io/bixverse/reference/simulate_dropouts.md)
+[`simulate_dropouts()`](https://bixverse.github.io/bixverse/reference/simulate_dropouts.md)
 is the next knob to turn if you want to see how far each method degrades
 once you thin the library sizes towards single-cell-like sparsity.

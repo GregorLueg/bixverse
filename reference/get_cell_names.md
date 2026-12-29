@@ -30,7 +30,7 @@ get_cell_names(x, filtered = FALSE)
 
   Boolean. Shall, if found only the cell names of the `cells_to_keep` be
   returned (see
-  [`set_cells_to_keep()`](https://gregorlueg.github.io/bixverse/reference/set_cells_to_keep.md).
+  [`set_cells_to_keep()`](https://bixverse.github.io/bixverse/reference/set_cells_to_keep.md).
   Defaults to `FALSE`
 
 ## Value

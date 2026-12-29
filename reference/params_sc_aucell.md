@@ -22,7 +22,8 @@ ordering within a regulon is unaffected.
 params_sc_aucell(
   auc_type = c("recovery", "wilcox", "ap"),
   max_rank = NULL,
-  standardise = FALSE
+  standardise = FALSE,
+  w_neg = 1
 )
 ```
 
@@ -52,6 +53,12 @@ params_sc_aucell(
   This is what makes `"ap"` comparable across gene sets of different
   size. Defaults to `FALSE`.
 
+- w_neg:
+
+  Numeric. Weight of the negative half of a signed gene set. The score
+  is `max(0, auc(pos) - w_neg * auc(neg))`. Only read for signed gene
+  sets, which do not work with `standardise`. Defaults to `1.0`.
+
 ## Value
 
 A named list with the following elements:
@@ -74,6 +81,10 @@ A named list with the following elements:
 - standardise - Boolean. Shall each gene set's scores be z-scored across
   the cells. This is what makes `"ap"` comparable across gene sets of
   different size. Defaults to `FALSE`.
+
+- w_neg - Numeric. Weight of the negative half of a signed gene set. The
+  score is `max(0, auc(pos) - w_neg * auc(neg))`. Only read for signed
+  gene sets, which do not work with `standardise`. Defaults to `1.0`.
 
 ## References
 

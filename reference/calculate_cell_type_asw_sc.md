@@ -3,7 +3,7 @@
 Average silhouette width on cell type labels in the embedding, rescaled
 to `[0, 1]` via `(s + 1) / 2` as in scIB. Higher values mean cell types
 stay separated after correction. Counterpart to
-[`calculate_batch_asw_sc()`](https://gregorlueg.github.io/bixverse/reference/calculate_batch_asw_sc.md)
+[`calculate_batch_asw_sc()`](https://bixverse.github.io/bixverse/reference/calculate_batch_asw_sc.md)
 on the biology side.
 
 ## Usage

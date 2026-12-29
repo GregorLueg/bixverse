@@ -18,6 +18,7 @@ rs_calculate_dge_one_vs_many(
   references,
   min_prop,
   alternative,
+  tie_correct,
   verbose
 )
 ```
@@ -48,6 +49,10 @@ rs_calculate_dge_one_vs_many(
 
   String. One of `c("twosided", "greater", "less")`. Null hypothesis.
 
+- tie_correct:
+
+  Boolean. Correct the variance of the rank sum for ties.
+
 - verbose:
 
   Integer. `0L` - quiet; `1L` - normal verbosity; `2L` - detailed
@@ -70,6 +75,8 @@ elements are flattened reference-major, then gene.
 
 - prop_other - Proportion of cells expressing the gene in the rival.
 
+- mean_other - Mean normalised value in the rival, zeros included.
+
 - z_scores - Z-scores based on the Mann Whitney statistic.
 
 - p_values - P-values of the Mann Whitney statistic.
@@ -80,6 +87,8 @@ elements are flattened reference-major, then gene.
   summary row.
 
 - prop_ref - Proportion of reference cells expressing the gene.
+
+- mean_ref - Mean normalised value in the reference, zeros included.
 
 - median_auroc - Median AUROC across the rivals.
 

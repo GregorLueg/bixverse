@@ -1,7 +1,7 @@
 # Check NEBULA params
 
 Checkmate extension for the output of
-[`params_nebula()`](https://gregorlueg.github.io/bixverse/reference/params_nebula.md).
+[`params_nebula()`](https://bixverse.github.io/bixverse/reference/params_nebula.md).
 
 ## Usage
 

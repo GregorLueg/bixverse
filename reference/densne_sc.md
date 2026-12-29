@@ -1,18 +1,18 @@
 # Run den-SNE on a SingleCells/MetaCells object
 
 Wrapper around
-[`manifoldsR::densne()`](https://gregorlueg.github.io/manifoldsR/reference/densne.html)
+[`manifoldsR::densne()`](https://bixverse.github.io/manifoldsR/reference/densne.html)
 for the `SingleCells` and `MetaCells` classes. den-SNE is t-SNE plus a
 density-preserving term: a tight population stays tight in the embedding
 and a diffuse one stays diffuse. Plain t-SNE inflates dense clusters and
 shrinks sparse ones, so relative cluster sizes on the plot mean nothing;
 with den-SNE they do. Setting `lambda = 0` in
-[`manifoldsR::params_densne()`](https://gregorlueg.github.io/manifoldsR/reference/params_densne.html)
+[`manifoldsR::params_densne()`](https://bixverse.github.io/manifoldsR/reference/params_densne.html)
 gives you back plain t-SNE.
 
 Neighbour handling, `approx_type` and the `k` versus `perplexity`
 caveats are the same as in
-[`tsne_sc()`](https://gregorlueg.github.io/bixverse/reference/tsne_sc.md).
+[`tsne_sc()`](https://bixverse.github.io/bixverse/reference/tsne_sc.md).
 
 ## Usage
 
@@ -27,7 +27,8 @@ densne_sc(
   n_dim = 2L,
   perplexity = 10,
   approx_type = c("bh", "bh_qd", "fft", "fft_3k"),
-  knn_method = c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf", "exhaustive"),
+  knn_method = c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf", "pipnn",
+    "exhaustive"),
   nn_params = manifoldsR::params_nn(),
   tsne_params = manifoldsR::params_tsne(),
   dens_params = manifoldsR::params_densne(),
@@ -87,24 +88,24 @@ densne_sc(
 - knn_method:
 
   String. Approximate nearest neighbour algorithm. One of
-  `c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf", "exhaustive")`.
+  `c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf", "pipnn", "exhaustive")`.
   Defaults to `"kmknn"`. Only used when neighbours are computed from the
   embedding.
 
 - nn_params:
 
   Named list. See
-  [`manifoldsR::params_nn()`](https://gregorlueg.github.io/manifoldsR/reference/params_nn.html).
+  [`manifoldsR::params_nn()`](https://bixverse.github.io/manifoldsR/reference/params_nn.html).
 
 - tsne_params:
 
   Named list. See
-  [`manifoldsR::params_tsne()`](https://gregorlueg.github.io/manifoldsR/reference/params_tsne.html).
+  [`manifoldsR::params_tsne()`](https://bixverse.github.io/manifoldsR/reference/params_tsne.html).
 
 - dens_params:
 
   Named list. The density knobs, see
-  [`manifoldsR::params_densne()`](https://gregorlueg.github.io/manifoldsR/reference/params_densne.html).
+  [`manifoldsR::params_densne()`](https://bixverse.github.io/manifoldsR/reference/params_densne.html).
 
 - seed:
 

@@ -2,7 +2,7 @@
 
 Getter function to extract the
 `epsilon param ~ power law goodness of fit` data from the
-[`BulkCoExp()`](https://gregorlueg.github.io/bixverse/reference/BulkCoExp.md)
+[`BulkCoExp()`](https://bixverse.github.io/bixverse/reference/BulkCoExp.md)
 class.
 
 ## Usage

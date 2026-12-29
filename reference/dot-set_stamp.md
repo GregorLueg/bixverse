@@ -17,7 +17,7 @@ Attach a provenance stamp to an artefact
 - stamp:
 
   List. The stamp as built by
-  [`.new_sc_stamp()`](https://gregorlueg.github.io/bixverse/reference/dot-new_sc_stamp.md).
+  [`.new_sc_stamp()`](https://bixverse.github.io/bixverse/reference/dot-new_sc_stamp.md).
 
 ## Value
 

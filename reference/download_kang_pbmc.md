@@ -6,10 +6,10 @@ stimulated in vitro, roughly 29k cells before quality control.
 
 The design is paired within donor, which is what makes it the example
 for
-[`nebula_sc()`](https://gregorlueg.github.io/bixverse/reference/nebula_sc.md):
+[`nebula_sc()`](https://bixverse.github.io/bixverse/reference/nebula_sc.md):
 the donor is a genuine random effect and every donor contributes to both
 arms. Load it with
-[`load_sce()`](https://gregorlueg.github.io/bixverse/reference/load_sce.md).
+[`load_sce()`](https://bixverse.github.io/bixverse/reference/load_sce.md).
 
 ## Usage
 

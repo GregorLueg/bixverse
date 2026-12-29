@@ -8,10 +8,10 @@ depth and composition.
 
 The fit is returned as a list rather than applied to anything. Hand it
 back to
-[`rs_sc_residual_variance()`](https://gregorlueg.github.io/bixverse/reference/rs_sc_residual_variance.md),
-[`rs_sc_pca_residuals()`](https://gregorlueg.github.io/bixverse/reference/rs_sc_pca_residuals.md)
+[`rs_sc_residual_variance()`](https://bixverse.github.io/bixverse/reference/rs_sc_residual_variance.md),
+[`rs_sc_pca_residuals()`](https://bixverse.github.io/bixverse/reference/rs_sc_pca_residuals.md)
 or
-[`rs_sct_corrected_counts()`](https://gregorlueg.github.io/bixverse/reference/rs_sct_corrected_counts.md)
+[`rs_sct_corrected_counts()`](https://bixverse.github.io/bixverse/reference/rs_sct_corrected_counts.md)
 to use it.
 
 ## Usage
@@ -66,9 +66,9 @@ rs_sc_fit_residuals(
 - params:
 
   Named list. The parameters, see
-  [`params_sc_sctransform()`](https://gregorlueg.github.io/bixverse/reference/params_sc_sctransform.md)
+  [`params_sc_sctransform()`](https://bixverse.github.io/bixverse/reference/params_sc_sctransform.md)
   or
-  [`params_sc_apr()`](https://gregorlueg.github.io/bixverse/reference/params_sc_apr.md).
+  [`params_sc_apr()`](https://bixverse.github.io/bixverse/reference/params_sc_apr.md).
 
 - gene_batch_size:
 

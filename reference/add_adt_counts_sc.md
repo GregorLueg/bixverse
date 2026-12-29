@@ -33,9 +33,9 @@ add_adt_counts_sc(object, adt_counts, method = c("clr", "dsb"), ...)
   `method = "clr"`: `seurat_clr`, `clean_clr_counts`, `percentile`. For
   `method = "dsb"`: `empty_drops`, `isotype_names`, `dsb_params`,
   `scale_factor`, `seed`, `verbose`. See
-  [`new_adt_counts_clr()`](https://gregorlueg.github.io/bixverse/reference/new_adt_counts_clr.md)
+  [`new_adt_counts_clr()`](https://bixverse.github.io/bixverse/reference/new_adt_counts_clr.md)
   and
-  [`new_adt_counts_dsb()`](https://gregorlueg.github.io/bixverse/reference/new_adt_counts_dsb.md).
+  [`new_adt_counts_dsb()`](https://bixverse.github.io/bixverse/reference/new_adt_counts_dsb.md).
 
 ## Value
 

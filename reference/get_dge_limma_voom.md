@@ -1,7 +1,7 @@
 # Return the Limma Voom results
 
 Getter function to extract the Limma Voom results from the
-[`BulkDge()`](https://gregorlueg.github.io/bixverse/reference/BulkDge.md)
+[`BulkDge()`](https://bixverse.github.io/bixverse/reference/BulkDge.md)
 class.
 
 ## Usage

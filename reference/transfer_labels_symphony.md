@@ -3,12 +3,12 @@
 kNN majority vote on the Harmony-corrected embeddings. The reference's
 `z_corr` is the searchable index; the query's `"symphony"` embedding is
 what gets queried. Reference labels come from the reference's stored
-`labels` slot — populate it via the `label_columns` argument to
-[`build_symphony_ref()`](https://gregorlueg.github.io/bixverse/reference/build_symphony_ref.md)
+`labels` slot. Populate it via the `label_columns` argument to
+[`build_symphony_ref()`](https://bixverse.github.io/bixverse/reference/build_symphony_ref.md)
 or post-hoc via
-[`add_symphony_labels()`](https://gregorlueg.github.io/bixverse/reference/add_symphony_labels.md).
+[`add_symphony_labels()`](https://bixverse.github.io/bixverse/reference/add_symphony_labels.md).
 
-Distances on `z_corr` are typically Euclidean — set
+Distances on `z_corr` are typically Euclidean, so set
 `knn_params$ann_dist` to `"euclidean"` unless you have a reason to use
 cosine.
 
@@ -43,7 +43,7 @@ transfer_labels_symphony(
 - knn_params:
 
   List. Output of
-  [`params_sc_knn()`](https://gregorlueg.github.io/bixverse/reference/params_sc_knn.md).
+  [`params_sc_knn()`](https://bixverse.github.io/bixverse/reference/params_sc_knn.md).
 
 - seed:
 
@@ -89,11 +89,11 @@ labels <- transfer_labels_symphony(
 head(labels)
 #>    predicted_cell_grp confidence_cell_grp
 #>                <char>               <num>
-#> 1:        cell_type_1           0.9333333
-#> 2:        cell_type_2           0.8666667
+#> 1:        cell_type_1           0.8666667
+#> 2:        cell_type_2           0.9333333
 #> 3:        cell_type_3           0.8666667
 #> 4:        cell_type_1           0.9333333
-#> 5:        cell_type_2           0.8666667
+#> 5:        cell_type_2           0.9333333
 #> 6:        cell_type_3           0.8666667
 
 unlink(c(ref@dir_data, query@dir_data), recursive = TRUE, force = TRUE)

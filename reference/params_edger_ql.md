@@ -1,7 +1,7 @@
 # Wrapper function for parameters for the edgeR quasi-likelihood workflow
 
 Parameters for the edgeR quasi-likelihood chain, implemented in Rust via
-the `edge-rs` crate and gated against edgeR 4.8.2. Defaults are edgeR's
+the `edge-rs` crate and gated against edgeR 5.0.1. Defaults are edgeR's
 own. The `legacy` switch picks between two genuinely different
 pipelines. The current route estimates its own dispersion from the most
 abundant genes and skips `estimateDisp()`, which is where most of the
@@ -17,7 +17,9 @@ params_edger_ql(
   filter = TRUE,
   min_mean = 0,
   robust = FALSE,
-  legacy = FALSE
+  legacy = FALSE,
+  lfc = 0,
+  upshot = TRUE
 )
 ```
 
@@ -51,6 +53,17 @@ params_edger_ql(
   Boolean. Take edgeR's pre-4.0 quasi-likelihood pipeline. Defaults to
   `FALSE`.
 
+- lfc:
+
+  Numeric. Log2 fold change threshold to test against, as in edgeR 5.0's
+  `glmQLFTest(lfc = )`. `0` is the usual test against no change.
+  Defaults to `0.0`.
+
+- upshot:
+
+  Boolean. Under a threshold, use UPSHOT (edgeR's default) rather than
+  TREAT. Ignored when `lfc = 0`. Defaults to `TRUE`.
+
 ## Value
 
 A named list with the following elements:
@@ -73,6 +86,13 @@ A named list with the following elements:
 
 - legacy - Boolean. Take edgeR's pre-4.0 quasi-likelihood pipeline.
   Defaults to `FALSE`.
+
+- lfc - Numeric. Log2 fold change threshold to test against, as in edgeR
+  5.0's `glmQLFTest(lfc = )`. `0` is the usual test against no change.
+  Defaults to `0.0`.
+
+- upshot - Boolean. Under a threshold, use UPSHOT (edgeR's default)
+  rather than TREAT. Ignored when `lfc = 0`. Defaults to `TRUE`.
 
 ## References
 

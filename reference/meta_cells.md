@@ -3,7 +3,7 @@
 **\[deprecated\]**
 
 This constructor has been renamed to
-[`MetaCells()`](https://gregorlueg.github.io/bixverse/reference/MetaCells.md).
+[`MetaCells()`](https://bixverse.github.io/bixverse/reference/MetaCells.md).
 
 ## Usage
 
@@ -30,5 +30,5 @@ meta_cells(meta_cell_data, var_data, meta_cell_method)
 ## Value
 
 Returns a
-[`MetaCells()`](https://gregorlueg.github.io/bixverse/reference/MetaCells.md)
+[`MetaCells()`](https://bixverse.github.io/bixverse/reference/MetaCells.md)
 object.

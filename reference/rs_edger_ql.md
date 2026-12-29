@@ -2,7 +2,7 @@
 
 **\[experimental\]** Runs optional `filterByExpr` -\> `calcNormFactors`
 -\> `glmQLFit` -\> `glmQLFTest`, implemented in Rust via the `edge-rs`
-crate and gated against edgeR 4.8.2. `legacy = TRUE` adds `estimateDisp`
+crate and gated against edgeR 5.0.1. `legacy = TRUE` adds `estimateDisp`
 before the fit. The tested axis does not have to be genes: Milo's
 neighbourhood counts are tested with the same call, with
 `filter = FALSE`.
@@ -29,7 +29,7 @@ rs_edger_ql(counts, design, edger_params)
 - edger_params:
 
   Named list. The edgeR parameters, see
-  [`params_edger_ql()`](https://gregorlueg.github.io/bixverse/reference/params_edger_ql.md),
+  [`params_edger_ql()`](https://bixverse.github.io/bixverse/reference/params_edger_ql.md),
   plus either `coef` (0-indexed(!) design columns to drop from the null
   model) or `contrast` (column-major weights with `n_contrasts`
   columns).

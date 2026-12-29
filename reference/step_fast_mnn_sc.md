@@ -1,7 +1,7 @@
 # Pipeline step: fastMNN batch correction
 
 Wraps
-[`fast_mnn_sc()`](https://gregorlueg.github.io/bixverse/reference/fast_mnn_sc.md)
+[`fast_mnn_sc()`](https://bixverse.github.io/bixverse/reference/fast_mnn_sc.md)
 as an `ScStep`.
 
 ## Usage
@@ -28,32 +28,31 @@ step_fast_mnn_sc(
 
   Integer vector. These are the highly variable genes, identified by a
   batch-aware method. Please refer to
-  [`find_hvg_batch_aware_sc()`](https://gregorlueg.github.io/bixverse/reference/find_hvg_batch_aware_sc.md)
+  [`find_hvg_batch_aware_sc()`](https://bixverse.github.io/bixverse/reference/find_hvg_batch_aware_sc.md)
   for more details. These genes have to be 0-indexed!
 
 - fastmnn_params:
 
   A list, please see
-  [`params_sc_fastmnn()`](https://gregorlueg.github.io/bixverse/reference/params_sc_fastmnn.md).
+  [`params_sc_fastmnn()`](https://bixverse.github.io/bixverse/reference/params_sc_fastmnn.md).
   The list has the following parameters:
 
-  - sigma - Numeric. Bandwidth of the Gaussian smoothing kernel (as
-    proportion of space radius).
+  - ndist - Numeric. Number of median distances for the tricube kernel
+    bandwidth.
 
   - cos_norm - Logical. Apply cosine normalisation before computing
     distances.
 
-  - var_adj - Logical. Apply variance adjustment to avoid kissing
-    effects.
-
   - no_pcs - Integer. Number of PCs to use for MNN calculations.
 
+  - sparse_svd - Boolean. Shall the sparse SVD be used.
+
   - knn - List of kNN parameters. See
-    [`params_knn_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_defaults.md)
+    [`params_knn_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_defaults.md)
     for available parameters and their defaults.
 
   - pca - List of PCA parameters, see
-    [`params_sc_pca()`](https://gregorlueg.github.io/bixverse/reference/params_sc_pca.md)
+    [`params_sc_pca()`](https://bixverse.github.io/bixverse/reference/params_sc_pca.md)
     for available parameters and their defaults.
 
 - use_precomputed_pca:

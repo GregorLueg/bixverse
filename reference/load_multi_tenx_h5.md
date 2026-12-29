@@ -1,7 +1,7 @@
 # Load multiple 10x CellRanger h5 files into a single `SingleCells`
 
 Takes the result of
-[`prescan_tenx_h5_files()`](https://gregorlueg.github.io/bixverse/reference/prescan_tenx_h5_files.md)
+[`prescan_tenx_h5_files()`](https://bixverse.github.io/bixverse/reference/prescan_tenx_h5_files.md)
 and loads all inputs into a single experiment with global gene QC and
 sequential cell indexing. The feature space is determined by the prescan
 (intersection or union of gene ids).
@@ -31,12 +31,12 @@ load_multi_tenx_h5(
 - prescan_result:
 
   Output of
-  [`prescan_tenx_h5_files()`](https://gregorlueg.github.io/bixverse/reference/prescan_tenx_h5_files.md).
+  [`prescan_tenx_h5_files()`](https://bixverse.github.io/bixverse/reference/prescan_tenx_h5_files.md).
 
 - sc_qc_param:
 
   List. Output of
-  [`params_sc_min_quality()`](https://gregorlueg.github.io/bixverse/reference/params_sc_min_quality.md).
+  [`params_sc_min_quality()`](https://bixverse.github.io/bixverse/reference/params_sc_min_quality.md).
 
 - csc_mem_gb:
 

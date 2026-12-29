@@ -1,7 +1,7 @@
 # Check NMF consensus params
 
 Checkmate extension for the output of
-[`params_nmf_consensus()`](https://gregorlueg.github.io/bixverse/reference/params_nmf_consensus.md).
+[`params_nmf_consensus()`](https://bixverse.github.io/bixverse/reference/params_nmf_consensus.md).
 
 ## Usage
 

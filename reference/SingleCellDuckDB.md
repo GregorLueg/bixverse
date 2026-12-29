@@ -5,7 +5,7 @@ observation/cell metadata and the feature/gene metadata.
 
 ## Super class
 
-[`SingleCellDuckDBBase`](https://gregorlueg.github.io/bixverse/reference/SingleCellDuckDBBase.md)
+[`SingleCellDuckDBBase`](https://bixverse.github.io/bixverse/reference/SingleCellDuckDBBase.md)
 -\> `SingleCellDuckDB`
 
 ## Methods
@@ -50,25 +50,25 @@ observation/cell metadata and the feature/gene metadata.
 
 Inherited methods
 
-- [`SingleCellDuckDBBase$add_data_obs()`](https://gregorlueg.github.io/bixverse/reference/SingleCellDuckDBBase.html#method-add_data_obs)
-- [`SingleCellDuckDBBase$add_data_var()`](https://gregorlueg.github.io/bixverse/reference/SingleCellDuckDBBase.html#method-add_data_var)
-- [`SingleCellDuckDBBase$drop_columns()`](https://gregorlueg.github.io/bixverse/reference/SingleCellDuckDBBase.html#method-drop_columns)
-- [`SingleCellDuckDBBase$filter_var_table()`](https://gregorlueg.github.io/bixverse/reference/SingleCellDuckDBBase.html#method-filter_var_table)
-- [`SingleCellDuckDBBase$get_cells_to_keep()`](https://gregorlueg.github.io/bixverse/reference/SingleCellDuckDBBase.html#method-get_cells_to_keep)
-- [`SingleCellDuckDBBase$get_obs_cols()`](https://gregorlueg.github.io/bixverse/reference/SingleCellDuckDBBase.html#method-get_obs_cols)
-- [`SingleCellDuckDBBase$get_obs_index_map()`](https://gregorlueg.github.io/bixverse/reference/SingleCellDuckDBBase.html#method-get_obs_index_map)
-- [`SingleCellDuckDBBase$get_obs_table()`](https://gregorlueg.github.io/bixverse/reference/SingleCellDuckDBBase.html#method-get_obs_table)
-- [`SingleCellDuckDBBase$get_var_index_map()`](https://gregorlueg.github.io/bixverse/reference/SingleCellDuckDBBase.html#method-get_var_index_map)
-- [`SingleCellDuckDBBase$get_vars_adt_table()`](https://gregorlueg.github.io/bixverse/reference/SingleCellDuckDBBase.html#method-get_vars_adt_table)
-- [`SingleCellDuckDBBase$get_vars_atac_table()`](https://gregorlueg.github.io/bixverse/reference/SingleCellDuckDBBase.html#method-get_vars_atac_table)
-- [`SingleCellDuckDBBase$get_vars_table()`](https://gregorlueg.github.io/bixverse/reference/SingleCellDuckDBBase.html#method-get_vars_table)
-- [`SingleCellDuckDBBase$has_table()`](https://gregorlueg.github.io/bixverse/reference/SingleCellDuckDBBase.html#method-has_table)
-- [`SingleCellDuckDBBase$initialize()`](https://gregorlueg.github.io/bixverse/reference/SingleCellDuckDBBase.html#method-initialize)
-- [`SingleCellDuckDBBase$join_data_obs()`](https://gregorlueg.github.io/bixverse/reference/SingleCellDuckDBBase.html#method-join_data_obs)
-- [`SingleCellDuckDBBase$rename_column()`](https://gregorlueg.github.io/bixverse/reference/SingleCellDuckDBBase.html#method-rename_column)
-- [`SingleCellDuckDBBase$reset_cells_to_keep()`](https://gregorlueg.github.io/bixverse/reference/SingleCellDuckDBBase.html#method-reset_cells_to_keep)
-- [`SingleCellDuckDBBase$set_cells_to_keep()`](https://gregorlueg.github.io/bixverse/reference/SingleCellDuckDBBase.html#method-set_cells_to_keep)
-- [`SingleCellDuckDBBase$set_to_keep_column()`](https://gregorlueg.github.io/bixverse/reference/SingleCellDuckDBBase.html#method-set_to_keep_column)
+- [`SingleCellDuckDBBase$add_data_obs()`](https://bixverse.github.io/bixverse/reference/SingleCellDuckDBBase.html#method-add_data_obs)
+- [`SingleCellDuckDBBase$add_data_var()`](https://bixverse.github.io/bixverse/reference/SingleCellDuckDBBase.html#method-add_data_var)
+- [`SingleCellDuckDBBase$drop_columns()`](https://bixverse.github.io/bixverse/reference/SingleCellDuckDBBase.html#method-drop_columns)
+- [`SingleCellDuckDBBase$filter_var_table()`](https://bixverse.github.io/bixverse/reference/SingleCellDuckDBBase.html#method-filter_var_table)
+- [`SingleCellDuckDBBase$get_cells_to_keep()`](https://bixverse.github.io/bixverse/reference/SingleCellDuckDBBase.html#method-get_cells_to_keep)
+- [`SingleCellDuckDBBase$get_obs_cols()`](https://bixverse.github.io/bixverse/reference/SingleCellDuckDBBase.html#method-get_obs_cols)
+- [`SingleCellDuckDBBase$get_obs_index_map()`](https://bixverse.github.io/bixverse/reference/SingleCellDuckDBBase.html#method-get_obs_index_map)
+- [`SingleCellDuckDBBase$get_obs_table()`](https://bixverse.github.io/bixverse/reference/SingleCellDuckDBBase.html#method-get_obs_table)
+- [`SingleCellDuckDBBase$get_var_index_map()`](https://bixverse.github.io/bixverse/reference/SingleCellDuckDBBase.html#method-get_var_index_map)
+- [`SingleCellDuckDBBase$get_vars_adt_table()`](https://bixverse.github.io/bixverse/reference/SingleCellDuckDBBase.html#method-get_vars_adt_table)
+- [`SingleCellDuckDBBase$get_vars_atac_table()`](https://bixverse.github.io/bixverse/reference/SingleCellDuckDBBase.html#method-get_vars_atac_table)
+- [`SingleCellDuckDBBase$get_vars_table()`](https://bixverse.github.io/bixverse/reference/SingleCellDuckDBBase.html#method-get_vars_table)
+- [`SingleCellDuckDBBase$has_table()`](https://bixverse.github.io/bixverse/reference/SingleCellDuckDBBase.html#method-has_table)
+- [`SingleCellDuckDBBase$initialize()`](https://bixverse.github.io/bixverse/reference/SingleCellDuckDBBase.html#method-initialize)
+- [`SingleCellDuckDBBase$join_data_obs()`](https://bixverse.github.io/bixverse/reference/SingleCellDuckDBBase.html#method-join_data_obs)
+- [`SingleCellDuckDBBase$rename_column()`](https://bixverse.github.io/bixverse/reference/SingleCellDuckDBBase.html#method-rename_column)
+- [`SingleCellDuckDBBase$reset_cells_to_keep()`](https://bixverse.github.io/bixverse/reference/SingleCellDuckDBBase.html#method-reset_cells_to_keep)
+- [`SingleCellDuckDBBase$set_cells_to_keep()`](https://bixverse.github.io/bixverse/reference/SingleCellDuckDBBase.html#method-set_cells_to_keep)
+- [`SingleCellDuckDBBase$set_to_keep_column()`](https://bixverse.github.io/bixverse/reference/SingleCellDuckDBBase.html#method-set_to_keep_column)
 
 ------------------------------------------------------------------------
 
@@ -115,7 +115,7 @@ This populates the vars table from an h5 file (if found.)
 
 #### Usage
 
-    SingleCellDuckDB$populate_vars_from_h5ad(h5_path, filter = NULL)
+    SingleCellDuckDB$populate_vars_from_h5ad(h5_path, filter = NULL, frame = "var")
 
 #### Arguments
 
@@ -128,6 +128,10 @@ This populates the vars table from an h5 file (if found.)
 
   Optional integer. 1-indexed positions of the var rows to keep, in
   output order.
+
+- `frame`:
+
+  String. `"var"`, or `"raw/var"` for the genes of `raw.X`.
 
 #### Returns
 
@@ -449,7 +453,7 @@ subset of cells and reordered to match.
 
 Needed because `add_data_obs()` requires an obs table to already exist,
 so an object written from scratch out of a subset of a parent (as
-[`cellsweep_sc()`](https://gregorlueg.github.io/bixverse/reference/cellsweep_sc.md)
+[`cellsweep_sc()`](https://bixverse.github.io/bixverse/reference/cellsweep_sc.md)
 does) has nothing to attach columns to.
 
 #### Usage

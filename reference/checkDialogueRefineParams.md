@@ -1,7 +1,7 @@
 # Check DIALOGUE refinement params
 
 Checkmate extension for the output of
-[`params_dialogue_refine()`](https://gregorlueg.github.io/bixverse/reference/params_dialogue_refine.md).
+[`params_dialogue_refine()`](https://bixverse.github.io/bixverse/reference/params_dialogue_refine.md).
 
 ## Usage
 

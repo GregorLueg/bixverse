@@ -1,7 +1,7 @@
 # Check MELD params
 
 Checkmate extension for the output of
-[`params_meld()`](https://gregorlueg.github.io/bixverse/reference/params_meld.md).
+[`params_meld()`](https://bixverse.github.io/bixverse/reference/params_meld.md).
 
 ## Usage
 

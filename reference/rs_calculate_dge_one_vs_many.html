@@ -15,7 +15,7 @@ reference has to hold up against every rival, which a single pooled test
 cannot answer because it is dominated by whichever rival contributes the
 most cells. All reference groups come out of a single pass over the
 gene-based file. Genes are filtered once, globally, so every comparison's
-FDR is calculated over the same gene set."><meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png"></head><body>
+FDR is calculated over the same gene set."><meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png"><link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -23,7 +23,7 @@ FDR is calculated over the same gene set."><meta property="og:image" content="ht
 
     <a class="navbar-brand me-2" href="../index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -72,10 +72,12 @@ FDR is calculated over the same gene set."><meta property="og:image" content="ht
     <li><a class="dropdown-item" href="../articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="../articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="../articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="../articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="../articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="../articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="../articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="../articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -99,7 +101,7 @@ FDR is calculated over the same gene set."><meta property="og:image" content="ht
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul></div>
 
 
@@ -108,7 +110,7 @@ FDR is calculated over the same gene set."><meta property="og:image" content="ht
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Calculate one-vs-many AUROC DGEs for specific markers</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse/blob/main/R/extendr-wrappers.R" class="external-link"><code>R/extendr-wrappers.R</code></a></small>
       <div class="d-none name"><code>rs_calculate_dge_one_vs_many.Rd</code></div>
     </div>
 
@@ -132,6 +134,7 @@ FDR is calculated over the same gene set.</p>
 <span>  <span class="va">references</span>,</span>
 <span>  <span class="va">min_prop</span>,</span>
 <span>  <span class="va">alternative</span>,</span>
+<span>  <span class="va">tie_correct</span>,</span>
 <span>  <span class="va">verbose</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -165,6 +168,10 @@ of the groups to be tested.</p></dd>
 hypothesis.</p></dd>
 
 
+<dt id="arg-tie-correct">tie_correct<a class="anchor" aria-label="anchor" href="#arg-tie-correct"></a></dt>
+<dd><p>Boolean. Correct the variance of the rank sum for ties.</p></dd>
+
+
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
 <dd><p>Integer. <code>0L</code> - quiet; <code>1L</code> - normal verbosity; <code>2L</code> -
 detailed verbosity.</p></dd>
@@ -180,12 +187,14 @@ comparison row.</p></li>
 <li><p>auroc - AUROC of the reference against the rival.</p></li>
 <li><p>lfc - Log fold change of the reference against the rival.</p></li>
 <li><p>prop_other - Proportion of cells expressing the gene in the rival.</p></li>
+<li><p>mean_other - Mean normalised value in the rival, zeros included.</p></li>
 <li><p>z_scores - Z-scores based on the Mann Whitney statistic.</p></li>
 <li><p>p_values - P-values of the Mann Whitney statistic.</p></li>
 <li><p>fdr - False discovery rate after BH adjustment, per comparison.</p></li>
 <li><p>summary_reference - Index (0-indexed) of the reference group, per
 summary row.</p></li>
 <li><p>prop_ref - Proportion of reference cells expressing the gene.</p></li>
+<li><p>mean_ref - Mean normalised value in the reference, zeros included.</p></li>
 <li><p>median_auroc - Median AUROC across the rivals.</p></li>
 <li><p>min_auroc - Worst AUROC across the rivals.</p></li>
 <li><p>mean_auroc - Mean AUROC across the rivals.</p></li>

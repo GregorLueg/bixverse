@@ -2,7 +2,7 @@
 
 Only their hash is stored. Stores that share a cell axis, such as a gene
 activity store and its source, carry the same one, which is how
-[`get_gene_activity()`](https://gregorlueg.github.io/bixverse/reference/get_gene_activity.md)
+[`get_gene_activity()`](https://bixverse.github.io/bixverse/reference/get_gene_activity.md)
 detects a re-ingest.
 
 ## Usage

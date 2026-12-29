@@ -2,7 +2,7 @@
 
 Either reads the mask out of obs or hands the library sizes to Rust to
 infer it. Kept separate from
-[`cellsweep_sc()`](https://gregorlueg.github.io/bixverse/reference/cellsweep_sc.md)
+[`cellsweep_sc()`](https://bixverse.github.io/bixverse/reference/cellsweep_sc.md)
 so the resolution is testable on an obs table alone.
 
 ## Usage
@@ -20,7 +20,7 @@ so the resolution is testable on an obs table alone.
 - empty_params:
 
   List. See
-  [`params_sc_empty_droplets()`](https://gregorlueg.github.io/bixverse/reference/params_sc_empty_droplets.md).
+  [`params_sc_empty_droplets()`](https://bixverse.github.io/bixverse/reference/params_sc_empty_droplets.md).
 
 - .verbose:
 

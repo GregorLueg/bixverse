@@ -1,7 +1,7 @@
 # Check NMF HALS params
 
 Checkmate extension for the output of
-[`params_nmf_hals()`](https://gregorlueg.github.io/bixverse/reference/params_nmf_hals.md).
+[`params_nmf_hals()`](https://bixverse.github.io/bixverse/reference/params_nmf_hals.md).
 
 ## Usage
 

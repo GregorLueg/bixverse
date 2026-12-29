@@ -1,7 +1,7 @@
 # Constructor for the one-vs-many specific marker results
 
 Holds the results of
-[`find_specific_markers_sc()`](https://gregorlueg.github.io/bixverse/reference/find_specific_markers_sc.md):
+[`find_specific_markers_sc()`](https://bixverse.github.io/bixverse/reference/find_specific_markers_sc.md):
 the statistics of each reference group against each of its rivals
 separately, plus the per-gene summaries across those rivals. The
 summaries are the interesting part, as a gene only marks the reference

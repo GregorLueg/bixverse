@@ -1,7 +1,7 @@
 # Check single cell PCA params
 
 Checkmate extension for the output of
-[`params_sc_pca()`](https://gregorlueg.github.io/bixverse/reference/params_sc_pca.md).
+[`params_sc_pca()`](https://bixverse.github.io/bixverse/reference/params_sc_pca.md).
 
 ## Usage
 

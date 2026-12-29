@@ -25,7 +25,7 @@ one rank well outside any sensible max_rank. Note the recovery AUC is
 normalised by max_rank * length(gene_set), matching pySCENIC and AUCell's
 normAUC = FALSE. Modern AUCell divides by the attainable maximum instead,
 so absolute values differ by a per-gene-set constant. Cell ordering within a
-regulon is unaffected."><meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png"></head><body>
+regulon is unaffected."><meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png"><link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -33,7 +33,7 @@ regulon is unaffected."><meta property="og:image" content="https://gregorlueg.gi
 
     <a class="navbar-brand me-2" href="../index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -82,10 +82,12 @@ regulon is unaffected."><meta property="og:image" content="https://gregorlueg.gi
     <li><a class="dropdown-item" href="../articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="../articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="../articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="../articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="../articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="../articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="../articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="../articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -109,7 +111,7 @@ regulon is unaffected."><meta property="og:image" content="https://gregorlueg.gi
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul></div>
 
 
@@ -118,7 +120,7 @@ regulon is unaffected."><meta property="og:image" content="https://gregorlueg.gi
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Wrapper function for parameters for AUCell</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse/blob/main/R/params-generated.R" class="external-link"><code>R/params-generated.R</code></a></small>
       <div class="d-none name"><code>params_sc_aucell.Rd</code></div>
     </div>
 
@@ -144,7 +146,8 @@ regulon is unaffected.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">params_sc_aucell</span><span class="op">(</span></span>
 <span>  auc_type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"recovery"</span>, <span class="st">"wilcox"</span>, <span class="st">"ap"</span><span class="op">)</span>,</span>
 <span>  max_rank <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  standardise <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  standardise <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  w_neg <span class="op">=</span> <span class="fl">1</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -174,6 +177,12 @@ Defaults to <code>NULL</code>.</p></dd>
 the cells. This is what makes <code>"ap"</code> comparable across gene sets of different
 size. Defaults to <code>FALSE</code>.</p></dd>
 
+
+<dt id="arg-w-neg">w_neg<a class="anchor" aria-label="anchor" href="#arg-w-neg"></a></dt>
+<dd><p>Numeric. Weight of the negative half of a signed gene set. The
+score is <code>max(0, auc(pos) - w_neg * auc(neg))</code>. Only read for signed gene
+sets, which do not work with <code>standardise</code>. Defaults to <code>1.0</code>.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -191,6 +200,9 @@ statistics. Defaults to <code>NULL</code>.</p></li>
 <li><p>standardise - Boolean. Shall each gene set's scores be z-scored across
 the cells. This is what makes <code>"ap"</code> comparable across gene sets of
 different size. Defaults to <code>FALSE</code>.</p></li>
+<li><p>w_neg - Numeric. Weight of the negative half of a signed gene set. The
+score is <code>max(0, auc(pos) - w_neg * auc(neg))</code>. Only read for signed gene
+sets, which do not work with <code>standardise</code>. Defaults to <code>1.0</code>.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

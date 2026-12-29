@@ -18,7 +18,8 @@
 <link href="differential_expression_files/libs/quarto-html/light-border.css" rel="stylesheet">
 <!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="Differential expression with donor structure">
-<meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png">
+<meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png">
+<link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -28,7 +29,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,10 +84,12 @@
     <li><a class="dropdown-item" href="../articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="../articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="../articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="../articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="../articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="../articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="../articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="../articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -116,7 +119,7 @@
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul>
 </li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul>
 </div>
 
@@ -128,9 +131,9 @@
       <img src="../logo.png" class="logo" alt=""><h1>Differential expression with donor structure</h1>
 
       <p class="author">Gregor Lueg</p>
-      <p class="date">2026-11-29</p>
+      <p class="date">2026-12-29</p>
 
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse/blob/main/vignettes/differential_expression.qmd" class="external-link"><code>vignettes/differential_expression.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
     </div>
 
@@ -149,14 +152,14 @@
 <p><code>bixverse</code> gives you all three, and this vignette runs them side by side, first on a real effect and then on no effect at all. The second one is the interesting bit.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse">bixverse</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://bixverse.github.io/bixverse/">bixverse</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-datatable.com" class="external-link">data.table</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">SingleCellExperiment</span><span class="op">)</span></span></code></pre></div>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/drisso/SingleCellExperiment" class="external-link">SingleCellExperiment</a></span><span class="op">)</span></span></code></pre></div>
 </div>
 </section><section class="level2"><h2 id="the-data">The data<a class="anchor" aria-label="anchor" href="#the-data"></a>
 </h2>
 <p><a href="https://doi.org/10.1038/nbt.4042" class="external-link">Kang, et al.</a> pooled PBMCs from eight lupus donors, split each sample in two, and stimulated one half with IFN-β. Every donor contributes to both arms, so the design is paired and the donor is a genuine random effect. Roughly 29k cells before quality control.</p>
-<p>The object is a Bioconductor <code>SingleCellExperiment</code>, which <a href="https://gregorlueg.github.io/bixverse/reference/load_sce.html"><code>load_sce()</code></a> takes directly: <code>colData</code> becomes obs, <code>rowData</code> becomes var, and the counts go through the usual Rust quality control and normalisation.</p>
+<p>The object is a Bioconductor <code>SingleCellExperiment</code>, which <a href="https://bixverse.github.io/bixverse/reference/load_sce.html"><code>load_sce()</code></a> takes directly: <code>colData</code> becomes obs, <code>rowData</code> becomes var, and the counts go through the usual Rust quality control and normalisation.</p>
 <p>Drop the doublets first. The <code>multiplets</code> column is the demultiplexing call, and a doublet is two cells’ counts added together, which is not something any of these models should see.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
@@ -284,11 +287,26 @@
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">pb_res</span><span class="op">[</span><span class="va">feature_id</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">hvgs</span> <span class="op">&amp;</span> <span class="va">fdr</span> <span class="op">&lt;=</span> <span class="fl">0.05</span>, <span class="va">.N</span><span class="op">]</span></span>
-<span><span class="co">#&gt; [1] 253</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 254</span></span></code></pre></div>
+</div>
+<p>With an effect this strong, “differential” covers a lot of genes nobody would follow up on. <code>lfc</code> tests against a fold change threshold instead of zero, which is not the same as filtering on <code>log_fc</code> afterwards: the FDR then belongs to the question you asked.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">pb_res_lfc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pseudobulk_dge_sc.html">pseudobulk_dge_sc</a></span><span class="op">(</span></span>
+<span>  object <span class="op">=</span> <span class="va">mono</span>,</span>
+<span>  cell_list <span class="op">=</span> <span class="va">cell_list</span>,</span>
+<span>  design <span class="op">=</span> <span class="va">design_pb</span>,</span>
+<span>  coef <span class="op">=</span> <span class="st">"stimstim"</span>,</span>
+<span>  edger_params <span class="op">=</span> <span class="fu"><a href="../reference/params_edger_ql.html">params_edger_ql</a></span><span class="op">(</span>filter <span class="op">=</span> <span class="cn">FALSE</span>, lfc <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
+<span>  .verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">pb_res_lfc</span><span class="op">[</span><span class="va">feature_id</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">hvgs</span> <span class="op">&amp;</span> <span class="va">fdr</span> <span class="op">&lt;=</span> <span class="fl">0.05</span>, <span class="va">.N</span><span class="op">]</span></span>
+<span><span class="co">#&gt; [1] 135</span></span></code></pre></div>
 </div>
 <p>NEBULA takes the design as a formula against the obs table and the donor column separately. The donor is not a term in the design; it is the random effect.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">nebula_res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nebula_sc.html">nebula_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">mono</span>,</span>
 <span>  subject_col <span class="op">=</span> <span class="st">"ind"</span>,</span>
@@ -305,7 +323,7 @@
 <span><span class="co">#&gt;   Warnings: 0 did not converge, 90 collapsed to a plain NB</span></span></code></pre></div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span></span>
 <span>  <span class="va">nebula_res</span><span class="op">$</span><span class="va">results</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">p_value</span><span class="op">)</span>, <span class="fu">.</span><span class="op">(</span><span class="va">gene_id</span>, <span class="va">log_fc</span>, <span class="va">z</span>, <span class="va">p_value</span>, <span class="va">fdr</span><span class="op">)</span><span class="op">]</span>,</span>
 <span>  <span class="fl">8</span></span>
@@ -327,7 +345,7 @@
 </h3>
 <p>You do not need a <code>SingleCellsSubset</code> to restrict the fit. <code>cells_to_use</code> takes cell names and runs NEBULA on those cells of the full object. Handy when the selection is a one-off, say one cell type in one condition, and building a subset for it is overkill. Same cells, same fit:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">nebula_res_cells</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nebula_sc.html">nebula_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  subject_col <span class="op">=</span> <span class="st">"ind"</span>,</span>
@@ -344,7 +362,7 @@
 </h3>
 <p>NEBULA’s expression filter, <code>cpc</code> and <code>mincp</code>, pools every cell, so a single donor expressing a gene is enough to get it fitted. <code>min_subjects</code> adds a per-donor check: the gene has to clear <code>cpc</code> within at least that many donors. It defaults to <code>0</code>, which is off and matches the <code>nebula</code> package.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">nebula_res_min</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nebula_sc.html">nebula_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">mono</span>,</span>
 <span>  subject_col <span class="op">=</span> <span class="st">"ind"</span>,</span>
@@ -362,7 +380,7 @@
 </h2>
 <p>Here is the test that matters. Take the control cells only, so there is no treatment anywhere in the data, and split the eight donors into two arbitrary groups of four. Any gene called differential is a false positive by construction.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ctrl</span> <span class="op">&lt;-</span> <span class="va">mono_obs</span><span class="op">[</span><span class="va">stim</span> <span class="op">==</span> <span class="st">"ctrl"</span><span class="op">]</span></span>
 <span><span class="va">donors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">ctrl</span><span class="op">$</span><span class="va">ind</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">group_a</span> <span class="op">&lt;-</span> <span class="va">donors</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span>, <span class="fl">5</span>, <span class="fl">7</span><span class="op">)</span><span class="op">]</span></span>
@@ -382,7 +400,7 @@
 <span><span class="co">#&gt;   1488   0 294</span></span></code></pre></div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">wilcox_null</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/find_markers_sc.html">find_markers_sc</a></span><span class="op">(</span></span>
 <span>  <span class="va">mono</span>,</span>
 <span>  cells_1 <span class="op">=</span> <span class="va">ctrl</span><span class="op">[</span><span class="va">fake</span> <span class="op">==</span> <span class="st">"a"</span>, <span class="va">cell_id</span><span class="op">]</span>,</span>
@@ -394,7 +412,7 @@
 <span><span class="co">#&gt; [1] 45</span></span></code></pre></div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cell_list_null</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/split.html" class="external-link">split</a></span><span class="op">(</span><span class="va">ctrl</span><span class="op">$</span><span class="va">cell_id</span>, <span class="va">ctrl</span><span class="op">$</span><span class="va">ind</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">samples_null</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/data.table.html" class="external-link">data.table</a></span><span class="op">(</span>ind <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">cell_list_null</span><span class="op">)</span><span class="op">)</span></span>
@@ -414,7 +432,7 @@
 </div>
 <p><code><a href="../reference/SingleCellsSubset.html">SingleCellsSubset()</a></code> subsets a <code>SingleCells</code>, not another subset, so fold both restrictions into one grouping column on the parent.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">parent_obs</span> <span class="op">&lt;-</span> <span class="va">sc_object</span><span class="op">[[</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">sc_object</span><span class="op">[[</span><span class="st">"cell_stim"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">parent_obs</span><span class="op">$</span><span class="va">cell</span>, <span class="va">parent_obs</span><span class="op">$</span><span class="va">stim</span>, sep <span class="op">=</span> <span class="st">"__"</span><span class="op">)</span></span>
 <span><span class="va">sc_object</span><span class="op">[[</span><span class="st">"fake"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">parent_obs</span><span class="op">$</span><span class="va">ind</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">group_a</span>, <span class="st">"a"</span>, <span class="st">"b"</span><span class="op">)</span></span>
@@ -442,7 +460,7 @@
 </h2>
 <p>The Wald test is the headline, but the fit carries the variance decomposition that motivated the model.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span></span>
 <span>  <span class="va">nebula_res</span><span class="op">$</span><span class="va">results</span><span class="op">[</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">subject_overdispersion</span><span class="op">)</span>,</span>
@@ -462,7 +480,7 @@
 <span><span class="co">#&gt; 2:               HLA-DRB5              1.3323530           0.6969544</span></span>
 <span><span class="co">#&gt; 3:                   GJB2              0.9802986           9.5504465</span></span>
 <span><span class="co">#&gt; 4:               TMEM176B              0.9453898           1.0881478</span></span>
-<span><span class="co">#&gt; 5: AKR1C1_ENSG00000187134              0.9314291          64.4152464</span></span>
+<span><span class="co">#&gt; 5: AKR1C1_ENSG00000187134              0.9314293          64.4152480</span></span>
 <span><span class="co">#&gt; 6:               TMEM176A              0.9152175           2.6871298</span></span>
 <span><span class="co">#&gt;    sigma_at_bound convergence</span></span>
 <span><span class="co">#&gt;            &lt;lgcl&gt;       &lt;int&gt;</span></span>
@@ -476,7 +494,7 @@
 <p><code>subject_overdispersion</code> is how much the gene’s expression moves between donors, and it is exactly the term a cell-level test pretends is zero. Genes with a large value are the ones a Wilcoxon test would most confidently get wrong.</p>
 <p>Two columns are diagnostics rather than results. <code>convergence</code> at or below <code>-20</code> marks a fit that likely failed, and <code>sigma_at_bound</code> marks a gene where the subject-level variance finished pinned on its lower bound, meaning the mixed model collapsed to a plain negative binomial. Neither is fatal, but a sweep where most genes show either is telling you something about the design.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">nebula_res</span><span class="op">$</span><span class="va">results</span><span class="op">[</span>, <span class="fu">.</span><span class="op">(</span></span>
 <span>  n <span class="op">=</span> <span class="va">.N</span>,</span>
 <span>  failed <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">convergence</span> <span class="op">&lt;=</span> <span class="op">-</span><span class="fl">20L</span><span class="op">)</span>,</span>
@@ -488,12 +506,12 @@
 </div>
 <p>The fixed effects and their standard errors are on the object as matrices of genes by coefficients, so the full model is available without refitting.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">nebula_res</span><span class="op">$</span><span class="va">coefficients</span>, <span class="fl">4</span><span class="op">)</span></span>
 <span><span class="co">#&gt;          (Intercept)   stimstim</span></span>
-<span><span class="co">#&gt; HBB        -7.310408 0.51063391</span></span>
+<span><span class="co">#&gt; HBB        -7.310408 0.51063393</span></span>
 <span><span class="co">#&gt; APOBEC3B   -8.637505 4.66664249</span></span>
-<span><span class="co">#&gt; HBA2       -8.767251 0.24343053</span></span>
+<span><span class="co">#&gt; HBA2       -8.767251 0.24343033</span></span>
 <span><span class="co">#&gt; HBA1       -9.041839 0.07146763</span></span></code></pre></div>
 </div>
 </section><section class="level2"><h2 id="which-one-to-reach-for">Which one to reach for<a class="anchor" aria-label="anchor" href="#which-one-to-reach-for"></a>
@@ -504,10 +522,10 @@
 </section><section class="level2"><h2 id="cost">Cost<a class="anchor" aria-label="anchor" href="#cost"></a>
 </h2>
 <p>NEBULA fits an optimiser per gene and the fits are independent, so it parallelises well and scales linearly in genes. On this data 500 genes over 5,000 cells takes well under a second. Something with 50,000 cells and 5,000 genes takes far longer, which is fine for a considered analysis and painful in a loop over twenty cell types. Restrict the genes.</p>
-<p><code>gene_batch_size</code> in <a href="https://gregorlueg.github.io/bixverse/reference/params_nebula.html"><code>params_nebula()</code></a> bounds how much of the store is resident at once. It changes nothing about the answer, since NEBULA is gene-independent, so leave it alone unless memory is tight.</p>
+<p><code>gene_batch_size</code> in <a href="https://bixverse.github.io/bixverse/reference/params_nebula.html"><code>params_nebula()</code></a> bounds how much of the store is resident at once. It changes nothing about the answer, since NEBULA is gene-independent, so leave it alone unless memory is tight.</p>
 </section><section class="level2"><h2 id="where-next">Where next<a class="anchor" aria-label="anchor" href="#where-next"></a>
 </h2>
-<p>The differential <em>abundance</em> question is the other half of this, and it has its own <a href="https://gregorlueg.github.io/bixverse/articles/differential_abundance.html">vignette</a>: whether the treatment changed which cells are there, rather than what those cells are expressing. The same donor structure argument applies, and Milo handles it the same way.</p>
+<p>The differential <em>abundance</em> question is the other half of this, and it has its own <a href="https://bixverse.github.io/bixverse/articles/differential_abundance.html">vignette</a>: whether the treatment changed which cells are there, rather than what those cells are expressing. The same donor structure argument applies, and Milo handles it the same way. MiloDE sits in between and tests expression within neighbourhoods; it is in the same vignette.</p>
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);

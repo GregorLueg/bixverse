@@ -2,7 +2,7 @@
 
 This function implements the reciprocal PCA (rPCA) anchor integration
 from Stuart, et al. It runs the same anchor pipeline as
-[`seurat_cca_sc()`](https://gregorlueg.github.io/bixverse/reference/seurat_cca_sc.md)
+[`seurat_cca_sc()`](https://bixverse.github.io/bixverse/reference/seurat_cca_sc.md)
 but builds a cheaper per-pair anchor space: each batch keeps its own PCA
 basis and the other batch's HVG expression is projected into it.
 Cross-batch mutual nearest neighbours are then found in these projected
@@ -41,13 +41,13 @@ seurat_rpca_sc(
 
   Integer vector. These are the highly variable genes, identified by a
   batch-aware method. Please refer to
-  [`find_hvg_batch_aware_sc()`](https://gregorlueg.github.io/bixverse/reference/find_hvg_batch_aware_sc.md)
+  [`find_hvg_batch_aware_sc()`](https://bixverse.github.io/bixverse/reference/find_hvg_batch_aware_sc.md)
   for more details. These genes have to be 0-indexed!
 
 - rpca_params:
 
   A list, please see
-  [`params_sc_seurat_rpca()`](https://gregorlueg.github.io/bixverse/reference/params_sc_seurat_rpca.md).
+  [`params_sc_seurat_rpca()`](https://bixverse.github.io/bixverse/reference/params_sc_seurat_rpca.md).
   The list has the following parameters:
 
   - dims - Integer. Dimensions used for the per-batch projections, the
@@ -64,11 +64,11 @@ seurat_rpca_sc(
   - sd - Numeric. Bandwidth divisor of the Gaussian kernel.
 
   - knn - List of kNN parameters. See
-    [`params_knn_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_defaults.md)
+    [`params_knn_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_defaults.md)
     for available parameters and their defaults.
 
   - pca - List of PCA parameters, see
-    [`params_sc_pca()`](https://gregorlueg.github.io/bixverse/reference/params_sc_pca.md)
+    [`params_sc_pca()`](https://bixverse.github.io/bixverse/reference/params_sc_pca.md)
     for available parameters and their defaults.
 
 - use_precomputed_pca:

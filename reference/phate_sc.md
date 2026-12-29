@@ -1,7 +1,7 @@
 # Run PHATE on a SingleCells/MetaCells object
 
 Wrapper around
-[`manifoldsR::phate()`](https://gregorlueg.github.io/manifoldsR/reference/phate.html)
+[`manifoldsR::phate()`](https://bixverse.github.io/manifoldsR/reference/phate.html)
 for the `SingleCells` and `MetaCells` classes. PHATE (Potential of
 Heat-diffusion for Affinity-based Trajectory Embedding) produces a
 low-dimensional embedding that preserves both local and global structure
@@ -17,7 +17,7 @@ stored on the object (usually 15 wide) cannot supply. `use_knn = TRUE`
 reuses that graph anyway and gives a narrower kernel. `modality = "wnn"`
 always uses the integrated WNN graph. The algorithm then constructs a
 diffusion operator, raises it to a power (the diffusion time `t`, see
-[`manifoldsR::params_phate()`](https://gregorlueg.github.io/manifoldsR/reference/params_phate.html))
+[`manifoldsR::params_phate()`](https://bixverse.github.io/manifoldsR/reference/params_phate.html))
 that denoises the manifold, and computes potential distances that are
 finally embedded via metric MDS.
 
@@ -37,7 +37,8 @@ phate_sc(
   modality = c("rna", "adt", "atac", "wnn"),
   n_dim = 2L,
   k = 5L,
-  knn_method = c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf", "exhaustive"),
+  knn_method = c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf", "pipnn",
+    "exhaustive"),
   nn_params = manifoldsR::params_nn(),
   phate_params = manifoldsR::params_phate(),
   seed = 42L,
@@ -90,19 +91,19 @@ phate_sc(
 - knn_method:
 
   String. Approximate nearest neighbour algorithm. One of
-  `c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf", "exhaustive")`.
+  `c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf", "pipnn", "exhaustive")`.
   Defaults to `"kmknn"`. Only used when neighbours are computed from the
   embedding.
 
 - nn_params:
 
   Named list. See
-  [`manifoldsR::params_nn()`](https://gregorlueg.github.io/manifoldsR/reference/params_nn.html).
+  [`manifoldsR::params_nn()`](https://bixverse.github.io/manifoldsR/reference/params_nn.html).
 
 - phate_params:
 
   Named list. See
-  [`manifoldsR::params_phate()`](https://gregorlueg.github.io/manifoldsR/reference/params_phate.html).
+  [`manifoldsR::params_phate()`](https://bixverse.github.io/manifoldsR/reference/params_phate.html).
 
 - seed:
 

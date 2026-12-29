@@ -44,12 +44,12 @@ grn <- identify_tf_to_genes(
 head(get_tf_to_gene(grn))
 #>         tf    gene importance
 #>     <char>  <char>      <num>
-#> 1: gene_01 gene_01  0.4622990
-#> 2: gene_03 gene_01  0.3576578
-#> 3: gene_04 gene_01  0.1564250
-#> 4: gene_02 gene_02  0.4914245
-#> 5: gene_03 gene_02  0.2639831
-#> 6: gene_04 gene_02  0.1304403
+#> 1: gene_03 gene_01  0.4611261
+#> 2: gene_04 gene_01  0.2882722
+#> 3: gene_02 gene_01  0.2384717
+#> 4: gene_01 gene_02  0.3824506
+#> 5: gene_03 gene_02  0.3250813
+#> 6: gene_04 gene_02  0.2538756
 
 unlink(sc@dir_data, recursive = TRUE, force = TRUE)
 ```

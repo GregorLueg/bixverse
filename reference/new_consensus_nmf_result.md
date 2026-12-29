@@ -22,9 +22,9 @@ new_consensus_nmf_result(
 - nmf_res:
 
   Named list. Output of
-  [`rs_nmf_consensus_sc()`](https://gregorlueg.github.io/bixverse/reference/rs_nmf_consensus_sc.md)
+  [`rs_nmf_consensus_sc()`](https://bixverse.github.io/bixverse/reference/rs_nmf_consensus_sc.md)
   or
-  [`rs_nmf_consensus_mc()`](https://gregorlueg.github.io/bixverse/reference/rs_nmf_consensus_mc.md).
+  [`rs_nmf_consensus_mc()`](https://bixverse.github.io/bixverse/reference/rs_nmf_consensus_mc.md).
   Must contain `w`, `h`, `rel_error`, `rel_run_errors`, `labels`,
   `local_density`, `kept`, `silhouette`, `stability`, `cluster_sizes`,
   `n_dropped`, `n_empty_clusters`.

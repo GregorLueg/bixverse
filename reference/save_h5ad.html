@@ -4,18 +4,26 @@ memory (PCA, embeddings, neighbour graph) to a spec-compliant h5ad file, so
 that the experiment can be handed to ScanPy or shared. The counts are
 streamed cell batch by cell batch and never fully materialised in R.
 Only the cells that are currently kept are written, i.e. the export matches
-what object[] and object[[]] return. Counts are stored as float32,
-which is the ScanPy convention. A failed write leaves no file behind.
+what object[] and object[[]] return. Counts are stored as float32. A
+failed write leaves no file behind.
+The defaults follow the ScanPy convention: X holds the log-normalised
+counts, with the uns/log1p marker ScanPy looks for, and layers/counts the
+raw ones. On an ATAC store after run_tfidf_sc() the normalised
+counts are the TF-IDF, and the marker is left out.
 A SingleCellsMultiModal object inherits this method and exports its RNA
 modality; the ADT and ATAC layers are not written."><meta property="og:description" content="Writes the counts, the DuckDB obs/var tables and whatever is cached in
 memory (PCA, embeddings, neighbour graph) to a spec-compliant h5ad file, so
 that the experiment can be handed to ScanPy or shared. The counts are
 streamed cell batch by cell batch and never fully materialised in R.
 Only the cells that are currently kept are written, i.e. the export matches
-what object[] and object[[]] return. Counts are stored as float32,
-which is the ScanPy convention. A failed write leaves no file behind.
+what object[] and object[[]] return. Counts are stored as float32. A
+failed write leaves no file behind.
+The defaults follow the ScanPy convention: X holds the log-normalised
+counts, with the uns/log1p marker ScanPy looks for, and layers/counts the
+raw ones. On an ATAC store after run_tfidf_sc() the normalised
+counts are the TF-IDF, and the marker is left out.
 A SingleCellsMultiModal object inherits this method and exports its RNA
-modality; the ADT and ATAC layers are not written."><meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png"></head><body>
+modality; the ADT and ATAC layers are not written."><meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png"><link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -23,7 +31,7 @@ modality; the ADT and ATAC layers are not written."><meta property="og:image" co
 
     <a class="navbar-brand me-2" href="../index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -72,10 +80,12 @@ modality; the ADT and ATAC layers are not written."><meta property="og:image" co
     <li><a class="dropdown-item" href="../articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="../articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="../articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="../articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="../articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="../articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="../articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="../articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -99,7 +109,7 @@ modality; the ADT and ATAC layers are not written."><meta property="og:image" co
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul></div>
 
 
@@ -108,7 +118,7 @@ modality; the ADT and ATAC layers are not written."><meta property="og:image" co
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Write a <code>SingleCells</code> object to h5ad</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse/blob/main/R/methods_sc_io.R" class="external-link"><code>R/methods_sc_io.R</code></a></small>
       <div class="d-none name"><code>save_h5ad.Rd</code></div>
     </div>
 
@@ -118,8 +128,12 @@ memory (PCA, embeddings, neighbour graph) to a spec-compliant h5ad file, so
 that the experiment can be handed to ScanPy or shared. The counts are
 streamed cell batch by cell batch and never fully materialised in R.</p>
 <p>Only the cells that are currently kept are written, i.e. the export matches
-what <code>object[]</code> and <code>object[[]]</code> return. Counts are stored as <code>float32</code>,
-which is the ScanPy convention. A failed write leaves no file behind.</p>
+what <code>object[]</code> and <code>object[[]]</code> return. Counts are stored as <code>float32</code>. A
+failed write leaves no file behind.</p>
+<p>The defaults follow the ScanPy convention: <code>X</code> holds the log-normalised
+counts, with the <code>uns/log1p</code> marker ScanPy looks for, and <code>layers/counts</code> the
+raw ones. On an ATAC store after <code><a href="run_tfidf_sc.html">run_tfidf_sc()</a></code> the normalised
+counts are the TF-IDF, and the marker is left out.</p>
 <p>A <code>SingleCellsMultiModal</code> object inherits this method and exports its RNA
 modality; the ADT and ATAC layers are not written.</p>
     </div>
@@ -129,7 +143,8 @@ modality; the ADT and ATAC layers are not written.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">save_h5ad</span><span class="op">(</span></span>
 <span>  <span class="va">object</span>,</span>
 <span>  <span class="va">h5_path</span>,</span>
-<span>  assay <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"raw"</span>, <span class="st">"norm"</span><span class="op">)</span>,</span>
+<span>  assay <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"norm"</span>, <span class="st">"raw"</span><span class="op">)</span>,</span>
+<span>  layers <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  genes <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  chunk_size <span class="op">=</span> <span class="fl">10000L</span>,</span>
 <span>  overwrite <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -150,8 +165,15 @@ modality; the ADT and ATAC layers are not written.</p>
 
 
 <dt id="arg-assay">assay<a class="anchor" aria-label="anchor" href="#arg-assay"></a></dt>
-<dd><p>String. One of <code>c("raw", "norm")</code>. Which count assay to place
+<dd><p>String. One of <code>c("norm", "raw")</code>. Which count assay to place
 in <code>X</code>.</p></dd>
+
+
+<dt id="arg-layers">layers<a class="anchor" aria-label="anchor" href="#arg-layers"></a></dt>
+<dd><p>Optional named character vector. Extra layers to write, the
+names being the layers and the values one of <code>c("raw", "norm")</code>. <code>NULL</code>
+writes <code>c(counts = "raw")</code> for <code>assay = "norm"</code> and no layers for
+<code>assay = "raw"</code>. <code><a href="https://rdrr.io/r/base/character.html" class="external-link">character()</a></code> writes none.</p></dd>
 
 
 <dt id="arg-genes">genes<a class="anchor" aria-label="anchor" href="#arg-genes"></a></dt>

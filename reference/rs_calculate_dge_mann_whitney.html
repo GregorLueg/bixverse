@@ -5,7 +5,7 @@ differential gene expression based on the Mann Whitney test between the
 two groups."><meta property="og:description" content="
 The function will take two sets of cell indices and calculate the
 differential gene expression based on the Mann Whitney test between the
-two groups."><meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png"></head><body>
+two groups."><meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png"><link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -13,7 +13,7 @@ two groups."><meta property="og:image" content="https://gregorlueg.github.io/bix
 
     <a class="navbar-brand me-2" href="../index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -62,10 +62,12 @@ two groups."><meta property="og:image" content="https://gregorlueg.github.io/bix
     <li><a class="dropdown-item" href="../articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="../articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="../articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="../articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="../articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="../articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="../articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="../articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -89,7 +91,7 @@ two groups."><meta property="og:image" content="https://gregorlueg.github.io/bix
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul></div>
 
 
@@ -98,7 +100,7 @@ two groups."><meta property="og:image" content="https://gregorlueg.github.io/bix
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Calculate DGEs between cells based on Mann Whitney stats</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse/blob/main/R/extendr-wrappers.R" class="external-link"><code>R/extendr-wrappers.R</code></a></small>
       <div class="d-none name"><code>rs_calculate_dge_mann_whitney.Rd</code></div>
     </div>
 
@@ -117,6 +119,7 @@ two groups.</p>
 <span>  <span class="va">cell_indices_2</span>,</span>
 <span>  <span class="va">min_prop</span>,</span>
 <span>  <span class="va">alternative</span>,</span>
+<span>  <span class="va">tie_correct</span>,</span>
 <span>  <span class="va">verbose</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -149,6 +152,10 @@ of the two groups to be tested.</p></dd>
 hypothesis.</p></dd>
 
 
+<dt id="arg-tie-correct">tie_correct<a class="anchor" aria-label="anchor" href="#arg-tie-correct"></a></dt>
+<dd><p>Boolean. Correct the variance of the rank sum for ties.</p></dd>
+
+
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
 <dd><p>Integer. <code>0L</code> - quiet; <code>1L</code> - normal verbosity; <code>2L</code> -
 detailed verbosity.</p></dd>
@@ -159,6 +166,8 @@ detailed verbosity.</p></dd>
     <p>A list with the following elements</p><ul><li><p>lfc - Log fold changes between the two groups.</p></li>
 <li><p>prop1 - Proportion of cells expressing the gene in group 1.</p></li>
 <li><p>prop2 - Proportion of cells expressing the gene in group 2.</p></li>
+<li><p>mean1 - Mean normalised value in group 1, zeros included.</p></li>
+<li><p>mean2 - Mean normalised value in group 2, zeros included.</p></li>
 <li><p>z_scores - Z-scores based on the Mann Whitney statistic.</p></li>
 <li><p>p_values - P-values of the Mann Whitney statistic.</p></li>
 <li><p>fdr - False discovery rate after BH adjustment</p></li>

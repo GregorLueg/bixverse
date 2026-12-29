@@ -1,7 +1,7 @@
 # Residual-based PCA
 
 Shared body of the residual branch in
-[`calculate_pca_sc()`](https://gregorlueg.github.io/bixverse/reference/calculate_pca_sc.md).
+[`calculate_pca_sc()`](https://bixverse.github.io/bixverse/reference/calculate_pca_sc.md).
 Enforces the settings the Rust side refuses, since those errors name
 internals rather than the argument to change.
 
@@ -32,7 +32,7 @@ internals rather than the argument to change.
 - pca_params:
 
   List. See
-  [`params_sc_pca()`](https://gregorlueg.github.io/bixverse/reference/params_sc_pca.md).
+  [`params_sc_pca()`](https://bixverse.github.io/bixverse/reference/params_sc_pca.md).
 
 - selected_hvg:
 

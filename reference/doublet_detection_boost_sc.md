@@ -28,7 +28,7 @@ doublet_detection_boost_sc(
 - boost_params:
 
   A list with the final scrublet parameters, see
-  [`params_boost()`](https://gregorlueg.github.io/bixverse/reference/params_boost.md)
+  [`params_boost()`](https://bixverse.github.io/bixverse/reference/params_boost.md)
   for full details.
 
 - cells_to_use:

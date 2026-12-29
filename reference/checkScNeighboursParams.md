@@ -1,7 +1,7 @@
 # Check neighbour params
 
 Checkmate extension for the output of
-[`params_sc_neighbours()`](https://gregorlueg.github.io/bixverse/reference/params_sc_neighbours.md).
+[`params_sc_neighbours()`](https://bixverse.github.io/bixverse/reference/params_sc_neighbours.md).
 
 ## Usage
 

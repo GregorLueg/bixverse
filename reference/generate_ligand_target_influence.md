@@ -38,7 +38,7 @@ generate_ligand_target_influence(
 - params:
 
   List. As returned by
-  [`params_ligand_target()`](https://gregorlueg.github.io/bixverse/reference/params_ligand_target.md).
+  [`params_ligand_target()`](https://bixverse.github.io/bixverse/reference/params_ligand_target.md).
 
 ## Value
 

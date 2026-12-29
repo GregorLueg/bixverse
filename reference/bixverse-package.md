@@ -13,18 +13,22 @@ cell scale analysis on local compute.
   Controls how strictly the single cell classes police stale cached
   artefacts (PCA, embeddings, kNN, neighbour graph) against the current
   cell set. Unset, the default, is two tier: the getters warn, while
-  [`assert_sc_state()`](https://gregorlueg.github.io/bixverse/reference/assert_sc_state.md)
+  [`assert_sc_state()`](https://bixverse.github.io/bixverse/reference/assert_sc_state.md)
   errors inside the functions that hand cached indices to Rust.
   `"error"` promotes the getter warnings to errors too, `"warn"` spells
   out the default getter behaviour, and `"none"` disables both tiers.
   See
-  [`get_sc_cache_status()`](https://gregorlueg.github.io/bixverse/reference/get_sc_cache_status.md).
+  [`get_sc_cache_status()`](https://bixverse.github.io/bixverse/reference/get_sc_cache_status.md).
 
 ## See also
 
 Useful links:
 
-- <https://gregorlueg.github.io/bixverse>
+- <https://bixverse.github.io/bixverse/>
+
+- <https://github.com/bixverse/bixverse>
+
+- Report bugs at <https://github.com/bixverse/bixverse/issues>
 
 ## Author
 

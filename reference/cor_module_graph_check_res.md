@@ -34,12 +34,12 @@ cor_module_graph_check_res(
 - object:
 
   The class, see
-  [`BulkCoExp()`](https://gregorlueg.github.io/bixverse/reference/BulkCoExp.md).
+  [`BulkCoExp()`](https://bixverse.github.io/bixverse/reference/BulkCoExp.md).
 
 - resolution_params:
 
   List. Parameters for the resolution search, see
-  [`params_graph_resolution()`](https://gregorlueg.github.io/bixverse/reference/params_graph_resolution.md).
+  [`params_graph_resolution()`](https://bixverse.github.io/bixverse/reference/params_graph_resolution.md).
   Contains:
 
   - min_res - Float. Minimum resolution to test.
@@ -53,7 +53,7 @@ cor_module_graph_check_res(
 
   List. Parameters for the generation of the (differential) correlation
   graph, see
-  [`params_cor_graph()`](https://gregorlueg.github.io/bixverse/reference/params_cor_graph.md).
+  [`params_cor_graph()`](https://bixverse.github.io/bixverse/reference/params_cor_graph.md).
   Contains:
 
   - Epsilon - Defines the epsilon parameter for the radial basis

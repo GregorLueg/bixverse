@@ -1,7 +1,7 @@
 # Run t-SNE on a SingleCells/MetaCells object
 
 Wrapper around
-[`manifoldsR::tsne()`](https://gregorlueg.github.io/manifoldsR/reference/tsne.html)
+[`manifoldsR::tsne()`](https://bixverse.github.io/manifoldsR/reference/tsne.html)
 for the `SingleCells` and `MetaCells` classes. t-SNE produces a
 low-dimensional embedding that emphasises local neighbourhood structure.
 Distances between well-separated clusters should not be over-interpreted
@@ -17,7 +17,7 @@ Four approximation strategies are available via `approx_type`: `"bh"`
 (Barnes-Hut) is the classical O(n log n) approximation and works well
 across a wide range of dataset sizes; `"bh_qd"` is the quick-and-dirty
 Barnes-Hut of qdtsne, with the tree depth capped at `max_depth` in
-[`manifoldsR::params_tsne()`](https://gregorlueg.github.io/manifoldsR/reference/params_tsne.html)
+[`manifoldsR::params_tsne()`](https://bixverse.github.io/manifoldsR/reference/params_tsne.html)
 and the repulsion computed once per leaf, so faster and coarser; `"fft"`
 (interpolation-based, as in FIt-SNE) scales better to very large
 datasets; `"fft_3k"` is the three-kernel variant of the latter, with one
@@ -45,7 +45,8 @@ tsne_sc(
   n_dim = 2L,
   perplexity = 10,
   approx_type = c("bh", "bh_qd", "fft", "fft_3k"),
-  knn_method = c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf", "exhaustive"),
+  knn_method = c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf", "pipnn",
+    "exhaustive"),
   nn_params = manifoldsR::params_nn(),
   tsne_params = manifoldsR::params_tsne(),
   seed = 42L,
@@ -104,19 +105,19 @@ tsne_sc(
 - knn_method:
 
   String. Approximate nearest neighbour algorithm. One of
-  `c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf", "exhaustive")`.
+  `c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf", "pipnn", "exhaustive")`.
   Defaults to `"kmknn"`. Only used when neighbours are computed from the
   embedding.
 
 - nn_params:
 
   Named list. See
-  [`manifoldsR::params_nn()`](https://gregorlueg.github.io/manifoldsR/reference/params_nn.html).
+  [`manifoldsR::params_nn()`](https://bixverse.github.io/manifoldsR/reference/params_nn.html).
 
 - tsne_params:
 
   Named list. See
-  [`manifoldsR::params_tsne()`](https://gregorlueg.github.io/manifoldsR/reference/params_tsne.html).
+  [`manifoldsR::params_tsne()`](https://bixverse.github.io/manifoldsR/reference/params_tsne.html).
 
 - seed:
 

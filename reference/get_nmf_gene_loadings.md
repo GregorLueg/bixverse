@@ -2,7 +2,7 @@
 
 Getter function to extract the gene loadings matrix (features x k) from
 a bulk NMF fit stored in
-[`BulkCoExp()`](https://gregorlueg.github.io/bixverse/reference/BulkCoExp.md).
+[`BulkCoExp()`](https://bixverse.github.io/bixverse/reference/BulkCoExp.md).
 If no NMF fit is present, returns `NULL` with a warning.
 
 ## Usage
@@ -16,7 +16,7 @@ get_nmf_gene_loadings(object)
 - object:
 
   The class, see
-  [`BulkCoExp()`](https://gregorlueg.github.io/bixverse/reference/BulkCoExp.md).
+  [`BulkCoExp()`](https://bixverse.github.io/bixverse/reference/BulkCoExp.md).
 
 ## Value
 

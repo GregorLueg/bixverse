@@ -2,7 +2,7 @@
 
 Reads one or more obs columns from a `SingleCells` object and stores
 them in the reference's `labels` slot for use by
-[`transfer_labels_symphony()`](https://gregorlueg.github.io/bixverse/reference/transfer_labels_symphony.md).
+[`transfer_labels_symphony()`](https://bixverse.github.io/bixverse/reference/transfer_labels_symphony.md).
 The provided `sc_object` must have `cells_to_keep` matching the cells
 used at reference-build time; this is enforced by a length check against
 `nrow(z_corr)`.
@@ -22,7 +22,7 @@ add_symphony_labels(reference, sc_object, columns, overwrite = FALSE)
 - sc_object:
 
   `SingleCells` to read labels from. Typically the same object passed to
-  [`build_symphony_ref()`](https://gregorlueg.github.io/bixverse/reference/build_symphony_ref.md).
+  [`build_symphony_ref()`](https://bixverse.github.io/bixverse/reference/build_symphony_ref.md).
 
 - columns:
 

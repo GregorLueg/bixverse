@@ -3,7 +3,7 @@
 cluster-aware doublet simulation with a gradient-boosted classifier trained
 on engineered features."><meta property="og:description" content="Constructor for the scDblFinder parameters. This method combines
 cluster-aware doublet simulation with a gradient-boosted classifier trained
-on engineered features."><meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png"></head><body>
+on engineered features."><meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png"><link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -11,7 +11,7 @@ on engineered features."><meta property="og:image" content="https://gregorlueg.g
 
     <a class="navbar-brand me-2" href="../index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -60,10 +60,12 @@ on engineered features."><meta property="og:image" content="https://gregorlueg.g
     <li><a class="dropdown-item" href="../articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="../articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="../articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="../articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="../articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="../articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="../articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="../articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -87,7 +89,7 @@ on engineered features."><meta property="og:image" content="https://gregorlueg.g
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul></div>
 
 
@@ -96,7 +98,7 @@ on engineered features."><meta property="og:image" content="https://gregorlueg.g
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Wrapper function for scDblFinder doublet detection parameters</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse/blob/main/R/params-generated.R" class="external-link"><code>R/params-generated.R</code></a></small>
       <div class="d-none name"><code>params_scdblfinder.Rd</code></div>
     </div>
 
@@ -217,8 +219,8 @@ used in round selection. Defaults to <code>1.0</code>.</p></dd>
 
 
 <dt id="arg-include-pcs">include_pcs<a class="anchor" aria-label="anchor" href="#arg-include-pcs"></a></dt>
-<dd><p>Any. Number of leading principal components to include as
-classifier features. Defaults to <code>19L</code>.</p></dd>
+<dd><p>Integer. Number of leading principal components to include
+as classifier features. Defaults to <code>19L</code>.</p></dd>
 
 
 <dt id="arg-expected-doublet-rate">expected_doublet_rate<a class="anchor" aria-label="anchor" href="#arg-expected-doublet-rate"></a></dt>
@@ -240,21 +242,21 @@ provided, defaults to <code>500L</code>. Defaults to <code>NULL</code>.</p></dd>
 <dt id="arg-normalisation">normalisation<a class="anchor" aria-label="anchor" href="#arg-normalisation"></a></dt>
 <dd><p>List. Optional overrides for normalisation parameters.
 See <code><a href="params_norm_doublets_defaults.html">params_norm_doublets_defaults()</a></code>. See
-<code><a href="params_norm_doublets_defaults.html">params_norm_doublets_defaults()</a></code> for the available elements. Defaults to
-<code>list(mean_center = TRUE)</code>.</p></dd>
+<code><a href="params_norm_doublets_defaults.html">params_norm_doublets_defaults()</a></code> for the available elements. Unknown
+elements are an error. Defaults to <code>list(mean_center = TRUE)</code>.</p></dd>
 
 
 <dt id="arg-pca">pca<a class="anchor" aria-label="anchor" href="#arg-pca"></a></dt>
 <dd><p>List. Optional overrides for PCA parameters. See
 <code><a href="params_pca_defaults.html">params_pca_defaults()</a></code>. See <code><a href="params_pca_defaults.html">params_pca_defaults()</a></code> for the
-available elements. Defaults to <code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code>.</p></dd>
+available elements. Unknown elements are an error. Defaults to <code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code>.</p></dd>
 
 
 <dt id="arg-knn">knn<a class="anchor" aria-label="anchor" href="#arg-knn"></a></dt>
 <dd><p>List. Optional overrides for kNN parameters. See
 <code><a href="params_knn_defaults.html">params_knn_defaults()</a></code>. NNDescent works better for the larger
 k-values often used here. See <code><a href="params_knn_defaults.html">params_knn_defaults()</a></code> for the available
-elements. Defaults to <code>list(k = 0L)</code>.</p></dd>
+elements. Unknown elements are an error. Defaults to <code>list(k = 0L)</code>.</p></dd>
 
 
 <dt id="arg-fast-cluster-params">fast_cluster_params<a class="anchor" aria-label="anchor" href="#arg-fast-cluster-params"></a></dt>
@@ -262,8 +264,8 @@ elements. Defaults to <code>list(k = 0L)</code>.</p></dd>
 parameters. Only relevant if <code>fast_cluster = TRUE</code>. See
 <code><a href="params_fast_cluster_default.html">params_fast_cluster_default()</a></code> for available parameters: <code>km_type</code>,
 <code>e_means_epochs</code>, <code>n_centroids</code>, <code>k_means_iter</code> and <code>batch_size</code>. See
-<code><a href="params_fast_cluster_default.html">params_fast_cluster_default()</a></code> for the available elements. Defaults to
-<code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code>.</p></dd>
+<code><a href="params_fast_cluster_default.html">params_fast_cluster_default()</a></code> for the available elements. Unknown elements
+are an error. Defaults to <code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -308,8 +310,8 @@ round selection. Defaults to <code>5L</code>.</p></li>
 to <code>2L</code>.</p></li>
 <li><p>se_fraction - Numeric. Multiplier on the standard error for the SE
 rule used in round selection. Defaults to <code>1.0</code>.</p></li>
-<li><p>include_pcs - Any. Number of leading principal components to include
-as classifier features. Defaults to <code>19L</code>.</p></li>
+<li><p>include_pcs - Integer. Number of leading principal components to
+include as classifier features. Defaults to <code>19L</code>.</p></li>
 <li><p>expected_doublet_rate - Numeric or <code>NULL</code>. Expected doublet rate as a
 fraction, e.g. 0.12 for 12 %. If not provided, will be calculated
 internally. Defaults to <code>NULL</code>.</p></li>

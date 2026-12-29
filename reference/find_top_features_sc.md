@@ -2,7 +2,7 @@
 
 Signac's `FindTopFeatures()`. Totals are summed over the kept cells; the
 ATAC feature table gains `count`, `percentile` and `top_feature`, which
-[`calculate_lsi_sc()`](https://gregorlueg.github.io/bixverse/reference/calculate_lsi_sc.md)
+[`calculate_lsi_sc()`](https://bixverse.github.io/bixverse/reference/calculate_lsi_sc.md)
 then uses.
 
 ## Usage

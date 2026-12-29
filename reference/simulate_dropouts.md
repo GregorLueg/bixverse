@@ -24,7 +24,7 @@ simulate_dropouts(object, sparsity_params = params_bulk_sparsity())
 - sparsity_params:
 
   List. The sparsification parameters, see
-  [`params_bulk_sparsity()`](https://gregorlueg.github.io/bixverse/reference/params_bulk_sparsity.md).
+  [`params_bulk_sparsity()`](https://bixverse.github.io/bixverse/reference/params_bulk_sparsity.md).
 
 ## Value
 

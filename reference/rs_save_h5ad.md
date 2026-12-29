@@ -25,7 +25,9 @@ rs_save_h5ad(
   uns_json,
   chunk_size,
   zarr,
-  gene_indices
+  gene_indices,
+  layer_names,
+  layer_norm
 )
 ```
 
@@ -93,6 +95,15 @@ rs_save_h5ad(
 
   Optional integer vector. The genes to write (0-indexed!), in output
   order. `NULL` writes every gene.
+
+- layer_names:
+
+  Character vector. Names of the extra layers.
+
+- layer_norm:
+
+  Boolean vector. Whether each layer holds the normalised instead of the
+  raw counts.
 
 ## Value
 

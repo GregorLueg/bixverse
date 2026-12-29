@@ -18,7 +18,7 @@ rs_generate_bulk_rnaseq(synthetic_params)
 - synthetic_params:
 
   List. The synthetic data parameters, see
-  [`params_synthetic_bulk_rnaseq()`](https://gregorlueg.github.io/bixverse/reference/params_synthetic_bulk_rnaseq.md).
+  [`params_synthetic_bulk_rnaseq()`](https://bixverse.github.io/bixverse/reference/params_synthetic_bulk_rnaseq.md).
   Expected elements are `num_samples`, `num_genes`, `module_sizes`
   (integer vector, empty means no modules), `generator` (one of
   `c("hub_modular", "modular", "non_negative_factor", "non_gaussian_factor")`),

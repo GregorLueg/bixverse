@@ -13,9 +13,9 @@ Carry the input dimnames over to a missing-value PCA result
 - res:
 
   List. Output of
-  [`rs_ppca()`](https://gregorlueg.github.io/bixverse/reference/rs_ppca.md)
+  [`rs_ppca()`](https://bixverse.github.io/bixverse/reference/rs_ppca.md)
   or
-  [`rs_bpca()`](https://gregorlueg.github.io/bixverse/reference/rs_bpca.md).
+  [`rs_bpca()`](https://bixverse.github.io/bixverse/reference/rs_bpca.md).
 
 - x:
 

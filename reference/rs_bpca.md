@@ -20,7 +20,7 @@ rs_bpca(x, bpca_params, verbose)
 - bpca_params:
 
   List. The BPCA parameters, see
-  [`params_bpca()`](https://gregorlueg.github.io/bixverse/reference/params_bpca.md).
+  [`params_bpca()`](https://bixverse.github.io/bixverse/reference/params_bpca.md).
 
 - verbose:
 

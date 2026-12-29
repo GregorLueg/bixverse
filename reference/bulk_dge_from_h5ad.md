@@ -2,7 +2,7 @@
 
 This is a helper function that can be used to create a `BulkDge` object
 (see
-[`BulkDge()`](https://gregorlueg.github.io/bixverse/reference/BulkDge.md))
+[`BulkDge()`](https://bixverse.github.io/bixverse/reference/BulkDge.md))
 directly from h5ad objects.
 
 ## Usage

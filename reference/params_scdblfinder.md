@@ -111,8 +111,8 @@ params_scdblfinder(
 
 - include_pcs:
 
-  Any. Number of leading principal components to include as classifier
-  features. Defaults to `19L`.
+  Integer. Number of leading principal components to include as
+  classifier features. Defaults to `19L`.
 
 - expected_doublet_rate:
 
@@ -133,37 +133,39 @@ params_scdblfinder(
 - normalisation:
 
   List. Optional overrides for normalisation parameters. See
-  [`params_norm_doublets_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_norm_doublets_defaults.md).
+  [`params_norm_doublets_defaults()`](https://bixverse.github.io/bixverse/reference/params_norm_doublets_defaults.md).
   See
-  [`params_norm_doublets_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_norm_doublets_defaults.md)
-  for the available elements. Defaults to `list(mean_center = TRUE)`.
+  [`params_norm_doublets_defaults()`](https://bixverse.github.io/bixverse/reference/params_norm_doublets_defaults.md)
+  for the available elements. Unknown elements are an error. Defaults to
+  `list(mean_center = TRUE)`.
 
 - pca:
 
   List. Optional overrides for PCA parameters. See
-  [`params_pca_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_pca_defaults.md).
+  [`params_pca_defaults()`](https://bixverse.github.io/bixverse/reference/params_pca_defaults.md).
   See
-  [`params_pca_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_pca_defaults.md)
-  for the available elements. Defaults to
+  [`params_pca_defaults()`](https://bixverse.github.io/bixverse/reference/params_pca_defaults.md)
+  for the available elements. Unknown elements are an error. Defaults to
   [`list()`](https://rdrr.io/r/base/list.html).
 
 - knn:
 
   List. Optional overrides for kNN parameters. See
-  [`params_knn_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_defaults.md).
+  [`params_knn_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_defaults.md).
   NNDescent works better for the larger k-values often used here. See
-  [`params_knn_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_defaults.md)
-  for the available elements. Defaults to `list(k = 0L)`.
+  [`params_knn_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_defaults.md)
+  for the available elements. Unknown elements are an error. Defaults to
+  `list(k = 0L)`.
 
 - fast_cluster_params:
 
   List. Optional overrides for the fast clustering parameters. Only
   relevant if `fast_cluster = TRUE`. See
-  [`params_fast_cluster_default()`](https://gregorlueg.github.io/bixverse/reference/params_fast_cluster_default.md)
+  [`params_fast_cluster_default()`](https://bixverse.github.io/bixverse/reference/params_fast_cluster_default.md)
   for available parameters: `km_type`, `e_means_epochs`, `n_centroids`,
   `k_means_iter` and `batch_size`. See
-  [`params_fast_cluster_default()`](https://gregorlueg.github.io/bixverse/reference/params_fast_cluster_default.md)
-  for the available elements. Defaults to
+  [`params_fast_cluster_default()`](https://bixverse.github.io/bixverse/reference/params_fast_cluster_default.md)
+  for the available elements. Unknown elements are an error. Defaults to
   [`list()`](https://rdrr.io/r/base/list.html).
 
 ## Value
@@ -171,19 +173,19 @@ params_scdblfinder(
 A named list with the following elements:
 
 - The elements of
-  [`params_norm_doublets_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_norm_doublets_defaults.md),
+  [`params_norm_doublets_defaults()`](https://bixverse.github.io/bixverse/reference/params_norm_doublets_defaults.md),
   overridden by `normalisation`, spliced in at this position.
 
 - The elements of
-  [`params_pca_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_pca_defaults.md),
+  [`params_pca_defaults()`](https://bixverse.github.io/bixverse/reference/params_pca_defaults.md),
   overridden by `pca`, spliced in at this position.
 
 - The elements of
-  [`params_knn_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_defaults.md),
+  [`params_knn_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_defaults.md),
   overridden by `knn`, spliced in at this position.
 
 - The elements of
-  [`params_fast_cluster_default()`](https://gregorlueg.github.io/bixverse/reference/params_fast_cluster_default.md),
+  [`params_fast_cluster_default()`](https://bixverse.github.io/bixverse/reference/params_fast_cluster_default.md),
   overridden by `fast_cluster_params`, spliced in at this position.
 
 - n_genes - Integer. Number of top-expressed genes to use as features.
@@ -233,8 +235,8 @@ A named list with the following elements:
 - se_fraction - Numeric. Multiplier on the standard error for the SE
   rule used in round selection. Defaults to `1.0`.
 
-- include_pcs - Any. Number of leading principal components to include
-  as classifier features. Defaults to `19L`.
+- include_pcs - Integer. Number of leading principal components to
+  include as classifier features. Defaults to `19L`.
 
 - expected_doublet_rate - Numeric or `NULL`. Expected doublet rate as a
   fraction, e.g. 0.12 for 12 %. If not provided, will be calculated

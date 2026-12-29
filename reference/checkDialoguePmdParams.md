@@ -1,7 +1,7 @@
 # Check DIALOGUE decomposition params
 
 Checkmate extension for the output of
-[`params_dialogue_pmd()`](https://gregorlueg.github.io/bixverse/reference/params_dialogue_pmd.md).
+[`params_dialogue_pmd()`](https://bixverse.github.io/bixverse/reference/params_dialogue_pmd.md).
 
 ## Usage
 

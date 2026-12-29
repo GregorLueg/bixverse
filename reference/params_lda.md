@@ -2,7 +2,7 @@
 
 Solver options for the variational Bayes latent Dirichlet allocation,
 see
-[`run_lda()`](https://gregorlueg.github.io/bixverse/reference/run_lda.md).
+[`run_lda()`](https://bixverse.github.io/bixverse/reference/run_lda.md).
 
 ## Usage
 

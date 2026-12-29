@@ -14,7 +14,7 @@ than 500 cells.
 - groups:
 
   Named list of cell index vectors as returned by
-  [`.split_cells_by_group()`](https://gregorlueg.github.io/bixverse/reference/dot-split_cells_by_group.md).
+  [`.split_cells_by_group()`](https://bixverse.github.io/bixverse/reference/dot-split_cells_by_group.md).
 
 ## Value
 

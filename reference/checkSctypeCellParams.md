@@ -1,7 +1,7 @@
 # Check ScType cell params
 
 Checkmate extension for the output of
-[`params_sctype_cells()`](https://gregorlueg.github.io/bixverse/reference/params_sctype_cells.md).
+[`params_sctype_cells()`](https://bixverse.github.io/bixverse/reference/params_sctype_cells.md).
 
 ## Usage
 

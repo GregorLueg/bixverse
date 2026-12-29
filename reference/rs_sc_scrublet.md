@@ -36,7 +36,7 @@ rs_sc_scrublet(
 - scrublet_params:
 
   List. Parameter list, see
-  [`params_scrublet()`](https://gregorlueg.github.io/bixverse/reference/params_scrublet.md).
+  [`params_scrublet()`](https://bixverse.github.io/bixverse/reference/params_scrublet.md).
 
 - seed:
 

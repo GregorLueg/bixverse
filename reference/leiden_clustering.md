@@ -62,7 +62,7 @@ leiden_clustering(
   Optional string. One of `c("queue", "coloured")`. `"queue"` is Traag's
   sequential queue. `"coloured"` moves the nodes of one colour class in
   parallel, which only kicks in on larger levels of the graph. `NULL` is
-  `"queue"` for Leiden and `"coloured"` for Louvain.
+  `"coloured"`.
 
 - node_order:
 

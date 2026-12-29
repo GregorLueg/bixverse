@@ -1,7 +1,7 @@
 # Check label propagation params
 
 Checkmate extension for the output of
-[`params_label_propagation()`](https://gregorlueg.github.io/bixverse/reference/params_label_propagation.md).
+[`params_label_propagation()`](https://bixverse.github.io/bixverse/reference/params_label_propagation.md).
 
 ## Usage
 

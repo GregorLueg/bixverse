@@ -3,7 +3,7 @@
 uses the params_knn_defaults() search (&quot;kmknn&quot;) with automatic
 neighbour detection (k = 0L)."><meta property="og:description" content="Constructor for the various Scrublet parameters. The kNN graph
 uses the params_knn_defaults() search (&quot;kmknn&quot;) with automatic
-neighbour detection (k = 0L)."><meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png"></head><body>
+neighbour detection (k = 0L)."><meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png"><link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -11,7 +11,7 @@ neighbour detection (k = 0L)."><meta property="og:image" content="https://gregor
 
     <a class="navbar-brand me-2" href="../index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -60,10 +60,12 @@ neighbour detection (k = 0L)."><meta property="og:image" content="https://gregor
     <li><a class="dropdown-item" href="../articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="../articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="../articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="../articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="../articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="../articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="../articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="../articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -87,7 +89,7 @@ neighbour detection (k = 0L)."><meta property="og:image" content="https://gregor
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul></div>
 
 
@@ -96,7 +98,7 @@ neighbour detection (k = 0L)."><meta property="og:image" content="https://gregor
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Wrapper function for Scrublet doublet detection parameters</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse/blob/main/R/params-generated.R" class="external-link"><code>R/params-generated.R</code></a></small>
       <div class="d-none name"><code>params_scrublet.Rd</code></div>
     </div>
 
@@ -157,32 +159,33 @@ doublet scores. Defaults to <code>NULL</code>.</p></dd>
 <dd><p>List. Optional overrides for normalisation parameters.
 See <code><a href="params_norm_doublets_defaults.html">params_norm_doublets_defaults()</a></code> for available parameters:
 <code>log_transform</code>, <code>mean_center</code>, <code>normalise_variance</code>, <code>target_size</code>. See
-<code><a href="params_norm_doublets_defaults.html">params_norm_doublets_defaults()</a></code> for the available elements. Defaults to
-<code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code>.</p></dd>
+<code><a href="params_norm_doublets_defaults.html">params_norm_doublets_defaults()</a></code> for the available elements. Unknown
+elements are an error. Defaults to <code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code>.</p></dd>
 
 
 <dt id="arg-hvg">hvg<a class="anchor" aria-label="anchor" href="#arg-hvg"></a></dt>
 <dd><p>List. Optional overrides for highly variable gene selection
 parameters. See <code><a href="params_hvg_defaults.html">params_hvg_defaults()</a></code> for available parameters:
 <code>min_gene_var_pctl</code>, <code>hvg_method</code>, <code>loess_span</code>, <code>clip_max</code>. See
-<code><a href="params_hvg_defaults.html">params_hvg_defaults()</a></code> for the available elements. Defaults to <code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code>.</p></dd>
+<code><a href="params_hvg_defaults.html">params_hvg_defaults()</a></code> for the available elements. Unknown elements are an
+error. Defaults to <code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code>.</p></dd>
 
 
 <dt id="arg-pca">pca<a class="anchor" aria-label="anchor" href="#arg-pca"></a></dt>
 <dd><p>List. Optional overrides for PCA parameters. See
 <code><a href="params_pca_defaults.html">params_pca_defaults()</a></code> for available parameters: <code>no_pcs</code> and
-<code>svd_solver</code>. See <code><a href="params_pca_defaults.html">params_pca_defaults()</a></code> for the available elements.
-Defaults to <code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code>.</p></dd>
+<code>svd_solver</code>. See <code><a href="params_pca_defaults.html">params_pca_defaults()</a></code> for the available elements. Unknown
+elements are an error. Defaults to <code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code>.</p></dd>
 
 
 <dt id="arg-knn">knn<a class="anchor" aria-label="anchor" href="#arg-knn"></a></dt>
 <dd><p>List. Optional overrides for kNN parameters. See
 <code><a href="params_knn_defaults.html">params_knn_defaults()</a></code> for available parameters: <code>k</code>,
 <code>knn_method</code>, <code>ann_dist</code>, <code>search_budget</code>, <code>n_trees</code>, <code>delta</code>,
-<code>diversify_prob</code>, <code>ef_budget</code>, <code>m</code>, <code>ef_construction</code>, <code>ef_search</code>, <code>n_list</code>
-and <code>n_probe</code>. Note: this function defaults to <code>k = 0L</code> (automatic neighbour
-detection). See <code><a href="params_knn_defaults.html">params_knn_defaults()</a></code> for the available elements. Defaults
-to <code>list(k = 0L)</code>.</p></dd>
+<code>diversify_prob</code>, <code>epsilon</code>, <code>m</code>, <code>ef_construction</code>, <code>ef_search</code>, <code>n_list</code>,
+<code>n_probe</code>, <code>pipnn_r</code> and <code>pipnn_ef_search</code>. Note: this function defaults to
+<code>k = 0L</code> (automatic neighbour detection). See <code><a href="params_knn_defaults.html">params_knn_defaults()</a></code> for the
+available elements. Unknown elements are an error. Defaults to <code>list(k = 0L)</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

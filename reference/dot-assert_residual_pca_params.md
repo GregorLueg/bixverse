@@ -15,7 +15,7 @@ parameters disagree with what was actually run.
 - pca_params:
 
   List. See
-  [`params_sc_pca()`](https://gregorlueg.github.io/bixverse/reference/params_sc_pca.md).
+  [`params_sc_pca()`](https://bixverse.github.io/bixverse/reference/params_sc_pca.md).
 
 ## Value
 

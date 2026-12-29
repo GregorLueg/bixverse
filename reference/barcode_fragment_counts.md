@@ -2,7 +2,7 @@
 
 For cell calling: plot the counts against their rank (a knee plot) and
 pick the `min_fragments` of
-[`load_atac_fragments()`](https://gregorlueg.github.io/bixverse/reference/load_atac_fragments.md).
+[`load_atac_fragments()`](https://bixverse.github.io/bixverse/reference/load_atac_fragments.md).
 
 ## Usage
 

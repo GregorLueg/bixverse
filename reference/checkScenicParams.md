@@ -1,7 +1,7 @@
 # Check SCENIC params
 
 Checkmate extension for the output of
-[`params_scenic()`](https://gregorlueg.github.io/bixverse/reference/params_scenic.md).
+[`params_scenic()`](https://bixverse.github.io/bixverse/reference/params_scenic.md).
 
 ## Usage
 

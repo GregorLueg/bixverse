@@ -1,7 +1,7 @@
 # Wrapper function to generate synthetic bulk RNAseq parameters
 
 Parameters for
-[`synthetic_bulk_cor_matrix()`](https://gregorlueg.github.io/bixverse/reference/synthetic_bulk_cor_matrix.md).
+[`synthetic_bulk_cor_matrix()`](https://bixverse.github.io/bixverse/reference/synthetic_bulk_cor_matrix.md).
 Counts come from a negative binomial with a mean-dispersion trend;
 co-expression modules are planted by putting each module's genes on a
 shared latent factor. The `generator` picks how loadings and factors are

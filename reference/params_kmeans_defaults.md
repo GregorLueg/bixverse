@@ -31,6 +31,6 @@ A named list with the following elements:
   the method. GEMM is faster with large dimensionality. Defaults to
   `FALSE`.
 
-- hamerly - Boolean or `NULL`. Shall a faster exact method be used
-  leveraging the triangle inequality. Faster on large data sets with
-  large numbers of centroids. Defaults to `TRUE`.
+- hamerly - Boolean or `NULL`. Shall a faster exact method be used,
+  based on the triangle inequality. Faster on large data sets with large
+  numbers of centroids. Defaults to `TRUE`.

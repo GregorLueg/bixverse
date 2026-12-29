@@ -55,23 +55,23 @@ dialogue_sc(
 
   Optional character. Genes to consider when building signatures. If
   `NULL`, uses
-  [`get_hvg()`](https://gregorlueg.github.io/bixverse/reference/get_hvg.md)
+  [`get_hvg()`](https://bixverse.github.io/bixverse/reference/get_hvg.md)
   on the object.
 
 - pmd_params:
 
   List, see
-  [`params_dialogue_pmd()`](https://gregorlueg.github.io/bixverse/reference/params_dialogue_pmd.md).
+  [`params_dialogue_pmd()`](https://bixverse.github.io/bixverse/reference/params_dialogue_pmd.md).
 
 - hlm_params:
 
   List, see
-  [`params_dialogue_hlm()`](https://gregorlueg.github.io/bixverse/reference/params_dialogue_hlm.md).
+  [`params_dialogue_hlm()`](https://bixverse.github.io/bixverse/reference/params_dialogue_hlm.md).
 
 - refine_params:
 
   List, see
-  [`params_dialogue_refine()`](https://gregorlueg.github.io/bixverse/reference/params_dialogue_refine.md).
+  [`params_dialogue_refine()`](https://bixverse.github.io/bixverse/reference/params_dialogue_refine.md).
 
 - .verbose:
 
@@ -100,16 +100,16 @@ between-cell-type identity, which is near-constant inside one cell type
 and gets dropped by the ANOVA filter, leaving the decomposition to work
 off whatever is left. Run a PCA per cell type instead, which for
 `SingleCells` means
-[`SingleCellsSubset()`](https://gregorlueg.github.io/bixverse/reference/SingleCellsSubset.md)
+[`SingleCellsSubset()`](https://bixverse.github.io/bixverse/reference/SingleCellsSubset.md)
 followed by
-[`calculate_pca_sc()`](https://gregorlueg.github.io/bixverse/reference/calculate_pca_sc.md)
+[`calculate_pca_sc()`](https://bixverse.github.io/bixverse/reference/calculate_pca_sc.md)
 on each subset.
 
 The method is unforgiving about study design, and the failure modes are
 errors rather than bad answers. It needs at least two cell types, at
 least five samples present in *every* cell type, and enough cells per
 sample per cell type to clear `abn_c` in
-[`params_dialogue_pmd()`](https://gregorlueg.github.io/bixverse/reference/params_dialogue_pmd.md).
+[`params_dialogue_pmd()`](https://bixverse.github.io/bixverse/reference/params_dialogue_pmd.md).
 A handful of samples with thousands of cells each is the regime it was
 built for; many samples with a dozen cells each is not.
 

@@ -15,9 +15,9 @@ new_nmf_result(nmf_res, gene_ids, cell_ids, cell_indices, source_class, params)
 - nmf_res:
 
   Named list. Output of
-  [`rs_nmf_single_sc()`](https://gregorlueg.github.io/bixverse/reference/rs_nmf_single_sc.md)
+  [`rs_nmf_single_sc()`](https://bixverse.github.io/bixverse/reference/rs_nmf_single_sc.md)
   or
-  [`rs_nmf_single_mc()`](https://gregorlueg.github.io/bixverse/reference/rs_nmf_single_mc.md).
+  [`rs_nmf_single_mc()`](https://bixverse.github.io/bixverse/reference/rs_nmf_single_mc.md).
   Must contain `w`, `h`, `final_loss`, `n_iter`, `converged`.
 
 - gene_ids:

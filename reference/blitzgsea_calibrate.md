@@ -27,7 +27,7 @@ blitzgsea_calibrate(stats, blitz_params = params_blitzgsea())
 - blitz_params:
 
   List. The blitzGSEA parameters, see
-  [`params_blitzgsea()`](https://gregorlueg.github.io/bixverse/reference/params_blitzgsea.md)
+  [`params_blitzgsea()`](https://bixverse.github.io/bixverse/reference/params_blitzgsea.md)
   wrapper function.
 
 ## Value

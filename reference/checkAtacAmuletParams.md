@@ -1,7 +1,7 @@
 # Check AMULET params
 
 Checkmate extension for the output of
-[`params_atac_amulet()`](https://gregorlueg.github.io/bixverse/reference/params_atac_amulet.md).
+[`params_atac_amulet()`](https://bixverse.github.io/bixverse/reference/params_atac_amulet.md).
 
 ## Usage
 

@@ -2,16 +2,16 @@
 
 ## Genetic diffusion and community detections
 
-This vignette shows how to leverage networks to “diffuse” genetic
-information (to note, this could be any other type of seeding
-information) over these to create ranks of genes based on “diffusion
-heat”, calculate the predictive power of these genes against some gold
-standard genes, and also generate communities within the networks of
-“genetically privileged” mechanisms. The functions in the package have
-been inspired by work from [Fang et
-al.](https://pubmed.ncbi.nlm.nih.gov/31253980/), [Paull et
-al.](https://pubmed.ncbi.nlm.nih.gov/23986566/), [Barrio-Hernandez et
-al.](https://pubmed.ncbi.nlm.nih.gov/36823319/), and [Rosenthal et
+This vignette shows how to use networks to “diffuse” genetic information
+(to note, this could be any other type of seeding information) over
+these to create ranks of genes based on “diffusion heat”, calculate the
+predictive power of these genes against some gold standard genes, and
+also generate communities within the networks of “genetically
+privileged” mechanisms. The functions in the package have been inspired
+by work from [Fang et al.](https://pubmed.ncbi.nlm.nih.gov/31253980/),
+[Paull et al.](https://pubmed.ncbi.nlm.nih.gov/23986566/),
+[Barrio-Hernandez et al.](https://pubmed.ncbi.nlm.nih.gov/36823319/),
+and [Rosenthal et
 al.](https://www.nature.com/articles/s41596-022-00797-1).
 
 ``` r
@@ -137,7 +137,7 @@ par(mfrow = c(1, 1))
 ```
 
 We can appreciated that there is a tail of values receiving more
-“diffuion heat” than expected just by topology properties of the
+“diffusion heat” than expected just by topology properties of the
 network.
 
 ### Assessing the recovery of gold standard genes
@@ -154,7 +154,7 @@ auc_results <- calculate_diffusion_auc(
 
 print(
   sprintf(
-    "The AUC of the diffuion is %.3f.",
+    "The AUC of the diffusion is %.3f.",
     auc_results$auc
   )
 )
@@ -165,7 +165,7 @@ print(
     auc_results$z
   )
 )
-#> [1] "The Z-score based on random permutations is 0.764."
+#> [1] "The Z-score based on random permutations is 0.763."
 ```
 
 As this is random data, we observe an AUC of just 0.589 and a
@@ -183,7 +183,7 @@ We provide two options to return the initial network:
   paper).
 - p-value based, i.e., you need to have run the permutations.
 
-Verion 1 is run here:
+Version 1 is run here:
 
 ``` r
 
@@ -334,12 +334,12 @@ results_v1 <- get_results(diffusion_obj)
 head(results_v1)
 #>    cluster_id node_id      ks_pval cluster_size seed_nodes_1 seed_nodes_2
 #>        <char>  <char>        <num>        <int>        <int>        <int>
-#> 1:  cluster_1  genes5 1.954153e-07           19            1            1
-#> 2:  cluster_1  genes6 1.954153e-07           19            1            1
-#> 3:  cluster_1 genes12 1.954153e-07           19            1            1
-#> 4:  cluster_1 genes14 1.954153e-07           19            1            1
-#> 5:  cluster_1 genes25 1.954153e-07           19            1            1
-#> 6:  cluster_1 genes29 1.954153e-07           19            1            1
+#> 1:  cluster_1  genes5 1.767007e-07           19            1            1
+#> 2:  cluster_1  genes6 1.767007e-07           19            1            1
+#> 3:  cluster_1 genes12 1.767007e-07           19            1            1
+#> 4:  cluster_1 genes14 1.767007e-07           19            1            1
+#> 5:  cluster_1 genes25 1.767007e-07           19            1            1
+#> 6:  cluster_1 genes29 1.767007e-07           19            1            1
 #>    diffusion_score seed_node_a seed_node_b
 #>              <num>      <lgcl>      <lgcl>
 #> 1:     0.026642185       FALSE       FALSE
@@ -387,5 +387,5 @@ head(results_v2)
 As you can appreciate, the diffusions can be used to identify more
 “influenced” parts of the network. If you want to transform the graphs
 into some embeddings for visualisations, also check out
-[genewalkR](https://gregorlueg.github.io/genewalkR/) which has very fast
+[genewalkR](https://bixverse.github.io/genewalkR/) which has very fast
 node2vec methods.

@@ -1,7 +1,7 @@
 # Check DGRDL params
 
 Checkmate extension for the output of
-[`params_dgrdl()`](https://gregorlueg.github.io/bixverse/reference/params_dgrdl.md).
+[`params_dgrdl()`](https://bixverse.github.io/bixverse/reference/params_dgrdl.md).
 
 ## Usage
 

@@ -5,7 +5,7 @@ median_auroc for a marker that survives a single closely related rival, or
 on min_auroc when it has to beat every rival unambiguously."><meta property="og:description" content="Returns the summaries a marker is judged on: the AUROC of the reference
 against its rivals reduced to one row per gene and reference group. Rank on
 median_auroc for a marker that survives a single closely related rival, or
-on min_auroc when it has to beat every rival unambiguously."><meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png"></head><body>
+on min_auroc when it has to beat every rival unambiguously."><meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png"><link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -13,7 +13,7 @@ on min_auroc when it has to beat every rival unambiguously."><meta property="og:
 
     <a class="navbar-brand me-2" href="../index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -62,10 +62,12 @@ on min_auroc when it has to beat every rival unambiguously."><meta property="og:
     <li><a class="dropdown-item" href="../articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="../articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="../articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="../articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="../articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="../articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="../articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="../articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -89,7 +91,7 @@ on min_auroc when it has to beat every rival unambiguously."><meta property="og:
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul></div>
 
 
@@ -98,7 +100,7 @@ on min_auroc when it has to beat every rival unambiguously."><meta property="og:
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Get the per-gene marker summaries across all rivals</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse/blob/main/R/classes_single_cell_others.R" class="external-link"><code>R/classes_single_cell_others.R</code></a></small>
       <div class="d-none name"><code>get_marker_summary.Rd</code></div>
     </div>
 
@@ -140,22 +142,30 @@ on <code>min_auroc</code> when it has to beat every rival unambiguously.</p>
 <span class="r-in"><span>  .verbose <span class="op">=</span> <span class="cn">FALSE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu">get_marker_summary</span><span class="op">(</span><span class="va">res</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        ref_grp gene_id  prop_ref median_auroc min_auroc mean_auroc max_auroc</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         &lt;char&gt;  &lt;char&gt;     &lt;num&gt;        &lt;num&gt;     &lt;num&gt;      &lt;num&gt;     &lt;num&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1: cell_type_1 gene_01 0.9880239    0.9531267 0.9520958  0.9531267 0.9541575</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2: cell_type_1 gene_02 0.9880239    0.9434446 0.9398312  0.9434446 0.9470580</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3: cell_type_1 gene_03 1.0000000    0.9699717 0.9675348  0.9699717 0.9724085</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4: cell_type_1 gene_04 0.9580838    0.9179307 0.9086916  0.9179307 0.9271697</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5: cell_type_1 gene_05 0.8383234    0.8323234 0.8302915  0.8323234 0.8343554</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6: cell_type_1 gene_06 0.9760479    0.9415449 0.9400656  0.9415449 0.9430242</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    worst_rival min_rank      simes_p    simes_fdr        max_p    max_p_fdr</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         &lt;char&gt;    &lt;int&gt;        &lt;num&gt;        &lt;num&gt;        &lt;num&gt;        &lt;num&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1: cell_type_3        4 6.581099e-47 8.226374e-46 1.432128e-46 1.790160e-45</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2: cell_type_3        5 1.615884e-45 1.615884e-44 3.255928e-44 2.713274e-43</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3: cell_type_3        2 1.378589e-50 3.446472e-49 1.178490e-49 2.946226e-48</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4: cell_type_2        7 1.081619e-41 7.725847e-41 1.125127e-38 8.036625e-38</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5: cell_type_2        9 2.159089e-27 1.199494e-26 5.643505e-27 3.135280e-26</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6: cell_type_3        5 9.874756e-45 8.228963e-44 2.109971e-44 2.109971e-43</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        ref_grp gene_id  prop_ref mean_ref median_auroc min_auroc mean_auroc</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         &lt;char&gt;  &lt;char&gt;     &lt;num&gt;    &lt;num&gt;        &lt;num&gt;     &lt;num&gt;      &lt;num&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1: cell_type_1 gene_01 0.9880239 6.241538    0.9531267 0.9520958  0.9531267</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2: cell_type_1 gene_02 0.9880239 6.115239    0.9434446 0.9398312  0.9434446</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3: cell_type_1 gene_03 1.0000000 6.385685    0.9699717 0.9675348  0.9699717</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4: cell_type_1 gene_04 0.9580838 5.770892    0.9179307 0.9086916  0.9179307</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5: cell_type_1 gene_05 0.8383234 4.425813    0.8323234 0.8302915  0.8323234</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6: cell_type_1 gene_06 0.9760479 6.017194    0.9415449 0.9400656  0.9415449</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    max_auroc worst_rival min_rank      simes_p    simes_fdr        max_p</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        &lt;num&gt;      &lt;char&gt;    &lt;int&gt;        &lt;num&gt;        &lt;num&gt;        &lt;num&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1: 0.9541575 cell_type_3        4 6.581552e-47 8.226940e-46 1.432229e-46</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2: 0.9470580 cell_type_3        5 1.616002e-45 1.616002e-44 3.256185e-44</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3: 0.9724085 cell_type_3        2 1.378670e-50 3.446674e-49 1.178563e-49</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4: 0.9271697 cell_type_2        7 1.081713e-41 7.726525e-41 1.125245e-38</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5: 0.8343554 cell_type_2        9 2.159542e-27 1.199746e-26 5.644758e-27</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6: 0.9430242 cell_type_3        5 9.875505e-45 8.229587e-44 2.110136e-44</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       max_p_fdr</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;num&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1: 1.790287e-45</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2: 2.713487e-43</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3: 2.946408e-48</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4: 8.037462e-38</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5: 3.135977e-26</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6: 2.110136e-43</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="va">sc</span><span class="op">@</span><span class="va">dir_data</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span>, force <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 </code></pre></div>

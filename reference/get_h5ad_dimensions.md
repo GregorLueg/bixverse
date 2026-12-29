@@ -1,15 +1,15 @@
 # Helper function to get the dimensions and storage format
 
-Distinguishes sparse (`CSR`/`CSC`) from dense storage. For dense `X` the
-orientation is inferred by comparing the matrix dims against the obs and
-var lengths (`DENSE_ROW` = cells x genes, `DENSE_COL` = genes x cells).
-Ties (`no_obs == no_var`) fall back to the AnnData convention
+Distinguishes sparse (`CSR`/`CSC`) from dense storage. For a dense slot
+the orientation is inferred by comparing the matrix dims against the obs
+and var lengths (`DENSE_ROW` = cells x genes, `DENSE_COL` = genes x
+cells). Ties (`no_obs == no_var`) fall back to the AnnData convention
 (`DENSE_ROW`).
 
 ## Usage
 
 ``` r
-get_h5ad_dimensions(f_path)
+get_h5ad_dimensions(f_path, slot = c("X", "raw.X", "layers.counts"))
 ```
 
 ## Arguments
@@ -17,6 +17,11 @@ get_h5ad_dimensions(f_path)
 - f_path:
 
   Path to the `.h5ad` file or AnnData Zarr store.
+
+- slot:
+
+  String. The count slot to describe. `"raw.X"` has its own genes, which
+  can be more than those of `"X"`.
 
 ## Value
 

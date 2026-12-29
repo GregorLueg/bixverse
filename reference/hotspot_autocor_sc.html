@@ -5,7 +5,7 @@ the chosen embedding. This can be used to identify genes that have strong
 local correlations and vary across the kNN graph."><meta property="og:description" content="This method implements the HotSpot approach (see DeTomaso, et al.) to
 calculate the auto-correlation of a given gene in the kNN graph based on
 the chosen embedding. This can be used to identify genes that have strong
-local correlations and vary across the kNN graph."><meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png"></head><body>
+local correlations and vary across the kNN graph."><meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png"><link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -13,7 +13,7 @@ local correlations and vary across the kNN graph."><meta property="og:image" con
 
     <a class="navbar-brand me-2" href="../index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -62,10 +62,12 @@ local correlations and vary across the kNN graph."><meta property="og:image" con
     <li><a class="dropdown-item" href="../articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="../articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="../articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="../articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="../articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="../articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="../articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="../articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -89,7 +91,7 @@ local correlations and vary across the kNN graph."><meta property="og:image" con
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul></div>
 
 
@@ -98,7 +100,7 @@ local correlations and vary across the kNN graph."><meta property="og:image" con
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Calculate the local auto-correlation of a gene</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse/blob/main/R/base_generics_sc.R" class="external-link"><code>R/base_generics_sc.R</code></a></small>
       <div class="d-none name"><code>hotspot_autocor_sc.Rd</code></div>
     </div>
 
@@ -215,9 +217,9 @@ stored on the cached kNN graph, otherwise from <code>ann_dist</code> in
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">res</span>, <span class="fl">3</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    gene_id  gearys_c  z_score          pval           fdr</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     &lt;char&gt;     &lt;num&gt;    &lt;num&gt;         &lt;num&gt;         &lt;num&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1: gene_01 0.4165344 29.11570 1.135922e-186 4.056863e-186</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2: gene_02 0.4362792 31.04803 6.064652e-212 3.790408e-211</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3: gene_03 0.4705848 32.67007 2.078857e-234 2.078857e-233</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1: gene_01 0.4165344 29.11570 1.135926e-186 4.056880e-186</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2: gene_02 0.4362793 31.04803 6.064672e-212 3.790420e-211</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3: gene_03 0.4705849 32.67007 2.078863e-234 2.078863e-233</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="va">sc</span><span class="op">@</span><span class="va">dir_data</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span>, force <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 </code></pre></div>

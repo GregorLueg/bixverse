@@ -23,7 +23,7 @@ get wrong.
 **It runs after annotation, not before.** The model subtracts against
 cell type profiles, so it needs the labels on input. The chain is:
 ingest the raw barcodes, cluster and annotate as usual, then
-[`cellsweep_sc()`](https://gregorlueg.github.io/bixverse/reference/cellsweep_sc.md),
+[`cellsweep_sc()`](https://bixverse.github.io/bixverse/reference/cellsweep_sc.md),
 then redo the feature selection and reduction on the clean counts.
 
 **It needs the empty droplets.** The ambient profile is estimated from
@@ -113,7 +113,7 @@ droplets and that is the point: they are the training data for the soup.
 
 ## Calling the empty droplets
 
-[`params_sc_empty_droplets()`](https://gregorlueg.github.io/bixverse/reference/params_sc_empty_droplets.md)
+[`params_sc_empty_droplets()`](https://bixverse.github.io/bixverse/reference/params_sc_empty_droplets.md)
 offers four ways to decide which barcode is empty, in descending order
 of how much you should trust them. `"supplied"` takes an existing
 logical column from the obs table, and if you have Cell Ranger’s
@@ -149,9 +149,9 @@ ggplot(rank_dt, aes(x = rank, y = lib_size)) +
 The cliff is obvious. Roughly a thousand barcodes sit well above it and
 everything else falls off to single-digit libraries.
 
-[`rs_sc_infer_empty_droplets()`](https://gregorlueg.github.io/bixverse/reference/rs_sc_infer_empty_droplets.md)
-is the Rust side of the three inference methods, exposed so the calls
-can be compared before committing to one.
+[`infer_empty_droplets()`](https://bixverse.github.io/bixverse/reference/infer_empty_droplets.md)
+runs the three inference methods on their own, so the calls can be
+compared before committing to one.
 
 ``` r
 
@@ -168,10 +168,7 @@ methods <- list(
 )
 
 comparison <- rbindlist(purrr::imap(methods, \(params, name) {
-  call <- rs_sc_infer_empty_droplets(
-    lib_size = as.integer(obs_raw$lib_size),
-    empty_params = unclass(params)
-  )
+  call <- infer_empty_droplets(obs_raw$lib_size, params)
   data.table(
     method = name,
     empty = sum(call),
@@ -322,7 +319,7 @@ table(obs_cells$leiden_clusters)
 
 845 cells over nine clusters. Good enough to subtract against; you would
 name them with
-[`calc_sc_type_scores()`](https://gregorlueg.github.io/bixverse/reference/calc_sc_type_scores.md)
+[`calc_sc_type_scores()`](https://bixverse.github.io/bixverse/reference/calc_sc_type_scores.md)
 or a reference in a real analysis, but the model only cares that
 barcodes with the same label share a profile.
 
@@ -331,7 +328,7 @@ barcodes with the same label share a profile.
 The labels live on the cell object and CellSweep reads them off the raw
 one, so they have to be joined across by barcode. Every barcode that is
 not a clustered cell keeps an `NA`, which is exactly how
-[`cellsweep_sc()`](https://gregorlueg.github.io/bixverse/reference/cellsweep_sc.md)
+[`cellsweep_sc()`](https://bixverse.github.io/bixverse/reference/cellsweep_sc.md)
 finds the barcodes it should ignore.
 
 ``` r

@@ -3,7 +3,7 @@
 This function generates synthetic ADT counts for single cell test
 purposes. These data can be used for testing multi-modal functionality
 of various single cell functions. Pairs cell-for-cell with
-[`generate_single_cell_test_data()`](https://gregorlueg.github.io/bixverse/reference/generate_single_cell_test_data.md)
+[`generate_single_cell_test_data()`](https://bixverse.github.io/bixverse/reference/generate_single_cell_test_data.md)
 when generated with matching `n_cells`, number of cell types and
 `n_batches`.
 
@@ -22,7 +22,7 @@ generate_single_cell_test_data_adt(
 
   List. Contains the parameters for the generation of synthetic ADT
   data, see:
-  [`params_sc_synthetic_data_adt()`](https://gregorlueg.github.io/bixverse/reference/params_sc_synthetic_data_adt.md).
+  [`params_sc_synthetic_data_adt()`](https://bixverse.github.io/bixverse/reference/params_sc_synthetic_data_adt.md).
   Has the following elements:
 
   - n_cells - Integer. Number of cells.

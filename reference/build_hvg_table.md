@@ -25,7 +25,7 @@ build_hvg_table(var_table, res, hvg_no, hvg_method)
   `rs_mc_hvg`. The names of `res` become new columns on the returned
   data.table. Must contain the ranking column implied by `hvg_method`,
   see
-  [`hvg_rank_col()`](https://gregorlueg.github.io/bixverse/reference/hvg_rank_col.md).
+  [`hvg_rank_col()`](https://bixverse.github.io/bixverse/reference/hvg_rank_col.md).
 
 - hvg_no:
 

@@ -19,12 +19,12 @@ project_lsi_sc(reference, query)
 - reference:
 
   `SingleCellsAtac` or `SingleCellsMultiModal` class, after
-  [`calculate_lsi_sc()`](https://gregorlueg.github.io/bixverse/reference/calculate_lsi_sc.md).
+  [`calculate_lsi_sc()`](https://bixverse.github.io/bixverse/reference/calculate_lsi_sc.md).
 
 - query:
 
   `SingleCellsAtac` or `SingleCellsMultiModal` class to project, after
-  [`run_tfidf_sc()`](https://gregorlueg.github.io/bixverse/reference/run_tfidf_sc.md),
+  [`run_tfidf_sc()`](https://bixverse.github.io/bixverse/reference/run_tfidf_sc.md),
   counted over the reference features.
 
 ## Value

@@ -20,7 +20,7 @@ rs_sc_infer_empty_droplets(lib_size, empty_params)
 - empty_params:
 
   List. Parameter list, see
-  [`params_sc_empty_droplets()`](https://gregorlueg.github.io/bixverse/reference/params_sc_empty_droplets.md).
+  [`params_sc_empty_droplets()`](https://bixverse.github.io/bixverse/reference/params_sc_empty_droplets.md).
   `"supplied"` is rejected, since there is nothing to infer.
 
 ## Value

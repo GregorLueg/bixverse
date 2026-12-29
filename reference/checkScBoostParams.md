@@ -1,7 +1,7 @@
 # Check Boost params
 
 Checkmate extension for the output of
-[`params_boost()`](https://gregorlueg.github.io/bixverse/reference/params_boost.md).
+[`params_boost()`](https://bixverse.github.io/bixverse/reference/params_boost.md).
 
 ## Usage
 

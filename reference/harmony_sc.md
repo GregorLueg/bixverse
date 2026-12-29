@@ -3,7 +3,7 @@
 Harmony v2 by Patikas et al., 2026, implemented in Rust. Performs batch
 correction on PCA embeddings and stores the result as a `"harmony"`
 embedding in the object. The original Harmony by Korsunsky et al. is
-[`harmony_v1_sc()`](https://gregorlueg.github.io/bixverse/reference/harmony_v1_sc.md).
+[`harmony_v1_sc()`](https://bixverse.github.io/bixverse/reference/harmony_v1_sc.md).
 
 ## Usage
 
@@ -49,7 +49,7 @@ harmony_sc(
 - harmony_params:
 
   List. Output of
-  [`params_sc_harmony_v2()`](https://gregorlueg.github.io/bixverse/reference/params_sc_harmony_v2.md).
+  [`params_sc_harmony_v2()`](https://bixverse.github.io/bixverse/reference/params_sc_harmony_v2.md).
 
 - seed:
 

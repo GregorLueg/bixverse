@@ -71,25 +71,25 @@ params_sc_seurat_cca(
 - knn:
 
   List. Optional overrides for kNN parameters. See
-  [`params_knn_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_defaults.md)
+  [`params_knn_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_defaults.md)
   for available parameters: `k`, `knn_method`, `ann_dist`,
-  `search_budget`, `n_trees`, `delta`, `diversify_prob`, `ef_budget`,
-  `m`, `ef_construction`, `ef_search`, `n_list` and `n_probe`. Note that
-  `k` is unused here, the neighbourhood sizes come from `k_anchor`,
-  `k_filter`, `k_score` and `k_weight`. See
-  [`params_knn_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_defaults.md)
-  for the available elements. Defaults to
+  `search_budget`, `n_trees`, `delta`, `diversify_prob`, `epsilon`, `m`,
+  `ef_construction`, `ef_search`, `n_list`, `n_probe`, `pipnn_r` and
+  `pipnn_ef_search`. Note that `k` is unused here, the neighbourhood
+  sizes come from `k_anchor`, `k_filter`, `k_score` and `k_weight`. See
+  [`params_knn_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_defaults.md)
+  for the available elements. Unknown elements are an error. Defaults to
   [`list()`](https://rdrr.io/r/base/list.html).
 
 - pca:
 
   List. Parameters to feed through to the optional recalculation of the
   PCA, see
-  [`params_sc_pca()`](https://gregorlueg.github.io/bixverse/reference/params_sc_pca.md).
+  [`params_sc_pca()`](https://bixverse.github.io/bixverse/reference/params_sc_pca.md).
   See
-  [`params_sc_pca()`](https://gregorlueg.github.io/bixverse/reference/params_sc_pca.md)
-  for the available elements. Defaults to
-  [`params_sc_pca()`](https://gregorlueg.github.io/bixverse/reference/params_sc_pca.md).
+  [`params_sc_pca()`](https://bixverse.github.io/bixverse/reference/params_sc_pca.md)
+  for the available elements. Unknown elements are an error. Defaults to
+  [`params_sc_pca()`](https://bixverse.github.io/bixverse/reference/params_sc_pca.md).
 
 ## Value
 
@@ -124,11 +124,11 @@ A named list with the following elements:
   anchor weights. Defaults to `1.0`.
 
 - The elements of
-  [`params_knn_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_defaults.md),
+  [`params_knn_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_defaults.md),
   overridden by `knn`, spliced in at this position.
 
 - The elements of
-  [`params_sc_pca()`](https://gregorlueg.github.io/bixverse/reference/params_sc_pca.md),
+  [`params_sc_pca()`](https://bixverse.github.io/bixverse/reference/params_sc_pca.md),
   overridden by `pca`, spliced in at this position.
 
 ## References

@@ -30,7 +30,7 @@ An `LdaResult`.
 ## Details
 
 `best_k` is never below five, see
-[`lda_k_sweep()`](https://gregorlueg.github.io/bixverse/reference/lda_k_sweep.md).
+[`lda_k_sweep()`](https://bixverse.github.io/bixverse/reference/lda_k_sweep.md).
 Pass `k` explicitly if the raw metrics point somewhere the selection
 could not go.
 

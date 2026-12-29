@@ -1,7 +1,7 @@
 # Run Bonsai with a given Rust entry point
 
 Everything
-[`bonsai_sc()`](https://gregorlueg.github.io/bixverse/reference/bonsai_sc.md)
+[`bonsai_sc()`](https://bixverse.github.io/bixverse/reference/bonsai_sc.md)
 does around the Rust call: candidate genes, cells, the `BonsaiTree` and
 the total timing. The Rust entry point is an argument so `bixverse.gpu`
 can hand in its GPU Sanity one and get back the identical class.
@@ -25,12 +25,12 @@ can hand in its GPU Sanity one and get back the identical class.
 - bonsai_params:
 
   List. See
-  [`params_sc_bonsai()`](https://gregorlueg.github.io/bixverse/reference/params_sc_bonsai.md).
+  [`params_sc_bonsai()`](https://bixverse.github.io/bixverse/reference/params_sc_bonsai.md).
 
 - runner:
 
   Function with the signature of
-  [`rs_sc_bonsai()`](https://gregorlueg.github.io/bixverse/reference/rs_sc_bonsai.md).
+  [`rs_sc_bonsai()`](https://bixverse.github.io/bixverse/reference/rs_sc_bonsai.md).
 
 - .verbose:
 
@@ -39,4 +39,4 @@ can hand in its GPU Sanity one and get back the identical class.
 ## Value
 
 A `BonsaiTree`, see
-[`bonsai_sc()`](https://gregorlueg.github.io/bixverse/reference/bonsai_sc.md).
+[`bonsai_sc()`](https://bixverse.github.io/bixverse/reference/bonsai_sc.md).

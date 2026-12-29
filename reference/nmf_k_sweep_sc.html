@@ -5,7 +5,7 @@ the k where stability is still high and the error curve has not yet
 flattened out, then run consensus_nmf_sc() there."><meta property="og:description" content="Runs the consensus clustering step across a range of k and reports
 stability against reconstruction error, without keeping any factors. Pick
 the k where stability is still high and the error curve has not yet
-flattened out, then run consensus_nmf_sc() there."><meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png"></head><body>
+flattened out, then run consensus_nmf_sc() there."><meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png"><link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -13,7 +13,7 @@ flattened out, then run consensus_nmf_sc() there."><meta property="og:image" con
 
     <a class="navbar-brand me-2" href="../index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -62,10 +62,12 @@ flattened out, then run consensus_nmf_sc() there."><meta property="og:image" con
     <li><a class="dropdown-item" href="../articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="../articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="../articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="../articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="../articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="../articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="../articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="../articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -89,7 +91,7 @@ flattened out, then run consensus_nmf_sc() there."><meta property="og:image" con
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul></div>
 
 
@@ -98,7 +100,7 @@ flattened out, then run consensus_nmf_sc() there."><meta property="og:image" con
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Sweep k for consensus NMF on single cell or meta cell data</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse/blob/main/R/base_generics_sc.R" class="external-link"><code>R/base_generics_sc.R</code></a></small>
       <div class="d-none name"><code>nmf_k_sweep_sc.Rd</code></div>
     </div>
 
@@ -214,13 +216,13 @@ themselves are not free, so keep both modest on a first pass.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Source class:     SingleCells</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   k range:          2 to 4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   No runs per k:    5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Most stable k:    3 (stability = 0.9944)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Most stable k:    3 (stability = 0.9963)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        k stability best_error median_error consensus_failed n_dropped</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    &lt;int&gt;     &lt;num&gt;      &lt;num&gt;        &lt;num&gt;           &lt;lgcl&gt;     &lt;int&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1:     2 0.9943510  0.2972611    0.2973168            FALSE         0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2:     3 0.9944319  0.2518347    0.2518498            FALSE         0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3:     4 0.9004422  0.2320067    0.2320637            FALSE         0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1:     2 0.9886140  0.2972682    0.2973287            FALSE         0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2:     3 0.9963431  0.2518350    0.2518386            FALSE         0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3:     4 0.9609502  0.2319994    0.2323061            FALSE         0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    n_empty_clusters n_converged</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>               &lt;int&gt;       &lt;int&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1:                0           5</span>

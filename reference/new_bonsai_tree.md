@@ -1,7 +1,7 @@
 # Helper function to generate the Bonsai results
 
 Takes the raw Rust output of
-[`rs_sc_bonsai()`](https://gregorlueg.github.io/bixverse/reference/rs_sc_bonsai.md)
+[`rs_sc_bonsai()`](https://bixverse.github.io/bixverse/reference/rs_sc_bonsai.md)
 and maps the leaves back onto the cell names and the genes back onto
 their identifiers.
 
@@ -24,9 +24,9 @@ new_bonsai_tree(
 - rs_res:
 
   List. The raw return of
-  [`rs_sc_bonsai()`](https://gregorlueg.github.io/bixverse/reference/rs_sc_bonsai.md)
+  [`rs_sc_bonsai()`](https://bixverse.github.io/bixverse/reference/rs_sc_bonsai.md)
   or
-  [`rs_mc_bonsai()`](https://gregorlueg.github.io/bixverse/reference/rs_mc_bonsai.md).
+  [`rs_mc_bonsai()`](https://bixverse.github.io/bixverse/reference/rs_mc_bonsai.md).
 
 - cell_idx:
 
@@ -48,7 +48,7 @@ new_bonsai_tree(
 - bonsai_params:
 
   List. The parameters of the run, see
-  [`params_sc_bonsai()`](https://gregorlueg.github.io/bixverse/reference/params_sc_bonsai.md).
+  [`params_sc_bonsai()`](https://bixverse.github.io/bixverse/reference/params_sc_bonsai.md).
 
 - leaf_sizes:
 

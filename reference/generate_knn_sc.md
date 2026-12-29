@@ -3,29 +3,32 @@
 This function will generate the kNNs based on a given embedding.
 Available algorithms are:
 
-- `kmknn` - An exact kNN search that leverages k-means clustering under
-  the hood to prune out data points. The default setting.
+- `kmknn` - An exact kNN search that uses k-means clustering under the
+  hood to prune out data points. The default setting.
 
 - `exhaustive` - An exhaustive, flat index. On smaller data sets often
   faster than the approximate nearest neighbour search algorithms.
 
 - `hnsw` - Hierarchical Navigable Small World. A graph-based approximate
   nearest neighbour search algorithm; works well on large data sets. A
-  benign race condition is leveraged during index build, making the
-  build non-deterministic. Bigger impact on smaller data sets.
+  benign race condition during index build makes the build
+  non-deterministic. Bigger impact on smaller data sets.
 
-- `nndescent` - Nearest neighbour descent. Leverages concepts from
-  `PyNNDescent`. Hands back the graph the descent built, with no index
-  and no query pass, and works well on very large data sets.
+- `nndescent` - Nearest neighbour descent. Borrows from `PyNNDescent`.
+  Hands back the graph the descent built, with no index and no query
+  pass, and works well on very large data sets.
 
 - `ivf` - Inverted file index. Uses first k-means clustering to identify
-  Voronoi cells and leverages these during querying. Works well on large
+  Voronoi cells and only visits the closest ones. Works well on large
   data sets with high dimensionality and when you need to return large
   number of neighbours.
 
 - `annoy` - Approximate nearest neighbours Oh Yeah. Tree-based index,
   used across different R single cell packages (Seurat, SCE). This
   version is purely memory-based.
+
+- `pipnn` - A pruned graph-based index, searched with a beam. The
+  low-memory option among the graph-based methods.
 
 ## Usage
 
@@ -66,23 +69,16 @@ generate_knn_sc(
 - neighbours_params:
 
   List. Output of
-  [`params_sc_neighbours()`](https://gregorlueg.github.io/bixverse/reference/params_sc_neighbours.md).
+  [`params_sc_neighbours()`](https://bixverse.github.io/bixverse/reference/params_sc_neighbours.md).
   A list with the following items:
 
-  - full_snn - Boolean. Shall the full shared nearest neighbour graph be
-    generated that generates edges between all cells instead of between
-    only neighbours. Not used for this function.
-
-  - pruning - Numeric. Weights below this threshold will be set to 0 in
-    the generation of the sNN graph. Not used for this function.
-
-  - snn_similarity - String. One of `c("rank", "jaccard")`. Defines how
-    the weight from the SNN graph is calculated. For details, please see
-    [`params_sc_neighbours()`](https://gregorlueg.github.io/bixverse/reference/params_sc_neighbours.md).
+  - knn_sym, snn_similarity, pruning, rescue, local_connectivity,
+    mix_ratio, binary - How the kNN becomes a graph, see
+    [`params_knn_graph_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_graph_defaults.md).
     Not used for this function.
 
   - knn - List of kNN parameters. See
-    [`params_knn_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_defaults.md)
+    [`params_knn_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_defaults.md)
     for available parameters and their defaults.
 
 - seed:

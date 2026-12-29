@@ -1,7 +1,7 @@
 # Calculate one-vs-rest logistic regression DGEs for every cell group
 
 **\[experimental\]** The logistic regression twin of
-[`rs_calculate_dge_one_vs_rest()`](https://gregorlueg.github.io/bixverse/reference/rs_calculate_dge_one_vs_rest.md).
+[`rs_calculate_dge_one_vs_rest()`](https://bixverse.github.io/bixverse/reference/rs_calculate_dge_one_vs_rest.md).
 
 ## Usage
 
@@ -48,5 +48,5 @@ rs_calculate_dge_one_vs_rest_lr(
 ## Value
 
 A list with `group`, `gene_idx` (both 0-indexed), `lfc`, `prop1`,
-`prop2`, `z_scores`, `p_values` and `fdr`, one entry per tested gene and
-group, flattened group-major.
+`prop2`, `mean1`, `mean2`, `z_scores`, `p_values` and `fdr`, one entry
+per tested gene and group, flattened group-major.

@@ -7,8 +7,13 @@ streamed cell batch by cell batch and never fully materialised in R.
 
 Only the cells that are currently kept are written, i.e. the export
 matches what `object[]` and `object[[]]` return. Counts are stored as
-`float32`, which is the ScanPy convention. A failed write leaves no file
-behind.
+`float32`. A failed write leaves no file behind.
+
+The defaults follow the ScanPy convention: `X` holds the log-normalised
+counts, with the `uns/log1p` marker ScanPy looks for, and
+`layers/counts` the raw ones. On an ATAC store after
+[`run_tfidf_sc()`](https://bixverse.github.io/bixverse/reference/run_tfidf_sc.md)
+the normalised counts are the TF-IDF, and the marker is left out.
 
 A `SingleCellsMultiModal` object inherits this method and exports its
 RNA modality; the ADT and ATAC layers are not written.
@@ -19,7 +24,8 @@ RNA modality; the ADT and ATAC layers are not written.
 save_h5ad(
   object,
   h5_path,
-  assay = c("raw", "norm"),
+  assay = c("norm", "raw"),
+  layers = NULL,
   genes = NULL,
   chunk_size = 10000L,
   overwrite = TRUE,
@@ -39,7 +45,15 @@ save_h5ad(
 
 - assay:
 
-  String. One of `c("raw", "norm")`. Which count assay to place in `X`.
+  String. One of `c("norm", "raw")`. Which count assay to place in `X`.
+
+- layers:
+
+  Optional named character vector. Extra layers to write, the names
+  being the layers and the values one of `c("raw", "norm")`. `NULL`
+  writes `c(counts = "raw")` for `assay = "norm"` and no layers for
+  `assay = "raw"`.
+  [`character()`](https://rdrr.io/r/base/character.html) writes none.
 
 - genes:
 

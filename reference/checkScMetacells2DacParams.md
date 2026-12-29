@@ -1,7 +1,7 @@
 # Check MetaCells2 divide and conquer params
 
 Checkmate extension for the output of
-[`params_sc_metacells2_dac()`](https://gregorlueg.github.io/bixverse/reference/params_sc_metacells2_dac.md).
+[`params_sc_metacells2_dac()`](https://bixverse.github.io/bixverse/reference/params_sc_metacells2_dac.md).
 
 ## Usage
 

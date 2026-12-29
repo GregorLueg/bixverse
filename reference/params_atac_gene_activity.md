@@ -1,7 +1,7 @@
 # Wrapper function for the gene activity parameters
 
 Parameters of
-[`gene_activity_sc()`](https://gregorlueg.github.io/bixverse/reference/gene_activity_sc.md),
+[`gene_activity_sc()`](https://bixverse.github.io/bixverse/reference/gene_activity_sc.md),
 Signac's `GeneActivity()`: per gene, the longest span of its biotype,
 under `max_width`, extended `upstream` of the TSS.
 

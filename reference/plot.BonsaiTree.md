@@ -37,7 +37,7 @@ plot(
   Optional string. One of
   `c("equal_angle", "equal_daylight", "dendrogram")`. If it differs from
   the stored layout, the tree is laid out again first, see
-  [`relayout_bonsai()`](https://gregorlueg.github.io/bixverse/reference/relayout_bonsai.md).
+  [`relayout_bonsai()`](https://bixverse.github.io/bixverse/reference/relayout_bonsai.md).
 
 - hyperbolic:
 

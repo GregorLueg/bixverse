@@ -9,9 +9,9 @@ graph.
 
 The per-modality kNN graphs are always recomputed internally from the
 chosen embeddings at `knn_range` neighbours (see
-[`params_sc_wnn()`](https://gregorlueg.github.io/bixverse/reference/params_sc_wnn.md));
+[`params_sc_wnn()`](https://bixverse.github.io/bixverse/reference/params_sc_wnn.md));
 the kNN graphs previously stored on the object via
-[`find_neighbours_sc()`](https://gregorlueg.github.io/bixverse/reference/find_neighbours_sc.md)
+[`find_neighbours_sc()`](https://bixverse.github.io/bixverse/reference/find_neighbours_sc.md)
 are not reused, as WNN requires a larger candidate pool than the default
 neighbour search.
 
@@ -76,12 +76,12 @@ generate_wnn_graph_sc(
 - wnn_params:
 
   Named list. Controls the parameters for the WNN generation, see
-  [`params_sc_wnn()`](https://gregorlueg.github.io/bixverse/reference/params_sc_wnn.md).
+  [`params_sc_wnn()`](https://bixverse.github.io/bixverse/reference/params_sc_wnn.md).
 
 - graph_params:
 
   Named list. How the fused kNN is turned into the neighbour graph, see
-  [`params_knn_graph_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_graph_defaults.md).
+  [`params_knn_graph_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_graph_defaults.md).
 
 - seed:
 

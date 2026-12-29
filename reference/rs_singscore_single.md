@@ -22,7 +22,7 @@ rs_singscore_single(
 
   Numerical matrix. The ranked expression matrix (rows = genes, columns
   = samples). Produce with column-wise ranks (standard) or with
-  [`rs_rank_matrix_col_stable()`](https://gregorlueg.github.io/bixverse/reference/rs_rank_matrix_col_stable.md)
+  [`rs_rank_matrix_col_stable()`](https://bixverse.github.io/bixverse/reference/rs_rank_matrix_col_stable.md)
   (stable).
 
 - up_set:

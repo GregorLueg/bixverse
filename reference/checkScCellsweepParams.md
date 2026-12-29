@@ -1,7 +1,7 @@
 # Check CellSweep params
 
 Checkmate extension for the output of
-[`params_sc_cellsweep()`](https://gregorlueg.github.io/bixverse/reference/params_sc_cellsweep.md).
+[`params_sc_cellsweep()`](https://bixverse.github.io/bixverse/reference/params_sc_cellsweep.md).
 
 ## Usage
 

@@ -1,7 +1,7 @@
 # Load multiple h5ad files into a single `SingleCells`
 
 Takes a pre-scan result from
-[`prescan_h5ad_files()`](https://gregorlueg.github.io/bixverse/reference/prescan_h5ad_files.md)
+[`prescan_h5ad_files()`](https://bixverse.github.io/bixverse/reference/prescan_h5ad_files.md)
 and loads all files into a single experiment with global gene QC and
 sequential cell indexing.
 
@@ -31,12 +31,12 @@ load_multi_h5ad(
 - prescan_result:
 
   Output of
-  [`prescan_h5ad_files()`](https://gregorlueg.github.io/bixverse/reference/prescan_h5ad_files.md).
+  [`prescan_h5ad_files()`](https://bixverse.github.io/bixverse/reference/prescan_h5ad_files.md).
 
 - sc_qc_param:
 
   List. Output of
-  [`params_sc_min_quality()`](https://gregorlueg.github.io/bixverse/reference/params_sc_min_quality.md).
+  [`params_sc_min_quality()`](https://bixverse.github.io/bixverse/reference/params_sc_min_quality.md).
 
 - cell_id_col:
 

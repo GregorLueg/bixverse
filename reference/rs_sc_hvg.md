@@ -65,7 +65,7 @@ rs_sc_hvg(
 - scran_params:
 
   List. Trend parameters for `"scran"`, see
-  [`params_hvg_scran_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_hvg_scran_defaults.md).
+  [`params_hvg_scran_defaults()`](https://bixverse.github.io/bixverse/reference/params_hvg_scran_defaults.md).
   Missing elements fall back to the scrapper defaults. The span is taken
   from `loess_span`.
 

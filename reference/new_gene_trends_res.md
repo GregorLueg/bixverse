@@ -1,7 +1,7 @@
 # Helper function to generate the gene trend results
 
 Takes the raw Rust output of
-[`rs_gene_trends()`](https://gregorlueg.github.io/bixverse/reference/rs_gene_trends.md)
+[`rs_gene_trends()`](https://bixverse.github.io/bixverse/reference/rs_gene_trends.md)
 and melts the per-branch grid matrices into one long table, mapping the
 0-indexed branch cells back onto cell names.
 
@@ -16,7 +16,7 @@ new_gene_trends_res(rs_res, features, used_cells, branches, params)
 - rs_res:
 
   List. The raw return of
-  [`rs_gene_trends()`](https://gregorlueg.github.io/bixverse/reference/rs_gene_trends.md).
+  [`rs_gene_trends()`](https://bixverse.github.io/bixverse/reference/rs_gene_trends.md).
 
 - features:
 

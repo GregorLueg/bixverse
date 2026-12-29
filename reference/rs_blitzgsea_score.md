@@ -28,12 +28,12 @@ rs_blitzgsea_score(stats, pathways, null_model, blitz_params)
 - null_model:
 
   List. The calibrated null from
-  [`rs_blitzgsea_calibrate()`](https://gregorlueg.github.io/bixverse/reference/rs_blitzgsea_calibrate.md).
+  [`rs_blitzgsea_calibrate()`](https://bixverse.github.io/bixverse/reference/rs_blitzgsea_calibrate.md).
 
 - blitz_params:
 
   List. The blitzGSEA parameters, see
-  [`params_blitzgsea()`](https://gregorlueg.github.io/bixverse/reference/params_blitzgsea.md).
+  [`params_blitzgsea()`](https://bixverse.github.io/bixverse/reference/params_blitzgsea.md).
   Only `centre` is read here and it has to match what the calibration
   used.
 

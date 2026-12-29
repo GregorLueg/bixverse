@@ -21,7 +21,7 @@ rs_ppca(x, ppca_params, verbose)
 - ppca_params:
 
   List. The PPCA parameters, see
-  [`params_ppca()`](https://gregorlueg.github.io/bixverse/reference/params_ppca.md).
+  [`params_ppca()`](https://bixverse.github.io/bixverse/reference/params_ppca.md).
 
 - verbose:
 

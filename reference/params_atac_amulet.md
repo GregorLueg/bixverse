@@ -1,7 +1,7 @@
 # Wrapper function for the AMULET parameters
 
 Parameters of
-[`amulet_sc()`](https://gregorlueg.github.io/bixverse/reference/amulet_sc.md),
+[`amulet_sc()`](https://bixverse.github.io/bixverse/reference/amulet_sc.md),
 multiplet detection from fragment overlaps.
 
 ## Usage

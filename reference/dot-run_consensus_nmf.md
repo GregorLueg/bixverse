@@ -21,7 +21,7 @@ The Rust message says what happened; this appends what to do about it.
 - nmf_consensus_params:
 
   List. Output of
-  [`params_nmf_consensus()`](https://gregorlueg.github.io/bixverse/reference/params_nmf_consensus.md).
+  [`params_nmf_consensus()`](https://bixverse.github.io/bixverse/reference/params_nmf_consensus.md).
   The consensus seed is injected here.
 
 - seed:

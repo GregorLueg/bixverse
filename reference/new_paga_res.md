@@ -1,7 +1,7 @@
 # Helper function to generate the PAGA results
 
 Takes the raw Rust output of
-[`rs_paga()`](https://gregorlueg.github.io/bixverse/reference/rs_paga.md)
+[`rs_paga()`](https://bixverse.github.io/bixverse/reference/rs_paga.md)
 and transforms the two abstracted graphs into sparse matrices with the
 cluster levels as dimnames.
 
@@ -16,7 +16,7 @@ new_paga_res(rs_res, cluster_levels, cluster_col, modality)
 - rs_res:
 
   List. The raw return of
-  [`rs_paga()`](https://gregorlueg.github.io/bixverse/reference/rs_paga.md).
+  [`rs_paga()`](https://bixverse.github.io/bixverse/reference/rs_paga.md).
 
 - cluster_levels:
 

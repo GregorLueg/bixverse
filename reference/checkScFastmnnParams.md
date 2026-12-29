@@ -1,7 +1,7 @@
 # Check fastMNN params
 
 Checkmate extension for the output of
-[`params_sc_fastmnn()`](https://gregorlueg.github.io/bixverse/reference/params_sc_fastmnn.md).
+[`params_sc_fastmnn()`](https://bixverse.github.io/bixverse/reference/params_sc_fastmnn.md).
 
 ## Usage
 

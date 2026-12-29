@@ -46,12 +46,12 @@ rs_gene_trends(
 - branch_params:
 
   List. Parameter list, see
-  [`params_sc_branch_selection()`](https://gregorlueg.github.io/bixverse/reference/params_sc_branch_selection.md).
+  [`params_sc_branch_selection()`](https://bixverse.github.io/bixverse/reference/params_sc_branch_selection.md).
 
 - gene_trend_params:
 
   List. Parameter list, see
-  [`params_sc_gene_trends()`](https://gregorlueg.github.io/bixverse/reference/params_sc_gene_trends.md).
+  [`params_sc_gene_trends()`](https://bixverse.github.io/bixverse/reference/params_sc_gene_trends.md).
 
 ## Value
 

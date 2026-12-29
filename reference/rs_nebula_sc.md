@@ -60,7 +60,7 @@ rs_nebula_sc(
 - nebula_params:
 
   Named list. The NEBULA parameters, see
-  [`params_nebula()`](https://gregorlueg.github.io/bixverse/reference/params_nebula.md),
+  [`params_nebula()`](https://bixverse.github.io/bixverse/reference/params_nebula.md),
   plus either `coef` (a 0-indexed(!) coefficient) or `contrast` (one
   weight per coefficient).
 

@@ -54,7 +54,7 @@ cellphonedb_sc(
 - lr_db:
 
   data.table. The ligand-receptor database, see
-  [`get_cellphonedb_db()`](https://gregorlueg.github.io/bixverse/reference/get_cellphonedb_db.md).
+  [`get_cellphonedb_db()`](https://bixverse.github.io/bixverse/reference/get_cellphonedb_db.md).
   Needs `interaction_id`, `partner_a`, `partner_b` and the subunit list
   columns `genes_a` and `genes_b`.
 
@@ -66,7 +66,7 @@ cellphonedb_sc(
 
   Optional data.table with the columns `cluster_id` and `gene`, holding
   the differentially expressed genes per cluster, e.g. a filtered
-  [`find_all_markers_sc()`](https://gregorlueg.github.io/bixverse/reference/find_all_markers_sc.md)
+  [`find_all_markers_sc()`](https://bixverse.github.io/bixverse/reference/find_all_markers_sc.md)
   result. Required for `method = "degs"`.
 
 - senders, receivers:
@@ -82,7 +82,7 @@ cellphonedb_sc(
 - params:
 
   List. See
-  [`params_sc_cellphonedb()`](https://gregorlueg.github.io/bixverse/reference/params_sc_cellphonedb.md).
+  [`params_sc_cellphonedb()`](https://bixverse.github.io/bixverse/reference/params_sc_cellphonedb.md).
 
 - .verbose:
 

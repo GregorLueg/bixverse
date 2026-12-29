@@ -18,7 +18,8 @@
 <link href="pathway_activity_files/libs/quarto-html/light-border.css" rel="stylesheet">
 <!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="Pathway activity functions">
-<meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png">
+<meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png">
+<link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -28,7 +29,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,10 +84,12 @@
     <li><a class="dropdown-item" href="../articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="../articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="../articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="../articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="../articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="../articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="../articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="../articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -116,7 +119,7 @@
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul>
 </li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul>
 </div>
 
@@ -128,9 +131,9 @@
       <img src="../logo.png" class="logo" alt=""><h1>Pathway activity functions</h1>
 
       <p class="author">Gregor Lueg</p>
-      <p class="date">2026-11-29</p>
+      <p class="date">2026-12-29</p>
 
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse/blob/main/vignettes/pathway_activity.qmd" class="external-link"><code>vignettes/pathway_activity.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
     </div>
 
@@ -141,10 +144,10 @@
 
     <section class="level2"><h2 id="single-sample-pathway-activity">Single-sample pathway activity<a class="anchor" aria-label="anchor" href="#single-sample-pathway-activity"></a>
 </h2>
-<p>A common question in transcriptomics is whether the genes belonging to a given pathway are concordantly up- or down-regulated in each sample. Several algorithms tackle this by collapsing a gene-by-sample expression matrix into a pathway-by-sample score matrix, the most widely used being <a href="https://bmcbioinformatics.biomedcentral.com/articles/10.1186/1471-2105-14-7" class="external-link">GSVA</a> and <a href="https://www.nature.com/articles/nature08460" class="external-link">ssGSEA</a>. <code>biverse</code> provides fast versions of both with some tricks under the hood to make them faster than the original implementations. Moreover, if you have multiple contrasts (different drugs vs. DMSO for example). <code>bixverse</code> also provides Rust-accelerated implementations from <a href="https://bmcgenomics.biomedcentral.com/articles/10.1186/s12864-020-06856-9" class="external-link">mitch</a>.</p>
+<p>A common question in transcriptomics is whether the genes belonging to a given pathway are concordantly up- or down-regulated in each sample. Several algorithms tackle this by collapsing a gene-by-sample expression matrix into a pathway-by-sample score matrix, the most widely used being <a href="https://bmcbioinformatics.biomedcentral.com/articles/10.1186/1471-2105-14-7" class="external-link">GSVA</a> and <a href="https://www.nature.com/articles/nature08460" class="external-link">ssGSEA</a>. <code>bixverse</code> provides fast versions of both with some tricks under the hood to make them faster than the original implementations. Moreover, if you have multiple contrasts (different drugs vs. DMSO for example). <code>bixverse</code> also provides Rust-accelerated implementations from <a href="https://bmcgenomics.biomedcentral.com/articles/10.1186/s12864-020-06856-9" class="external-link">mitch</a>.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse">bixverse</a></span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://bixverse.github.io/bixverse/">bixverse</a></span><span class="op">)</span></span></code></pre></div>
 </div>
 </section><section class="level2"><h2 id="data">Data<a class="anchor" aria-label="anchor" href="#data"></a>
 </h2>
@@ -192,12 +195,12 @@
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">bixverse_res_gaussian</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">]</span></span>
-<span><span class="co">#&gt;               s1          s2          s3         s4          s5</span></span>
-<span><span class="co">#&gt; gs1  0.330549851  0.27120499 -0.14761545 0.03932514 -0.07835098</span></span>
-<span><span class="co">#&gt; gs2  0.020948324  0.26843516 -0.17869448 0.10321580 -0.17206226</span></span>
-<span><span class="co">#&gt; gs3  0.005625621  0.05727453 -0.31827781 0.18302032 -0.27567973</span></span>
-<span><span class="co">#&gt; gs4 -0.057836122 -0.08068370  0.00624915 0.11715489  0.13417633</span></span>
-<span><span class="co">#&gt; gs5 -0.101267472  0.08504406  0.16382133 0.04488198 -0.01764611</span></span></code></pre></div>
+<span><span class="co">#&gt;              s1          s2          s3           s4          s5</span></span>
+<span><span class="co">#&gt; gs1  0.26161075 -0.09086388 -0.05356144  0.005507477  0.08686291</span></span>
+<span><span class="co">#&gt; gs2  0.01866190  0.13441166 -0.05466573 -0.044016956 -0.10536459</span></span>
+<span><span class="co">#&gt; gs3 -0.08484139 -0.10500988  0.11074205  0.312020787  0.02396676</span></span>
+<span><span class="co">#&gt; gs4  0.06202697  0.08436627 -0.13517747 -0.016847376  0.08214556</span></span>
+<span><span class="co">#&gt; gs5  0.07410834  0.04029205  0.28998894  0.009742348  0.10031605</span></span></code></pre></div>
 </div>
 <p>If the original <code>GSVA</code> Bioconductor package is available we can verify that the results are essentially identical. Minor differences in numerical precision arise from optimisations on the Rust side, but per-pathway correlations between the two implementations are consistently above 0.99.</p>
 <div class="cell">
@@ -227,14 +230,19 @@
 <span>  bixverse <span class="op">=</span> <span class="fu"><a href="../reference/calc_gsva.html">calc_gsva</a></span><span class="op">(</span>exp <span class="op">=</span> <span class="va">X</span>, pathways <span class="op">=</span> <span class="va">gs</span>, kernel <span class="op">=</span> <span class="st">"gaussian"</span><span class="op">)</span>,</span>
 <span>  times <span class="op">=</span> <span class="fl">3L</span></span>
 <span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning in microbenchmark::microbenchmark(gsva = {: less accurate nanosecond</span></span>
+<span><span class="co">#&gt; times to avoid potential integer overflows</span></span>
 <span><span class="co">#&gt; Unit: milliseconds</span></span>
-<span><span class="co">#&gt;      expr       min        lq      mean   median        uq       max neval</span></span>
-<span><span class="co">#&gt;      gsva 3007.5257 3016.2270 3020.6159 3024.928 3027.1609 3029.3936     3</span></span>
-<span><span class="co">#&gt;  bixverse  225.3304  227.6152  230.5762  229.900  233.1991  236.4982     3</span></span></code></pre></div>
+<span><span class="co">#&gt;      expr        min         lq       mean     median         uq        max</span></span>
+<span><span class="co">#&gt;      gsva 1264.46464 1265.90497 1288.15634 1267.34530 1300.00219 1332.65908</span></span>
+<span><span class="co">#&gt;  bixverse   46.23012   46.45382   49.78287   46.67752   51.55924   56.44097</span></span>
+<span><span class="co">#&gt;  neval cld</span></span>
+<span><span class="co">#&gt;      3  a </span></span>
+<span><span class="co">#&gt;      3   b</span></span></code></pre></div>
 </div>
 </section><section class="level3"><h3 id="poisson-kernel">Poisson kernel<a class="anchor" aria-label="anchor" href="#poisson-kernel"></a>
 </h3>
-<p>For count data a Poisson kernel is more appropriate. The only change is setting <code>kernel = "poisson</code> (to note: prior to <code>"0.4.1"</code>, this was controlled via a Boolean flag <code>gaussian = FALSE</code> - this still works, but will throw a deprecation warning now):</p>
+<p>For count data a Poisson kernel is more appropriate. The only change is setting <code>kernel = "poisson"</code> (to note: prior to <code>"0.4.1"</code>, this was controlled via a Boolean flag <code>gaussian = FALSE</code> - this still works, but will throw a deprecation warning now):</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bixverse_res_poisson</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calc_gsva.html">calc_gsva</a></span><span class="op">(</span></span>
@@ -244,12 +252,12 @@
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">bixverse_res_poisson</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">]</span></span>
-<span><span class="co">#&gt;              s1          s2           s3          s4          s5</span></span>
-<span><span class="co">#&gt; gs1 -0.14279174  0.02752725  0.002713897  0.11335376 -0.22356984</span></span>
-<span><span class="co">#&gt; gs2  0.20636750  0.23049903  0.037875759  0.05206118  0.08133925</span></span>
-<span><span class="co">#&gt; gs3 -0.09542478 -0.25481678 -0.020042077  0.09803837 -0.45126811</span></span>
-<span><span class="co">#&gt; gs4 -0.05354725 -0.05634640 -0.020257054  0.06671581  0.09396979</span></span>
-<span><span class="co">#&gt; gs5 -0.19950141 -0.04172910  0.029074541 -0.02468590  0.02240333</span></span></code></pre></div>
+<span><span class="co">#&gt;              s1          s2          s3           s4            s5</span></span>
+<span><span class="co">#&gt; gs1  0.02152977  0.19872768  0.31100464 -0.005250479 -3.382483e-01</span></span>
+<span><span class="co">#&gt; gs2  0.04420571  0.02929366 -0.07261615 -0.157494644 -1.105593e-01</span></span>
+<span><span class="co">#&gt; gs3  0.10136450  0.02391751 -0.13294624  0.359062958 -1.137679e-05</span></span>
+<span><span class="co">#&gt; gs4  0.15889341 -0.24424329  0.14431258  0.108020820  1.711209e-01</span></span>
+<span><span class="co">#&gt; gs5 -0.33664782  0.05744236  0.39364374 -0.053543884 -1.572994e-01</span></span></code></pre></div>
 </div>
 <p>And vs. the original</p>
 <div class="cell">
@@ -278,12 +286,12 @@
 <span>  times <span class="op">=</span> <span class="fl">3L</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; Unit: milliseconds</span></span>
-<span><span class="co">#&gt;      expr        min         lq       mean     median         uq        max</span></span>
-<span><span class="co">#&gt;      gsva 15529.8644 15549.8402 15561.2016 15569.8159 15576.8702 15583.9245</span></span>
-<span><span class="co">#&gt;  bixverse   345.4707   346.4898   347.2877   347.5089   348.1962   348.8835</span></span>
-<span><span class="co">#&gt;  neval</span></span>
-<span><span class="co">#&gt;      3</span></span>
-<span><span class="co">#&gt;      3</span></span></code></pre></div>
+<span><span class="co">#&gt;      expr         min          lq       mean     median         uq        max</span></span>
+<span><span class="co">#&gt;      gsva 11178.19367 11180.33360 11184.1066 11182.4735 11187.0631 11191.6527</span></span>
+<span><span class="co">#&gt;  bixverse    97.53096    99.51627   100.2546   101.5016   101.6163   101.7311</span></span>
+<span><span class="co">#&gt;  neval cld</span></span>
+<span><span class="co">#&gt;      3  a </span></span>
+<span><span class="co">#&gt;      3   b</span></span></code></pre></div>
 </div>
 </section></section><section class="level2"><h2 id="ssgsea">ssGSEA<a class="anchor" aria-label="anchor" href="#ssgsea"></a>
 </h2>
@@ -296,12 +304,12 @@
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">bixverse_res_ssgsea</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">]</span></span>
-<span><span class="co">#&gt;             s1         s2          s3         s4          s5</span></span>
-<span><span class="co">#&gt; gs1 0.18366388 0.26814822  0.08519973 0.15895446  0.02027652</span></span>
-<span><span class="co">#&gt; gs2 0.10267089 0.26177899  0.04636668 0.14167563 -0.03516097</span></span>
-<span><span class="co">#&gt; gs3 0.21138318 0.14711378 -0.10512794 0.42809074 -0.04276905</span></span>
-<span><span class="co">#&gt; gs4 0.06275931 0.04945732  0.16626347 0.18547244  0.16465230</span></span>
-<span><span class="co">#&gt; gs5 0.04268310 0.14676158  0.15823311 0.09536812  0.11947279</span></span></code></pre></div>
+<span><span class="co">#&gt;             s1          s2          s3         s4         s5</span></span>
+<span><span class="co">#&gt; gs1 0.18258912 -0.03932583 0.114524529 0.17379945 0.17276298</span></span>
+<span><span class="co">#&gt; gs2 0.11407800  0.14802942 0.071538810 0.07818861 0.07313796</span></span>
+<span><span class="co">#&gt; gs3 0.02677720 -0.00208546 0.144205530 0.21981946 0.10155343</span></span>
+<span><span class="co">#&gt; gs4 0.11458901  0.13814582 0.009181467 0.11446902 0.09237021</span></span>
+<span><span class="co">#&gt; gs5 0.06908943  0.15152233 0.173244860 0.11486713 0.10659451</span></span></code></pre></div>
 </div>
 <p>Let’s compare again against the GSVA version:</p>
 <div class="cell">
@@ -330,9 +338,9 @@
 <span>  times <span class="op">=</span> <span class="fl">3L</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; Unit: milliseconds</span></span>
-<span><span class="co">#&gt;      expr       min        lq      mean    median        uq       max neval</span></span>
-<span><span class="co">#&gt;      gsva 568.31300 573.59514 579.71890 578.87728 585.42185 591.96643     3</span></span>
-<span><span class="co">#&gt;  bixverse  37.11827  38.24597  39.25805  39.37367  40.32794  41.28222     3</span></span></code></pre></div>
+<span><span class="co">#&gt;      expr        min        lq     mean    median        uq       max neval cld</span></span>
+<span><span class="co">#&gt;      gsva 341.760871 345.59056 351.0546 349.42025 355.70149 361.98273     3  a </span></span>
+<span><span class="co">#&gt;  bixverse   9.598018  10.09779  10.4305  10.59756  10.84673  11.09591     3   b</span></span></code></pre></div>
 </div>
 </section><section class="level2"><h2 id="singscore">singscore<a class="anchor" aria-label="anchor" href="#singscore"></a>
 </h2>
@@ -346,11 +354,11 @@
 <span></span>
 <span><span class="va">ranks</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">]</span></span>
 <span><span class="co">#&gt;      s1   s2   s3   s4   s5</span></span>
-<span><span class="co">#&gt; g1  560 6369 6561 1050 7462</span></span>
-<span><span class="co">#&gt; g2 7650 1512 3398 8156 8604</span></span>
-<span><span class="co">#&gt; g3 5239 8526 5464 7369 7724</span></span>
-<span><span class="co">#&gt; g4 5201 9122 8988 7691 5577</span></span>
-<span><span class="co">#&gt; g5 9083 2990 5809 5259  828</span></span></code></pre></div>
+<span><span class="co">#&gt; g1 9838 2468 3290 5357 8735</span></span>
+<span><span class="co">#&gt; g2 4180 4217 6263 6658 9126</span></span>
+<span><span class="co">#&gt; g3 3433 1506 7930 1604 2751</span></span>
+<span><span class="co">#&gt; g4  232 8688 6665 7219 9993</span></span>
+<span><span class="co">#&gt; g5 9911 5158 4862   11 5828</span></span></code></pre></div>
 </div>
 <p>If your data comes from a small targeted panel (NanoString, RT-qPCR) rather than a transcriptome-wide assay, you can pass a set of stable genes to <code>calc_singscore_rank</code> to use the stable-gene ranking approach from <a href="https://academic.oup.com/nar/article/48/16/e97/5882020" class="external-link">Bhuva et al.</a>:</p>
 <div class="cell">
@@ -376,22 +384,22 @@
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">singscore_res</span><span class="op">)</span></span>
-<span><span class="co">#&gt;     total_score total_dispersion    up_score up_dispersion   down_score</span></span>
-<span><span class="co">#&gt;           &lt;num&gt;            &lt;num&gt;       &lt;num&gt;         &lt;num&gt;        &lt;num&gt;</span></span>
-<span><span class="co">#&gt; 1:  0.056769190         3523.775  0.06224930      3281.740 -0.005480108</span></span>
-<span><span class="co">#&gt; 2:  0.007879840         3452.239  0.09380909      3531.558 -0.085929254</span></span>
-<span><span class="co">#&gt; 3:  0.010082393         3916.294 -0.02951837      3945.205  0.039600759</span></span>
-<span><span class="co">#&gt; 4:  0.006349438         3929.267  0.02575784      3828.079 -0.019408398</span></span>
-<span><span class="co">#&gt; 5: -0.007290391         3317.693 -0.06551559      3651.649  0.058225195</span></span>
-<span><span class="co">#&gt; 6:  0.058885693         3580.855  0.03825712      3186.853  0.020628573</span></span>
+<span><span class="co">#&gt;    total_score total_dispersion     up_score up_dispersion  down_score</span></span>
+<span><span class="co">#&gt;          &lt;num&gt;            &lt;num&gt;        &lt;num&gt;         &lt;num&gt;       &lt;num&gt;</span></span>
+<span><span class="co">#&gt; 1:  0.03183259         4294.728  0.042629999      4922.239 -0.01079741</span></span>
+<span><span class="co">#&gt; 2: -0.09752389         3401.831 -0.065831102      2760.605 -0.03169279</span></span>
+<span><span class="co">#&gt; 3:  0.01534933         3587.897  0.002078174      3605.689  0.01327115</span></span>
+<span><span class="co">#&gt; 4:  0.03458464         4355.144  0.017606020      4831.801  0.01697862</span></span>
+<span><span class="co">#&gt; 5:  0.05585692         3856.619  0.026982854      3983.752  0.02887407</span></span>
+<span><span class="co">#&gt; 6:  0.05647628         3292.118  0.012614586      2858.457  0.04386170</span></span>
 <span><span class="co">#&gt;    down_dispersion sample_id</span></span>
 <span><span class="co">#&gt;              &lt;num&gt;    &lt;char&gt;</span></span>
-<span><span class="co">#&gt; 1:        3765.810        s1</span></span>
-<span><span class="co">#&gt; 2:        3372.920        s2</span></span>
-<span><span class="co">#&gt; 3:        3887.383        s3</span></span>
-<span><span class="co">#&gt; 4:        4030.454        s4</span></span>
-<span><span class="co">#&gt; 5:        2983.737        s5</span></span>
-<span><span class="co">#&gt; 6:        3974.857        s6</span></span></code></pre></div>
+<span><span class="co">#&gt; 1:        3667.217        s1</span></span>
+<span><span class="co">#&gt; 2:        4043.056        s2</span></span>
+<span><span class="co">#&gt; 3:        3570.106        s3</span></span>
+<span><span class="co">#&gt; 4:        3878.487        s4</span></span>
+<span><span class="co">#&gt; 5:        3729.486        s5</span></span>
+<span><span class="co">#&gt; 6:        3725.779        s6</span></span></code></pre></div>
 </div>
 <p>If the direction of the signature is unknown (a gene ontology term, for example), pass only <code>up_set</code> and set <code>known_direction = FALSE</code>. The scoring function then transforms ranks around their median so that genes at either extreme contribute symmetrically.</p>
 </section><section class="level3"><h3 id="permutation-testing">Permutation testing<a class="anchor" aria-label="anchor" href="#permutation-testing"></a>
@@ -408,22 +416,22 @@
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">singscore_perm</span><span class="op">)</span></span>
-<span><span class="co">#&gt;     total_score total_dispersion    up_score up_dispersion   down_score</span></span>
-<span><span class="co">#&gt;           &lt;num&gt;            &lt;num&gt;       &lt;num&gt;         &lt;num&gt;        &lt;num&gt;</span></span>
-<span><span class="co">#&gt; 1:  0.056769190         3523.775  0.06224930      3281.740 -0.005480108</span></span>
-<span><span class="co">#&gt; 2:  0.007879840         3452.239  0.09380909      3531.558 -0.085929254</span></span>
-<span><span class="co">#&gt; 3:  0.010082393         3916.294 -0.02951837      3945.205  0.039600759</span></span>
-<span><span class="co">#&gt; 4:  0.006349438         3929.267  0.02575784      3828.079 -0.019408398</span></span>
-<span><span class="co">#&gt; 5: -0.007290391         3317.693 -0.06551559      3651.649  0.058225195</span></span>
-<span><span class="co">#&gt; 6:  0.058885693         3580.855  0.03825712      3186.853  0.020628573</span></span>
+<span><span class="co">#&gt;    total_score total_dispersion     up_score up_dispersion  down_score</span></span>
+<span><span class="co">#&gt;          &lt;num&gt;            &lt;num&gt;        &lt;num&gt;         &lt;num&gt;       &lt;num&gt;</span></span>
+<span><span class="co">#&gt; 1:  0.03183259         4294.728  0.042629999      4922.239 -0.01079741</span></span>
+<span><span class="co">#&gt; 2: -0.09752389         3401.831 -0.065831102      2760.605 -0.03169279</span></span>
+<span><span class="co">#&gt; 3:  0.01534933         3587.897  0.002078174      3605.689  0.01327115</span></span>
+<span><span class="co">#&gt; 4:  0.03458464         4355.144  0.017606020      4831.801  0.01697862</span></span>
+<span><span class="co">#&gt; 5:  0.05585692         3856.619  0.026982854      3983.752  0.02887407</span></span>
+<span><span class="co">#&gt; 6:  0.05647628         3292.118  0.012614586      2858.457  0.04386170</span></span>
 <span><span class="co">#&gt;    down_dispersion sample_id  pval</span></span>
 <span><span class="co">#&gt;              &lt;num&gt;    &lt;char&gt; &lt;num&gt;</span></span>
-<span><span class="co">#&gt; 1:        3765.810        s1 0.008</span></span>
-<span><span class="co">#&gt; 2:        3372.920        s2 0.020</span></span>
-<span><span class="co">#&gt; 3:        3887.383        s3 0.022</span></span>
-<span><span class="co">#&gt; 4:        4030.454        s4 0.141</span></span>
-<span><span class="co">#&gt; 5:        2983.737        s5 0.940</span></span>
-<span><span class="co">#&gt; 6:        3974.857        s6 0.038</span></span>
+<span><span class="co">#&gt; 1:        3667.217        s1 0.001</span></span>
+<span><span class="co">#&gt; 2:        4043.056        s2 1.000</span></span>
+<span><span class="co">#&gt; 3:        3570.106        s3 0.001</span></span>
+<span><span class="co">#&gt; 4:        3878.487        s4 0.001</span></span>
+<span><span class="co">#&gt; 5:        3729.486        s5 0.677</span></span>
+<span><span class="co">#&gt; 6:        3725.779        s6 0.005</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">singscore_perm</span>, <span class="st">"null_distribution"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 1000  100</span></span></code></pre></div>
@@ -440,12 +448,12 @@
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">singscore_multi_res</span><span class="op">$</span><span class="va">scores</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">]</span></span>
-<span><span class="co">#&gt;               s1          s2          s3         s4          s5</span></span>
-<span><span class="co">#&gt; gs1  0.062249298  0.09380909 -0.02951837 0.02575784 -0.06551559</span></span>
-<span><span class="co">#&gt; gs2  0.005480108  0.08592925 -0.03960076 0.01940840 -0.05822520</span></span>
-<span><span class="co">#&gt; gs3  0.070441574  0.02884904 -0.10914574 0.15035315 -0.08140968</span></span>
-<span><span class="co">#&gt; gs4 -0.023666113 -0.03550555  0.01565447 0.03150942  0.03971898</span></span>
-<span><span class="co">#&gt; gs5 -0.031368709  0.01039516  0.03387029 0.00372427  0.00692126</span></span></code></pre></div>
+<span><span class="co">#&gt;               s1          s2           s3          s4           s5</span></span>
+<span><span class="co">#&gt; gs1  0.042629999 -0.06583110  0.002078174  0.01760602  0.026982854</span></span>
+<span><span class="co">#&gt; gs2  0.010797405  0.03169279 -0.013271153 -0.01697862 -0.028874066</span></span>
+<span><span class="co">#&gt; gs3 -0.047403224 -0.05355175  0.024786568  0.08955173  0.006794488</span></span>
+<span><span class="co">#&gt; gs4  0.002461435  0.01716801 -0.049263917 -0.00278672  0.014079477</span></span>
+<span><span class="co">#&gt; gs5 -0.035559338  0.04396109  0.042951542  0.01528501  0.030736884</span></span></code></pre></div>
 </div>
 <p>The returned list contains a <code>scores</code> matrix and a matching <code>dispersions</code> matrix, both with shape gene sets × samples.</p>
 </section><section class="level3"><h3 id="comparison-with-singscore">Comparison with singscore<a class="anchor" aria-label="anchor" href="#comparison-with-singscore"></a>
@@ -462,8 +470,7 @@
 <span>  downSet <span class="op">=</span> <span class="va">down_set</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor</a></span><span class="op">(</span><span class="va">singscore_res</span><span class="op">$</span><span class="va">total_score</span>, <span class="va">sing_res</span><span class="op">$</span><span class="va">TotalScore</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 1</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor</a></span><span class="op">(</span><span class="va">singscore_res</span><span class="op">$</span><span class="va">total_score</span>, <span class="va">sing_res</span><span class="op">$</span><span class="va">TotalScore</span><span class="op">)</span></span></code></pre></div>
 </div>
 <p>And the speed difference:</p>
 <div class="cell">
@@ -478,11 +485,7 @@
 <span>    <span class="fu"><a href="../reference/calc_singscore.html">calc_singscore</a></span><span class="op">(</span>ranks <span class="op">=</span> <span class="va">ranks</span>, up_set <span class="op">=</span> <span class="va">up_set</span>, down_set <span class="op">=</span> <span class="va">down_set</span><span class="op">)</span></span>
 <span>  <span class="op">}</span>,</span>
 <span>  times <span class="op">=</span> <span class="fl">5L</span></span>
-<span><span class="op">)</span></span>
-<span><span class="co">#&gt; Unit: milliseconds</span></span>
-<span><span class="co">#&gt;       expr      min       lq     mean   median       uq      max neval</span></span>
-<span><span class="co">#&gt;  singscore 77.43444 77.93019 78.21651 77.93786 78.60168 79.17839     5</span></span>
-<span><span class="co">#&gt;   bixverse 14.08434 14.23234 15.02830 14.69540 14.89443 17.23498     5</span></span></code></pre></div>
+<span><span class="op">)</span></span></code></pre></div>
 </div>
 </section></section><section class="level2"><h2 id="ulm-and-mlm">ULM and MLM<a class="anchor" aria-label="anchor" href="#ulm-and-mlm"></a>
 </h2>
@@ -515,12 +518,12 @@
 <span><span class="co"># planted samples first, the rest after</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">ulm_res</span><span class="op">$</span><span class="va">es</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="fl">11</span><span class="op">:</span><span class="fl">13</span><span class="op">)</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="co">#&gt;       gs1  gs10  gs11  gs12</span></span>
-<span><span class="co">#&gt; s1   7.41 -0.32 -0.19 -0.99</span></span>
-<span><span class="co">#&gt; s2   5.33 -2.18  1.29  0.12</span></span>
-<span><span class="co">#&gt; s3   3.39 -0.69 -0.93  0.53</span></span>
-<span><span class="co">#&gt; s11 -0.20 -1.10 -0.37 -1.28</span></span>
-<span><span class="co">#&gt; s12  0.43  0.76  0.37 -0.23</span></span>
-<span><span class="co">#&gt; s13  0.76 -0.64  2.41 -0.05</span></span></code></pre></div>
+<span><span class="co">#&gt; s1   4.26  1.17  0.57  0.65</span></span>
+<span><span class="co">#&gt; s2   3.35  0.19 -1.48 -1.42</span></span>
+<span><span class="co">#&gt; s3   5.35  0.53  0.76  0.20</span></span>
+<span><span class="co">#&gt; s11 -0.84  0.41  0.55 -1.22</span></span>
+<span><span class="co">#&gt; s12 -1.54  1.81 -0.42 -0.28</span></span>
+<span><span class="co">#&gt; s13 -1.25 -0.93  1.23 -0.04</span></span></code></pre></div>
 </div>
 <p><code>es</code> holds the t-values (<code>stat = "coef"</code> gives you the slope instead), <code>pvals</code> the two-sided p-values and <code>fdr</code> the Benjamini-Hochberg adjustment per sample across sources, which is what decoupler does. Sources with fewer than <code>tmin</code> targets in the data (default 5) are dropped, same as decoupler.</p>
 <div class="cell">
@@ -532,7 +535,7 @@
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor</a></span><span class="op">(</span><span class="va">ulm_res</span><span class="op">$</span><span class="va">es</span><span class="op">[</span>, <span class="st">"gs1"</span><span class="op">]</span>, <span class="va">mlm_res</span><span class="op">$</span><span class="va">es</span><span class="op">[</span>, <span class="st">"gs1"</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 0.9991594</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 0.9994665</span></span></code></pre></div>
 </div>
 <p>A few things to be aware of:</p>
 <ul>
@@ -661,12 +664,9 @@
 <span>  times <span class="op">=</span> <span class="fl">5L</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; Unit: milliseconds</span></span>
-<span><span class="co">#&gt;      expr        min         lq       mean     median         uq        max</span></span>
-<span><span class="co">#&gt;     mitch 154.376993 156.528510 157.952303 157.928925 158.387083 162.540003</span></span>
-<span><span class="co">#&gt;  bixverse   2.994966   3.418073   4.336914   3.906616   4.479865   6.885048</span></span>
-<span><span class="co">#&gt;  neval</span></span>
-<span><span class="co">#&gt;      5</span></span>
-<span><span class="co">#&gt;      5</span></span></code></pre></div>
+<span><span class="co">#&gt;      expr       min        lq      mean    median        uq       max neval cld</span></span>
+<span><span class="co">#&gt;     mitch 71.053287 71.812115 77.292364 73.117965 77.320178 93.158273     5  a </span></span>
+<span><span class="co">#&gt;  bixverse  1.659762  1.846435  2.144349  1.947131  2.317115  2.951303     5   b</span></span></code></pre></div>
 </div>
 <p>As with the GSVA and ssGSEA implementations, you should observe meaningful speed improvements from Rust, particularly as the number of gene sets or contrasts grows and the more cores/oomph your system has.</p>
 </section></section><script id="quarto-html-after-body" type="application/javascript">

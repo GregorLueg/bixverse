@@ -1,7 +1,7 @@
 # Check CisTarget params
 
 Checkmate extension for the output of
-[`params_cistarget()`](https://gregorlueg.github.io/bixverse/reference/params_cistarget.md).
+[`params_cistarget()`](https://bixverse.github.io/bixverse/reference/params_cistarget.md).
 
 ## Usage
 

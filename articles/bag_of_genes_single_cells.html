@@ -18,7 +18,8 @@
 <link href="bag_of_genes_single_cells_files/libs/quarto-html/light-border.css" rel="stylesheet">
 <!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="Gene set analysis and GRN inference on PBMCs">
-<meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png">
+<meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png">
+<link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -28,7 +29,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,10 +84,12 @@
     <li><a class="dropdown-item" href="../articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="../articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="../articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="../articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="../articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="../articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="../articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="../articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -116,7 +119,7 @@
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul>
 </li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul>
 </div>
 
@@ -128,9 +131,9 @@
       <img src="../logo.png" class="logo" alt=""><h1>Gene set analysis and GRN inference on PBMCs</h1>
 
       <p class="author">Gregor Lueg</p>
-      <p class="date">2026-11-29</p>
+      <p class="date">2026-12-29</p>
 
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse/blob/main/vignettes/bag_of_genes_single_cells.qmd" class="external-link"><code>vignettes/bag_of_genes_single_cells.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
     </div>
 
@@ -141,10 +144,10 @@
 
     <section class="level2"><h2 id="intro">Intro<a class="anchor" aria-label="anchor" href="#intro"></a>
 </h2>
-<p>This vignette demonstrates the gene set scoring, spatial autocorrelation, and gene regulatory network (GRN) inference methods available in <code>bixverse</code>. It picks up where the <a href="https://gregorlueg.github.io/bixverse/articles/single_cell_pbmc.html">PBMC vignette</a> left off: QC, normalisation, PCA, nearest neighbours, clustering and UMAP are all assumed to be done already. If you have not read the <a href="https://gregorlueg.github.io/bixverse/articles/design_single_cell.html">design choices</a> and the <a href="https://gregorlueg.github.io/bixverse/articles/thinking_single_cell.html">introductory vignette</a>, please do so first.</p>
+<p>This vignette demonstrates the gene set scoring, spatial autocorrelation, and gene regulatory network (GRN) inference methods available in <code>bixverse</code>. It picks up where the <a href="https://bixverse.github.io/bixverse/articles/pbmc_single_cell.html">PBMC vignette</a> left off: QC, normalisation, PCA, nearest neighbours, clustering and UMAP are all assumed to be done already. If you have not read the <a href="https://bixverse.github.io/bixverse/articles/design_single_cell.html">design choices</a> and the <a href="https://bixverse.github.io/bixverse/articles/thinking_single_cell.html">introductory vignette</a>, please do so first.</p>
 <p>The methods fall into four broad categories:</p>
 <ul>
-<li>The first, module scores, AUCell, and VISION, takes <em>pre-defined</em> gene sets and scores them per cell. ULM and MLM do the same for signed networks and show up after SCENIC, scoring its TF-to-gene links.</li>
+<li>The first, module scores, AUCell, UCell and VISION, takes <em>pre-defined</em> gene sets and scores them per cell. ULM and MLM do the same for signed networks and show up after SCENIC, scoring its TF-to-gene links.</li>
 <li>The second, Hotspot and SCENIC, <em>discovers</em> gene programmes and regulatory relationships from the data itself.</li>
 <li>The third, NMF, also <em>discovers</em> gene programmes and regulatory relationships via matrix factorisation which is different from SCENIC and Hotspot.</li>
 <li>The fourth, LDA, is a topic model over a binary matrix. It picks up where SCENIC leaves off: binarise the regulon activity, then sort the TFs into topics.</li>
@@ -152,8 +155,8 @@
 <p>We use the PBMC3k dataset throughout. At 2,700 cells this is likely too small for the GRN methods to produce biologically meaningful results, but it is large enough to show the API and the workflow end to end. On real datasets with tens of thousands of cells the same code applies unchanged.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse">bixverse</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse.plots/">bixverse.plots</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://bixverse.github.io/bixverse/">bixverse</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse.plots/" class="external-link">bixverse.plots</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-datatable.com" class="external-link">data.table</a></span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -162,12 +165,6 @@
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     %notin%</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://magrittr.tidyverse.org" class="external-link">magrittr</a></span><span class="op">)</span></span></code></pre></div>
-</div>
-<div>
-<blockquote>
-<p><strong>Note</strong></p>
-<p>The vignette was built on a GitHub runner which is a 2-core machine with ~8 GB of memory. That this works is incredible enough, but take this into account when looking at this vignette.</p>
-</blockquote>
 </div>
 <section class="level3"><h3 id="rebuilding-the-processed-object">Rebuilding the processed object<a class="anchor" aria-label="anchor" href="#rebuilding-the-processed-object"></a>
 </h3>
@@ -242,7 +239,6 @@
 <span><span class="co">#&gt; Running leiden clustering at resolution 1.5.</span></span>
 <span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/umap_sc.html">umap_sc</a></span><span class="op">(</span><span class="va">sc_object</span>, knn_method <span class="op">=</span> <span class="st">"annoy"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Running UMAP.</span></span>
-<span><span class="co">#&gt; Using n_epochs = 500 (Adam optimiser or dataset &lt;=10k samples)</span></span>
 <span></span>
 <span><span class="co"># UMAP coordinates for reuse</span></span>
 <span><span class="va">umap_dt</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/extract_embedding_data.html">extract_embedding_data</a></span><span class="op">(</span><span class="va">sc_object</span>, embedding <span class="op">=</span> <span class="st">"umap"</span><span class="op">)</span></span>
@@ -424,12 +420,116 @@
 </div>
 </div>
 </div>
-</section><section class="level3"><h3 id="vision-with-spatial-autocorrelation">VISION with spatial autocorrelation<a class="anchor" aria-label="anchor" href="#vision-with-spatial-autocorrelation"></a>
+</section><section class="level3"><h3 id="ucell">UCell<a class="anchor" aria-label="anchor" href="#ucell"></a>
 </h3>
-<p>Scoring gene sets is useful, but a natural follow-up question is: <em>are these scores spatially structured on the cell neighbourhood graph, or just noise?</em> <a href="https://www.nature.com/articles/s41467-019-12235-0" class="external-link">VISION</a> provides a permutation-based test of spatial autocorrelation (Geary’s C) on the kNN graph. Gene sets with significant autocorrelation are those whose activity varies smoothly across cell neighbourhoods – a strong indication that the signal is biologically meaningful rather than random.</p>
-<p>VISION expects gene sets in a signed format with <code>pos</code> and (optionally) <code>neg</code> components. In the case of our cell lineage genes, we could use the other cell type’s markers as negatives, but we will just leave it blank here.</p>
+<p><a href="https://doi.org/10.1093/bioinformatics/btag055" class="external-link">UCell</a> is a close cousin of the <code>"wilcox"</code> AUC: a Mann-Whitney U over the within-cell gene ranks, scaled to <code>[0, 1]</code>. The twist is the rank cap <code>max_rank</code>. Only detected genes get a rank; anything past the cap, and every undetected gene, sits at the cap. So the long tail of zeros can’t wash out the signal, and the score of a cell doesn’t depend on what else is in the data. The authors suggest setting <code>max_rank</code> to about the median number of detected genes per cell.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">plot_scores</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">scores</span>, <span class="va">label</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">dt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/as.data.table.html" class="external-link">as.data.table</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/class.html" class="external-link">unclass</a></span><span class="op">(</span><span class="va">scores</span><span class="op">)</span>, keep.rownames <span class="op">=</span> <span class="st">"cell_id"</span><span class="op">)</span></span>
+<span>  <span class="va">dt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/melt.data.table.html" class="external-link">melt</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge</a></span><span class="op">(</span><span class="va">dt</span>, <span class="va">umap_dt</span>, by <span class="op">=</span> <span class="st">"cell_id"</span><span class="op">)</span>,</span>
+<span>    id.vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cell_id"</span>, <span class="st">"umap_1"</span>, <span class="st">"umap_2"</span><span class="op">)</span>,</span>
+<span>    measure.vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">scores</span><span class="op">)</span>,</span>
+<span>    variable.name <span class="op">=</span> <span class="st">"gene_set"</span>,</span>
+<span>    value.name <span class="op">=</span> <span class="st">"score"</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">dt</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">umap_1</span>, y <span class="op">=</span> <span class="va">umap_2</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="va">score</span><span class="op">)</span>, size <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_viridis.html" class="external-link">scale_colour_viridis_c</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html" class="external-link">facet_wrap</a></span><span class="op">(</span><span class="op">~</span><span class="va">gene_set</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_bw</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="va">label</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">median_nnz</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">qc_df</span><span class="op">[</span><span class="va">cell_id</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">cells_to_keep</span>, <span class="va">nnz</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">ucell_params</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/params_sc_ucell.html">params_sc_ucell</a></span><span class="op">(</span>max_rank <span class="op">=</span> <span class="va">median_nnz</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">ucell_scores</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ucell_sc.html">ucell_sc</a></span><span class="op">(</span></span>
+<span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
+<span>  gs_list <span class="op">=</span> <span class="va">lineage_sets</span>,</span>
+<span>  ucell_params <span class="op">=</span> <span class="va">ucell_params</span>,</span>
+<span>  .verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">plot_scores</span><span class="op">(</span><span class="va">ucell_scores</span>, <span class="st">"UCell"</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img src="bag_of_genes_single_cells_files/figure-html/ucell-1.png" width="960"></p>
+<figcaption>UCell scores for lineage genes projected onto UMAP</figcaption></figure>
+</div>
+</div>
+</div>
+<section class="level4"><h4 id="signed-gene-sets">Signed gene sets<a class="anchor" aria-label="anchor" href="#signed-gene-sets"></a>
+</h4>
+<p>UCell also takes positive and negative genes in one signature and returns <code>max(0, score(pos) - w_neg * score(neg))</code>. Handy when two populations share a programme: the cytotoxic NK markers also pick up cytotoxic T cells, and subtracting the T cell genes should leave the NK cells. The same <code>pos</code>/<code>neg</code> shape works in <code><a href="../reference/aucell_sc.html">aucell_sc()</a></code>, as long as <code>standardise</code> stays off.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">signed_sets</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>  `Cytotoxic NK` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>pos <span class="op">=</span> <span class="va">lineage_sets</span><span class="op">[[</span><span class="st">"Cytotoxic NK"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>  `Cytotoxic NK, not T` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    pos <span class="op">=</span> <span class="va">lineage_sets</span><span class="op">[[</span><span class="st">"Cytotoxic NK"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>    neg <span class="op">=</span> <span class="va">lineage_sets</span><span class="op">[[</span><span class="st">"T cell"</span><span class="op">]</span><span class="op">]</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">signed_scores</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ucell_sc.html">ucell_sc</a></span><span class="op">(</span></span>
+<span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
+<span>  gs_list <span class="op">=</span> <span class="va">signed_sets</span>,</span>
+<span>  ucell_params <span class="op">=</span> <span class="va">ucell_params</span>,</span>
+<span>  .verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">plot_scores</span><span class="op">(</span><span class="va">signed_scores</span>, <span class="st">"UCell"</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img src="bag_of_genes_single_cells_files/figure-html/ucell-signed-1.png" width="960"></p>
+<figcaption>UCell scores with and without the T cell genes as negatives</figcaption></figure>
+</div>
+</div>
+</div>
+</section></section><section class="level3"><h3 id="smoothing-scores-over-the-knn">Smoothing scores over the kNN<a class="anchor" aria-label="anchor" href="#smoothing-scores-over-the-knn"></a>
+</h3>
+<p>Single cell data are sparse, so per-cell scores are noisy and small marker sets leave plenty of cells at exactly zero. <code><a href="../reference/smooth_scores_sc.html">smooth_scores_sc()</a></code> turns each cell into the weighted mean of itself and its neighbours, the r-th neighbour weighted <code>(1 - decay)^r</code>. <code>decay = 0</code> is the plain neighbourhood mean, <code>decay = 1</code> does nothing. It takes any score matrix (UCell, AUCell, module scores) and uses the kNN that <code><a href="../reference/find_neighbours_sc.html">find_neighbours_sc()</a></code> cached. The columns come back with a <code>_knn</code> suffix, so both versions can sit in obs.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">ucell_smoothed</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/smooth_scores_sc.html">smooth_scores_sc</a></span><span class="op">(</span></span>
+<span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
+<span>  scores <span class="op">=</span> <span class="va">ucell_scores</span>,</span>
+<span>  k <span class="op">=</span> <span class="fl">10L</span>,</span>
+<span>  decay <span class="op">=</span> <span class="fl">0.1</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">plot_scores</span><span class="op">(</span><span class="va">ucell_smoothed</span>, <span class="st">"UCell\n(smoothed)"</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img src="bag_of_genes_single_cells_files/figure-html/ucell-smoothed-1.png" width="960"></p>
+<figcaption>UCell scores smoothed over the kNN graph</figcaption></figure>
+</div>
+</div>
+</div>
+<p>How many cells sit at exactly zero, before and after:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/data.table/man/data.table.html" class="external-link">data.table</a></span><span class="op">(</span></span>
+<span>  gene_set <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">ucell_scores</span><span class="op">)</span>,</span>
+<span>  zero_raw <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colMeans</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/class.html" class="external-link">unclass</a></span><span class="op">(</span><span class="va">ucell_scores</span><span class="op">)</span> <span class="op">==</span> <span class="fl">0</span><span class="op">)</span>,</span>
+<span>  zero_smoothed <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colMeans</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/class.html" class="external-link">unclass</a></span><span class="op">(</span><span class="va">ucell_smoothed</span><span class="op">)</span> <span class="op">==</span> <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt;        gene_set  zero_raw zero_smoothed</span></span>
+<span><span class="co">#&gt;          &lt;char&gt;     &lt;num&gt;         &lt;num&gt;</span></span>
+<span><span class="co">#&gt; 1:       T cell 0.1297189    0.00000000</span></span>
+<span><span class="co">#&gt; 2: Cytotoxic NK 0.5068273    0.02449799</span></span>
+<span><span class="co">#&gt; 3:       B cell 0.1156627    0.00000000</span></span>
+<span><span class="co">#&gt; 4:     Monocyte 0.1807229    0.00000000</span></span></code></pre></div>
+</div>
+</section><section class="level3"><h3 id="vision-with-spatial-autocorrelation">VISION with spatial autocorrelation<a class="anchor" aria-label="anchor" href="#vision-with-spatial-autocorrelation"></a>
+</h3>
+<p>Scoring gene sets is useful, but a natural follow-up question is: <em>are these scores spatially structured on the cell neighbourhood graph, or just noise?</em> <a href="https://www.nature.com/articles/s41467-019-12235-0" class="external-link">VISION</a> provides a permutation-based test of spatial autocorrelation (Geary’s C) on the kNN graph. Gene sets with significant autocorrelation are those whose activity varies smoothly across cell neighbourhoods, a strong indication that the signal is biologically meaningful rather than random.</p>
+<p>VISION expects gene sets in a signed format with <code>pos</code> and (optionally) <code>neg</code> components. In the case of our cell lineage genes, we could use the other cell type’s markers as negatives, but we will just leave it blank here.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">vision_gs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">lineage_sets</span>, <span class="kw">function</span><span class="op">(</span><span class="va">genes</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>pos <span class="op">=</span> <span class="va">genes</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">vision_res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/vision_w_autocor_sc.html">vision_w_autocor_sc</a></span><span class="op">(</span></span>
@@ -456,7 +556,7 @@
 </h3>
 <p>The first step computes Geary’s C for every gene against the neighbour graph. Genes with significant autocorrelation are those whose expression varies smoothly across neighbouring cells, i.e., genes that mark spatially coherent programmes.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">hotspot_autocor</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hotspot_autocor_sc.html">hotspot_autocor_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  .verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
@@ -467,29 +567,29 @@
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">hotspot_autocor</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">fdr</span><span class="op">)</span><span class="op">]</span>, <span class="fl">25L</span><span class="op">)</span></span>
 <span><span class="co">#&gt;             gene_id  gearys_c   z_score  pval   fdr  gene_symbol</span></span>
 <span><span class="co">#&gt;              &lt;char&gt;     &lt;num&gt;     &lt;num&gt; &lt;num&gt; &lt;num&gt;       &lt;char&gt;</span></span>
-<span><span class="co">#&gt;  1: ENSG00000162444 0.2836771  43.79258     0     0         RBP7</span></span>
+<span><span class="co">#&gt;  1: ENSG00000162444 0.2836770  43.79258     0     0         RBP7</span></span>
 <span><span class="co">#&gt;  2: ENSG00000142676 0.2259659  45.55898     0     0        RPL11</span></span>
-<span><span class="co">#&gt;  3: ENSG00000126709 0.2790735  41.43810     0     0         IFI6</span></span>
-<span><span class="co">#&gt;  4: ENSG00000119535 0.3052773  54.66907     0     0        CSF3R</span></span>
-<span><span class="co">#&gt;  5: ENSG00000234184 0.2899700  46.08349     0     0 RP5-887A10.1</span></span>
-<span><span class="co">#&gt;  6: ENSG00000122406 0.2416130  39.03294     0     0         RPL5</span></span>
+<span><span class="co">#&gt;  3: ENSG00000126709 0.2790734  41.43810     0     0         IFI6</span></span>
+<span><span class="co">#&gt;  4: ENSG00000119535 0.3052772  54.66907     0     0        CSF3R</span></span>
+<span><span class="co">#&gt;  5: ENSG00000234184 0.2899699  46.08349     0     0 RP5-887A10.1</span></span>
+<span><span class="co">#&gt;  6: ENSG00000122406 0.2416131  39.03294     0     0         RPL5</span></span>
 <span><span class="co">#&gt;  7: ENSG00000155366 0.4086644  43.81197     0     0         RHOC</span></span>
-<span><span class="co">#&gt;  8: ENSG00000163131 0.4445881  62.75174     0     0         CTSS</span></span>
+<span><span class="co">#&gt;  8: ENSG00000163131 0.4445880  62.75174     0     0         CTSS</span></span>
 <span><span class="co">#&gt;  9: ENSG00000163191 0.4440960  64.86522     0     0      S100A11</span></span>
-<span><span class="co">#&gt; 10: ENSG00000163220 0.7051991 130.27544     0     0       S100A9</span></span>
-<span><span class="co">#&gt; 11: ENSG00000143546 0.6803734 152.81352     0     0       S100A8</span></span>
-<span><span class="co">#&gt; 12: ENSG00000197956 0.5936434 103.84288     0     0       S100A6</span></span>
-<span><span class="co">#&gt; 13: ENSG00000196154 0.6354457  98.58724     0     0       S100A4</span></span>
+<span><span class="co">#&gt; 10: ENSG00000163220 0.7051990 130.27544     0     0       S100A9</span></span>
+<span><span class="co">#&gt; 11: ENSG00000143546 0.6803735 152.81352     0     0       S100A8</span></span>
+<span><span class="co">#&gt; 12: ENSG00000197956 0.5936436 103.84288     0     0       S100A6</span></span>
+<span><span class="co">#&gt; 13: ENSG00000196154 0.6354455  98.58724     0     0       S100A4</span></span>
 <span><span class="co">#&gt; 14: ENSG00000177954 0.6160047 103.23714     0     0        RPS27</span></span>
-<span><span class="co">#&gt; 15: ENSG00000158869 0.6881425  71.41599     0     0       FCER1G</span></span>
-<span><span class="co">#&gt; 16: ENSG00000203747 0.6843098  65.39972     0     0       FCGR3A</span></span>
+<span><span class="co">#&gt; 15: ENSG00000158869 0.6881428  71.41599     0     0       FCER1G</span></span>
+<span><span class="co">#&gt; 16: ENSG00000203747 0.6843097  65.39972     0     0       FCGR3A</span></span>
 <span><span class="co">#&gt; 17: ENSG00000198574 0.2044806  38.58902     0     0       SH2D1B</span></span>
-<span><span class="co">#&gt; 18: ENSG00000198821 0.2564761  66.56027     0     0        CD247</span></span>
-<span><span class="co">#&gt; 19: ENSG00000143185 0.3981462  65.64847     0     0         XCL2</span></span>
-<span><span class="co">#&gt; 20: ENSG00000143184 0.4014013  70.79939     0     0         XCL1</span></span>
-<span><span class="co">#&gt; 21: ENSG00000116667 0.1977742  42.42645     0     0      C1orf21</span></span>
+<span><span class="co">#&gt; 18: ENSG00000198821 0.2564760  66.56027     0     0        CD247</span></span>
+<span><span class="co">#&gt; 19: ENSG00000143185 0.3981460  65.64847     0     0         XCL2</span></span>
+<span><span class="co">#&gt; 20: ENSG00000143184 0.4014015  70.79939     0     0         XCL1</span></span>
+<span><span class="co">#&gt; 21: ENSG00000116667 0.1977741  42.42645     0     0      C1orf21</span></span>
 <span><span class="co">#&gt; 22: ENSG00000143947 0.3699049  66.66759     0     0       RPS27A</span></span>
-<span><span class="co">#&gt; 23: ENSG00000115523 0.6020187 156.34666     0     0         GNLY</span></span>
+<span><span class="co">#&gt; 23: ENSG00000115523 0.6020186 156.34666     0     0         GNLY</span></span>
 <span><span class="co">#&gt; 24: ENSG00000153563 0.2452351  51.12196     0     0         CD8A</span></span>
 <span><span class="co">#&gt; 25: ENSG00000172116 0.2992596  59.66842     0     0         CD8B</span></span>
 <span><span class="co">#&gt;             gene_id  gearys_c   z_score  pval   fdr  gene_symbol</span></span>
@@ -500,7 +600,7 @@
 </h3>
 <p>Taking the significant genes forward, we compute pairwise local correlations and cluster them into modules. Each module represents a group of genes that are not only individually autocorrelated but also co-vary locally - a much stronger signal than global correlation alone.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sig_genes</span> <span class="op">&lt;-</span> <span class="va">hotspot_autocor</span><span class="op">[</span><span class="va">fdr</span> <span class="op">&lt;=</span> <span class="fl">0.05</span>, <span class="va">gene_id</span><span class="op">]</span></span>
 <span></span>
 <span><span class="va">hotspot_cor</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/hotspot_gene_cor_sc.html">hotspot_gene_cor_sc</a></span><span class="op">(</span></span>
@@ -517,7 +617,7 @@
 </div>
 <p>This returns a HotSpot result. Let’s add the membership and plot it.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">hotspot_cor</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/generate_hotspot_membership.html">generate_hotspot_membership</a></span><span class="op">(</span><span class="va">hotspot_cor</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># the largest modules, at most 500 genes, subsampled in proportion to module</span></span>
@@ -535,7 +635,7 @@
 <p>Genes are ordered within each module by hierarchical clustering, so the blocks on the diagonal show whatever substructure is there rather than a flat square.</p>
 <p>Let’s pull out the genes:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">membership</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_hotspot_membership.html">get_hotspot_membership</a></span><span class="op">(</span><span class="va">hotspot_cor</span><span class="op">)</span></span>
 <span><span class="va">membership</span><span class="op">[</span>, <span class="va">gene_symbol</span> <span class="op">:=</span> <span class="va">ensembl_to_symbol</span><span class="op">[</span><span class="va">gene_id</span><span class="op">]</span><span class="op">]</span></span>
 <span></span>
@@ -569,7 +669,7 @@
 </div>
 <p>The resulting modules should roughly correspond to the major cell-type programmes in PBMCs (T cell, monocyte, B cell, NK cell signatures, etc.). Let’s score the same modules the heatmap showed with VISION and put them on the UMAP.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># same ranking plot.Hotspot() uses: largest by gene count, ties broken by id</span></span>
 <span><span class="va">module_sizes</span> <span class="op">&lt;-</span> <span class="va">membership</span><span class="op">[</span>, <span class="va">.N</span>, by <span class="op">=</span> <span class="va">cluster_member</span><span class="op">]</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">N</span>, <span class="va">cluster_member</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">top_modules</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">module_sizes</span><span class="op">$</span><span class="va">cluster_member</span>, <span class="va">hotspot_top_k</span><span class="op">)</span></span>
@@ -641,7 +741,7 @@
 </h3>
 <p>SCENIC first filters genes by minimum total counts and minimum proportion of expressing cells to remove uninformative targets.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">scenic_genes</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/scenic_gene_filter_sc.html">scenic_gene_filter_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  scenic_params <span class="op">=</span> <span class="fu"><a href="../reference/params_scenic.html">params_scenic</a></span><span class="op">(</span>min_counts <span class="op">=</span> <span class="fl">50L</span><span class="op">)</span>,</span>
@@ -655,7 +755,7 @@
 </h3>
 <p>We need a list of known TFs. The Aerts lab provides a curated list for human (<code>allTFs_hg38.txt</code> from their <a href="https://resources.aertslab.org/cistarget/tf_lists/" class="external-link">cisTarget resources</a>). A copy ships with <code>bixverse</code>, so <code><a href="../reference/load_scenic_tfs_hg38.html">load_scenic_tfs_hg38()</a></code> works offline; we map it to Ensembl IDs.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tf_dt</span> <span class="op">&lt;-</span> <span class="fu">data.table</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/data.table/man/data.table.html" class="external-link">data.table</a></span><span class="op">(</span>tf <span class="op">=</span> <span class="fu"><a href="../reference/load_scenic_tfs_hg38.html">load_scenic_tfs_hg38</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">tf_dt</span><span class="op">[</span>, <span class="va">gene_id</span> <span class="op">:=</span> <span class="va">symbol_to_ensembl</span><span class="op">[</span><span class="va">tf</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">tf_dt</span> <span class="op">&lt;-</span> <span class="va">tf_dt</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">gene_id</span><span class="op">)</span><span class="op">]</span></span>
@@ -667,7 +767,7 @@
 </h3>
 <p>With genes and TFs in hand, we run the GRN inference step. Here we use random forests with a batch size of 64 to illustrate the multi-output path.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">scenic_res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/scenic_grn_sc.html">scenic_grn_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  tf_ids <span class="op">=</span> <span class="va">tf_dt</span><span class="op">$</span><span class="va">gene_id</span>,</span>
@@ -693,7 +793,7 @@
 </h3>
 <p>The raw importance matrix is large and noisy. The next steps winnow it down to a candidate regulatory network by keeping only the top TF-gene pairs and filtering by pairwise expression correlation. The approach used here is that per gene only TFs with an <code>importance score ≥ mean(importance_score) + n_sd * sd(importance_score)</code> per given gene are kept. Note that <code>n_sd</code> should be adjusted depending on the learner: RF and ExtraTrees spread importance more evenly across TFs than GRNBoost2, so a lower threshold (e.g. <code>n_sd = 1</code>) is appropriate, whereas GRNBoost2 concentrates importance onto fewer TFs and tolerates <code>n_sd = 1.5</code> or even <code>n_sd = 2</code>.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">scenic_res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/identify_tf_to_genes.html">identify_tf_to_genes</a></span><span class="op">(</span></span>
 <span>  <span class="va">scenic_res</span>,</span>
 <span>  n_sd <span class="op">=</span> <span class="fl">2</span>,</span>
@@ -717,24 +817,24 @@
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">tf_gene_dt</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">importance</span><span class="op">)</span><span class="op">]</span>, <span class="fl">5L</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                 tf            gene importance pairwise_cor cor_sign tf_symbol</span></span>
 <span><span class="co">#&gt;             &lt;char&gt;          &lt;char&gt;      &lt;num&gt;        &lt;num&gt;    &lt;int&gt;    &lt;char&gt;</span></span>
-<span><span class="co">#&gt; 1: ENSG00000170345 ENSG00000120129  0.2711948    0.3414763        1       FOS</span></span>
-<span><span class="co">#&gt; 2: ENSG00000066336 ENSG00000114013  0.2383525    0.3442125        1      SPI1</span></span>
-<span><span class="co">#&gt; 3: ENSG00000139187 ENSG00000113088  0.2285562    0.2582080        1     KLRG1</span></span>
-<span><span class="co">#&gt; 4: ENSG00000066336 ENSG00000124357  0.2208416    0.2855864        1      SPI1</span></span>
-<span><span class="co">#&gt; 5: ENSG00000140968 ENSG00000226777  0.2172212    0.1905141        1      IRF8</span></span>
+<span><span class="co">#&gt; 1: ENSG00000171223 ENSG00000170345  0.2927782    0.3892581        1      JUNB</span></span>
+<span><span class="co">#&gt; 2: ENSG00000170345 ENSG00000171223  0.2870492    0.3892581        1       FOS</span></span>
+<span><span class="co">#&gt; 3: ENSG00000139187 ENSG00000113088  0.2480879    0.2582080        1     KLRG1</span></span>
+<span><span class="co">#&gt; 4: ENSG00000170345 ENSG00000120129  0.2346225    0.3414763        1       FOS</span></span>
+<span><span class="co">#&gt; 5: ENSG00000066336 ENSG00000168961  0.2326459    0.3454227        1      SPI1</span></span>
 <span><span class="co">#&gt;    gene_symbol</span></span>
 <span><span class="co">#&gt;         &lt;char&gt;</span></span>
-<span><span class="co">#&gt; 1:       DUSP1</span></span>
-<span><span class="co">#&gt; 2:        CD86</span></span>
+<span><span class="co">#&gt; 1:         FOS</span></span>
+<span><span class="co">#&gt; 2:        JUNB</span></span>
 <span><span class="co">#&gt; 3:        GZMK</span></span>
-<span><span class="co">#&gt; 4:        NAGK</span></span>
-<span><span class="co">#&gt; 5:    KIAA0125</span></span></code></pre></div>
+<span><span class="co">#&gt; 4:       DUSP1</span></span>
+<span><span class="co">#&gt; 5:      LGALS9</span></span></code></pre></div>
 </div>
 </section><section class="level3"><h3 id="cistarget-motif-enrichment">CisTarget motif enrichment<a class="anchor" aria-label="anchor" href="#cistarget-motif-enrichment"></a>
 </h3>
 <p>The final (and optional) step in the SCENIC pipeline validates the predicted TF-gene links against known motif binding sites. This requires downloading the CisTarget motif ranking database and motif-to-TF annotation files from the <a href="https://resources.aertslab.org/cistarget/" class="external-link">Aerts lab resources</a>, which together are roughly 400 MB. We therefore show the code but do not evaluate it by default.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Download the CisTarget reference files (cached after first download)</span></span>
 <span><span class="va">paths</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/download_cistarget_hg38.html">download_cistarget_hg38</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
@@ -767,19 +867,19 @@
 <p>CisTarget is not a pass/fail filter on the module. Per enriched motif it builds a recovery curve, compares it against the mean + 2 SD curve across every motif in the database, and keeps only the genes above the point of maximum separation. So expect the regulons coming out of <code><a href="../reference/build_regulons.html">build_regulons()</a></code> to be a good deal smaller than the modules going in.</p>
 <p><code><a href="../reference/build_regulons.html">build_regulons()</a></code> applies that filter, adds the TF back to its own set and drops anything too small. Since we skipped the CisTarget download above, we pass <code>use_leading_edge = FALSE</code> and it warns and carries on without the motif filter. The regulons that come out are a lot bigger and noisier than a proper SCENIC run would give you, so read the biology below with that in mind. The API is identical either way.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">regulons</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/build_regulons.html">build_regulons</a></span><span class="op">(</span><span class="va">scenic_res</span>, use_leading_edge <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Built 224 regulons (192 dropped below 10 genes). Median size: 22</span></span>
+<span><span class="co">#&gt; Built 239 regulons (191 dropped below 10 genes). Median size: 23</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">regulons</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 224</span></span>
+<span><span class="co">#&gt; [1] 239</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lengths.html" class="external-link">lengths</a></span><span class="op">(</span><span class="va">regulons</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. </span></span>
-<span><span class="co">#&gt;    10.0    14.0    22.0   165.3   125.0  2066.0</span></span></code></pre></div>
+<span><span class="co">#&gt;    10.0    14.0    23.0   169.8   103.5  2206.0</span></span></code></pre></div>
 </div>
 <p>That is what you hand to <code><a href="../reference/aucell_sc.html">aucell_sc()</a></code>, which scores every regulon in every cell.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">auc_regulons</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/aucell_sc.html">aucell_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  gs_list <span class="op">=</span> <span class="va">regulons</span>,</span>
@@ -788,9 +888,9 @@
 </div>
 <p>The AUC scores are continuous, and for most downstream purposes you want an on/off call instead. <code><a href="../reference/binarise_regulon_activity.html">binarise_regulon_activity()</a></code> fits a two-component Gaussian mixture per regulon, compares it against a single Gaussian by BIC, and puts the threshold at the trough between the two component means. Regulons that are not bimodal fall back to <code>mean + 2 * sd</code>.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">binarised_regulons</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/binarise_regulon_activity.html">binarise_regulon_activity</a></span><span class="op">(</span><span class="va">auc_regulons</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Binarised 224 regulons, 81 of which were bimodal.</span></span>
+<span><span class="co">#&gt; Binarised 239 regulons, 78 of which were bimodal.</span></span>
 <span></span>
 <span><span class="va">binary_matrix</span> <span class="op">&lt;-</span> <span class="va">binarised_regulons</span><span class="op">$</span><span class="va">binary</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">binary_matrix</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">ensembl_to_symbol</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">binary_matrix</span><span class="op">)</span><span class="op">]</span></span>
@@ -798,18 +898,18 @@
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">binarised_regulons</span><span class="op">$</span><span class="va">thresholds</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">n_cells_on</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt;            regulon  threshold bimodal n_cells_on</span></span>
 <span><span class="co">#&gt;             &lt;char&gt;      &lt;num&gt;  &lt;lgcl&gt;      &lt;num&gt;</span></span>
-<span><span class="co">#&gt; 1: ENSG00000127337 0.03377039    TRUE       1763</span></span>
-<span><span class="co">#&gt; 2: ENSG00000177606 0.03525778    TRUE       1748</span></span>
-<span><span class="co">#&gt; 3: ENSG00000198034 0.10753088    TRUE       1711</span></span>
-<span><span class="co">#&gt; 4: ENSG00000124614 0.10235849    TRUE       1706</span></span>
-<span><span class="co">#&gt; 5: ENSG00000171223 0.09037688    TRUE       1677</span></span>
-<span><span class="co">#&gt; 6: ENSG00000123358 0.01258496    TRUE       1649</span></span></code></pre></div>
+<span><span class="co">#&gt; 1: ENSG00000127022 0.01926748    TRUE       1791</span></span>
+<span><span class="co">#&gt; 2: ENSG00000177606 0.03636793    TRUE       1732</span></span>
+<span><span class="co">#&gt; 3: ENSG00000124614 0.09761074    TRUE       1698</span></span>
+<span><span class="co">#&gt; 4: ENSG00000171223 0.07701395    TRUE       1682</span></span>
+<span><span class="co">#&gt; 5: ENSG00000198034 0.10174376    TRUE       1680</span></span>
+<span><span class="co">#&gt; 6: ENSG00000136942 0.14372052    TRUE       1606</span></span></code></pre></div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sc_object</span><span class="op">[[</span><span class="st">"SPI1_active"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">binary_matrix</span><span class="op">[</span>, <span class="st">"SPI1"</span><span class="op">]</span></span>
 <span></span>
-<span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html">embedding_plot_sc</a></span><span class="op">(</span></span>
+<span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html" class="external-link">embedding_plot_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  embedding <span class="op">=</span> <span class="st">"umap"</span>,</span>
 <span>  colour_by <span class="op">=</span> <span class="st">"SPI1_active"</span>,</span>
@@ -824,9 +924,9 @@
 </div>
 </section><section class="level3"><h3 id="visualising-the-binary-matrix">Visualising the binary matrix<a class="anchor" aria-label="anchor" href="#visualising-the-binary-matrix"></a>
 </h3>
-<p>One regulon at a time on the UMAP is fine, but the whole matrix is the more interesting picture: which regulons switch on together, and in which cells. Drawing a cells x regulons heatmap naively gets heavy fast, so the work is split in two. <code><a href="../reference/extract_binary_heatmap_data.html">extract_binary_heatmap_data()</a></code> drops regulons that are on almost nowhere or almost everywhere, clusters the regulons on the Jaccard distance and orders the cells within each group. With more cells than <code>max_cols</code> it bins them within their group into fraction-on columns, see <code><a href="../reference/params_binary_heatmap.html">params_binary_heatmap()</a></code>. <code><a href="https://gregorlueg.github.io/bixverse.plots/reference/plot_binary_heatmap.html">bixverse.plots::plot_binary_heatmap()</a></code> then draws every block as a single raster, black for on, in the style of the SCENIC paper. Give it the logical matrix and it calls the extractor for you.</p>
+<p>One regulon at a time on the UMAP is fine, but the whole matrix is the more interesting picture: which regulons switch on together, and in which cells. Drawing a cells x regulons heatmap naively gets heavy fast, so the work is split in two. <code><a href="../reference/extract_binary_heatmap_data.html">extract_binary_heatmap_data()</a></code> drops regulons that are on almost nowhere or almost everywhere, clusters the regulons on the Jaccard distance and orders the cells within each group. With more cells than <code>max_cols</code> it bins them within their group into fraction-on columns, see <code><a href="../reference/params_binary_heatmap.html">params_binary_heatmap()</a></code>. <code><a href="https://gregorlueg.github.io/bixverse.plots/reference/plot_binary_heatmap.html" class="external-link">bixverse.plots::plot_binary_heatmap()</a></code> then draws every block as a single raster, black for on, in the style of the SCENIC paper. Give it the logical matrix and it calls the extractor for you.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">obs_kept</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_sc_obs.html">get_sc_obs</a></span><span class="op">(</span><span class="va">sc_object</span>, filtered <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">cell_clusters</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span></span>
@@ -834,7 +934,7 @@
 <span>  <span class="va">obs_kept</span><span class="op">$</span><span class="va">cell_id</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/plot_binary_heatmap.html">plot_binary_heatmap</a></span><span class="op">(</span></span>
+<span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/plot_binary_heatmap.html" class="external-link">plot_binary_heatmap</a></span><span class="op">(</span></span>
 <span>  <span class="va">binary_matrix</span>,</span>
 <span>  sample_groups <span class="op">=</span> <span class="va">cell_clusters</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">binary_matrix</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -850,7 +950,7 @@
 </h3>
 <p>AUCell only looks at whether the targets rank high in a cell. The TF-to-gene table carries more than that: <code><a href="../reference/tf_to_genes_correlations.html">tf_to_genes_correlations()</a></code> gave every link a sign. <code><a href="../reference/lm_activity_sc.html">lm_activity_sc()</a></code> uses it. It is the <a href="https://academic.oup.com/bioinformaticsadvances/article/2/1/vbac016/6544613" class="external-link">decoupler</a> ULM/MLM: per cell, regress the normalised counts of all genes on the weights of a TF’s targets and take the t-value as the activity. Activated targets up and repressed ones down gives a positive score. Normally you would use a curated network like <a href="https://academic.oup.com/nar/article/52/D1/D1029/7386439" class="external-link">CollecTRI</a> here; the inferred links do for the demo and keep the vignette offline.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lm_net</span> <span class="op">&lt;-</span> <span class="va">tf_gene_dt</span><span class="op">[</span></span>
 <span>  <span class="va">cor_sign</span> <span class="op">!=</span> <span class="fl">0L</span>,</span>
 <span>  <span class="fu">.</span><span class="op">(</span>source <span class="op">=</span> <span class="va">tf_symbol</span>, target <span class="op">=</span> <span class="va">gene</span>, weight <span class="op">=</span> <span class="va">cor_sign</span><span class="op">)</span></span>
@@ -859,15 +959,15 @@
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">lm_net</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    source          target weight</span></span>
 <span><span class="co">#&gt;    &lt;char&gt;          &lt;char&gt;  &lt;int&gt;</span></span>
-<span><span class="co">#&gt; 1:  CEBPB ENSG00000188290      1</span></span>
-<span><span class="co">#&gt; 2:   SPI1 ENSG00000188290      1</span></span>
-<span><span class="co">#&gt; 3:  CEBPB ENSG00000187608      1</span></span>
-<span><span class="co">#&gt; 4:  CEBPD ENSG00000187608      1</span></span>
-<span><span class="co">#&gt; 5:   SPI1 ENSG00000187608      1</span></span>
-<span><span class="co">#&gt; 6:   IRF7 ENSG00000187608      1</span></span></code></pre></div>
+<span><span class="co">#&gt; 1:  STAT1 ENSG00000188976      1</span></span>
+<span><span class="co">#&gt; 2:  STAT3 ENSG00000188976      1</span></span>
+<span><span class="co">#&gt; 3:   ENO1 ENSG00000188976      1</span></span>
+<span><span class="co">#&gt; 4: ZNF706 ENSG00000188976      1</span></span>
+<span><span class="co">#&gt; 5:   BDP1 ENSG00000188976      1</span></span>
+<span><span class="co">#&gt; 6:  H2AFZ ENSG00000188976      1</span></span></code></pre></div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ulm_scores</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lm_activity_sc.html">lm_activity_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  net <span class="op">=</span> <span class="va">lm_net</span>,</span>
@@ -875,13 +975,13 @@
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">ulm_scores</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 2490  307</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 2490  314</span></span></code></pre></div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sc_object</span><span class="op">[[</span><span class="st">"SPI1_ulm"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">ulm_scores</span><span class="op">[</span>, <span class="st">"SPI1"</span><span class="op">]</span></span>
 <span></span>
-<span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html">embedding_plot_sc</a></span><span class="op">(</span></span>
+<span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html" class="external-link">embedding_plot_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  embedding <span class="op">=</span> <span class="st">"umap"</span>,</span>
 <span>  colour_by <span class="op">=</span> <span class="st">"SPI1_ulm"</span>,</span>
@@ -896,7 +996,7 @@
 </div>
 <p><code>method = "mlm"</code> fits all TFs in one model, so TFs sharing many targets compete for the signal instead of both lighting up. It errors on collinear TFs, i.e., two regulons with identical or proportional target sets. Unlike decoupler, genes that are zero in every cell stay in the model; on real data that shifts the scores a little. <code>p_values = TRUE</code> adds p-values and an FDR per cell, but with thousands of correlated genes in each fit treat them as descriptive.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mlm_scores</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lm_activity_sc.html">lm_activity_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  net <span class="op">=</span> <span class="va">lm_net</span>,</span>
@@ -904,7 +1004,7 @@
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor</a></span><span class="op">(</span><span class="va">ulm_scores</span><span class="op">[</span>, <span class="st">"SPI1"</span><span class="op">]</span>, <span class="va">mlm_scores</span><span class="op">[</span>, <span class="st">"SPI1"</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 0.3455552</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 0.1605902</span></span></code></pre></div>
 </div>
 <p>This is how you work with all types of <code>"bag of genes"</code> analyses for single cell in <code>bixverse</code>.</p>
 </section></section><section class="level2"><h2 id="topic-models-with-lda">Topic models with LDA<a class="anchor" aria-label="anchor" href="#topic-models-with-lda"></a>
@@ -916,38 +1016,38 @@
 </h3>
 <p>Same eternal question as with NMF, and <code><a href="../reference/lda_k_sweep.html">lda_k_sweep()</a></code> gives you three different answers to argue with. Arun 2010 compares the singular values of the topic-term matrix against the document length distribution; Cao Juan 2009 is the mean pairwise cosine similarity between topics, which climbs once <code>k</code> gets large enough that topics start duplicating each other; Mimno 2011 is UMass coherence. <code>combined_score</code> rescales all three onto <code>[0, 1]</code> and adds them up.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sweep_res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lda_k_sweep.html">lda_k_sweep</a></span><span class="op">(</span><span class="va">binary_matrix</span>, k_range <span class="op">=</span> <span class="fl">5</span><span class="op">:</span><span class="fl">12</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sweep_res</span></span>
 <span><span class="co">#&gt; LdaKSweepResult (LDA topic count sweep)</span></span>
 <span><span class="co">#&gt;   k range:          5 to 12</span></span>
-<span><span class="co">#&gt;   Best k:           7</span></span>
+<span><span class="co">#&gt;   Best k:           11</span></span>
 <span><span class="co">#&gt;   Metrics:          arun_2010 and cao_juan_2009 lower is better, mimno_2011 higher</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;        k arun_2010 cao_juan_2009 mimno_2011     bound perplexity combined_score</span></span>
-<span><span class="co">#&gt;    &lt;int&gt;     &lt;num&gt;         &lt;num&gt;      &lt;num&gt;     &lt;num&gt;      &lt;num&gt;          &lt;num&gt;</span></span>
-<span><span class="co">#&gt; 1:     5 0.1965384     0.3704897 -0.8417829 -420619.5   132.8422       2.156485</span></span>
-<span><span class="co">#&gt; 2:     6 0.2237968     0.3719274 -0.7839351 -421039.3   133.4920       1.459771</span></span>
-<span><span class="co">#&gt; 3:     7 0.1491811     0.2624592 -0.8159173 -420890.6   133.2615       2.768540</span></span>
-<span><span class="co">#&gt; 4:     8 0.1538475     0.2307754 -0.8404074 -421117.0   133.6126       2.496255</span></span>
-<span><span class="co">#&gt; 5:     9 0.1266150     0.1805795 -0.9973935 -421115.2   133.6099       2.620408</span></span>
-<span><span class="co">#&gt; 6:    10 0.1481276     0.1686937 -1.1533851 -421396.5   134.0475       1.733441</span></span>
-<span><span class="co">#&gt; 7:    11 0.1441575     0.1252317 -1.2305098 -421223.9   133.7787       1.991016</span></span>
-<span><span class="co">#&gt; 8:    12 0.1403915     0.1120718 -1.1294571 -421359.1   133.9891       2.132750</span></span>
-<span><span class="co">#&gt;    converged</span></span>
-<span><span class="co">#&gt;       &lt;lgcl&gt;</span></span>
-<span><span class="co">#&gt; 1:      TRUE</span></span>
-<span><span class="co">#&gt; 2:      TRUE</span></span>
-<span><span class="co">#&gt; 3:      TRUE</span></span>
-<span><span class="co">#&gt; 4:      TRUE</span></span>
-<span><span class="co">#&gt; 5:      TRUE</span></span>
-<span><span class="co">#&gt; 6:      TRUE</span></span>
-<span><span class="co">#&gt; 7:      TRUE</span></span>
-<span><span class="co">#&gt; 8:      TRUE</span></span></code></pre></div>
+<span><span class="co">#&gt;        k  arun_2010 cao_juan_2009 mimno_2011     bound perplexity</span></span>
+<span><span class="co">#&gt;    &lt;int&gt;      &lt;num&gt;         &lt;num&gt;      &lt;num&gt;     &lt;num&gt;      &lt;num&gt;</span></span>
+<span><span class="co">#&gt; 1:     5 0.15570210    0.21784370 -1.0884719 -406739.0   141.1026</span></span>
+<span><span class="co">#&gt; 2:     6 0.17367250    0.20475788 -1.0959805 -406822.1   141.2455</span></span>
+<span><span class="co">#&gt; 3:     7 0.18231660    0.20415375 -1.0360868 -407018.3   141.5831</span></span>
+<span><span class="co">#&gt; 4:     8 0.17998974    0.18852470 -0.9406788 -407446.6   142.3228</span></span>
+<span><span class="co">#&gt; 5:     9 0.13356773    0.13177620 -1.1682566 -407279.6   142.0340</span></span>
+<span><span class="co">#&gt; 6:    10 0.11377947    0.12116054 -1.1908887 -407386.8   142.2194</span></span>
+<span><span class="co">#&gt; 7:    11 0.10613219    0.10598842 -1.0998604 -407599.3   142.5876</span></span>
+<span><span class="co">#&gt; 8:    12 0.08150342    0.08002964 -1.2755369 -407586.0   142.5646</span></span>
+<span><span class="co">#&gt;    combined_score converged</span></span>
+<span><span class="co">#&gt;             &lt;num&gt;    &lt;lgcl&gt;</span></span>
+<span><span class="co">#&gt; 1:       1.822638      TRUE</span></span>
+<span><span class="co">#&gt; 2:       1.620232      TRUE</span></span>
+<span><span class="co">#&gt; 3:       1.489678      TRUE</span></span>
+<span><span class="co">#&gt; 4:       1.413360      TRUE</span></span>
+<span><span class="co">#&gt; 5:       1.799990      TRUE</span></span>
+<span><span class="co">#&gt; 6:       1.881152      TRUE</span></span>
+<span><span class="co">#&gt; 7:       2.091968      TRUE</span></span>
+<span><span class="co">#&gt; 8:       2.015407      TRUE</span></span></code></pre></div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">sweep_res</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
@@ -961,38 +1061,42 @@
 </h3>
 <p><code><a href="../reference/get_best_model.html">get_best_model()</a></code> pulls the winning fit straight out of the sweep, no refitting.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb28"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lda_res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_best_model.html">get_best_model</a></span><span class="op">(</span><span class="va">sweep_res</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">lda_res</span></span>
 <span><span class="co">#&gt; LdaResult (latent Dirichlet allocation)</span></span>
 <span><span class="co">#&gt;   Documents:        2490</span></span>
-<span><span class="co">#&gt;   Terms:            224</span></span>
-<span><span class="co">#&gt;   Topics:           7</span></span>
-<span><span class="co">#&gt;   Bound (ELBO):     -420891</span></span>
-<span><span class="co">#&gt;   Perplexity:       133.261</span></span>
-<span><span class="co">#&gt;   Iterations:       80</span></span></code></pre></div>
+<span><span class="co">#&gt;   Terms:            239</span></span>
+<span><span class="co">#&gt;   Topics:           11</span></span>
+<span><span class="co">#&gt;   Bound (ELBO):     -407599</span></span>
+<span><span class="co">#&gt;   Perplexity:       142.588</span></span>
+<span><span class="co">#&gt;   Iterations:       90</span></span></code></pre></div>
 </div>
 <p><code><a href="../reference/get_top_terms.html">get_top_terms()</a></code> is where the interpretation happens: per topic, the regulons carrying the most probability mass.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">top_tfs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_top_terms.html">get_top_terms</a></span><span class="op">(</span><span class="va">lda_res</span>, n <span class="op">=</span> <span class="fl">8L</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">top_tfs</span><span class="op">[</span>, <span class="fu">.</span><span class="op">(</span>tfs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">term</span>, collapse <span class="op">=</span> <span class="st">", "</span><span class="op">)</span><span class="op">)</span>, by <span class="op">=</span> <span class="va">topic</span><span class="op">]</span></span>
-<span><span class="co">#&gt;       topic                                                    tfs</span></span>
-<span><span class="co">#&gt;      &lt;char&gt;                                                 &lt;char&gt;</span></span>
-<span><span class="co">#&gt; 1: topic_01    ETS1, SFT2D1, GATA3, RUNX3, MAX, SF3B1, STUB1, XBP1</span></span>
-<span><span class="co">#&gt; 2: topic_02   ZNF207, REL, SPIB, ZNF622, NFYC, STUB1, STAT6, CXXC5</span></span>
-<span><span class="co">#&gt; 3: topic_03    RPL35, RPS10, RPL6, RPS4X, JUN, JUNB, SATB1, YEATS4</span></span>
-<span><span class="co">#&gt; 4: topic_04    LYL1, POU2F2, ATF3, CEBPD, MAFB, H2AFY, CEBPB, KLF4</span></span>
-<span><span class="co">#&gt; 5: topic_05 STAT3, SFPQ, HNRNPH3, CHURC1, JUNB, YEATS4, JUN, RPS4X</span></span>
-<span><span class="co">#&gt; 6: topic_06    ARID5B, NONO, YEATS4, UGP2, H1FX, TCF7, ELF1, SPAG7</span></span>
-<span><span class="co">#&gt; 7: topic_07 EWSR1, MLX, SUCLG1, NUCB1, ELF1, SPAG7, TSC22D4, PARP1</span></span></code></pre></div>
+<span><span class="co">#&gt;        topic                                                        tfs</span></span>
+<span><span class="co">#&gt;       &lt;char&gt;                                                     &lt;char&gt;</span></span>
+<span><span class="co">#&gt;  1: topic_01     MAX, HDAC2, TERF1, CDC5L, ARID5A, EWSR1, GTF2F1, UTP18</span></span>
+<span><span class="co">#&gt;  2: topic_02           RPL35, TCF7, RPL6, RPS4X, LEF1, RPS10, JUNB, JUN</span></span>
+<span><span class="co">#&gt;  3: topic_03   SFT2D1, KLRG1, ASCL2, STAT4, TBX21, RUNX3, ZNF276, HSPA5</span></span>
+<span><span class="co">#&gt;  4: topic_04      GTF2A2, RFXANK, ZNF24, CANX, PRNP, ACAA1, SFT2D1, CAT</span></span>
+<span><span class="co">#&gt;  5: topic_05         LSM6, SND1, ZNF655, PQBP1, CANX, TAF9, HDAC1, PRNP</span></span>
+<span><span class="co">#&gt;  6: topic_06     NCBP2, ETS1, RBM17, HDAC2, KMT2A, NFATC3, NR4A2, RBM22</span></span>
+<span><span class="co">#&gt;  7: topic_07        POU2F2, LYL1, MAFB, KLF4, H2AFY, CEBPD, CEBPB, SPI1</span></span>
+<span><span class="co">#&gt;  8: topic_08          JUN, JUNB, RPS10, SATB1, GIT2, RPS4X, RPL6, RPL35</span></span>
+<span><span class="co">#&gt;  9: topic_09  ZNF101, GPBP1L1, PHF20, RELA, SMARCA5, TROVE2, ODC1, CHD2</span></span>
+<span><span class="co">#&gt; 10: topic_10       EZR, SPIB, CXXC5, NFATC3, SFT2D1, EWSR1, DDIT3, LYL1</span></span>
+<span><span class="co">#&gt; 11: topic_11 NR4A2, HNRNPH3, SPAG7, ARID5B, SNRNP70, ZNF207, CAT, ACAA1</span></span></code></pre></div>
 </div>
 <p>On PBMC3k the myeloid topic is usually unmistakable: <code>SPI1</code>, <code>CEBPD</code>, <code>KLF4</code> and friends land together, because those regulons switch on in the same cells. The T cell topics split along the naive/cytotoxic axis, with <code>TCF7</code> and <code>LEF1</code> on one side and <code>STAT4</code>, <code>RUNX3</code>, <code>ETS1</code> on the other. Which topic index gets which programme is arbitrary and changes with the seed, so always read the loadings rather than trusting the numbering.</p>
 <p>The other half of the model is the cell-topic matrix, which is a soft assignment: every cell gets a distribution over topics summing to one. Drop a column into the object and it plots like any other cell-level covariate.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb30"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">doc_topic</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">lda_res</span>, <span class="st">"doc_topic"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="kw">for</span> <span class="op">(</span><span class="va">topic</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">doc_topic</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
@@ -1000,7 +1104,7 @@
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="va">topic_plots</span> <span class="op">&lt;-</span> <span class="fu">purrr</span><span class="fu">::</span><span class="fu"><a href="https://purrr.tidyverse.org/reference/map.html" class="external-link">map</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">doc_topic</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span>, \<span class="op">(</span><span class="va">topic</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html">embedding_plot_sc</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html" class="external-link">embedding_plot_sc</a></span><span class="op">(</span></span>
 <span>    object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>    embedding <span class="op">=</span> <span class="st">"umap"</span>,</span>
 <span>    colour_by <span class="op">=</span> <span class="va">topic</span></span>
@@ -1019,7 +1123,7 @@
 <p>Because the assignment is soft, a cell sitting between two programmes shows up as genuinely intermediate rather than being forced into one cluster. That is the main thing a topic model buys you over hard clustering on the same matrix.</p>
 <p>The topics also give you a grouping for the regulons. Assign each regulon to the topic it carries the most mass in and hand that to the binary heatmap as <code>feature_groups</code>: the topics then show up as row blocks, and you can check by eye whether they line up with the clusters.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb31"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">term_topic</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">lda_res</span>, <span class="st">"term_topic"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">regulon_topics</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span></span>
@@ -1027,7 +1131,7 @@
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">term_topic</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/plot_binary_heatmap.html">plot_binary_heatmap</a></span><span class="op">(</span></span>
+<span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/plot_binary_heatmap.html" class="external-link">plot_binary_heatmap</a></span><span class="op">(</span></span>
 <span>  <span class="va">binary_matrix</span>,</span>
 <span>  sample_groups <span class="op">=</span> <span class="va">cell_clusters</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">binary_matrix</span><span class="op">)</span><span class="op">]</span>,</span>
 <span>  feature_groups <span class="op">=</span> <span class="va">regulon_topics</span></span>
@@ -1053,7 +1157,7 @@
 </h3>
 <p>We will use the AUC scores from earlier to pull out the T cell population. <a href="https://en.wikipedia.org/wiki/Otsu%27s_method" class="external-link">Otsu’s method</a> gives us a data-driven threshold for the bimodal AUC distribution.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb32"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">otsu_t_cell</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/find_threshold_otsu.html">find_threshold_otsu</a></span><span class="op">(</span><span class="va">auc_dt</span><span class="op">$</span><span class="va">`T cell`</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">auc_dt</span>, mapping <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">`T cell`</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1071,7 +1175,7 @@
 <p>With the threshold in hand we grab the T cell IDs and recompute HVGs <em>within</em> this subset. This matters: HVGs computed across all PBMCs are dominated by inter-cell-type variation (T vs B vs monocyte). HVGs within T cells expose the genes that actually vary across T cell states, which is what we want NMF to factorise.</p>
 <p><code><a href="../reference/get_hvg_data_sc.html">get_hvg_data_sc()</a></code> is a non-mutating variant of <code><a href="../reference/find_hvg_sc.html">find_hvg_sc()</a></code>: it returns a data.table with the HVG metrics and an <code>is_hvg</code> flag, without overwriting the HVGs stored on the object. Convenient when you want HVGs for a specific downstream analysis without disturbing the global state.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb33"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb37"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">t_cell_ids</span> <span class="op">&lt;-</span> <span class="va">auc_dt</span><span class="op">[</span><span class="va">`T cell`</span> <span class="op">&gt;=</span> <span class="va">otsu_t_cell</span>, <span class="va">cell_id</span><span class="op">]</span></span>
 <span></span>
 <span><span class="va">hvg_t_cell_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_hvg_data_sc.html">get_hvg_data_sc</a></span><span class="op">(</span>object <span class="op">=</span> <span class="va">sc_object</span>, cell_ids <span class="op">=</span> <span class="va">t_cell_ids</span><span class="op">)</span></span>
@@ -1082,7 +1186,7 @@
 </h3>
 <p><code><a href="../reference/nmf_sc.html">nmf_sc()</a></code> runs one NMF on the chosen cells and genes. The default initialisation is NNDSVD, which is deterministic and usually gives a sensible starting point.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb34"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">t_cell_nmf_results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nmf_sc.html">nmf_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  k <span class="op">=</span> <span class="fl">10L</span>,</span>
@@ -1092,42 +1196,42 @@
 </div>
 <p>The result is an <code>NmfResult</code> carrying the <code>W</code> gene-loading matrix (genes x components) and the <code>H</code> cell-activation matrix (components x cells), plus the parameters and convergence info.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb35"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb39"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/get_w.html">get_w</a></span><span class="op">(</span><span class="va">t_cell_nmf_results</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">]</span></span>
 <span><span class="co">#&gt;                      comp_01      comp_02      comp_03      comp_04</span></span>
-<span><span class="co">#&gt; ENSG00000188976 2.723137e+00 1.432355e-03 9.977637e-11 5.442883e-01</span></span>
-<span><span class="co">#&gt; ENSG00000188290 9.982967e-11 1.000788e-10 9.977637e-11 1.019903e+00</span></span>
-<span><span class="co">#&gt; ENSG00000187608 9.982967e-11 2.335530e+00 9.977637e-11 5.951321e+00</span></span>
-<span><span class="co">#&gt; ENSG00000186827 9.982967e-11 1.000788e-10 7.881488e+00 1.000989e-10</span></span>
-<span><span class="co">#&gt; ENSG00000242485 5.869777e+00 1.620781e+00 2.888894e+00 2.343249e+00</span></span>
+<span><span class="co">#&gt; ENSG00000188976 2.723125e+00 1.431400e-03 9.977637e-11 5.442859e-01</span></span>
+<span><span class="co">#&gt; ENSG00000188290 9.982969e-11 1.000788e-10 9.977637e-11 1.019902e+00</span></span>
+<span><span class="co">#&gt; ENSG00000187608 9.982969e-11 2.335531e+00 9.977637e-11 5.951318e+00</span></span>
+<span><span class="co">#&gt; ENSG00000186827 9.982969e-11 1.000788e-10 7.881488e+00 1.000988e-10</span></span>
+<span><span class="co">#&gt; ENSG00000242485 5.869750e+00 1.620779e+00 2.888898e+00 2.343249e+00</span></span>
 <span><span class="co">#&gt;                      comp_05</span></span>
 <span><span class="co">#&gt; ENSG00000188976 9.997927e-11</span></span>
 <span><span class="co">#&gt; ENSG00000188290 9.997927e-11</span></span>
 <span><span class="co">#&gt; ENSG00000187608 9.997927e-11</span></span>
 <span><span class="co">#&gt; ENSG00000186827 9.997927e-11</span></span>
-<span><span class="co">#&gt; ENSG00000242485 7.421642e-01</span></span></code></pre></div>
+<span><span class="co">#&gt; ENSG00000242485 7.421711e-01</span></span></code></pre></div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb36"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb40"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/get_h.html">get_h</a></span><span class="op">(</span><span class="va">t_cell_nmf_results</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">]</span></span>
 <span><span class="co">#&gt;         AAACATACAACCAC-1 AAACATTGATCAGC-1 AAACGCACTGGTAC-1 AAACGCTGACCAGT-1</span></span>
-<span><span class="co">#&gt; comp_01       0.02740671      0.028050294      0.026893618      0.024461560</span></span>
-<span><span class="co">#&gt; comp_02       0.03655292      0.005144075      0.003558843      0.052295499</span></span>
-<span><span class="co">#&gt; comp_03       0.01449549      0.041484673      0.034533948      0.019294560</span></span>
-<span><span class="co">#&gt; comp_04       0.01523998      0.004712630      0.026970372      0.003671883</span></span>
-<span><span class="co">#&gt; comp_05       0.03525556      0.016241923      0.026300590      0.040044870</span></span>
+<span><span class="co">#&gt; comp_01       0.02740667      0.028050266      0.026893642      0.024461554</span></span>
+<span><span class="co">#&gt; comp_02       0.03655299      0.005144161      0.003558781      0.052295472</span></span>
+<span><span class="co">#&gt; comp_03       0.01449552      0.041484676      0.034533985      0.019294579</span></span>
+<span><span class="co">#&gt; comp_04       0.01523990      0.004712631      0.026970135      0.003671803</span></span>
+<span><span class="co">#&gt; comp_05       0.03525550      0.016242014      0.026300585      0.040044803</span></span>
 <span><span class="co">#&gt;         AAACGCTGGTTCTT-1</span></span>
-<span><span class="co">#&gt; comp_01     2.420699e-02</span></span>
-<span><span class="co">#&gt; comp_02     5.561926e-02</span></span>
-<span><span class="co">#&gt; comp_03     8.185398e-03</span></span>
-<span><span class="co">#&gt; comp_04     9.990125e-11</span></span>
-<span><span class="co">#&gt; comp_05     4.513913e-02</span></span></code></pre></div>
+<span><span class="co">#&gt; comp_01     2.420698e-02</span></span>
+<span><span class="co">#&gt; comp_02     5.561920e-02</span></span>
+<span><span class="co">#&gt; comp_03     8.185510e-03</span></span>
+<span><span class="co">#&gt; comp_04     9.990128e-11</span></span>
+<span><span class="co">#&gt; comp_05     4.513907e-02</span></span></code></pre></div>
 </div>
 </section><section class="level3"><h3 id="running-multiple-nmf-runs">Running multiple NMF runs<a class="anchor" aria-label="anchor" href="#running-multiple-nmf-runs"></a>
 </h3>
 <p>For anything beyond exploratory work you want multiple restarts. <code><a href="../reference/stabilised_nmf_sc.html">stabilised_nmf_sc()</a></code> runs <code>n_runs</code> HALS NMFs with random initialisations (seeded by <code>seed + i</code>) and column-binds the resulting <code>W</code> matrices. Looking at this stabilised data allows you to identify components that constantly show up between random initialisations.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb37"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb41"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">t_cell_nmf_results_stabilised</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/stabilised_nmf_sc.html">stabilised_nmf_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  k <span class="op">=</span> <span class="fl">10L</span>,</span>
@@ -1138,31 +1242,31 @@
 </div>
 <p>The W matrix here is wide: <code>n_genes x (k * n_runs)</code>. Each block of <code>k</code> columns corresponds to one run. You can then use it for downstream consensus analyses.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb38"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb42"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/get_w.html">get_w</a></span><span class="op">(</span><span class="va">t_cell_nmf_results_stabilised</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">]</span></span>
 <span><span class="co">#&gt;                 run_01.comp_01 run_01.comp_02 run_01.comp_03 run_01.comp_04</span></span>
-<span><span class="co">#&gt; ENSG00000188976   4.358002e-01   8.766925e-02   1.219360e+00   5.561252e-01</span></span>
-<span><span class="co">#&gt; ENSG00000188290   9.991812e-11   9.992408e-11   1.000091e-10   1.001095e-10</span></span>
-<span><span class="co">#&gt; ENSG00000187608   9.991812e-11   1.480696e+01   1.000091e-10   1.001095e-10</span></span>
-<span><span class="co">#&gt; ENSG00000186827   9.991812e-11   9.992408e-11   3.460782e+00   3.155829e-01</span></span>
-<span><span class="co">#&gt; ENSG00000242485   1.895748e+00   3.730669e+00   4.022468e+00   2.696064e+00</span></span>
+<span><span class="co">#&gt; ENSG00000188976   4.357724e-01   8.766257e-02   1.219342e+00   5.561291e-01</span></span>
+<span><span class="co">#&gt; ENSG00000188290   9.991810e-11   9.992409e-11   1.000092e-10   1.001095e-10</span></span>
+<span><span class="co">#&gt; ENSG00000187608   9.991810e-11   1.480695e+01   1.000092e-10   1.001095e-10</span></span>
+<span><span class="co">#&gt; ENSG00000186827   9.991810e-11   9.992409e-11   3.460840e+00   3.155458e-01</span></span>
+<span><span class="co">#&gt; ENSG00000242485   1.895737e+00   3.730642e+00   4.022480e+00   2.696045e+00</span></span>
 <span><span class="co">#&gt;                 run_01.comp_05</span></span>
-<span><span class="co">#&gt; ENSG00000188976   9.994955e-11</span></span>
-<span><span class="co">#&gt; ENSG00000188290   9.994955e-11</span></span>
-<span><span class="co">#&gt; ENSG00000187608   3.495558e+00</span></span>
-<span><span class="co">#&gt; ENSG00000186827   9.994955e-11</span></span>
-<span><span class="co">#&gt; ENSG00000242485   1.590633e+00</span></span></code></pre></div>
+<span><span class="co">#&gt; ENSG00000188976   9.994959e-11</span></span>
+<span><span class="co">#&gt; ENSG00000188290   9.994959e-11</span></span>
+<span><span class="co">#&gt; ENSG00000187608   3.495498e+00</span></span>
+<span><span class="co">#&gt; ENSG00000186827   9.994959e-11</span></span>
+<span><span class="co">#&gt; ENSG00000242485   1.590608e+00</span></span></code></pre></div>
 </div>
 <p>The H matrices are kept per-run, since each random initialisation gives a different cell-activation pattern (components are not aligned across runs without further work).</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb39"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb43"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="fu"><a href="../reference/get_h.html">get_h</a></span><span class="op">(</span><span class="va">t_cell_nmf_results_stabilised</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; List of 10</span></span>
 <span><span class="co">#&gt;  $ run_01: num [1:10, 1:1241] 3.87e-02 1.00e-10 2.70e-02 5.06e-02 2.89e-02 ...</span></span>
 <span><span class="co">#&gt;   ..- attr(*, "dimnames")=List of 2</span></span>
 <span><span class="co">#&gt;   .. ..$ : chr [1:10] "comp_01" "comp_02" "comp_03" "comp_04" ...</span></span>
 <span><span class="co">#&gt;   .. ..$ : chr [1:1241] "AAACATACAACCAC-1" "AAACATTGATCAGC-1" "AAACGCACTGGTAC-1" "AAACGCTGACCAGT-1" ...</span></span>
-<span><span class="co">#&gt;  $ run_02: num [1:10, 1:1241] 0.015165 0.052836 0.000686 0.029667 0.019061 ...</span></span>
+<span><span class="co">#&gt;  $ run_02: num [1:10, 1:1241] 0.015165 0.052836 0.000686 0.029668 0.01906 ...</span></span>
 <span><span class="co">#&gt;   ..- attr(*, "dimnames")=List of 2</span></span>
 <span><span class="co">#&gt;   .. ..$ : chr [1:10] "comp_01" "comp_02" "comp_03" "comp_04" ...</span></span>
 <span><span class="co">#&gt;   .. ..$ : chr [1:1241] "AAACATACAACCAC-1" "AAACATTGATCAGC-1" "AAACGCACTGGTAC-1" "AAACGCTGACCAGT-1" ...</span></span>
@@ -1174,7 +1278,7 @@
 <span><span class="co">#&gt;   ..- attr(*, "dimnames")=List of 2</span></span>
 <span><span class="co">#&gt;   .. ..$ : chr [1:10] "comp_01" "comp_02" "comp_03" "comp_04" ...</span></span>
 <span><span class="co">#&gt;   .. ..$ : chr [1:1241] "AAACATACAACCAC-1" "AAACATTGATCAGC-1" "AAACGCACTGGTAC-1" "AAACGCTGACCAGT-1" ...</span></span>
-<span><span class="co">#&gt;  $ run_05: num [1:10, 1:1241] 0.03391 0.00669 0.01576 0.00545 0.01549 ...</span></span>
+<span><span class="co">#&gt;  $ run_05: num [1:10, 1:1241] 0.03392 0.00669 0.01576 0.00545 0.01549 ...</span></span>
 <span><span class="co">#&gt;   ..- attr(*, "dimnames")=List of 2</span></span>
 <span><span class="co">#&gt;   .. ..$ : chr [1:10] "comp_01" "comp_02" "comp_03" "comp_04" ...</span></span>
 <span><span class="co">#&gt;   .. ..$ : chr [1:1241] "AAACATACAACCAC-1" "AAACATTGATCAGC-1" "AAACGCACTGGTAC-1" "AAACGCTGACCAGT-1" ...</span></span>
@@ -1190,7 +1294,7 @@
 <span><span class="co">#&gt;   ..- attr(*, "dimnames")=List of 2</span></span>
 <span><span class="co">#&gt;   .. ..$ : chr [1:10] "comp_01" "comp_02" "comp_03" "comp_04" ...</span></span>
 <span><span class="co">#&gt;   .. ..$ : chr [1:1241] "AAACATACAACCAC-1" "AAACATTGATCAGC-1" "AAACGCACTGGTAC-1" "AAACGCTGACCAGT-1" ...</span></span>
-<span><span class="co">#&gt;  $ run_09: num [1:10, 1:1241] 0.026987 0.021652 0.047797 0.00674 0.000311 ...</span></span>
+<span><span class="co">#&gt;  $ run_09: num [1:10, 1:1241] 0.02699 0.02165 0.0478 0.00674 0.00031 ...</span></span>
 <span><span class="co">#&gt;   ..- attr(*, "dimnames")=List of 2</span></span>
 <span><span class="co">#&gt;   .. ..$ : chr [1:10] "comp_01" "comp_02" "comp_03" "comp_04" ...</span></span>
 <span><span class="co">#&gt;   .. ..$ : chr [1:1241] "AAACATACAACCAC-1" "AAACATTGATCAGC-1" "AAACGCACTGGTAC-1" "AAACGCTGACCAGT-1" ...</span></span>
@@ -1201,7 +1305,7 @@
 </div>
 <p>The run with the lowest final reconstruction loss is the most natural starting point for a single-run analysis. <code><a href="../reference/get_best_run.html">get_best_run()</a></code> returns it as an <code>NmfResult</code>, identical in shape to the output of <code><a href="../reference/nmf_sc.html">nmf_sc()</a></code>.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb40"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb44"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">best_run</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_best_run.html">get_best_run</a></span><span class="op">(</span><span class="va">t_cell_nmf_results_stabilised</span><span class="op">)</span></span></code></pre></div>
 </div>
 </section><section class="level3"><h3 id="consensus-nmf">Consensus NMF<a class="anchor" aria-label="anchor" href="#consensus-nmf"></a>
@@ -1209,7 +1313,7 @@
 <p>Picking the lowest-loss restart is a reasonable default, but it dodges the question you actually care about: did the restarts agree? Consensus NMF (cNMF, <a href="https://elifesciences.org/articles/43803" class="external-link">Kotliar, et al.</a>) answers it directly. Pool the components of every restart, drop the ones sitting on their own in the pool, k-means the survivors into <code>k</code> groups, and take the median of each group. What comes out is the programme structure the restarts agree on, and the mean silhouette of those clusters says how strongly they agreed.</p>
 <p>Before fitting, though, you need a <code>k</code>. <code><a href="../reference/nmf_k_sweep_sc.html">nmf_k_sweep_sc()</a></code> runs the consensus step across a range of ranks and reports stability against reconstruction error, keeping no factors, so a wide sweep stays affordable.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb41"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb45"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">t_cell_k_sweep</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nmf_k_sweep_sc.html">nmf_k_sweep_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  k_range <span class="op">=</span> <span class="fl">2</span><span class="op">:</span><span class="fl">12</span>,</span>
@@ -1224,21 +1328,21 @@
 <span><span class="co">#&gt;   Source class:     SingleCells</span></span>
 <span><span class="co">#&gt;   k range:          2 to 12</span></span>
 <span><span class="co">#&gt;   No runs per k:    10</span></span>
-<span><span class="co">#&gt;   Most stable k:    2 (stability = 0.9987)</span></span>
+<span><span class="co">#&gt;   Most stable k:    2 (stability = 0.9842)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;         k stability best_error median_error consensus_failed n_dropped</span></span>
 <span><span class="co">#&gt;     &lt;int&gt;     &lt;num&gt;      &lt;num&gt;        &lt;num&gt;           &lt;lgcl&gt;     &lt;int&gt;</span></span>
-<span><span class="co">#&gt;  1:     2 0.9986604  0.3508898    0.3509011            FALSE         0</span></span>
-<span><span class="co">#&gt;  2:     3 0.7916269  0.3465411    0.3465964            FALSE         0</span></span>
-<span><span class="co">#&gt;  3:     4 0.7498689  0.3438452    0.3440285            FALSE         0</span></span>
-<span><span class="co">#&gt;  4:     5 0.7393170  0.3414643    0.3416360            FALSE         0</span></span>
-<span><span class="co">#&gt;  5:     6 0.7371441  0.3392377    0.3394868            FALSE         0</span></span>
-<span><span class="co">#&gt;  6:     7 0.7635832  0.3373089    0.3374109            FALSE         0</span></span>
-<span><span class="co">#&gt;  7:     8 0.7306562  0.3359866    0.3361585            FALSE         0</span></span>
-<span><span class="co">#&gt;  8:     9 0.6479651  0.3347014    0.3348347            FALSE         0</span></span>
-<span><span class="co">#&gt;  9:    10 0.6099336  0.3334610    0.3335584            FALSE         0</span></span>
-<span><span class="co">#&gt; 10:    11 0.6537655  0.3320943    0.3323079            FALSE         0</span></span>
-<span><span class="co">#&gt; 11:    12 0.6514520  0.3308644    0.3311531            FALSE         0</span></span>
+<span><span class="co">#&gt;  1:     2 0.9841538  0.3508911    0.3509006            FALSE         0</span></span>
+<span><span class="co">#&gt;  2:     3 0.8113620  0.3465369    0.3465714            FALSE         0</span></span>
+<span><span class="co">#&gt;  3:     4 0.7367827  0.3438325    0.3440393            FALSE         0</span></span>
+<span><span class="co">#&gt;  4:     5 0.6577850  0.3414940    0.3417103            FALSE         0</span></span>
+<span><span class="co">#&gt;  5:     6 0.7755479  0.3392981    0.3393848            FALSE         0</span></span>
+<span><span class="co">#&gt;  6:     7 0.7625743  0.3372703    0.3374062            FALSE         0</span></span>
+<span><span class="co">#&gt;  7:     8 0.6184825  0.3360121    0.3361495            FALSE         0</span></span>
+<span><span class="co">#&gt;  8:     9 0.6227815  0.3346631    0.3349209            FALSE         0</span></span>
+<span><span class="co">#&gt;  9:    10 0.6503780  0.3332238    0.3335181            FALSE         0</span></span>
+<span><span class="co">#&gt; 10:    11 0.6510699  0.3321434    0.3322881            FALSE         0</span></span>
+<span><span class="co">#&gt; 11:    12 0.5682000  0.3309643    0.3311331            FALSE         0</span></span>
 <span><span class="co">#&gt;     n_empty_clusters n_converged</span></span>
 <span><span class="co">#&gt;                &lt;int&gt;       &lt;int&gt;</span></span>
 <span><span class="co">#&gt;  1:                0          10</span></span>
@@ -1254,7 +1358,7 @@
 <span><span class="co">#&gt; 11:                0          10</span></span></code></pre></div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb42"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb46"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">t_cell_k_sweep</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
@@ -1271,7 +1375,7 @@
 </blockquote>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb43"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb47"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">t_cell_nmf_consensus</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/consensus_nmf_sc.html">consensus_nmf_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  k <span class="op">=</span> <span class="fl">7L</span>,</span>
@@ -1295,33 +1399,33 @@
 </div>
 <p><code>W</code> and <code>H</code> come back in exactly the shape <code><a href="../reference/nmf_sc.html">nmf_sc()</a></code> gives you, so everything downstream is unchanged. What is new is <code><a href="../reference/get_stability.html">get_stability()</a></code>.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb44"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb48"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">consensus_diag</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_stability.html">get_stability</a></span><span class="op">(</span><span class="va">t_cell_nmf_consensus</span><span class="op">)</span></span>
 <span><span class="va">consensus_diag</span><span class="op">$</span><span class="va">stability</span></span>
-<span><span class="co">#&gt; [1] 0.7338869</span></span>
+<span><span class="co">#&gt; [1] 0.733887</span></span>
 <span><span class="va">consensus_diag</span><span class="op">$</span><span class="va">cluster_sizes</span></span>
 <span><span class="co">#&gt;    cluster     n</span></span>
 <span><span class="co">#&gt;      &lt;int&gt; &lt;int&gt;</span></span>
-<span><span class="co">#&gt; 1:       1    10</span></span>
+<span><span class="co">#&gt; 1:       1     7</span></span>
 <span><span class="co">#&gt; 2:       2     9</span></span>
-<span><span class="co">#&gt; 3:       3    20</span></span>
-<span><span class="co">#&gt; 4:       4     7</span></span>
+<span><span class="co">#&gt; 3:       3    10</span></span>
+<span><span class="co">#&gt; 4:       4    10</span></span>
 <span><span class="co">#&gt; 5:       5     5</span></span>
 <span><span class="co">#&gt; 6:       6     9</span></span>
-<span><span class="co">#&gt; 7:       7    10</span></span></code></pre></div>
+<span><span class="co">#&gt; 7:       7    20</span></span></code></pre></div>
 </div>
 <p>The per-component table records where each restart’s components landed. <code>component_id</code> uses the same <code>run_XX.comp_YY</code> naming as the <code>w_all</code> columns of a stabilised fit, so at matching <code>k</code> and <code>n_runs</code> the two line up directly and you can go back to the raw restarts behind any cluster.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb45"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb49"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">consensus_diag</span><span class="op">$</span><span class="va">clusters</span><span class="op">)</span></span>
 <span><span class="co">#&gt;      component_id   run component pooled_idx cluster local_density silhouette</span></span>
 <span><span class="co">#&gt;            &lt;char&gt; &lt;int&gt;     &lt;int&gt;      &lt;int&gt;   &lt;int&gt;         &lt;num&gt;      &lt;num&gt;</span></span>
-<span><span class="co">#&gt; 1: run_01.comp_01     1         1          1       3   0.005035718  0.7756677</span></span>
-<span><span class="co">#&gt; 2: run_01.comp_02     1         2          2       3   0.014490883 -0.1025723</span></span>
-<span><span class="co">#&gt; 3: run_01.comp_03     1         3          3       2   0.017938832  0.8781839</span></span>
-<span><span class="co">#&gt; 4: run_01.comp_04     1         4          4       5   0.037289303  0.8850914</span></span>
-<span><span class="co">#&gt; 5: run_01.comp_05     1         5          5       6   0.035687149  0.7824675</span></span>
-<span><span class="co">#&gt; 6: run_01.comp_06     1         6          6       1   0.003090699  0.9680920</span></span>
+<span><span class="co">#&gt; 1: run_01.comp_01     1         1          1       7   0.005035718  0.7756736</span></span>
+<span><span class="co">#&gt; 2: run_01.comp_02     1         2          2       7   0.014491141 -0.1025280</span></span>
+<span><span class="co">#&gt; 3: run_01.comp_03     1         3          3       6   0.017939189  0.8781739</span></span>
+<span><span class="co">#&gt; 4: run_01.comp_04     1         4          4       5   0.037288625  0.8850932</span></span>
+<span><span class="co">#&gt; 5: run_01.comp_05     1         5          5       2   0.035687685  0.7824666</span></span>
+<span><span class="co">#&gt; 6: run_01.comp_06     1         6          6       3   0.003090421  0.9680925</span></span>
 <span><span class="co">#&gt;      kept</span></span>
 <span><span class="co">#&gt;    &lt;lgcl&gt;</span></span>
 <span><span class="co">#&gt; 1:   TRUE</span></span>
@@ -1353,7 +1457,7 @@
 </section></section><section class="level2"><h2 id="clean-up">Clean up<a class="anchor" aria-label="anchor" href="#clean-up"></a>
 </h2>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb46"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb50"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="va">tempdir_pbmc</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span>, force <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 </div>
 </section><script id="quarto-html-after-body" type="application/javascript">

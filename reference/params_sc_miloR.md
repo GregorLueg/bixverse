@@ -42,11 +42,11 @@ params_sc_miloR(
 - knn:
 
   List. Optional overrides for kNN parameters. See
-  [`params_knn_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_defaults.md)
+  [`params_knn_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_defaults.md)
   for available parameters: `k`, `knn_method`, `ann_dist`,
-  `search_budget`, `n_trees`, `delta`, `diversify_prob`, `ef_budget`,
-  `m`, `ef_construction`, `ef_search`, `n_list` and `n_probe`.
-  `knn_method` is ignored in favour of `index_type`.
+  `search_budget`, `n_trees`, `delta`, `diversify_prob`, `epsilon`, `m`,
+  `ef_construction`, `ef_search`, `n_list`, `n_probe`, `pipnn_r` and
+  `pipnn_ef_search`. `knn_method` is ignored in favour of `index_type`.
 
 ## Value
 

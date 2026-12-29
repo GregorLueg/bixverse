@@ -1,12 +1,12 @@
 # Helper function to generate the MAGIC imputed layer
 
 Wraps the dense matrix
-[`rs_magic_impute()`](https://gregorlueg.github.io/bixverse/reference/rs_magic_impute.md)
+[`rs_magic_impute()`](https://bixverse.github.io/bixverse/reference/rs_magic_impute.md)
 returns. This is the payload
-[`run_magic_sc()`](https://gregorlueg.github.io/bixverse/reference/run_magic_sc.md)
+[`run_magic_sc()`](https://bixverse.github.io/bixverse/reference/run_magic_sc.md)
 writes into the cache, not a free standing result, so it is read back
 with
-[`get_magic()`](https://gregorlueg.github.io/bixverse/reference/get_magic.md).
+[`get_magic()`](https://bixverse.github.io/bixverse/reference/get_magic.md).
 
 ## Usage
 
@@ -24,7 +24,7 @@ new_sc_magic(imputed, magic_params, modality)
 - magic_params:
 
   List. The parameters the run used, see
-  [`params_sc_magic()`](https://gregorlueg.github.io/bixverse/reference/params_sc_magic.md).
+  [`params_sc_magic()`](https://bixverse.github.io/bixverse/reference/params_sc_magic.md).
 
 - modality:
 

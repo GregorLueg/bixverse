@@ -9,7 +9,7 @@ typically plotted. For details, please refer to Wolf, et al.
 Only the kNN indices are used, no distances and no expression data, so
 the method is safe on any of the available graphs, including the WNN
 one. Run
-[`find_neighbours_sc()`](https://gregorlueg.github.io/bixverse/reference/find_neighbours_sc.md)
+[`find_neighbours_sc()`](https://bixverse.github.io/bixverse/reference/find_neighbours_sc.md)
 and a clustering first.
 
 ## Usage

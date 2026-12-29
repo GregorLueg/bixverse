@@ -14,7 +14,7 @@ pre_process_sim_onto(object, .verbose = TRUE)
 - object:
 
   `OntologySim class`. See
-  [`OntologySim()`](https://gregorlueg.github.io/bixverse/reference/OntologySim.md).
+  [`OntologySim()`](https://bixverse.github.io/bixverse/reference/OntologySim.md).
 
 - .verbose:
 

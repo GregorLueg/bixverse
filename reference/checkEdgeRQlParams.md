@@ -1,7 +1,7 @@
 # Check edgeR QL params
 
 Checkmate extension for the output of
-[`params_edger_ql()`](https://gregorlueg.github.io/bixverse/reference/params_edger_ql.md).
+[`params_edger_ql()`](https://bixverse.github.io/bixverse/reference/params_edger_ql.md).
 
 ## Usage
 

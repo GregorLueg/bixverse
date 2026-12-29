@@ -3,11 +3,9 @@
 **\[experimental\]** Returns diagnostics only, no factors, so a wide
 `k_range` stays cheap in memory. Pick the k where stability is high and
 the error curve has not yet flattened, then call
-[`rs_nmf_consensus_mc()`](https://gregorlueg.github.io/bixverse/reference/rs_nmf_consensus_mc.md)
+[`rs_nmf_consensus_mc()`](https://bixverse.github.io/bixverse/reference/rs_nmf_consensus_mc.md)
 there. Assumes that the sparse data is pre-filtered for the cells/genes
 you wish to include. Indices in the sparse data need to be 0-indexed.
-Both data layers hold the supplied values, so which assay NMF runs on is
-decided by what is passed in, not by `use_second_layer`.
 
 ## Usage
 
@@ -29,8 +27,8 @@ rs_nmf_k_sweep_mc(
 
 - sparse_data:
 
-  A named list with `data`, `indptr`, `indices`, `nrow`, `ncol` and
-  `cs_type`. Shape is (metacells, genes).
+  List. The meta cell counts, see
+  [`mc_counts_to_list()`](https://bixverse.github.io/bixverse/reference/mc_counts_to_list.md).
 
 - k_range:
 
@@ -42,17 +40,17 @@ rs_nmf_k_sweep_mc(
 
 - use_second_layer:
 
-  Boolean. Shall the second data layer be used.
+  Boolean. Run on the normalised counts, else on the raw ones.
 
 - nmf_hals_params:
 
   Named list. Contains the NMF parameters, see
-  [`params_nmf_hals()`](https://gregorlueg.github.io/bixverse/reference/params_nmf_hals.md).
+  [`params_nmf_hals()`](https://bixverse.github.io/bixverse/reference/params_nmf_hals.md).
 
 - nmf_consensus_params:
 
   Named list. Contains the consensus parameters, see
-  [`params_nmf_consensus()`](https://gregorlueg.github.io/bixverse/reference/params_nmf_consensus.md).
+  [`params_nmf_consensus()`](https://bixverse.github.io/bixverse/reference/params_nmf_consensus.md).
 
 - n_runs:
 

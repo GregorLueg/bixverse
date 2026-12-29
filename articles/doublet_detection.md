@@ -292,13 +292,13 @@ boosted_dt <- merge(boosted_dt, demuxlet_data, by = "Barcode")
 
 doublet_metrics(predicted = boosted_dt$doublet, actual = boosted_dt$Call)
 #> $precision
-#> [1] 0.6610717
+#> [1] 0.6621094
 #> 
 #> $recall
-#> [1] 0.6564103
+#> [1] 0.6519231
 #> 
 #> $f1
-#> [1] 0.6587327
+#> [1] 0.6569767
 ```
 
 Overall, it takes longer and has worse performance (in this data set).
@@ -338,13 +338,13 @@ doublet_metrics(
   actual = boosted_fast_dt$Call
 )
 #> $precision
-#> [1] 0.7086991
+#> [1] 0.7083665
 #> 
 #> $recall
-#> [1] 0.5692308
+#> [1] 0.5698718
 #> 
 #> $f1
-#> [1] 0.6313544
+#> [1] 0.6316163
 ```
 
 ### scDblFinder
@@ -383,13 +383,13 @@ doublet_metrics(
   actual = scdblfinder_dt$Call
 )
 #> $precision
-#> [1] 0.5869468
+#> [1] 0.5799734
 #> 
 #> $recall
-#> [1] 0.8416667
+#> [1] 0.8391026
 #> 
 #> $f1
-#> [1] 0.6915986
+#> [1] 0.685879
 ```
 
 We can also extract the other scores from scDblFinder. We can for
@@ -410,8 +410,8 @@ table(
 )
 #>         weighted
 #> lightgbm FALSE  TRUE
-#>    FALSE 11711   589
-#>    TRUE    150  2087
+#>    FALSE 11727   553
+#>    TRUE    134  2123
 ```
 
 Or alternatively, the cxds scores can also be extracted and used. These
@@ -433,8 +433,8 @@ table(
 )
 #>         cxds
 #> lightgbm FALSE  TRUE
-#>    FALSE 12077   223
-#>    TRUE   1151  1086
+#>    FALSE 12180   100
+#>    TRUE   1348   909
 ```
 
 Should you observe that this is very flat or you only have a few data
@@ -453,7 +453,7 @@ components. `"covariance"` builds the gene x gene cross-product over the
 HVGs and eigendecomposes it, which is exact, but the doublet methods run
 on more genes and that matrix grows with the square of the gene count,
 so it gets painfully slow here. `"auto"` (the default in
-[`params_sc_pca()`](https://gregorlueg.github.io/bixverse/reference/params_sc_pca.md))
+[`params_sc_pca()`](https://bixverse.github.io/bixverse/reference/params_sc_pca.md))
 runs Lanczos on the sparse path and the covariance solver on the dense
 one. `"exact"` runs Lanczos on the sparse path and a full SVD on the
 dense one. Scrublet and the boosted method also take the HVG method via

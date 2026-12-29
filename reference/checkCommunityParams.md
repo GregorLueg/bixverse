@@ -1,7 +1,7 @@
 # Check community params
 
 Checkmate extension for the output of
-[`params_community_detection()`](https://gregorlueg.github.io/bixverse/reference/params_community_detection.md).
+[`params_community_detection()`](https://bixverse.github.io/bixverse/reference/params_community_detection.md).
 
 ## Usage
 

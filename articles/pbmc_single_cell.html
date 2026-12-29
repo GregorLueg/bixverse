@@ -18,7 +18,8 @@
 <link href="pbmc_single_cell_files/libs/quarto-html/light-border.css" rel="stylesheet">
 <!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="Analysing PBMCs with bixverse">
-<meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png">
+<meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png">
+<link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -28,7 +29,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,10 +84,12 @@
     <li><a class="dropdown-item" href="../articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="../articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="../articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="../articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="../articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="../articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="../articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="../articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -116,7 +119,7 @@
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul>
 </li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul>
 </div>
 
@@ -128,9 +131,9 @@
       <img src="../logo.png" class="logo" alt=""><h1>Analysing PBMCs with bixverse</h1>
 
       <p class="author">Grant Neilson, Gregor Lueg and Liesbeth François</p>
-      <p class="date">2026-11-29</p>
+      <p class="date">2026-12-29</p>
 
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse/blob/main/vignettes/pbmc_single_cell.qmd" class="external-link"><code>vignettes/pbmc_single_cell.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
     </div>
 
@@ -141,10 +144,10 @@
 
     <section class="level2"><h2 id="intro">Intro<a class="anchor" aria-label="anchor" href="#intro"></a>
 </h2>
-<p>This vignette walks through a standard single cell analysis on the PBMC3k data set using <code>bixverse</code>. If you have not read the <a href="https://gregorlueg.github.io/bixverse/articles/design_single_cell.html">design choices</a> and the <a href="https://gregorlueg.github.io/bixverse/articles/thinking_single_cell.html">introductory vignette</a>, please do so first; this vignette assumes familiarity with how the <code>SingleCells</code> class, on-disk storage and cells-to-keep logic work.</p>
+<p>This vignette walks through a standard single cell analysis on the PBMC3k data set using <code>bixverse</code>. If you have not read the <a href="https://bixverse.github.io/bixverse/articles/design_single_cell.html">design choices</a> and the <a href="https://bixverse.github.io/bixverse/articles/thinking_single_cell.html">introductory vignette</a>, please do so first; this vignette assumes familiarity with how the <code>SingleCells</code> class, on-disk storage and cells-to-keep logic work.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse">bixverse</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://bixverse.github.io/bixverse/">bixverse</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-datatable.com" class="external-link">data.table</a></span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -152,7 +155,7 @@
 <span><span class="co">#&gt; The following object is masked from 'package:base':</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     %notin%</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse.plots/">bixverse.plots</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse.plots/" class="external-link">bixverse.plots</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://magrittr.tidyverse.org" class="external-link">magrittr</a></span><span class="op">)</span></span></code></pre></div>
 </div>
 </section><section class="level2"><h2 id="loading-the-data">Loading the data<a class="anchor" aria-label="anchor" href="#loading-the-data"></a>
@@ -291,7 +294,7 @@
 </ul>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">plots</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/violin_plot_sc.html">violin_plot_sc</a></span><span class="op">(</span><span class="va">qc</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">plots</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/violin_plot_sc.html" class="external-link">violin_plot_sc</a></span><span class="op">(</span><span class="va">qc</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">plots</span><span class="op">$</span><span class="va">log10_lib_size</span> <span class="op">+</span> <span class="va">plots</span><span class="op">$</span><span class="va">log10_nnz</span> <span class="op">+</span> <span class="va">plots</span><span class="op">$</span><span class="va">MT</span></span></code></pre></div>
 <div class="cell-output-display">
@@ -307,7 +310,7 @@
 </ul>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/joint_plot_sc.html">joint_plot_sc</a></span><span class="op">(</span><span class="va">qc</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/joint_plot_sc.html" class="external-link">joint_plot_sc</a></span><span class="op">(</span><span class="va">qc</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div>
 <figure><p><img src="pbmc_single_cell_files/figure-html/joint%20qc%20plots-1.png" width="1152"></p>
@@ -387,26 +390,26 @@
 <span><span class="va">all_markers</span><span class="op">[</span>, <span class="va">gene_symbol</span> <span class="op">:=</span> <span class="va">ensembl_to_symbol</span><span class="op">[</span><span class="va">gene_id</span><span class="op">]</span><span class="op">]</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">all_markers</span><span class="op">[</span><span class="va">fdr</span> <span class="op">&lt;=</span> <span class="fl">0.05</span><span class="op">]</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">lfc</span><span class="op">)</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="co">#&gt;      grp         gene_id      lfc     prop1      prop2 z_scores      p_values</span></span>
-<span><span class="co">#&gt;    &lt;int&gt;          &lt;char&gt;    &lt;num&gt;     &lt;num&gt;      &lt;num&gt;    &lt;num&gt;         &lt;num&gt;</span></span>
-<span><span class="co">#&gt; 1:     2 ENSG00000163220 4.083062 0.9955752 0.21540727 38.09158 8.829462e-318</span></span>
-<span><span class="co">#&gt; 2:     5 ENSG00000105374 4.068440 1.0000000 0.25599316 24.94156 1.318245e-137</span></span>
-<span><span class="co">#&gt; 3:     5 ENSG00000115523 3.972590 0.9415584 0.13313356 28.53064 2.442397e-179</span></span>
-<span><span class="co">#&gt; 4:     2 ENSG00000090382 3.946893 0.9977876 0.52060843 33.78891 1.434898e-250</span></span>
-<span><span class="co">#&gt; 5:     2 ENSG00000143546 3.624055 0.9734513 0.12266929 40.52367  0.000000e+00</span></span>
-<span><span class="co">#&gt; 6:     5 ENSG00000100453 3.410837 0.9610389 0.06592466 34.80510 1.018358e-265</span></span>
-<span><span class="co">#&gt;              fdr gene_symbol</span></span>
-<span><span class="co">#&gt;            &lt;num&gt;      &lt;char&gt;</span></span>
-<span><span class="co">#&gt; 1: 1.327951e-314      S100A9</span></span>
-<span><span class="co">#&gt; 2: 4.704107e-135        NKG7</span></span>
-<span><span class="co">#&gt; 3: 2.266056e-176        GNLY</span></span>
-<span><span class="co">#&gt; 4: 7.193623e-248         LYZ</span></span>
-<span><span class="co">#&gt; 5:  0.000000e+00      S100A8</span></span>
-<span><span class="co">#&gt; 6: 4.724163e-262        GZMB</span></span></code></pre></div>
+<span><span class="co">#&gt;      grp         gene_id      lfc     prop1      prop2    mean1     mean2</span></span>
+<span><span class="co">#&gt;    &lt;int&gt;          &lt;char&gt;    &lt;num&gt;     &lt;num&gt;      &lt;num&gt;    &lt;num&gt;     &lt;num&gt;</span></span>
+<span><span class="co">#&gt; 1:     2 ENSG00000163220 4.083062 0.9955752 0.21540727 4.518241 0.4351794</span></span>
+<span><span class="co">#&gt; 2:     5 ENSG00000105374 4.068440 1.0000000 0.25599316 4.727354 0.6589136</span></span>
+<span><span class="co">#&gt; 3:     5 ENSG00000115523 3.972590 0.9415584 0.13313356 4.240205 0.2676145</span></span>
+<span><span class="co">#&gt; 4:     2 ENSG00000090382 3.946893 0.9977876 0.52060843 5.070333 1.1234402</span></span>
+<span><span class="co">#&gt; 5:     2 ENSG00000143546 3.624055 0.9734513 0.12266929 3.850290 0.2262343</span></span>
+<span><span class="co">#&gt; 6:     5 ENSG00000100453 3.410837 0.9610389 0.06592466 3.550277 0.1394408</span></span>
+<span><span class="co">#&gt;    z_scores      p_values           fdr gene_symbol</span></span>
+<span><span class="co">#&gt;       &lt;num&gt;         &lt;num&gt;         &lt;num&gt;      &lt;char&gt;</span></span>
+<span><span class="co">#&gt; 1: 38.09158 8.829477e-318 1.327953e-314      S100A9</span></span>
+<span><span class="co">#&gt; 2: 24.94156 1.318255e-137 4.704144e-135        NKG7</span></span>
+<span><span class="co">#&gt; 3: 28.53064 2.442408e-179 2.266066e-176        GNLY</span></span>
+<span><span class="co">#&gt; 4: 33.78891 1.434901e-250 7.193639e-248         LYZ</span></span>
+<span><span class="co">#&gt; 5: 40.52367  0.000000e+00  0.000000e+00      S100A8</span></span>
+<span><span class="co">#&gt; 6: 34.80510 1.018360e-265 4.724173e-262        GZMB</span></span></code></pre></div>
 </div>
 </section><section class="level3"><h3 id="fast-clustering">Fast clustering<a class="anchor" aria-label="anchor" href="#fast-clustering"></a>
 </h3>
-<p>In the case of large data sets there is an option to run an accelerated form of clustering: k-means first (default <code>sqrt(N)</code> centroids), then Louvain or Leiden on a graph over the centroids, across a set of resolutions. The centroid graph options, seed stability statistics and how the result compares against the full graph clustering are covered in the <a href="https://gregorlueg.github.io/bixverse/articles/cell_type_annotation.html">clustering and annotation vignette</a>.</p>
+<p>In the case of large data sets there is an option to run an accelerated form of clustering: k-means first (default <code>sqrt(N)</code> centroids), then Louvain or Leiden on a graph over the centroids, across a set of resolutions. The centroid graph options, seed stability statistics and how the result compares against the full graph clustering are covered in the <a href="https://bixverse.github.io/bixverse/articles/cell_type_annotation.html">clustering and annotation vignette</a>.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fast_cluster_res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fast_cluster_sc.html">fast_cluster_sc</a></span><span class="op">(</span></span>
@@ -421,12 +424,12 @@
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">fast_clusted_dt</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    cell_idx res_2 res_1 res_0.5</span></span>
 <span><span class="co">#&gt;       &lt;int&gt; &lt;int&gt; &lt;int&gt;   &lt;int&gt;</span></span>
-<span><span class="co">#&gt; 1:        1     2     3       0</span></span>
-<span><span class="co">#&gt; 2:        2     4     4       3</span></span>
-<span><span class="co">#&gt; 3:        3     1     2       0</span></span>
-<span><span class="co">#&gt; 4:        4     3     0       1</span></span>
-<span><span class="co">#&gt; 5:        5     0     1       2</span></span>
-<span><span class="co">#&gt; 6:        6     1     2       0</span></span></code></pre></div>
+<span><span class="co">#&gt; 1:        1     2     2       0</span></span>
+<span><span class="co">#&gt; 2:        2     4     3       3</span></span>
+<span><span class="co">#&gt; 3:        3     3     0       0</span></span>
+<span><span class="co">#&gt; 4:        4     5     1       1</span></span>
+<span><span class="co">#&gt; 5:        5     2     2       2</span></span>
+<span><span class="co">#&gt; 6:        6     1     0       0</span></span></code></pre></div>
 </div>
 <p>If you want to explore the k-means memberships or centroids, there are getters for this.</p>
 <div class="cell">
@@ -454,12 +457,12 @@
 <span><span class="co">#&gt; 6:        6 AAACGCACTGGTAC-1   779     2154    TRUE 0.016713092 0.3635097</span></span>
 <span><span class="co">#&gt;    outlier leiden_clusters res_2 res_1 res_0.5</span></span>
 <span><span class="co">#&gt;     &lt;lgcl&gt;           &lt;int&gt; &lt;int&gt; &lt;int&gt;   &lt;int&gt;</span></span>
-<span><span class="co">#&gt; 1:   FALSE               0     2     3       0</span></span>
-<span><span class="co">#&gt; 2:   FALSE               3     4     4       3</span></span>
-<span><span class="co">#&gt; 3:   FALSE               0     1     2       0</span></span>
-<span><span class="co">#&gt; 4:   FALSE               2     3     0       1</span></span>
-<span><span class="co">#&gt; 5:   FALSE               5     0     1       2</span></span>
-<span><span class="co">#&gt; 6:   FALSE               0     1     2       0</span></span></code></pre></div>
+<span><span class="co">#&gt; 1:   FALSE               0     2     2       0</span></span>
+<span><span class="co">#&gt; 2:   FALSE               3     4     3       3</span></span>
+<span><span class="co">#&gt; 3:   FALSE               0     3     0       0</span></span>
+<span><span class="co">#&gt; 4:   FALSE               2     5     1       1</span></span>
+<span><span class="co">#&gt; 5:   FALSE               5     2     2       2</span></span>
+<span><span class="co">#&gt; 6:   FALSE               0     1     0       0</span></span></code></pre></div>
 </div>
 </section><section class="level3"><h3 id="dimensionality-reduction">Dimensionality reduction<a class="anchor" aria-label="anchor" href="#dimensionality-reduction"></a>
 </h3>
@@ -468,7 +471,6 @@
 <div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/umap_sc.html">umap_sc</a></span><span class="op">(</span><span class="va">sc_object</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Running UMAP.</span></span>
-<span><span class="co">#&gt; Using n_epochs = 500 (Adam optimiser or dataset &lt;=10k samples)</span></span>
 <span></span>
 <span><span class="va">sc_object</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tsne_sc.html">tsne_sc</a></span><span class="op">(</span></span>
 <span>  <span class="va">sc_object</span>,</span>
@@ -482,7 +484,7 @@
 </ul>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html">embedding_plot_sc</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html" class="external-link">embedding_plot_sc</a></span><span class="op">(</span></span>
 <span>  <span class="va">sc_object</span>,</span>
 <span>  embedding <span class="op">=</span> <span class="st">"umap"</span>,</span>
 <span>  colour_by <span class="op">=</span> <span class="st">"leiden_clusters"</span>,</span>
@@ -501,7 +503,7 @@
 </ul>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html">embedding_plot_sc</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html" class="external-link">embedding_plot_sc</a></span><span class="op">(</span></span>
 <span>  <span class="va">sc_object</span>,</span>
 <span>  embedding <span class="op">=</span> <span class="st">"tsne"</span>,</span>
 <span>  colour_by <span class="op">=</span> <span class="st">"leiden_clusters"</span>,</span>
@@ -520,7 +522,7 @@
 </ul>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/feature_plot_sc.html">feature_plot_sc</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/feature_plot_sc.html" class="external-link">feature_plot_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  features <span class="op">=</span> <span class="st">"ENSG00000156738"</span>,</span>
 <span>  feature_labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ENSG00000156738"</span> <span class="op">=</span> <span class="st">"MS4A1"</span><span class="op">)</span>,</span>
@@ -606,7 +608,7 @@
 </div>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb21"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html">embedding_plot_sc</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/embedding_plot_sc.html" class="external-link">embedding_plot_sc</a></span><span class="op">(</span></span>
 <span>  <span class="va">sc_object</span>,</span>
 <span>  embedding <span class="op">=</span> <span class="st">"umap"</span>,</span>
 <span>  colour_by <span class="op">=</span> <span class="st">"sc_type"</span>,</span>
@@ -628,7 +630,7 @@
 <code class="sourceCode R"><span><span class="va">features_vec</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="va">symbol_to_ensembl</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">cell_markers</span><span class="op">)</span><span class="op">]</span>, <span class="cn">NA</span><span class="op">)</span></span>
 <span><span class="va">feature_labels</span> <span class="op">&lt;-</span> <span class="va">ensembl_to_symbol</span><span class="op">[</span><span class="va">features_vec</span><span class="op">]</span></span>
 <span></span>
-<span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/dot_plot_sc.html">dot_plot_sc</a></span><span class="op">(</span></span>
+<span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/dot_plot_sc.html" class="external-link">dot_plot_sc</a></span><span class="op">(</span></span>
 <span>  object <span class="op">=</span> <span class="va">sc_object</span>,</span>
 <span>  features <span class="op">=</span> <span class="va">features_vec</span>,</span>
 <span>  feature_labels <span class="op">=</span> <span class="va">ensembl_to_symbol</span><span class="op">[</span><span class="va">features_vec</span><span class="op">]</span>,</span>
@@ -657,7 +659,7 @@
 <span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">feature_labels</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">features</span><span class="op">)</span>, nm <span class="op">=</span> <span class="va">features</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/stacked_violin_plot_sc.html">stacked_violin_plot_sc</a></span><span class="op">(</span></span>
+<span><span class="fu"><a href="https://gregorlueg.github.io/bixverse.plots/reference/stacked_violin_plot_sc.html" class="external-link">stacked_violin_plot_sc</a></span><span class="op">(</span></span>
 <span>  <span class="va">sc_object</span>,</span>
 <span>  features <span class="op">=</span> <span class="va">features</span>,</span>
 <span>  feature_labels <span class="op">=</span> <span class="va">feature_labels</span>,</span>

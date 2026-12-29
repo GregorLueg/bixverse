@@ -23,7 +23,7 @@ calc_sc_type_scores(
 - cell_marker_list:
 
   A list, see
-  [`prepare_cell_markers()`](https://gregorlueg.github.io/bixverse/reference/prepare_cell_markers.md).
+  [`prepare_cell_markers()`](https://bixverse.github.io/bixverse/reference/prepare_cell_markers.md).
 
 - sensitivity:
 

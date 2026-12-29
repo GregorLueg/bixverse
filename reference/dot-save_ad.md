@@ -1,14 +1,24 @@
 # The shared body of `save_h5ad()` and `save_zarr()`
 
 The shared body of
-[`save_h5ad()`](https://gregorlueg.github.io/bixverse/reference/save_h5ad.md)
+[`save_h5ad()`](https://bixverse.github.io/bixverse/reference/save_h5ad.md)
 and
-[`save_zarr()`](https://gregorlueg.github.io/bixverse/reference/save_zarr.md)
+[`save_zarr()`](https://bixverse.github.io/bixverse/reference/save_zarr.md)
 
 ## Usage
 
 ``` r
-.save_ad(object, path, zarr, assay, genes, chunk_size, overwrite, .verbose)
+.save_ad(
+  object,
+  path,
+  zarr,
+  assay,
+  layers,
+  genes,
+  chunk_size,
+  overwrite,
+  .verbose
+)
 ```
 
 ## Arguments
@@ -27,7 +37,11 @@ and
 
 - assay:
 
-  String. One of `c("raw", "norm")`.
+  String. One of `c("norm", "raw")`.
+
+- layers:
+
+  Optional named character vector. The extra layers.
 
 - genes:
 

@@ -35,7 +35,7 @@ rs_gse_geom_elim(
 - go_obj:
 
   The `GeneOntologyElim` S7 class. See
-  [`GeneOntologyElim()`](https://gregorlueg.github.io/bixverse/reference/GeneOntologyElim.md).
+  [`GeneOntologyElim()`](https://bixverse.github.io/bixverse/reference/GeneOntologyElim.md).
 
 - gene_universe_length:
 

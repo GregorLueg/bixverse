@@ -22,7 +22,7 @@ qc_bulk_dge(
 - object:
 
   The underlying class, see
-  [`BulkDge()`](https://gregorlueg.github.io/bixverse/reference/BulkDge.md).
+  [`BulkDge()`](https://bixverse.github.io/bixverse/reference/BulkDge.md).
 
 - group_col:
 

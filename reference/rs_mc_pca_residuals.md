@@ -1,7 +1,7 @@
 # Calculates PCA on Pearson residuals for meta cells
 
 **\[experimental\]** In-memory version of
-[`rs_sc_pca_residuals()`](https://gregorlueg.github.io/bixverse/reference/rs_sc_pca_residuals.md).
+[`rs_sc_pca_residuals()`](https://bixverse.github.io/bixverse/reference/rs_sc_pca_residuals.md).
 As there, `clr` and `normalise_variance` must both be `FALSE`.
 
 ## Usage
@@ -22,13 +22,13 @@ rs_mc_pca_residuals(
 
 - sparse_data:
 
-  A named list that needs to have `data`, `indptr`, `indices`, `nrow`,
-  `ncol` and `cs_type`. Shape is (metacells, genes). Pass raw counts.
+  List. The meta cell counts, see
+  [`mc_counts_to_list()`](https://bixverse.github.io/bixverse/reference/mc_counts_to_list.md).
 
 - residual_fit:
 
   List. A fit from
-  [`rs_mc_fit_residuals()`](https://gregorlueg.github.io/bixverse/reference/rs_mc_fit_residuals.md).
+  [`rs_mc_fit_residuals()`](https://bixverse.github.io/bixverse/reference/rs_mc_fit_residuals.md).
 
 - no_pcs:
 

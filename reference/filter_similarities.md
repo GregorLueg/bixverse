@@ -1,7 +1,7 @@
 # Filter the calculated similarities
 
 This function calculates the critical value, see
-[`calculate_critical_value()`](https://gregorlueg.github.io/bixverse/reference/calculate_critical_value.md)
+[`calculate_critical_value()`](https://bixverse.github.io/bixverse/reference/calculate_critical_value.md)
 and filters subsequently all the term pairs to the ones with a value ≥
 critical value.
 
@@ -22,7 +22,7 @@ filter_similarities(
 - object:
 
   `OntologySim` class. See
-  [`OntologySim()`](https://gregorlueg.github.io/bixverse/reference/OntologySim.md).
+  [`OntologySim()`](https://bixverse.github.io/bixverse/reference/OntologySim.md).
 
 - alpha:
 

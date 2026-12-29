@@ -1,9 +1,9 @@
 # Run ForceAtlas2 on a SingleCells/MetaCells object
 
 Wrapper around
-[`manifoldsR::forceatlas2()`](https://gregorlueg.github.io/manifoldsR/reference/forceatlas2.html)
+[`manifoldsR::forceatlas2()`](https://bixverse.github.io/manifoldsR/reference/forceatlas2.html)
 and
-[`manifoldsR::forceatlas2_from_graph()`](https://gregorlueg.github.io/manifoldsR/reference/forceatlas2_from_graph.html)
+[`manifoldsR::forceatlas2_from_graph()`](https://bixverse.github.io/manifoldsR/reference/forceatlas2_from_graph.html)
 for the `SingleCells` and `MetaCells` classes. ForceAtlas2 is a
 force-directed graph layout: every edge pulls, every pair of cells
 pushes, and gravity keeps disconnected components from drifting off. It
@@ -16,7 +16,7 @@ is what scanpy's `draw_graph` does.
   first. This matches scanpy.
 
 - `"connectivities"` - The neighbour graph from
-  [`find_neighbours_sc()`](https://gregorlueg.github.io/bixverse/reference/find_neighbours_sc.md),
+  [`find_neighbours_sc()`](https://bixverse.github.io/bixverse/reference/find_neighbours_sc.md),
   i.e. the same graph the Leiden/Louvain clustering runs on. `use_knn`,
   `embd_to_use`, `no_embd_to_use`, `k`, `knn_method` and `nn_params` do
   not apply here, and neither do the graph and initialisation knobs in
@@ -36,7 +36,8 @@ forceatlas2_sc(
   init_embd = NULL,
   modality = c("rna", "adt", "atac", "wnn"),
   k = 15L,
-  knn_method = c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf", "exhaustive"),
+  knn_method = c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf", "pipnn",
+    "exhaustive"),
   nn_params = manifoldsR::params_nn(),
   fa2_params = manifoldsR::params_fa2(),
   seed = 42L,
@@ -95,20 +96,20 @@ forceatlas2_sc(
 - knn_method:
 
   String. Approximate nearest neighbour algorithm. One of
-  `c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf", "exhaustive")`.
+  `c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf", "pipnn", "exhaustive")`.
   Defaults to `"kmknn"`. Only used when neighbours are computed from the
   embedding. `"knn"` only.
 
 - nn_params:
 
   Named list. See
-  [`manifoldsR::params_nn()`](https://gregorlueg.github.io/manifoldsR/reference/params_nn.html).
+  [`manifoldsR::params_nn()`](https://bixverse.github.io/manifoldsR/reference/params_nn.html).
   `"knn"` only.
 
 - fa2_params:
 
   Named list. See
-  [`manifoldsR::params_fa2()`](https://gregorlueg.github.io/manifoldsR/reference/params_fa2.html).
+  [`manifoldsR::params_fa2()`](https://bixverse.github.io/manifoldsR/reference/params_fa2.html).
 
 - seed:
 

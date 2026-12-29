@@ -30,7 +30,7 @@ Run Scrublet doublet detection on a set of cells
 - scrublet_params:
 
   List of Scrublet parameters from
-  [`params_scrublet()`](https://gregorlueg.github.io/bixverse/reference/params_scrublet.md).
+  [`params_scrublet()`](https://bixverse.github.io/bixverse/reference/params_scrublet.md).
 
 - seed:
 
@@ -40,7 +40,7 @@ Run Scrublet doublet detection on a set of cells
 
   Optional logical. Whether to stream the count data. If `NULL`,
   resolved automatically via
-  [`auto_streaming()`](https://gregorlueg.github.io/bixverse/reference/auto_streaming.md).
+  [`auto_streaming()`](https://bixverse.github.io/bixverse/reference/auto_streaming.md).
 
 - return_combined_pca:
 

@@ -38,7 +38,7 @@ rs_transfer_labels_symphony(
 - knn_params:
 
   List. Output of
-  [`params_sc_knn()`](https://gregorlueg.github.io/bixverse/reference/params_sc_knn.md).
+  [`params_sc_knn()`](https://bixverse.github.io/bixverse/reference/params_sc_knn.md).
 
 - seed:
 

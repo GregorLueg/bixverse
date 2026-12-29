@@ -25,7 +25,7 @@ stabilised_nmf_bulk(
 - object:
 
   The class, see
-  [`BulkCoExp()`](https://gregorlueg.github.io/bixverse/reference/BulkCoExp.md).
+  [`BulkCoExp()`](https://bixverse.github.io/bixverse/reference/BulkCoExp.md).
 
 - k:
 
@@ -42,7 +42,7 @@ stabilised_nmf_bulk(
 - nmf_hals_params:
 
   List. Output of
-  [`params_nmf_hals()`](https://gregorlueg.github.io/bixverse/reference/params_nmf_hals.md).
+  [`params_nmf_hals()`](https://bixverse.github.io/bixverse/reference/params_nmf_hals.md).
   Note that `nmf_init` is ignored for the stabilised variant, which
   always uses random initialisation seeded by `seed + i`.
 
@@ -50,7 +50,7 @@ stabilised_nmf_bulk(
 
   List. Controls how the gene loadings are turned into module
   membership, see
-  [`params_module_membership()`](https://gregorlueg.github.io/bixverse/reference/params_module_membership.md).
+  [`params_module_membership()`](https://bixverse.github.io/bixverse/reference/params_module_membership.md).
 
 - seed:
 

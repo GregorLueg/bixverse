@@ -17,7 +17,7 @@ gives you back plain UMAP.
 Neighbour handling and the optimiser choice in umap_params are the same
 as in umap_sc(): with use_knn = TRUE (the default) the cached
 kNN graph is reused, otherwise neighbours are computed from the chosen
-embedding."><meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png"></head><body>
+embedding."><meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png"><link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -25,7 +25,7 @@ embedding."><meta property="og:image" content="https://gregorlueg.github.io/bixv
 
     <a class="navbar-brand me-2" href="../index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -74,10 +74,12 @@ embedding."><meta property="og:image" content="https://gregorlueg.github.io/bixv
     <li><a class="dropdown-item" href="../articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="../articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="../articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="../articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="../articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="../articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="../articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="../articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -101,7 +103,7 @@ embedding."><meta property="og:image" content="https://gregorlueg.github.io/bixv
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul></div>
 
 
@@ -110,16 +112,16 @@ embedding."><meta property="og:image" content="https://gregorlueg.github.io/bixv
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Run densMAP on a SingleCells/MetaCells object</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse/blob/main/R/methods_sc_plots_helpers.R" class="external-link"><code>R/methods_sc_plots_helpers.R</code></a></small>
       <div class="d-none name"><code>densmap_sc.Rd</code></div>
     </div>
 
     <div class="ref-description section level2">
-    <p>Wrapper around <code><a href="https://gregorlueg.github.io/manifoldsR/reference/densmap.html" class="external-link">manifoldsR::densmap()</a></code> for the <code>SingleCells</code> and <code>MetaCells</code>
+    <p>Wrapper around <code><a href="https://bixverse.github.io/manifoldsR/reference/densmap.html" class="external-link">manifoldsR::densmap()</a></code> for the <code>SingleCells</code> and <code>MetaCells</code>
 classes. densMAP is UMAP plus a density-preserving term: a tight population
 stays tight in the embedding and a diffuse one stays diffuse. With plain
 UMAP the relative size of a cluster on the plot tells you nothing, with
-densMAP it does. Setting <code>lambda = 0</code> in <code><a href="https://gregorlueg.github.io/manifoldsR/reference/params_densmap.html" class="external-link">manifoldsR::params_densmap()</a></code>
+densMAP it does. Setting <code>lambda = 0</code> in <code><a href="https://bixverse.github.io/manifoldsR/reference/params_densmap.html" class="external-link">manifoldsR::params_densmap()</a></code>
 gives you back plain UMAP.</p>
 <p>Neighbour handling and the optimiser choice in <code>umap_params</code> are the same
 as in <code><a href="umap_sc.html">umap_sc()</a></code>: with <code>use_knn = TRUE</code> (the default) the cached
@@ -140,10 +142,11 @@ embedding.</p>
 <span>  k <span class="op">=</span> <span class="fl">15L</span>,</span>
 <span>  min_dist <span class="op">=</span> <span class="fl">0.5</span>,</span>
 <span>  spread <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>  knn_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"kmknn"</span>, <span class="st">"hnsw"</span>, <span class="st">"annoy"</span>, <span class="st">"nndescent"</span>, <span class="st">"balltree"</span>, <span class="st">"ivf"</span>, <span class="st">"exhaustive"</span><span class="op">)</span>,</span>
-<span>  nn_params <span class="op">=</span> <span class="fu">manifoldsR</span><span class="fu">::</span><span class="fu"><a href="https://gregorlueg.github.io/manifoldsR/reference/params_nn.html" class="external-link">params_nn</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>  umap_params <span class="op">=</span> <span class="fu">manifoldsR</span><span class="fu">::</span><span class="fu"><a href="https://gregorlueg.github.io/manifoldsR/reference/params_umap.html" class="external-link">params_umap</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>  dens_params <span class="op">=</span> <span class="fu">manifoldsR</span><span class="fu">::</span><span class="fu"><a href="https://gregorlueg.github.io/manifoldsR/reference/params_densmap.html" class="external-link">params_densmap</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  knn_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"kmknn"</span>, <span class="st">"hnsw"</span>, <span class="st">"annoy"</span>, <span class="st">"nndescent"</span>, <span class="st">"balltree"</span>, <span class="st">"ivf"</span>, <span class="st">"pipnn"</span>,</span>
+<span>    <span class="st">"exhaustive"</span><span class="op">)</span>,</span>
+<span>  nn_params <span class="op">=</span> <span class="fu">manifoldsR</span><span class="fu">::</span><span class="fu"><a href="https://bixverse.github.io/manifoldsR/reference/params_nn.html" class="external-link">params_nn</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  umap_params <span class="op">=</span> <span class="fu">manifoldsR</span><span class="fu">::</span><span class="fu"><a href="https://bixverse.github.io/manifoldsR/reference/params_umap.html" class="external-link">params_umap</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  dens_params <span class="op">=</span> <span class="fu">manifoldsR</span><span class="fu">::</span><span class="fu"><a href="https://bixverse.github.io/manifoldsR/reference/params_densmap.html" class="external-link">params_densmap</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  seed <span class="op">=</span> <span class="fl">42L</span>,</span>
 <span>  .verbose <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -202,21 +205,21 @@ to <code>0.5</code>.</p></dd>
 
 <dt id="arg-knn-method">knn_method<a class="anchor" aria-label="anchor" href="#arg-knn-method"></a></dt>
 <dd><p>String. Approximate nearest neighbour algorithm. One of
-<code>c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf", "exhaustive")</code>. Defaults to <code>"kmknn"</code>. Only used when neighbours are
+<code>c("kmknn", "hnsw", "annoy", "nndescent", "balltree", "ivf", "pipnn", "exhaustive")</code>. Defaults to <code>"kmknn"</code>. Only used when neighbours are
 computed from the embedding.</p></dd>
 
 
 <dt id="arg-nn-params">nn_params<a class="anchor" aria-label="anchor" href="#arg-nn-params"></a></dt>
-<dd><p>Named list. See <code><a href="https://gregorlueg.github.io/manifoldsR/reference/params_nn.html" class="external-link">manifoldsR::params_nn()</a></code>.</p></dd>
+<dd><p>Named list. See <code><a href="https://bixverse.github.io/manifoldsR/reference/params_nn.html" class="external-link">manifoldsR::params_nn()</a></code>.</p></dd>
 
 
 <dt id="arg-umap-params">umap_params<a class="anchor" aria-label="anchor" href="#arg-umap-params"></a></dt>
-<dd><p>Named list. See <code><a href="https://gregorlueg.github.io/manifoldsR/reference/params_umap.html" class="external-link">manifoldsR::params_umap()</a></code>.</p></dd>
+<dd><p>Named list. See <code><a href="https://bixverse.github.io/manifoldsR/reference/params_umap.html" class="external-link">manifoldsR::params_umap()</a></code>.</p></dd>
 
 
 <dt id="arg-dens-params">dens_params<a class="anchor" aria-label="anchor" href="#arg-dens-params"></a></dt>
 <dd><p>Named list. The density knobs, see
-<code><a href="https://gregorlueg.github.io/manifoldsR/reference/params_densmap.html" class="external-link">manifoldsR::params_densmap()</a></code>.</p></dd>
+<code><a href="https://bixverse.github.io/manifoldsR/reference/params_densmap.html" class="external-link">manifoldsR::params_densmap()</a></code>.</p></dd>
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>

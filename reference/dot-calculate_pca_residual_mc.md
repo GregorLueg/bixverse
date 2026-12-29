@@ -28,7 +28,7 @@ Residual-based PCA for meta cells
 - pca_params:
 
   List. See
-  [`params_sc_pca()`](https://gregorlueg.github.io/bixverse/reference/params_sc_pca.md).
+  [`params_sc_pca()`](https://bixverse.github.io/bixverse/reference/params_sc_pca.md).
 
 - selected_hvg:
 

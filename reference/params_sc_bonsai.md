@@ -1,7 +1,7 @@
 # Wrapper function for Bonsai parameters
 
 Parameters for
-[`bonsai_sc()`](https://gregorlueg.github.io/bixverse/reference/bonsai_sc.md).
+[`bonsai_sc()`](https://bixverse.github.io/bixverse/reference/bonsai_sc.md).
 Sanity turns the raw counts into posterior log fold changes with error
 bars, Bonsai builds a tree over the cells from those, and the tree is
 laid out in 2D for plotting. The Sanity defaults come from sanity-sc-rs,
@@ -97,7 +97,7 @@ params_sc_bonsai(
   String. 2D layout. `"equal_daylight"` refines equal angle but falls
   back to it above 2,048 nodes, so it only matters for small trees. Can
   be changed later with
-  [`relayout_bonsai()`](https://gregorlueg.github.io/bixverse/reference/relayout_bonsai.md).
+  [`relayout_bonsai()`](https://bixverse.github.io/bixverse/reference/relayout_bonsai.md).
   One of `c("equal_angle", "equal_daylight", "dendrogram")`. Defaults to
   `"equal_angle"`.
 
@@ -158,7 +158,7 @@ A named list with the following elements:
 - layout - String. 2D layout. `"equal_daylight"` refines equal angle but
   falls back to it above 2,048 nodes, so it only matters for small
   trees. Can be changed later with
-  [`relayout_bonsai()`](https://gregorlueg.github.io/bixverse/reference/relayout_bonsai.md).
+  [`relayout_bonsai()`](https://bixverse.github.io/bixverse/reference/relayout_bonsai.md).
   One of `c("equal_angle", "equal_daylight", "dendrogram")`. Defaults to
   `"equal_angle"`.
 

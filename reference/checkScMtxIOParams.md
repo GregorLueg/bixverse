@@ -1,7 +1,7 @@
 # Check MTX IO params
 
 Checkmate extension for the output of
-[`params_sc_mtx_io()`](https://gregorlueg.github.io/bixverse/reference/params_sc_mtx_io.md).
+[`params_sc_mtx_io()`](https://bixverse.github.io/bixverse/reference/params_sc_mtx_io.md).
 
 ## Usage
 

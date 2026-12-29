@@ -10,7 +10,7 @@ then gene activity and labels transferred from an RNA reference.
 
 The fragments are the ATAC half of the 10x PBMC 3k multiome used in the
 [multiome
-vignette](https://gregorlueg.github.io/bixverse/articles/atac_multiome.html).
+vignette](https://bixverse.github.io/bixverse/articles/atac_multiome.html).
 That has a use here: its RNA half is a reference built from the very
 same nuclei, so we can check the transferred labels against the RNA
 clusters of each cell, which a real ATAC-only data set cannot offer.
@@ -122,6 +122,8 @@ profiles <- fragment_profiles_sc(first, fragments = fragments, gtf = gtf)
 tss_profile_plot_sc(profiles$tss) + fragment_length_plot_sc(profiles$lengths)
 ```
 
+![](atac_only_files/figure-html/fragment%20profiles-1.png)
+
 ``` r
 
 obs <- first[[c(
@@ -212,6 +214,8 @@ atac <- calculate_lsi_sc(atac, .verbose = FALSE)
 lsi_depth_plot_sc(get_lsi_depth_cor(atac))
 ```
 
+![](atac_only_files/figure-html/lsi%20depth%20correlation-1.png)
+
 ``` r
 
 atac <- find_neighbours_sc(
@@ -252,30 +256,30 @@ setnames(annotation, "gene_id", "feature_id")
 da <- merge(da, annotation, by = "feature_id", all.x = TRUE)
 
 head(da[fdr < 0.05][order(-lfc)], 10)
-#>                   feature_id   grp      lfc     prop1        prop2 z_scores
+#>                   feature_id   grp      lfc     prop1        prop2    mean1
 #>                       <char> <int>    <num>     <num>        <num>    <num>
-#>  1:   chr7:98642109-98642369    11 2.572098 0.5238096 0.0004100041 9.989734
-#>  2:  chr10:33715301-33715777    11 2.246233 0.4761905 0.0012300123 9.140167
-#>  3:   chr7:98641559-98642020    11 2.126829 0.4761905 0.0028700286 8.652970
-#>  4:   chr3:53190375-53190965    11 2.042240 0.4761905 0.0065600658 8.244228
-#>  5:  chr14:89773085-89773520    11 2.030936 0.4285714 0.0028700286 8.253377
-#>  6: chr3:134956410-134956769    11 1.952577 0.3809524 0.0008200082 8.299813
-#>  7: chr2:176491200-176491557    11 1.939827 0.4285714 0.0028700286 8.010924
-#>  8:  chr20:38725341-38725627    11 1.895438 0.3809524 0.0032800329 7.818633
-#>  9: chr9:106757643-106757934    11 1.892387 0.3809524 0.0000000000 8.895523
-#> 10:  chr15:58454448-58454750    11 1.890009 0.3333333 0.0008200082 8.126713
-#>         p_values          fdr closest_gene
-#>            <num>        <num>       <char>
-#>  1: 8.451750e-24 3.035953e-19        NPTX2
-#>  2: 3.117797e-20 5.599719e-16         NRP1
-#>  3: 2.508814e-18 2.252978e-14        NPTX2
-#>  4: 8.311467e-17 3.731953e-13        PRKCD
-#>  5: 7.698999e-17 3.731953e-13      EFCAB11
-#>  6: 5.213770e-17 3.121397e-13        EPHB1
-#>  7: 5.692503e-16 1.572926e-12         MTX2
-#>  8: 2.670012e-15 5.328305e-12      SLC32A1
-#>  9: 2.907231e-19 3.481021e-15       ZNF462
-#> 10: 2.205437e-16 6.601791e-13      ALDH1A2
+#>  1:   chr7:98642109-98642369    11 2.572098 0.5238096 0.0004100041 2.574300
+#>  2:  chr10:33715301-33715777    11 2.246233 0.4761905 0.0012300123 2.251927
+#>  3:   chr7:98641559-98642020    11 2.126829 0.4761905 0.0028700286 2.139344
+#>  4:   chr3:53190375-53190965    11 2.042240 0.4761905 0.0065600658 2.067720
+#>  5:  chr14:89773085-89773520    11 2.030936 0.4285714 0.0028700286 2.043713
+#>  6: chr3:134956410-134956769    11 1.952577 0.3809524 0.0008200082 1.956126
+#>  7: chr2:176491200-176491557    11 1.939827 0.4285714 0.0028700286 1.952560
+#>  8:  chr20:38725341-38725627    11 1.895438 0.3809524 0.0032800329 1.911038
+#>  9: chr9:106757643-106757934    11 1.892387 0.3809524 0.0000000000 1.892387
+#> 10:  chr15:58454448-58454750    11 1.890009 0.3333333 0.0008200082 1.893910
+#>           mean2 z_scores     p_values          fdr closest_gene
+#>           <num>    <num>        <num>        <num>       <char>
+#>  1: 0.002201839 9.989734 8.451750e-24 3.035953e-19        NPTX2
+#>  2: 0.005694119 9.140167 3.117797e-20 5.599719e-16         NRP1
+#>  3: 0.012514755 8.652970 2.508814e-18 2.252978e-14        NPTX2
+#>  4: 0.025480514 8.244228 8.311467e-17 3.731953e-13        PRKCD
+#>  5: 0.012777092 8.253377 7.698999e-17 3.731953e-13      EFCAB11
+#>  6: 0.003548341 8.299813 5.213770e-17 3.121397e-13        EPHB1
+#>  7: 0.012732370 8.010924 5.692503e-16 1.572926e-12         MTX2
+#>  8: 0.015599427 7.818633 2.670012e-15 5.328305e-12      SLC32A1
+#>  9: 0.000000000 8.895523 2.907231e-19 3.481021e-15       ZNF462
+#> 10: 0.003901094 8.126713 2.205437e-16 6.601791e-13      ALDH1A2
 ```
 
 ## Labels from an RNA reference

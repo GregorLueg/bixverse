@@ -1,7 +1,7 @@
 # Check Palantir params
 
 Checkmate extension for the output of
-[`params_sc_palantir()`](https://gregorlueg.github.io/bixverse/reference/params_sc_palantir.md).
+[`params_sc_palantir()`](https://bixverse.github.io/bixverse/reference/params_sc_palantir.md).
 
 ## Usage
 

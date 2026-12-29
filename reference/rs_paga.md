@@ -34,7 +34,7 @@ A list with
 
 - connectivities - The abstracted graph, clusters x clusters, as a
   symmetric CSR list with a zero diagonal. Use
-  [`sparse_list_to_mat()`](https://gregorlueg.github.io/bixverse/reference/sparse_list_to_mat.md)
+  [`sparse_list_to_mat()`](https://bixverse.github.io/bixverse/reference/sparse_list_to_mat.md)
   to transform it into a sparse matrix.
 
 - connectivities_tree - Maximum spanning forest of `connectivities`,

@@ -3,13 +3,13 @@
 ## Ontologies
 
 `bixverse` provides methods for computing semantic similarities over
-ontologies — disease ontologies, gene ontologies, phenotype ontologies,
+ontologies: disease ontologies, gene ontologies, phenotype ontologies,
 and so on. The heavy lifting is done yet again in Rust with heavy
 parallelism being exploited. This makes this (usually) faster than the
 alternative packages.
 
 This vignette walks through the core workflow: building the ancestry
-from a parent–child table, deriving information content, and computing
+from a parent-child table, deriving information content, and computing
 different flavours of semantic similarity.
 
 ``` r
@@ -65,19 +65,17 @@ Armed with ancestors and IC values we can build pairwise similarity
 matrices over the entire ontology. `bixverse` supports three IC-based
 measures:
 
-- **Resnik** similarity — the IC of the most informative common
-  ancestor.
-- **Lin** similarity — Resnik similarity normalised by the IC of the two
+- **Resnik** similarity: the IC of the most informative common ancestor.
+- **Lin** similarity: Resnik similarity normalised by the IC of the two
   terms.
-- **Combined** — the average of the (normalised) Resnik and Lin scores.
+- **Combined**: the average of the (normalised) Resnik and Lin scores.
 
 All matrices are rescaled to the $`[0, 1]`$ interval.
 
 > **Note**
 >
-> The full matrix generations are not run during Vignette generation.
-> While fast, the GitHub runners are VERY memory limited making this
-> impossible.
+> The full matrix generations are not run in this vignette. They are
+> fast, but the full matrices need a lot of memory.
 
 ``` r
 
@@ -142,9 +140,9 @@ In addition to the IC-based measures above, `bixverse` implements the
 similarity](https://academic.oup.com/bioinformatics/article/23/10/1274/197095).
 This approach operates directly on the DAG structure of the ontology and
 lets you assign an edge weight to each relationship type. For ontologies
-with multiple relationship types — the Gene Ontology, for instance —
-this gives you fine-grained control over how different edges contribute
-to similarity.
+with multiple relationship types (the Gene Ontology, for instance) this
+gives you fine-grained control over how different edges contribute to
+similarity.
 
 ``` r
 
@@ -155,7 +153,7 @@ wang_weights <- setNames(0.8, "parent_of")
 
 wang_similarity <- calculate_wang_sim_mat(
   parent_child_dt = hpo_data,
-  weight = wang_weights
+  weights = wang_weights
 )
 
 wang_similarity[1:5, 1:5]
@@ -172,7 +170,7 @@ wang_weights <- setNames(0.8, "parent_of")
 wang_similarity_subset <- calculate_wang_sim(
   terms = random_term_sample,
   parent_child_dt = hpo_data,
-  weight = wang_weights
+  weights = wang_weights
 )
 
 head(wang_similarity_subset)

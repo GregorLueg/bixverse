@@ -48,11 +48,11 @@ extract_gene_expression(
 
   String. One of `c("norm", "magic")`. With `"magic"` the values come
   from the imputed layer
-  [`run_magic_sc()`](https://gregorlueg.github.io/bixverse/reference/run_magic_sc.md)
+  [`run_magic_sc()`](https://bixverse.github.io/bixverse/reference/run_magic_sc.md)
   wrote, which only holds the genes it was asked for. Imputation
   inflates gene-gene correlation, so this is for looking at things, not
   for measuring them. Note that
-  [`extract_dot_plot_data()`](https://gregorlueg.github.io/bixverse/reference/extract_dot_plot_data.md)
+  [`extract_dot_plot_data()`](https://bixverse.github.io/bixverse/reference/extract_dot_plot_data.md)
   deliberately has no such argument: group means of imputed values are
   exactly the quantity MAGIC manufactures.
 

@@ -1,7 +1,7 @@
 # Wrapper function for the ATAC peak calling parameters
 
 Parameters of
-[`call_peaks_sc()`](https://gregorlueg.github.io/bixverse/reference/call_peaks_sc.md),
+[`call_peaks_sc()`](https://bixverse.github.io/bixverse/reference/call_peaks_sc.md),
 a native port of MACS3 `callpeak --nomodel` without a control track.
 
 ## Usage

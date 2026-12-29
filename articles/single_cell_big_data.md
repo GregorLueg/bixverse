@@ -7,11 +7,11 @@ set containing nearly 1 million cells on a local machine… In this case,
 a MacBook Air with 24 GBs (if you think *“IMPOSSIBLE!”*, you would not
 be wrong coming from other languages/frameworks). If you have not read
 the [design
-choices](https://gregorlueg.github.io/bixverse/articles/design_single_cell.html)
+choices](https://bixverse.github.io/bixverse/articles/design_single_cell.html)
 and the [introductory
-vignette](https://gregorlueg.github.io/bixverse/articles/thinking_single_cell.html),
+vignette](https://bixverse.github.io/bixverse/articles/thinking_single_cell.html),
 please do so first. The [PBMC3k
-walkthrough](https://gregorlueg.github.io/bixverse/articles/pbmc_single_cell.html)
+walkthrough](https://bixverse.github.io/bixverse/articles/pbmc_single_cell.html)
 covers every step in detail on a small data set; here we focus on what
 changes when the cell count moves from thousands to a million.
 
@@ -147,7 +147,7 @@ things will get substantially faster.
 ### Scrublet on the GPU
 
 Got a GPU? `bixverse.gpu` ships `scrublet_gpu_sc()`, a drop-in for
-[`scrublet_sc()`](https://gregorlueg.github.io/bixverse/reference/scrublet_sc.md).
+[`scrublet_sc()`](https://bixverse.github.io/bixverse/reference/scrublet_sc.md).
 Three stages move to the device: the randomised sparse SVD, the
 projection of the simulated doublets into that PC space, and the kNN
 over the combined embedding. That embedding is
@@ -186,10 +186,9 @@ this does not accelerate the method massively. More towards 5 minutes.
 
 The same gene set proportion logic from the PBMC3k vignette applies. The
 functions automatically recognise if you have more than 100k cells and
-will leverage the streaming engine by default in this case. You do have
-more manual control via the `streaming = NULL` parameter. If you have a
-fat memory machine, you can set this to `FALSE` despite a large data
-set.
+will use the streaming engine by default in this case. You do have more
+manual control via the `streaming = NULL` parameter. If you have a fat
+memory machine, you can set this to `FALSE` despite a large data set.
 
 ``` r
 
@@ -470,7 +469,7 @@ overall structure of the data will be recovered in the same way.
 
 ``` r
 
-sce <- harmony_v2_gpu_sc(object = sce, batch_column = "sample")
+sce <- harmony_gpu_sc(object = sce, batch_column = "sample")
 ```
 
 Let’s overwrite the kNN graph with the now batch-corrected embedding:

@@ -1,7 +1,7 @@
 # Check ULM / MLM params
 
 Checkmate extension for the output of
-[`params_lm_activity()`](https://gregorlueg.github.io/bixverse/reference/params_lm_activity.md).
+[`params_lm_activity()`](https://bixverse.github.io/bixverse/reference/params_lm_activity.md).
 
 ## Usage
 

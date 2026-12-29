@@ -2,7 +2,7 @@
 
 This function will apply Leiden or Louvain on the neighbour graph with
 the given resolution and add a column to the obs table. Runs in Rust via
-[`leiden_clustering()`](https://gregorlueg.github.io/bixverse/reference/leiden_clustering.md);
+[`leiden_clustering()`](https://bixverse.github.io/bixverse/reference/leiden_clustering.md);
 the labels depend on `seed` only, `0` is the largest cluster.
 
 ## Usage
@@ -33,7 +33,7 @@ find_clusters_sc(
 - res:
 
   Numeric. The modularity resolution parameter, see
-  [`leiden_clustering()`](https://gregorlueg.github.io/bixverse/reference/leiden_clustering.md).
+  [`leiden_clustering()`](https://bixverse.github.io/bixverse/reference/leiden_clustering.md).
 
 - name:
 
@@ -58,7 +58,7 @@ find_clusters_sc(
 - ...:
 
   Further parameters for
-  [`leiden_clustering()`](https://gregorlueg.github.io/bixverse/reference/leiden_clustering.md):
+  [`leiden_clustering()`](https://bixverse.github.io/bixverse/reference/leiden_clustering.md):
   `n_iterations`, `beta`, `min_gain`, `local_moving` and `node_order`.
 
 ## Value

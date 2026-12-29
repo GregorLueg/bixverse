@@ -1,7 +1,7 @@
 # Get the MAGIC imputed layer
 
 Returns the `ScMagic` layer written by
-[`run_magic_sc()`](https://gregorlueg.github.io/bixverse/reference/run_magic_sc.md).
+[`run_magic_sc()`](https://bixverse.github.io/bixverse/reference/run_magic_sc.md).
 This function is used for the single cell-related classes and methods.
 
 ## Usage

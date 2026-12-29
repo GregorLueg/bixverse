@@ -72,7 +72,7 @@ Bio conservation, which needs cell type labels:
 - **Graph connectivity**: whether each cell type stays one connected
   piece of the kNN graph.
 
-[`calculate_integration_metrics_sc()`](https://gregorlueg.github.io/bixverse/reference/calculate_integration_metrics_sc.md)
+[`calculate_integration_metrics_sc()`](https://bixverse.github.io/bixverse/reference/calculate_integration_metrics_sc.md)
 runs the lot and returns one row, every column rescaled so that higher
 is better.
 
@@ -287,7 +287,7 @@ sc_object[["cell_type"]] <- obs$cell_type
 table(obs$cell_type)
 #> 
 #>   B cells        DC Monocytes        NK Platelets   T cells 
-#>       933       163      1421       889        28      3192
+#>       933       163      1421       894        28      3187
 ```
 
 ## Comparing the different methods
@@ -340,7 +340,7 @@ calculate_kbet_sc(sc_object, batch_column = "exp_id")
 ```
 
 In practice, you’d want all of them at once.
-[`calculate_integration_metrics_sc()`](https://gregorlueg.github.io/bixverse/reference/calculate_integration_metrics_sc.md)
+[`calculate_integration_metrics_sc()`](https://bixverse.github.io/bixverse/reference/calculate_integration_metrics_sc.md)
 gives one row per call, and we’ll stack one row per method into
 `metrics_dt`:
 
@@ -357,7 +357,7 @@ metrics_dt <- calculate_integration_metrics_sc(
 metrics_dt[]
 #>    embedding kbet_accept batch_asw ilisi pcr_comparison clisi cell_type_asw
 #>       <char>       <num>     <num> <num>          <num> <num>         <num>
-#> 1:       pca  0.01297917 0.9063547     0             NA     1     0.6508361
+#> 1:       pca  0.01297917 0.9063547     0             NA     1     0.6510672
 #>    graph_connectivity      method
 #>                 <num>      <char>
 #> 1:          0.9501534 Uncorrected
@@ -416,10 +416,10 @@ metrics_dt <- rbind(
 metrics_dt[method == "fastMNN"]
 #>    embedding kbet_accept batch_asw     ilisi pcr_comparison clisi cell_type_asw
 #>       <char>       <num>     <num>     <num>          <num> <num>         <num>
-#> 1:       mnn   0.6853305 0.9736461 0.4705881      0.9599944     1     0.6491963
+#> 1:       mnn   0.6853305 0.9736461 0.4705881      0.9599944     1      0.649728
 #>    graph_connectivity  method
 #>                 <num>  <char>
-#> 1:          0.9489644 fastMNN
+#> 1:          0.9490711 fastMNN
 ```
 
 We can see clear improvements on the batch side: kBET acceptance, batch
@@ -460,9 +460,9 @@ Also, visually the batches get mixed now.
 Harmony operates on the PCA embedding directly. Leave `k` as `NULL` and
 the number of clusters is set to one per 30 cells, capped at 100. Both
 versions are supported and share one numerical core in Rust.
-[`harmony_sc()`](https://gregorlueg.github.io/bixverse/reference/harmony_sc.md)
+[`harmony_sc()`](https://bixverse.github.io/bixverse/reference/harmony_sc.md)
 runs v2 and stores `"harmony"`,
-[`harmony_v1_sc()`](https://gregorlueg.github.io/bixverse/reference/harmony_v1_sc.md)
+[`harmony_v1_sc()`](https://bixverse.github.io/bixverse/reference/harmony_v1_sc.md)
 runs the original and stores `"harmony_v1"`. The intercept is never
 penalised in either.
 
@@ -471,7 +471,7 @@ penalised in either.
 [Patikas, et al.,
 2026](https://www.biorxiv.org/content/10.64898/2026.03.16.711825v1)
 changed four things compared to v1. The last three have knobs in
-[`params_sc_harmony_v2()`](https://gregorlueg.github.io/bixverse/reference/params_sc_harmony_v2.md):
+[`params_sc_harmony_v2()`](https://bixverse.github.io/bixverse/reference/params_sc_harmony_v2.md):
 
 - Stabilised diversity penalty, which makes the objective
   scale-invariant.
@@ -530,10 +530,10 @@ metrics_dt <- rbind(
 metrics_dt[method == "Harmony v2"]
 #>    embedding kbet_accept batch_asw     ilisi pcr_comparison clisi cell_type_asw
 #>       <char>       <num>     <num>     <num>          <num> <num>         <num>
-#> 1:   harmony    0.798521 0.9778477 0.6423357      0.9500981     1     0.6684426
+#> 1:   harmony   0.7976155 0.9761814 0.6423357      0.9494499     1     0.6684923
 #>    graph_connectivity     method
 #>                 <num>     <char>
-#> 1:          0.9499137 Harmony v2
+#> 1:          0.9501011 Harmony v2
 ```
 
 Also here, we observe improvements across the board.
@@ -566,7 +566,7 @@ embedding_plot_sc(
 
 ![](single_cell_batch_corrections_files/figure-html/harmony%20plot-1.png)
 
-Got a GPU? `harmony_v2_gpu_sc()` in
+Got a GPU? `harmony_gpu_sc()` in
 [bixverse.gpu](https://gregorlueg.github.io/bixverse.gpu/articles/gpu_single_cell.html)
 runs the same v2 algorithm and stores the result as `"harmony_gpu"`. It
 takes a single batch column only.
@@ -574,9 +574,9 @@ takes a single batch column only.
 #### Version 1
 
 Need to reproduce an old result? The original lives on as
-[`harmony_v1_sc()`](https://gregorlueg.github.io/bixverse/reference/harmony_v1_sc.md),
+[`harmony_v1_sc()`](https://bixverse.github.io/bixverse/reference/harmony_v1_sc.md),
 with its parameters in
-[`params_sc_harmony()`](https://gregorlueg.github.io/bixverse/reference/params_sc_harmony.md).
+[`params_sc_harmony()`](https://bixverse.github.io/bixverse/reference/params_sc_harmony.md).
 Otherwise, stick with v2.
 
 ``` r
@@ -614,10 +614,10 @@ metrics_dt <- rbind(
 metrics_dt[method == "Harmony v1"]
 #>     embedding kbet_accept batch_asw     ilisi pcr_comparison clisi
 #>        <char>       <num>     <num>     <num>          <num> <num>
-#> 1: harmony_v1   0.8836402 0.9753397 0.6423357      0.9826929     1
+#> 1: harmony_v1   0.8822819 0.9761949 0.6423357      0.9819835     1
 #>    cell_type_asw graph_connectivity     method
 #>            <num>              <num>     <char>
-#> 1:      0.667803          0.9499137 Harmony v1
+#> 1:     0.6678958          0.9499669 Harmony v1
 ```
 
 ``` r
@@ -710,10 +710,10 @@ metrics_dt <- rbind(
 metrics_dt[method == "Seurat CCA"]
 #>    embedding kbet_accept batch_asw     ilisi pcr_comparison clisi cell_type_asw
 #>       <char>       <num>     <num>     <num>          <num> <num>         <num>
-#> 1:       cca   0.7579233 0.9547717 0.4705881      0.9777682     1     0.6660706
+#> 1:       cca   0.7577724 0.9547643 0.4705881      0.9777713     1     0.6664644
 #>    graph_connectivity     method
 #>                 <num>     <char>
-#> 1:          0.9497784 Seurat CCA
+#> 1:          0.9497805 Seurat CCA
 ```
 
 ``` r
@@ -791,10 +791,10 @@ metrics_dt <- rbind(
 metrics_dt[method == "Seurat rPCA"]
 #>    embedding kbet_accept batch_asw     ilisi pcr_comparison clisi cell_type_asw
 #>       <char>       <num>     <num>     <num>          <num> <num>         <num>
-#> 1:      rpca   0.8163296 0.9666131 0.6423357      0.9411962     1     0.6634398
+#> 1:      rpca   0.8161787 0.9666251 0.6423357      0.9411922     1     0.6638302
 #>    graph_connectivity      method
 #>                 <num>      <char>
-#> 1:          0.9495387 Seurat rPCA
+#> 1:          0.9495418 Seurat rPCA
 ```
 
 ``` r
@@ -923,7 +923,7 @@ data.table(
 #> 1:             0.4668377               0.5072158               0.03727771
 #>    median_nearest_same_batch median_nearest_other_batch
 #>                        <num>                      <num>
-#> 1:                  4.548621                   8.465795
+#> 1:                  4.548621                   8.465794
 ```
 
 Half the edges cross batches, but they carry only a few percent of the
@@ -970,9 +970,9 @@ rbindlist(purrr::map(
 ))
 #>            clustering n_clusters n_unmixed_clusters share_cells_in_unmixed
 #>                <char>      <int>              <int>                  <num>
-#> 1: leiden_uncorrected         22                 17            0.971174162
-#> 2:     leiden_harmony         15                  1            0.004527618
-#> 3:       leiden_bbknn         18                 13            0.876999698
+#> 1: leiden_uncorrected         22                 17              0.9711742
+#> 2:     leiden_harmony         14                  0              0.0000000
+#> 3:       leiden_bbknn         17                 12              0.8765469
 ```
 
 ``` r
@@ -1026,19 +1026,19 @@ metrics_dt[, .(
 #>         <char>       <num>     <num>     <num>          <num> <num>
 #> 1: Uncorrected  0.01297917 0.9063547 0.0000000             NA     1
 #> 2:     fastMNN  0.68533052 0.9736461 0.4705881      0.9599944     1
-#> 3:  Harmony v2  0.79852098 0.9778477 0.6423357      0.9500981     1
-#> 4:  Harmony v1  0.88364021 0.9753397 0.6423357      0.9826929     1
-#> 5:  Seurat CCA  0.75792333 0.9547717 0.4705881      0.9777682     1
-#> 6: Seurat rPCA  0.81632961 0.9666131 0.6423357      0.9411962     1
+#> 3:  Harmony v2  0.79761545 0.9761814 0.6423357      0.9494499     1
+#> 4:  Harmony v1  0.88228192 0.9761949 0.6423357      0.9819835     1
+#> 5:  Seurat CCA  0.75777241 0.9547643 0.4705881      0.9777713     1
+#> 6: Seurat rPCA  0.81617869 0.9666251 0.6423357      0.9411922     1
 #> 7:       BBKNN  1.00000000        NA 0.9911504             NA     1
 #>    cell_type_asw graph_connectivity
 #>            <num>              <num>
-#> 1:     0.6508361          0.9501534
-#> 2:     0.6491963          0.9489644
-#> 3:     0.6684426          0.9499137
-#> 4:     0.6678030          0.9499137
-#> 5:     0.6660706          0.9497784
-#> 6:     0.6634398          0.9495387
+#> 1:     0.6510672          0.9501534
+#> 2:     0.6497280          0.9490711
+#> 3:     0.6684923          0.9501011
+#> 4:     0.6678958          0.9499669
+#> 5:     0.6664644          0.9497805
+#> 6:     0.6638302          0.9495418
 #> 7:            NA          0.9501534
 ```
 
@@ -1105,10 +1105,10 @@ guidance:
   embedding directly, and handles multiple batch variables
   simultaneously. It tends to work well when batch effects are moderate
   and cell type composition is broadly similar across batches.
-  [`harmony_sc()`](https://gregorlueg.github.io/bixverse/reference/harmony_sc.md)
+  [`harmony_sc()`](https://bixverse.github.io/bixverse/reference/harmony_sc.md)
   runs version 2, which cares less about every cell type showing up in
   every batch and runs 4 k-means iterations per round instead of 20.
-  [`harmony_v1_sc()`](https://gregorlueg.github.io/bixverse/reference/harmony_v1_sc.md)
+  [`harmony_v1_sc()`](https://bixverse.github.io/bixverse/reference/harmony_v1_sc.md)
   is only there to reproduce old results.
 
 - **fastMNN** is worth considering when cell type composition differs

@@ -1,7 +1,7 @@
 # Check SCENIC binarisation params
 
 Checkmate extension for the output of
-[`params_scenic_binarise()`](https://gregorlueg.github.io/bixverse/reference/params_scenic_binarise.md).
+[`params_scenic_binarise()`](https://bixverse.github.io/bixverse/reference/params_scenic_binarise.md).
 
 ## Usage
 

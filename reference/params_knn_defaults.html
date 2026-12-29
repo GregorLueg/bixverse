@@ -3,7 +3,7 @@
 all of the different approximate nearest neighbours that are available within
 this package."><meta property="og:description" content="This function generates various sensible default parameters for
 all of the different approximate nearest neighbours that are available within
-this package."><meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png"></head><body>
+this package."><meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png"><link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -11,7 +11,7 @@ this package."><meta property="og:image" content="https://gregorlueg.github.io/b
 
     <a class="navbar-brand me-2" href="../index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -60,10 +60,12 @@ this package."><meta property="og:image" content="https://gregorlueg.github.io/b
     <li><a class="dropdown-item" href="../articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="../articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="../articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="../articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="../articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="../articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="../articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="../articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -87,7 +89,7 @@ this package."><meta property="og:image" content="https://gregorlueg.github.io/b
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul></div>
 
 
@@ -96,7 +98,7 @@ this package."><meta property="og:image" content="https://gregorlueg.github.io/b
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Helper function to generate kNN defaults</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse/blob/main/R/params-generated.R" class="external-link"><code>R/params-generated.R</code></a></small>
       <div class="d-none name"><code>params_knn_defaults.Rd</code></div>
     </div>
 
@@ -117,33 +119,16 @@ this package.</p>
 <li><p>knn_method - String. Which method to use for the approximate nearest
 neighbour search. <code>"nndescent"</code> hands back the graph the NN-Descent built,
 with no index and no query pass. Rows the descent left short are re-queried
-exactly. One of <code>c("kmknn", "hnsw", "annoy", "nndescent", "ivf", "exhaustive")</code>. Defaults to <code>"kmknn"</code>.</p></li>
+exactly. <code>"pipnn"</code> is a low-memory pruned graph index. One of <code>c("kmknn", "hnsw", "annoy", "nndescent", "pipnn", "ivf", "exhaustive")</code>. Defaults to
+<code>"kmknn"</code>.</p></li>
 <li><p>ann_dist - String. Which distance metric to use for the approximate
 nearest neighbour search. One of <code>c("euclidean", "cosine")</code>. Defaults to
 <code>"euclidean"</code>.</p></li>
 <li><p>n_trees - Integer. Annoy param: number of trees to generate for Annoy.
 Defaults to <code>50L</code>.</p></li>
 <li><p>search_budget - Integer or <code>NULL</code>. Annoy param: optional search budget
-per tree for Annoy. If not provided, it will default to <code>n_tree * k * 20L</code>.
-Defaults to <code>NULL</code>.</p></li>
-<li><p>delta - Numeric. NNDescent param: early termination criterium for
-NNDescent. Defaults to <code>0.001</code>.</p></li>
-<li><p>diversify_prob - Numeric. NNDescent param: diversification
-probability. Only used where a query runs against an NN-Descent index, not
-for the graph of a self kNN. Defaults to <code>0.0</code>.</p></li>
-<li><p>ef_budget - Integer or <code>NULL</code>. NNDescent param: optional query budget.
-Only used where a query runs against an NN-Descent index, not for the graph
-of a self kNN. Defaults to <code>NULL</code>.</p></li>
-<li><p>m - Integer. HNSW param: number of connections between layers for
-HNSW. Defaults to <code>16L</code>.</p></li>
-<li><p>ef_construction - Integer. HNSW param: size of dynamic candidate list
-during construction. Defaults to <code>200L</code>.</p></li>
-<li><p>ef_search - Integer. HNSW param: size of candidate list (higher =
-better recall, slower). Defaults to <code>100L</code>.</p></li>
-<li><p>n_list - Integer or <code>NULL</code>. IVF param: number of clusters/centroids to
-generate. <code>NULL</code> generates <code>sqrt(n)</code> lists. Defaults to <code>NULL</code>.</p></li>
-<li><p>n_probe - Integer or <code>NULL</code>. IVF param: number of clusters/centroids
-to query. <code>NULL</code> queries <code>sqrt(n_lists)</code> clusters. Defaults to <code>NULL</code>.</p></li>
+per query, over all trees. If not provided, it will default to `n_trees * k</p><ul><li><p>20L<code>. Defaults to </code>NULL<code>.  \item delta - Numeric. NNDescent param: early termination criterium for  NNDescent. Defaults to </code>0.001<code>.  \item diversify_prob - Numeric. NNDescent param: diversification  probability. Only used where a query runs against an NN-Descent index, not  for the graph of a self kNN. Defaults to </code>0.0<code>.  \item epsilon - Numeric or </code>NULL<code>. NNDescent param: search bound relaxation.  The query walk stops once no candidate lies within the current kth distance  relaxed by </code>epsilon<code>; higher values buy recall for time. Only used where a  query runs against an NN-Descent index, not for the graph of a self kNN.  </code>NULL<code>uses the library default. Defaults to</code>NULL<code>.  \item m - Integer. HNSW param: number of connections between layers for  HNSW. Defaults to </code>16L<code>.  \item ef_construction - Integer. HNSW param: size of dynamic candidate list  during construction. Defaults to </code>200L<code>.  \item ef_search - Integer. HNSW param: size of candidate list (higher =  better recall, slower). Defaults to </code>100L<code>.  \item n_list - Integer or </code>NULL<code>. IVF and kMkNN param: number of  clusters/centroids to generate. </code>NULL<code>generates</code>sqrt(n)<code>lists. Defaults  to</code>NULL<code>.  \item n_probe - Integer or </code>NULL<code>. IVF param: number of clusters/centroids  to query. </code>NULL<code>queries</code>sqrt(n_lists)<code>clusters. Defaults to</code>NULL<code>.  \item pipnn_r - Integer or </code>NULL<code>. PiPNN param: maximum out-degree of the  graph. </code>NULL<code>gives 32. Defaults to</code>NULL<code>.  \item pipnn_ef_search - Integer. PiPNN param: beam width of the search, the  recall knob. Defaults to </code>64L`.</p></li>
+</ul></li>
 </ul></div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

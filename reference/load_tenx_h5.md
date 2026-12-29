@@ -35,15 +35,15 @@ load_tenx_h5(
 - sc_qc_param:
 
   List. Output of
-  [`params_sc_min_quality()`](https://gregorlueg.github.io/bixverse/reference/params_sc_min_quality.md).
+  [`params_sc_min_quality()`](https://bixverse.github.io/bixverse/reference/params_sc_min_quality.md).
 
 - feature_type:
 
   String. Modality to keep. Defaults to `"Gene Expression"`. Ignored for
   v2 (single modality). `"Peaks"` errors, see
-  [`load_atac_tenx()`](https://gregorlueg.github.io/bixverse/reference/load_atac_tenx.md)
+  [`load_atac_tenx()`](https://bixverse.github.io/bixverse/reference/load_atac_tenx.md)
   and
-  [`add_atac_tenx_sc()`](https://gregorlueg.github.io/bixverse/reference/add_atac_tenx_sc.md).
+  [`add_atac_tenx_sc()`](https://bixverse.github.io/bixverse/reference/add_atac_tenx_sc.md).
 
 - csc_mem_gb:
 

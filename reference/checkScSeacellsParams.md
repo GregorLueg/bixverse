@@ -1,7 +1,7 @@
 # Check SEACells params
 
 Checkmate extension for the output of
-[`params_sc_seacells()`](https://gregorlueg.github.io/bixverse/reference/params_sc_seacells.md).
+[`params_sc_seacells()`](https://bixverse.github.io/bixverse/reference/params_sc_seacells.md).
 
 ## Usage
 

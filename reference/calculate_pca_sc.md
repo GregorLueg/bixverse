@@ -2,7 +2,7 @@
 
 This function will run PCA on the detected highly variable genes. The
 solver is set via `svd_solver` in
-[`params_sc_pca()`](https://gregorlueg.github.io/bixverse/reference/params_sc_pca.md);
+[`params_sc_pca()`](https://bixverse.github.io/bixverse/reference/params_sc_pca.md);
 the default `"auto"` runs Lanczos on the sparse path and the gene x gene
 cross-product on the dense one, the fastest exact option on each.
 
@@ -35,7 +35,7 @@ calculate_pca_sc(
 
   Named list. Controls the parameters to be used for the PCA calculation
   which is single cell-specific, see
-  [`params_sc_pca()`](https://gregorlueg.github.io/bixverse/reference/params_sc_pca.md)
+  [`params_sc_pca()`](https://bixverse.github.io/bixverse/reference/params_sc_pca.md)
 
 - sparse_svd:
 
@@ -49,7 +49,7 @@ calculate_pca_sc(
 
   Optional integer. If you want to provide your own HVG genes.
   Otherwise, the function will default to what is found in
-  [`get_hvg()`](https://gregorlueg.github.io/bixverse/reference/get_hvg.md).
+  [`get_hvg()`](https://bixverse.github.io/bixverse/reference/get_hvg.md).
   Please provide 1-indexed genes here! If you provide these, the
   internal HVG will be overwritten.
 
@@ -61,7 +61,7 @@ calculate_pca_sc(
 - residuals:
 
   Boolean. Run the PCA on the Pearson residuals of a model fitted with
-  [`fit_residuals_sc()`](https://gregorlueg.github.io/bixverse/reference/fit_residuals_sc.md)
+  [`fit_residuals_sc()`](https://bixverse.github.io/bixverse/reference/fit_residuals_sc.md)
   instead of the stored normalised layer. Needs
   `params_sc_pca(normalise_variance = FALSE, clr = FALSE)`, since the
   residuals already carry the signal as variance, and does not support
@@ -69,7 +69,7 @@ calculate_pca_sc(
   not. On this dense path the default `svd_solver = "auto"` pays for a
   full gene x gene cross-product and is slower than
   `svd_solver = "randomised"`, so pick the latter in
-  [`params_sc_pca()`](https://gregorlueg.github.io/bixverse/reference/params_sc_pca.md)
+  [`params_sc_pca()`](https://bixverse.github.io/bixverse/reference/params_sc_pca.md)
   when speed matters. Not supported for `MetaCells`.
 
 - .verbose:

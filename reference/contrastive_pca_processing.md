@@ -19,7 +19,7 @@ contrastive_pca_processing(
 - object:
 
   The underlying class, see
-  [`BulkCoExp()`](https://gregorlueg.github.io/bixverse/reference/BulkCoExp.md).
+  [`BulkCoExp()`](https://bixverse.github.io/bixverse/reference/BulkCoExp.md).
 
 - background_matrix:
 

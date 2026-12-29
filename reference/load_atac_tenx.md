@@ -41,5 +41,5 @@ load_atac_tenx(
 ## Value
 
 The loaded experiment, as
-[`load_atac_fragments()`](https://gregorlueg.github.io/bixverse/reference/load_atac_fragments.md)
+[`load_atac_fragments()`](https://bixverse.github.io/bixverse/reference/load_atac_fragments.md)
 describes it; the counts are insertions.

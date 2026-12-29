@@ -4,9 +4,7 @@ The meta cell entry point into DIALOGUE, see rs_dialogue_sc() for what the
 method does. This is a shim rather than a second implementation: everything
 DIALOGUE asks of the expression matrix is per-gene, so the in-memory matrix
 is wrapped as a gene-major reader and the same core runs.
-Only the normalised layer is ever read, so sparse_data has to carry the
-normalised counts. The data layer is cast to integers on the way in and
-then goes unused.
+Only the normalised counts are read.
 Meta cells are already aggregates, so the sample a meta cell belongs to has
 to be unambiguous: build them within samples, not across them. The random
 intercept in stage two is over samples, and a meta cell straddling two of
@@ -15,13 +13,11 @@ The meta cell entry point into DIALOGUE, see rs_dialogue_sc() for what the
 method does. This is a shim rather than a second implementation: everything
 DIALOGUE asks of the expression matrix is per-gene, so the in-memory matrix
 is wrapped as a gene-major reader and the same core runs.
-Only the normalised layer is ever read, so sparse_data has to carry the
-normalised counts. The data layer is cast to integers on the way in and
-then goes unused.
+Only the normalised counts are read.
 Meta cells are already aggregates, so the sample a meta cell belongs to has
 to be unambiguous: build them within samples, not across them. The random
 intercept in stage two is over samples, and a meta cell straddling two of
-them has no well-defined level."><meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png"></head><body>
+them has no well-defined level."><meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png"><link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -29,7 +25,7 @@ them has no well-defined level."><meta property="og:image" content="https://greg
 
     <a class="navbar-brand me-2" href="../index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -78,10 +74,12 @@ them has no well-defined level."><meta property="og:image" content="https://greg
     <li><a class="dropdown-item" href="../articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="../articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="../articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="../articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="../articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="../articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="../articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="../articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -105,7 +103,7 @@ them has no well-defined level."><meta property="og:image" content="https://greg
     <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul></div>
 
 
@@ -114,7 +112,7 @@ them has no well-defined level."><meta property="og:image" content="https://greg
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Run DIALOGUE over meta cells</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse/blob/main/R/extendr-wrappers.R" class="external-link"><code>R/extendr-wrappers.R</code></a></small>
       <div class="d-none name"><code>rs_mc_dialogue.Rd</code></div>
     </div>
 
@@ -124,9 +122,7 @@ The meta cell entry point into DIALOGUE, see <code><a href="rs_dialogue_sc.html"
 method does. This is a shim rather than a second implementation: everything
 DIALOGUE asks of the expression matrix is per-gene, so the in-memory matrix
 is wrapped as a gene-major reader and the same core runs.</p>
-<p>Only the normalised layer is ever read, so <code>sparse_data</code> has to carry the
-normalised counts. The <code>data</code> layer is cast to integers on the way in and
-then goes unused.</p>
+<p>Only the normalised counts are read.</p>
 <p>Meta cells are already aggregates, so the sample a meta cell belongs to has
 to be unambiguous: build them within samples, not across them. The random
 intercept in stage two is over samples, and a meta cell straddling two of
@@ -152,9 +148,8 @@ them has no well-defined level.</p>
 
 
 <dl><dt id="arg-sparse-data">sparse_data<a class="anchor" aria-label="anchor" href="#arg-sparse-data"></a></dt>
-<dd><p>A named list that needs to have <code>data</code>, <code>indptr</code>,
-<code>indices</code>, <code>cs_type</code>, <code>nrow</code> and <code>ncol</code>, holding the <em>normalised</em> meta cell
-counts with shape (metacells, genes).</p></dd>
+<dd><p>List. The meta cell counts, see
+<code><a href="mc_counts_to_list.html">mc_counts_to_list()</a></code>.</p></dd>
 
 
 <dt id="arg-cell-type-indices">cell_type_indices<a class="anchor" aria-label="anchor" href="#arg-cell-type-indices"></a></dt>

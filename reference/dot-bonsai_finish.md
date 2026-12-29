@@ -50,7 +50,7 @@ Build the BonsaiTree and time the whole call
 - bonsai_params:
 
   List. See
-  [`params_sc_bonsai()`](https://gregorlueg.github.io/bixverse/reference/params_sc_bonsai.md).
+  [`params_sc_bonsai()`](https://bixverse.github.io/bixverse/reference/params_sc_bonsai.md).
 
 ## Value
 

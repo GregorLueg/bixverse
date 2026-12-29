@@ -3,7 +3,7 @@
 **\[experimental\]** Returns diagnostics only, no factors, so a wide
 `k_range` stays cheap. Pick the k where stability is high and the error
 curve has not yet flattened, then call
-[`rs_nmf_consensus_bulk()`](https://gregorlueg.github.io/bixverse/reference/rs_nmf_consensus_bulk.md)
+[`rs_nmf_consensus_bulk()`](https://bixverse.github.io/bixverse/reference/rs_nmf_consensus_bulk.md)
 there.
 
 ## Usage
@@ -38,12 +38,12 @@ rs_nmf_k_sweep_bulk(
 - nmf_hals_params:
 
   Named list. See
-  [`params_nmf_hals()`](https://gregorlueg.github.io/bixverse/reference/params_nmf_hals.md).
+  [`params_nmf_hals()`](https://bixverse.github.io/bixverse/reference/params_nmf_hals.md).
 
 - nmf_consensus_params:
 
   Named list. See
-  [`params_nmf_consensus()`](https://gregorlueg.github.io/bixverse/reference/params_nmf_consensus.md).
+  [`params_nmf_consensus()`](https://bixverse.github.io/bixverse/reference/params_nmf_consensus.md).
 
 - n_runs:
 

@@ -48,7 +48,7 @@ the donor is a genuine random effect. Roughly 29k cells before quality
 control.
 
 The object is a Bioconductor `SingleCellExperiment`, which
-[`load_sce()`](https://gregorlueg.github.io/bixverse/reference/load_sce.html)
+[`load_sce()`](https://bixverse.github.io/bixverse/reference/load_sce.html)
 takes directly: `colData` becomes obs, `rowData` becomes var, and the
 counts go through the usual Rust quality control and normalisation.
 
@@ -203,7 +203,27 @@ pb_res <- pseudobulk_dge_sc(
 )
 
 pb_res[feature_id %in% hvgs & fdr <= 0.05, .N]
-#> [1] 253
+#> [1] 254
+```
+
+With an effect this strong, “differential” covers a lot of genes nobody
+would follow up on. `lfc` tests against a fold change threshold instead
+of zero, which is not the same as filtering on `log_fc` afterwards: the
+FDR then belongs to the question you asked.
+
+``` r
+
+pb_res_lfc <- pseudobulk_dge_sc(
+  object = mono,
+  cell_list = cell_list,
+  design = design_pb,
+  coef = "stimstim",
+  edger_params = params_edger_ql(filter = FALSE, lfc = 1),
+  .verbose = FALSE
+)
+
+pb_res_lfc[feature_id %in% hvgs & fdr <= 0.05, .N]
+#> [1] 135
 ```
 
 NEBULA takes the design as a formula against the obs table and the donor
@@ -364,7 +384,7 @@ pb_null[feature_id %in% hvgs & fdr <= 0.05, .N]
 #> [1] 0
 ```
 
-[`SingleCellsSubset()`](https://gregorlueg.github.io/bixverse/reference/SingleCellsSubset.md)
+[`SingleCellsSubset()`](https://bixverse.github.io/bixverse/reference/SingleCellsSubset.md)
 subsets a `SingleCells`, not another subset, so fold both restrictions
 into one grouping column on the parent.
 
@@ -430,7 +450,7 @@ head(
 #> 2:               HLA-DRB5              1.3323530           0.6969544
 #> 3:                   GJB2              0.9802986           9.5504465
 #> 4:               TMEM176B              0.9453898           1.0881478
-#> 5: AKR1C1_ENSG00000187134              0.9314291          64.4152464
+#> 5: AKR1C1_ENSG00000187134              0.9314293          64.4152480
 #> 6:               TMEM176A              0.9152175           2.6871298
 #>    sigma_at_bound convergence
 #>            <lgcl>       <int>
@@ -474,9 +494,9 @@ without refitting.
 
 head(nebula_res$coefficients, 4)
 #>          (Intercept)   stimstim
-#> HBB        -7.310408 0.51063391
+#> HBB        -7.310408 0.51063393
 #> APOBEC3B   -8.637505 4.66664249
-#> HBA2       -8.767251 0.24343053
+#> HBA2       -8.767251 0.24343033
 #> HBA1       -9.041839 0.07146763
 ```
 
@@ -485,7 +505,7 @@ head(nebula_res$coefficients, 4)
 Use pseudobulk when the number of donors is decent and you want
 something conservative, well understood and fast. It is a bulk method
 with decades of scrutiny behind it, and
-[`run_edger_ql()`](https://gregorlueg.github.io/bixverse/reference/run_edger_ql.md)
+[`run_edger_ql()`](https://bixverse.github.io/bixverse/reference/run_edger_ql.md)
 gives you the edgeR quasi-likelihood chain in Rust.
 
 Use NEBULA when the cell-level information is worth keeping: few donors,
@@ -508,7 +528,7 @@ analysis and painful in a loop over twenty cell types. Restrict the
 genes.
 
 `gene_batch_size` in
-[`params_nebula()`](https://gregorlueg.github.io/bixverse/reference/params_nebula.html)
+[`params_nebula()`](https://bixverse.github.io/bixverse/reference/params_nebula.html)
 bounds how much of the store is resident at once. It changes nothing
 about the answer, since NEBULA is gene-independent, so leave it alone
 unless memory is tight.
@@ -517,7 +537,8 @@ unless memory is tight.
 
 The differential *abundance* question is the other half of this, and it
 has its own
-[vignette](https://gregorlueg.github.io/bixverse/articles/differential_abundance.html):
+[vignette](https://bixverse.github.io/bixverse/articles/differential_abundance.html):
 whether the treatment changed which cells are there, rather than what
 those cells are expressing. The same donor structure argument applies,
-and Milo handles it the same way.
+and Milo handles it the same way. MiloDE sits in between and tests
+expression within neighbourhoods; it is in the same vignette.

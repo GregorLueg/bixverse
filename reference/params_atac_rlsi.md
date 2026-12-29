@@ -1,7 +1,7 @@
 # Wrapper function for the rLSI integration parameters
 
 Parameters of
-[`run_rlsi_sc()`](https://gregorlueg.github.io/bixverse/reference/run_rlsi_sc.md),
+[`run_rlsi_sc()`](https://bixverse.github.io/bixverse/reference/run_rlsi_sc.md),
 Signac's `FindIntegrationAnchors(reduction = "rlsi")` followed by
 `IntegrateEmbeddings()`.
 
@@ -63,11 +63,11 @@ params_atac_rlsi(
 - knn:
 
   List. Optional overrides for kNN parameters. See
-  [`params_knn_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_defaults.md)
+  [`params_knn_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_defaults.md)
   for available parameters. Only the backend is used; the neighbour
   counts are `k_anchor`, `k_score` and `k_weight`. See
-  [`params_knn_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_defaults.md)
-  for the available elements. Defaults to
+  [`params_knn_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_defaults.md)
+  for the available elements. Unknown elements are an error. Defaults to
   [`list()`](https://rdrr.io/r/base/list.html).
 
 ## Value
@@ -98,7 +98,7 @@ A named list with the following elements:
   `"auto"`.
 
 - The elements of
-  [`params_knn_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_defaults.md),
+  [`params_knn_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_defaults.md),
   overridden by `knn`, spliced in at this position.
 
 ## References

@@ -18,7 +18,8 @@
 <link href="knn_searches_files/libs/quarto-html/light-border.css" rel="stylesheet">
 <!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="KNN searches for single cell">
-<meta property="og:image" content="https://gregorlueg.github.io/bixverse/logo.png">
+<meta property="og:image" content="https://bixverse.github.io/bixverse/logo.png">
+<link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -28,7 +29,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bixverse</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,10 +84,12 @@
     <li><a class="dropdown-item" href="../articles/single_cell_residuals.html">Pearson residuals and scTransform</a></li>
     <li><a class="dropdown-item" href="../articles/differential_expression.html">Differential expression in single cell</a></li>
     <li><a class="dropdown-item" href="../articles/differential_abundance.html">Differential abundance in single cell</a></li>
+    <li><a class="dropdown-item" href="../articles/sample_trajectories.html">Sample-level trajectories with scSLIDE</a></li>
     <li><a class="dropdown-item" href="../articles/single_cell_subsets.html">Sub-clustering and per-group pipelines</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More advanced analysis methods</h6></li>
     <li><a class="dropdown-item" href="../articles/bag_of_genes_single_cells.html">'Bag of genes' methods for single cell in bixverse</a></li>
+    <li><a class="dropdown-item" href="../articles/copy_number_inference.html">Copy number inference</a></li>
     <li><a class="dropdown-item" href="../articles/ligand_receptor.html">Ligand receptor analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta_cells.html">Meta cells - generation and analysis</a></li>
     <li><a class="dropdown-item" href="../articles/dialogue.html">Multicellular programmes with DIALOGUE</a></li>
@@ -116,7 +119,7 @@
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul>
 </li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/bixverse" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul>
 </div>
 
@@ -128,9 +131,9 @@
       <img src="../logo.png" class="logo" alt=""><h1>KNN searches for single cell</h1>
 
       <p class="author">Gregor Lueg</p>
-      <p class="date">2026-11-29</p>
+      <p class="date">2026-12-29</p>
 
-
+      <small class="dont-index">Source: <a href="https://github.com/bixverse/bixverse/blob/main/vignettes/knn_searches.qmd" class="external-link"><code>vignettes/knn_searches.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
     </div>
 
@@ -144,7 +147,7 @@
 <p>kNN searches are the bedrock of a lot of methods in the single cell space. This vignette is basically a primer to understand the large number of (approximate) nearest neighbour search methods available in <code>bixverse</code>, when to use what, when to be careful with them and hopefully gives you a general idea on what they can (and cannot do) well.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse">bixverse</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://bixverse.github.io/bixverse/">bixverse</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-datatable.com" class="external-link">data.table</a></span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -159,7 +162,7 @@
 <div class="cell">
 <div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># load in the data</span></span>
-<span><span class="va">pbmc3k_path</span> <span class="op">&lt;-</span> <span class="fu">bixverse</span><span class="fu">:::</span><span class="fu"><a href="../reference/download_pbmc3k.html">download_pbmc3k</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">pbmc3k_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/download_pbmc3k.html">download_pbmc3k</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">tempdir_pbmc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
@@ -249,7 +252,7 @@
 <div class="cell">
 <div class="sourceCode cell-code" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="fu"><a href="../reference/params_knn_defaults.html">params_knn_defaults</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; List of 13</span></span>
+<span><span class="co">#&gt; List of 15</span></span>
 <span><span class="co">#&gt;  $ k              : int 15</span></span>
 <span><span class="co">#&gt;  $ knn_method     : chr "kmknn"</span></span>
 <span><span class="co">#&gt;  $ ann_dist       : chr "euclidean"</span></span>
@@ -257,12 +260,14 @@
 <span><span class="co">#&gt;  $ search_budget  : NULL</span></span>
 <span><span class="co">#&gt;  $ delta          : num 0.001</span></span>
 <span><span class="co">#&gt;  $ diversify_prob : num 0</span></span>
-<span><span class="co">#&gt;  $ ef_budget      : NULL</span></span>
+<span><span class="co">#&gt;  $ epsilon        : NULL</span></span>
 <span><span class="co">#&gt;  $ m              : int 16</span></span>
 <span><span class="co">#&gt;  $ ef_construction: int 200</span></span>
 <span><span class="co">#&gt;  $ ef_search      : int 100</span></span>
 <span><span class="co">#&gt;  $ n_list         : NULL</span></span>
-<span><span class="co">#&gt;  $ n_probe        : NULL</span></span></code></pre></div>
+<span><span class="co">#&gt;  $ n_probe        : NULL</span></span>
+<span><span class="co">#&gt;  $ pipnn_r        : NULL</span></span>
+<span><span class="co">#&gt;  $ pipnn_ef_search: int 64</span></span></code></pre></div>
 </div>
 <section class="level3"><h3 id="the-methods">The methods<a class="anchor" aria-label="anchor" href="#the-methods"></a>
 </h3>
@@ -319,6 +324,13 @@
 <td>≤30. The initial kNN is designed with a node degree of 30, so you might see degradation in the performance when you ask for higher k.</td>
 </tr>
 <tr class="even">
+<td>PiPNN</td>
+<td>A pruned graph-based index</td>
+<td>Graph-based</td>
+<td>The low-memory option among the graph-based indices. The graph is pruned to a fixed degree and then beam searched</td>
+<td>Bump <code>pipnn_ef_search</code> with k</td>
+</tr>
+<tr class="odd">
 <td>IVF</td>
 <td>A cluster-based index that partitions the data via k-means into Voronoi cells</td>
 <td>Cluster-based</td>
@@ -327,7 +339,7 @@
 </tr>
 </tbody>
 </table>
-<p>There are additional GPU-accelerated kNN searches in the sister package, see <a href="https://gregorlueg.github.io/bixverse.gpu/articles/gpu_single_cell.html">here</a>.</p>
+<p>There are additional GPU-accelerated kNN searches in the sister package, see <a href="https://gregorlueg.github.io/bixverse.gpu/articles/gpu_single_cell.html" class="external-link">here</a>.</p>
 </section><section class="level3"><h3 id="the-parameters">The parameters<a class="anchor" aria-label="anchor" href="#the-parameters"></a>
 </h3>
 <p>Now let’s see which parameter belongs to which method and does what.</p>
@@ -351,7 +363,7 @@
 <tr class="even">
 <td>knn_method</td>
 <td><code>"kmknn"</code></td>
-<td>The approximate nearest neighbour method. One of <code>c("kmknn", "exhaustive", "annoy", "ivf", "hnsw", "nndescent")</code>
+<td>The approximate nearest neighbour method. One of <code>c("kmknn", "exhaustive", "annoy", "ivf", "hnsw", "nndescent", "pipnn")</code>
 </td>
 </tr>
 <tr class="odd">
@@ -384,10 +396,10 @@
 <strong>NNDescent:</strong> If you want to do additional diversification after the NNDescent algorithm converged. This is based on the original paper, but in reality usually degrades graph quality while not providing too many benefits.</td>
 </tr>
 <tr class="even">
-<td>ef_budget</td>
+<td>epsilon</td>
 <td><code>NULL</code></td>
 <td>
-<strong>NNDescent:</strong> The beam width for the query phase for NNDescent. If <code>NULL</code>, it will use the library default, i.e., <code>(k * 2).clamp(50, 200).max(k)</code>. Only used where a query runs against an NN-Descent index, not for a self kNN.</td>
+<strong>NNDescent:</strong> How far the query walk may look past the current kth distance before it stops. Higher values buy recall for time, <code>NULL</code> uses the library default. Only used where a query runs against an NN-Descent index, not for a self kNN.</td>
 </tr>
 <tr class="odd">
 <td>m</td>
@@ -418,6 +430,18 @@
 <td><code>NULL</code></td>
 <td>
 <strong>IVF:</strong> The number of clusters to probe per query. Defaults to <code>sqrt(n_list)</code>. On smaller data sets you need to set this higher.</td>
+</tr>
+<tr class="even">
+<td>pipnn_r</td>
+<td><code>NULL</code></td>
+<td>
+<strong>PiPNN:</strong> The maximum out-degree of the graph. <code>NULL</code> gives 32.</td>
+</tr>
+<tr class="odd">
+<td>pipnn_ef_search</td>
+<td><code>64L</code></td>
+<td>
+<strong>PiPNN:</strong> The beam width of the search and the knob to turn for recall.</td>
 </tr>
 </tbody>
 </table></section><section class="level3"><h3 id="exploration-of-the-knn-search-methods">Exploration of the kNN search methods<a class="anchor" aria-label="anchor" href="#exploration-of-the-knn-search-methods"></a>

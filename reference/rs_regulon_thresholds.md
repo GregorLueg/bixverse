@@ -17,12 +17,12 @@ rs_regulon_thresholds(auc_matrix, binarise_params)
 - auc_matrix:
 
   Numeric matrix of cells x regulons, as returned by
-  [`rs_aucell()`](https://gregorlueg.github.io/bixverse/reference/rs_aucell.md).
+  [`rs_aucell()`](https://bixverse.github.io/bixverse/reference/rs_aucell.md).
 
 - binarise_params:
 
   List. The binarisation parameters, see
-  [`params_scenic_binarise()`](https://gregorlueg.github.io/bixverse/reference/params_scenic_binarise.md).
+  [`params_scenic_binarise()`](https://bixverse.github.io/bixverse/reference/params_scenic_binarise.md).
 
 ## Value
 

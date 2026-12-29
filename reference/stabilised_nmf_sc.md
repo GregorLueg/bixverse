@@ -35,13 +35,13 @@ stabilised_nmf_sc(
 
   Optional character. Cell ids (or meta cell ids) to restrict the NMF
   to. If `NULL`, uses
-  [`get_cells_to_keep()`](https://gregorlueg.github.io/bixverse/reference/get_cells_to_keep.md)
+  [`get_cells_to_keep()`](https://bixverse.github.io/bixverse/reference/get_cells_to_keep.md)
   for `SingleCells` and all meta cells for `MetaCells`.
 
 - gene_ids:
 
   Optional character. Gene ids to restrict the NMF to. If `NULL`, uses
-  [`get_hvg()`](https://gregorlueg.github.io/bixverse/reference/get_hvg.md)
+  [`get_hvg()`](https://bixverse.github.io/bixverse/reference/get_hvg.md)
   on the object.
 
 - preprocessing:
@@ -56,7 +56,7 @@ stabilised_nmf_sc(
 - nmf_hals_params:
 
   List, see
-  [`params_nmf_hals()`](https://gregorlueg.github.io/bixverse/reference/params_nmf_hals.md).
+  [`params_nmf_hals()`](https://bixverse.github.io/bixverse/reference/params_nmf_hals.md).
 
 - n_runs:
 

@@ -4,7 +4,7 @@
 
 Getting from a corrected embedding to cell type labels involves more
 choices than a single
-[`find_clusters_sc()`](https://gregorlueg.github.io/bixverse/reference/find_clusters_sc.md)
+[`find_clusters_sc()`](https://bixverse.github.io/bixverse/reference/find_clusters_sc.md)
 call suggests. Which graph do you cluster on? Leiden or Louvain, and how
 many iterations? Do you cluster every cell, or coarsen first because you
 have a million of them? Do you stamp one label per cluster, or score
@@ -25,9 +25,9 @@ This vignette goes through these decisions in that order:
     data set (pbmc8k) into it and transfer the labels.
 
 If you have not read the [batch correction
-vignette](https://gregorlueg.github.io/bixverse/articles/single_cell_batch_corrections.html)
+vignette](https://bixverse.github.io/bixverse/articles/single_cell_batch_corrections.html)
 and the [introductory
-vignette](https://gregorlueg.github.io/bixverse/articles/thinking_single_cell.html),
+vignette](https://bixverse.github.io/bixverse/articles/thinking_single_cell.html),
 please do so first; this vignette assumes familiarity with both.
 
 ``` r
@@ -148,9 +148,9 @@ sc_ref <- set_cells_to_keep(sc_ref, cells_to_keep)
 
 This block is the Harmony v2 path of the batch correction vignette: pick
 HVGs, run PCA, run Harmony v2. Version 1 is still available via
-[`harmony_v1_sc()`](https://gregorlueg.github.io/bixverse/reference/harmony_v1_sc.md)
+[`harmony_v1_sc()`](https://bixverse.github.io/bixverse/reference/harmony_v1_sc.md)
 and
-[`params_sc_harmony()`](https://gregorlueg.github.io/bixverse/reference/params_sc_harmony.md),
+[`params_sc_harmony()`](https://bixverse.github.io/bixverse/reference/params_sc_harmony.md),
 but v2 is preferable in most settings (see the batch correction vignette
 for the reasoning).
 
@@ -178,13 +178,13 @@ sc_ref <- harmony_sc(
 
 ## Which graph to cluster on
 
-[`find_neighbours_sc()`](https://gregorlueg.github.io/bixverse/reference/find_neighbours_sc.md)
+[`find_neighbours_sc()`](https://bixverse.github.io/bixverse/reference/find_neighbours_sc.md)
 does two things: it finds the kNN on the embedding and it symmetrises
 that kNN into the undirected, weighted graph the clustering runs on. The
 second step is controlled by `knn_sym` in
-[`params_knn_graph_defaults()`](https://gregorlueg.github.io/bixverse/reference/params_knn_graph_defaults.md),
+[`params_knn_graph_defaults()`](https://bixverse.github.io/bixverse/reference/params_knn_graph_defaults.md),
 passed via `graph` in
-[`params_sc_neighbours()`](https://gregorlueg.github.io/bixverse/reference/params_sc_neighbours.md).
+[`params_sc_neighbours()`](https://bixverse.github.io/bixverse/reference/params_sc_neighbours.md).
 Three options:
 
 - `"snn"` (default): the shared nearest neighbour graph of
@@ -244,10 +244,10 @@ dcast(n_clusters, resolution ~ graph, value.var = "n_clusters")
 #> Key: <resolution>
 #>    resolution   knn   snn  umap
 #>         <num> <int> <int> <int>
-#> 1:        0.5    10    13    12
-#> 2:        1.0    13    15    17
-#> 3:        1.5    17    19    20
-#> 4:        2.0    20    21    23
+#> 1:        0.5    11    12    11
+#> 2:        1.0    12    14    14
+#> 3:        1.5    17    17    19
+#> 4:        2.0    21    20    25
 ```
 
 The point of this table: **resolutions do not carry over between
@@ -277,7 +277,6 @@ sc_ref <- umap_sc(
   use_knn = TRUE
 )
 #> Running UMAP.
-#> Using n_epochs = 500 (Adam optimiser or dataset <=10k samples)
 ```
 
 ## Clustering
@@ -305,16 +304,16 @@ sc_ref <- find_clusters_sc(
 ```
 
 A few knobs get passed through `...` to
-[`leiden_clustering()`](https://gregorlueg.github.io/bixverse/reference/leiden_clustering.md):
+[`leiden_clustering()`](https://bixverse.github.io/bixverse/reference/leiden_clustering.md):
 
-- `n_iterations`: defaults to `2L` for Louvain and `5L` for Leiden. A
-  negative value iterates until the partition is stable.
+- `n_iterations`: defaults to `2L`. A negative value iterates until the
+  partition is stable.
 - `min_gain`: with a negative `n_iterations`, also stop once an
   iteration gains no more than this in modularity.
 - `local_moving`: `"queue"` is Traag’s sequential queue, `"coloured"`
-  moves the nodes of one colour class in parallel. The latter only kicks
-  in on the larger levels of the graph, so on 7k cells don’t expect
-  much.
+  moves the nodes of one colour class in parallel and is the default. It
+  only kicks in on the larger levels of the graph, so on 7k cells don’t
+  expect much.
 
 ``` r
 
@@ -329,8 +328,8 @@ sc_ref <- find_clusters_sc(
 #> Running leiden clustering at resolution 1.
 ```
 
-How much do the three labelings agree? A small helper that plots, for
-each cluster of one labeling, how its cells spread across the clusters
+How much do the three labellings agree? A small helper that plots, for
+each cluster of one labelling, how its cells spread across the clusters
 of another:
 
 ``` r
@@ -380,7 +379,7 @@ plot_overlap(
 plot_overlap(
   clusters_dt$leiden_clusters,
   clusters_dt$leiden_stable,
-  "Leiden (5 iterations)",
+  "Leiden (2 iterations)",
   "Leiden (until stable)"
 ) +
   ggtitle("Fixed iterations vs iterating until stable")
@@ -392,7 +391,7 @@ plot_overlap(
 
 On a few thousand cells the full graph clustering is instant. On a
 million it isn’t.
-[`fast_cluster_sc()`](https://gregorlueg.github.io/bixverse/reference/fast_cluster_sc.md)
+[`fast_cluster_sc()`](https://bixverse.github.io/bixverse/reference/fast_cluster_sc.md)
 coarsens the cells with k-means first (`floor(4 * sqrt(N))` centroids by
 default), builds a graph over the centroids and runs Louvain or Leiden
 on that. Each cell inherits the community of its centroid. Two options
@@ -442,24 +441,24 @@ fc_stats <- rbindlist(list(
 fc_stats
 #>    resolution  mean_ari median_ari mean_conductance median_conductance
 #>         <num>     <num>      <num>            <num>              <num>
-#> 1:        2.0 0.9485831  0.9685292       0.19758260         0.14972800
-#> 2:        1.5 0.9460498  0.9373711       0.13699794         0.14035495
-#> 3:        1.0 1.0000000  1.0000000       0.05229899         0.04312012
-#> 4:        0.5 0.9973198  1.0000000       0.05094934         0.04312012
-#> 5:        2.0 0.9613395  0.9657883       0.20043926         0.16953792
-#> 6:        1.5 0.9649647  0.9706615       0.11693661         0.10900225
-#> 7:        1.0 0.9655958  0.9658371       0.11592946         0.10724215
-#> 8:        0.5 0.9526404  0.9501640       0.08449532         0.07613153
+#> 1:        2.0 0.9445144  0.9753737       0.18310924         0.15352573
+#> 2:        1.5 1.0000000  1.0000000       0.08322673         0.09637130
+#> 3:        1.0 0.9846177  0.9843375       0.06196059         0.06149942
+#> 4:        0.5 1.0000000  1.0000000       0.05852773         0.05727804
+#> 5:        2.0 0.8383422  0.8360289       0.18946670         0.16714385
+#> 6:        1.5 0.9541938  0.9937896       0.14349899         0.12200290
+#> 7:        1.0 0.9563171  0.9597308       0.10696256         0.11324911
+#> 8:        0.5 0.9684525  0.9659130       0.08109877         0.07461621
 #>    mean_n_comms         graph
 #>           <num>        <char>
-#> 1:          8.8  centroid kNN
-#> 2:          7.2  centroid kNN
-#> 3:          5.0  centroid kNN
+#> 1:          8.1  centroid kNN
+#> 2:          6.0  centroid kNN
+#> 3:          5.1  centroid kNN
 #> 4:          5.0  centroid kNN
-#> 5:         13.0 cell-mediated
-#> 6:          9.0 cell-mediated
+#> 5:         13.1 cell-mediated
+#> 6:         11.2 cell-mediated
 #> 7:          9.0 cell-mediated
-#> 8:          6.9 cell-mediated
+#> 8:          7.9 cell-mediated
 
 melt(
   fc_stats,
@@ -502,10 +501,10 @@ plot_overlap(
 At this size `floor(4 * sqrt(N))` only gives a few hundred centroids, so
 the partitions come out coarser than Leiden on the full graph. For data
 sets of this size, stick with
-[`find_clusters_sc()`](https://gregorlueg.github.io/bixverse/reference/find_clusters_sc.md).
+[`find_clusters_sc()`](https://bixverse.github.io/bixverse/reference/find_clusters_sc.md).
 The fast path earns its keep once you are in the hundreds of thousands
 of cells, see the [1 million cells
-vignette](https://gregorlueg.github.io/bixverse/articles/single_cell_big_data.html).
+vignette](https://bixverse.github.io/bixverse/articles/single_cell_big_data.html).
 
 ## Cell type annotation
 
@@ -544,9 +543,9 @@ cell_markers <- c(
 )
 ```
 
-[`calc_sc_type_scores()`](https://gregorlueg.github.io/bixverse/reference/calc_sc_type_scores.md)
+[`calc_sc_type_scores()`](https://bixverse.github.io/bixverse/reference/calc_sc_type_scores.md)
 scores every cell against every marker set,
-[`score_clusters()`](https://gregorlueg.github.io/bixverse/reference/score_clusters.md)
+[`score_clusters()`](https://bixverse.github.io/bixverse/reference/score_clusters.md)
 sums the scores per cluster and assigns the winner.
 
 ``` r
@@ -589,7 +588,7 @@ sc_ref[["sc_type"]] <- obs$sc_type
 The cluster level call stamps one label on every cell of a cluster. A
 small population that shares a Leiden community with a bigger one gets
 absorbed and nothing flags it.
-[`assign_sc_type()`](https://gregorlueg.github.io/bixverse/reference/assign_sc_type.md)
+[`assign_sc_type()`](https://bixverse.github.io/bixverse/reference/assign_sc_type.md)
 scores per cell instead: the score matrix is smoothed over the neighbour
 graph via label spreading (Zhou, et al., NIPS, 2004), then each cell
 takes its own argmax. Cells whose best score falls below `score_floor`
@@ -610,9 +609,9 @@ sctype_cells <- assign_sc_type(
 
 sctype_cells
 #> ScTypeCellResults: 6626 cells, 10 cell types
-#>   Unknown cells:  71
+#>   Unknown cells:  73
 #>   Smoothing used: TRUE
-#>   Mixed clusters: 7 out of 15
+#>   Mixed clusters: 7 out of 14
 
 sc_ref[[c("sc_type_cell", "sc_type_hybrid", "sc_type_margin")]] <- list(
   sc_type_cell = sctype_cells$assignments,
@@ -629,38 +628,36 @@ than one cell type:
 sctype_cells$composition
 #>     cluster_id n_cells n_unknown   dominant    purity     second
 #>          <int>   <int>     <int>     <char>     <num>     <char>
-#>  1:          0    1369        64    T cells 0.7260774     CD4+ T
-#>  2:          1    1110         0 CD14+ Mono 0.9882883   Platelet
-#>  3:          2     900         4    T cells 0.6344444     CD4+ T
-#>  4:          3     868         2     CD8+ T 0.4251152         NK
-#>  5:          4     607         0    B cells 0.9950576        pDC
-#>  6:          5     538         0     CD8+ T 0.8680297    T cells
-#>  7:          6     338         0         NK 0.9881657 CD16+ Mono
-#>  8:          7     328         0    B cells 0.9512195        mDC
-#>  9:          8     302         0 CD16+ Mono 0.9470199 CD14+ Mono
+#>  1:          0    1311        62    T cells 0.7353166     CD4+ T
+#>  2:          1    1099         0 CD14+ Mono 0.9890810   Platelet
+#>  3:          2     949         5    T cells 0.6322445     CD4+ T
+#>  4:          3     882         2     CD8+ T 0.4217687         NK
+#>  5:          4     608         0    B cells 0.9950658        pDC
+#>  6:          5     535         0     CD8+ T 0.8747663    T cells
+#>  7:          6     336         0         NK 0.9880952 CD16+ Mono
+#>  8:          7     327         0    B cells 0.9510703        mDC
+#>  9:          8     313         0 CD16+ Mono 0.9169329 CD14+ Mono
 #> 10:          9     123         0        mDC 0.9186992 CD14+ Mono
-#> 11:         10      40         0        pDC 1.0000000       <NA>
-#> 12:         11      30         1    T cells 0.6666667     CD4+ T
-#> 13:         12      27         0    T cells 0.5925926     CD8+ T
-#> 14:         13      23         0   Platelet 1.0000000       <NA>
-#> 15:         14      23         0        mDC 0.3478261   Platelet
+#> 11:         10      63         4   Platelet 0.3650794    T cells
+#> 12:         11      40         0        pDC 1.0000000       <NA>
+#> 13:         12      27         0    T cells 0.7037037     CD8+ T
+#> 14:         13      13         0   Platelet 0.5384616    T cells
 #>     second_fraction    entropy cluster_mixed
 #>               <num>      <num>        <lgcl>
-#>  1:     0.149744332 0.96347678          TRUE
-#>  2:     0.005405406 0.07986341         FALSE
-#>  3:     0.310000002 0.90603709          TRUE
-#>  4:     0.282258064 1.27172685          TRUE
-#>  5:     0.004942339 0.03117352         FALSE
-#>  6:     0.117100373 0.45621976          TRUE
-#>  7:     0.005917160 0.07657434         FALSE
-#>  8:     0.039634146 0.22427084         FALSE
-#>  9:     0.049668875 0.21958460         FALSE
+#>  1:     0.144164756 0.94134212          TRUE
+#>  2:     0.005459509 0.07501090         FALSE
+#>  3:     0.312961012 0.90772176          TRUE
+#>  4:     0.281179130 1.27389610          TRUE
+#>  5:     0.004934210 0.03113038         FALSE
+#>  6:     0.110280372 0.44277835          TRUE
+#>  7:     0.005952381 0.07695907         FALSE
+#>  8:     0.039755352 0.22480349         FALSE
+#>  9:     0.073482431 0.32200491         FALSE
 #> 10:     0.081300810 0.28193498         FALSE
-#> 11:     0.000000000 0.00000000         FALSE
-#> 12:     0.266666681 0.84952480          TRUE
-#> 13:     0.222222224 1.15196407          TRUE
-#> 14:     0.000000000 0.00000000         FALSE
-#> 15:     0.304347813 1.35256112          TRUE
+#> 11:     0.285714298 1.48354256          TRUE
+#> 12:     0.000000000 0.00000000         FALSE
+#> 13:     0.185185179 0.87443596          TRUE
+#> 14:     0.153846160 1.30387557          TRUE
 ```
 
 Most of the mixed clusters are T cell clusters split between `"T cells"`
@@ -736,7 +733,7 @@ embedding_plot_sc(
     title = "Reference cell types (scType, hybrid)",
     colour = "Cell type:"
   )
-#> Warning: Removed 71 rows containing missing values or values outside the scale range
+#> Warning: Removed 73 rows containing missing values or values outside the scale range
 #> (`geom_point()`).
 ```
 
@@ -777,7 +774,7 @@ time.
 
 ### Compressing into a SymphonyReference
 
-[`build_symphony_ref()`](https://gregorlueg.github.io/bixverse/reference/build_symphony_ref.md)
+[`build_symphony_ref()`](https://bixverse.github.io/bixverse/reference/build_symphony_ref.md)
 re-runs PCA and Harmony internally using the supplied HVGs, then caches
 the loadings, centroids and compression terms (`Nr`, `C`) needed for
 query mapping. Pass `label_columns` to snapshot one or more obs columns,
@@ -786,7 +783,7 @@ transfer.
 
 A note on the apparent duplication: yes, PCA + Harmony are run again
 inside
-[`build_symphony_ref()`](https://gregorlueg.github.io/bixverse/reference/build_symphony_ref.md),
+[`build_symphony_ref()`](https://bixverse.github.io/bixverse/reference/build_symphony_ref.md),
 even though we just ran them on the same HVGs above. This is deliberate.
 The standard pipeline keeps its embeddings on the `SingleCells` object
 and streams from disk; the Symphony reference keeps a self-contained,
@@ -906,7 +903,7 @@ sc_query <- set_cells_to_keep(
 
 ### Projecting the query
 
-[`map_symphony_query()`](https://gregorlueg.github.io/bixverse/reference/map_symphony_query.md)
+[`map_symphony_query()`](https://bixverse.github.io/bixverse/reference/map_symphony_query.md)
 does the actual projection: query cells are standardised against the
 reference’s per-HVG means and SDs, projected through the reference PCA
 loadings, and assigned soft cluster weights against the reference
@@ -961,18 +958,17 @@ sc_query <- umap_sc(
   use_knn = TRUE
 )
 #> Running UMAP.
-#> Using n_epochs = 500 (Adam optimiser or dataset <=10k samples)
 ```
 
 ### Transferring labels
 
-[`transfer_labels_symphony()`](https://gregorlueg.github.io/bixverse/reference/transfer_labels_symphony.md)
+[`transfer_labels_symphony()`](https://bixverse.github.io/bixverse/reference/transfer_labels_symphony.md)
 does a kNN majority vote on the reference’s `z_corr` (the searchable
 index) using the query’s `"symphony"` embedding. It reads labels from
 the reference’s stored `labels` slot, the one we populated via
 `label_columns` at build time. Distances on `z_corr` are Euclidean; the
 default
-[`params_sc_knn()`](https://gregorlueg.github.io/bixverse/reference/params_sc_knn.md)
+[`params_sc_knn()`](https://bixverse.github.io/bixverse/reference/params_sc_knn.md)
 matches.
 
 ``` r
@@ -1071,7 +1067,7 @@ ggplot(conf_dt, aes(x = predicted_sc_type, y = sc_type_confidence)) +
   theme_minimal() +
   theme(axis.text.x = element_text(angle = 30, hjust = 1)) +
   ylim(0, 1.025)
-#> Warning: Removed 106 rows containing missing values or values outside the scale range
+#> Warning: Removed 107 rows containing missing values or values outside the scale range
 #> (`geom_point()`).
 ```
 
@@ -1111,7 +1107,7 @@ since kNN label transfer searches against it.
 
 If you want to add or update labels after the reference is built (say,
 you re-ran scType with a different marker set), use
-[`add_symphony_labels()`](https://gregorlueg.github.io/bixverse/reference/add_symphony_labels.md).
+[`add_symphony_labels()`](https://bixverse.github.io/bixverse/reference/add_symphony_labels.md).
 It reads obs columns from a `SingleCells` object in `cells_to_keep`
 order and snapshots them into the reference. The `cells_to_keep` state
 must match the reference; the function errors if the row count drifts.

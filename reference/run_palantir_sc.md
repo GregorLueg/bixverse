@@ -7,11 +7,11 @@ derived from those probabilities. For details, please refer to Setty, et
 al.
 
 The kNN graph stored on the object feeds the diffusion kernel, so run
-[`find_neighbours_sc()`](https://gregorlueg.github.io/bixverse/reference/find_neighbours_sc.md)
+[`find_neighbours_sc()`](https://bixverse.github.io/bixverse/reference/find_neighbours_sc.md)
 first. The geodesics themselves are measured over a second kNN graph
 that Palantir builds internally on the multiscale space, controlled by
 the `knn` element of
-[`params_sc_palantir()`](https://gregorlueg.github.io/bixverse/reference/params_sc_palantir.md).
+[`params_sc_palantir()`](https://bixverse.github.io/bixverse/reference/params_sc_palantir.md).
 
 For `SingleCellsMultiModal` the `"wnn"` graph works, but its distances
 are kernel-derived and not a metric, so the diffusion map on top is a
@@ -60,7 +60,7 @@ run_palantir_sc(
 - palantir_params:
 
   List. See
-  [`params_sc_palantir()`](https://gregorlueg.github.io/bixverse/reference/params_sc_palantir.md).
+  [`params_sc_palantir()`](https://bixverse.github.io/bixverse/reference/params_sc_palantir.md).
 
 - seed:
 
@@ -125,12 +125,12 @@ res <- run_palantir_sc(
 head(res$pseudotime)
 #>     cell_id pseudotime     entropy
 #>      <char>      <num>       <num>
-#> 1: cell_001 0.00000000 0.576679349
-#> 2: cell_002 0.94522190 0.004484793
-#> 3: cell_003 0.92710823 0.009629157
-#> 4: cell_004 0.05661712 0.575484335
-#> 5: cell_005 0.76754862 0.058726970
-#> 6: cell_006 0.96575546 0.005356673
+#> 1: cell_001 0.00000000 0.576679647
+#> 2: cell_002 0.94522196 0.004484853
+#> 3: cell_003 0.92710811 0.009629145
+#> 4: cell_004 0.05661709 0.575484633
+#> 5: cell_005 0.76754862 0.058727391
+#> 6: cell_006 0.96575540 0.005356656
 
 unlink(sc@dir_data, recursive = TRUE, force = TRUE)
 ```

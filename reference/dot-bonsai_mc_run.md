@@ -1,7 +1,7 @@
 # Run Bonsai over metacells with a given Rust entry point
 
 The `MetaCells` counterpart of
-[`.bonsai_sc_run()`](https://gregorlueg.github.io/bixverse/reference/dot-bonsai_sc_run.md).
+[`.bonsai_sc_run()`](https://bixverse.github.io/bixverse/reference/dot-bonsai_sc_run.md).
 The raw counts go to Rust from memory, and every metacell is a leaf.
 
 ## Usage
@@ -23,12 +23,12 @@ The raw counts go to Rust from memory, and every metacell is a leaf.
 - bonsai_params:
 
   List. See
-  [`params_sc_bonsai()`](https://gregorlueg.github.io/bixverse/reference/params_sc_bonsai.md).
+  [`params_sc_bonsai()`](https://bixverse.github.io/bixverse/reference/params_sc_bonsai.md).
 
 - runner:
 
   Function with the signature of
-  [`rs_mc_bonsai()`](https://gregorlueg.github.io/bixverse/reference/rs_mc_bonsai.md).
+  [`rs_mc_bonsai()`](https://bixverse.github.io/bixverse/reference/rs_mc_bonsai.md).
 
 - .verbose:
 
@@ -37,4 +37,4 @@ The raw counts go to Rust from memory, and every metacell is a leaf.
 ## Value
 
 A `BonsaiTree`, see
-[`bonsai_sc()`](https://gregorlueg.github.io/bixverse/reference/bonsai_sc.md).
+[`bonsai_sc()`](https://bixverse.github.io/bixverse/reference/bonsai_sc.md).

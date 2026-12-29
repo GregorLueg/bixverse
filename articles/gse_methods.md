@@ -31,7 +31,7 @@ ontology-aware variants of each.
 given that I have drawn $`k`$ genes from a universe of $`N`$, and $`K`$
 of those belong to a particular gene set, is the overlap of $`k \cap K`$
 larger than expected? This is fast and interpretable, but requires a
-discrete gene list — typically genes passing some fold-change and
+discrete gene list, typically genes passing some fold-change and
 significance threshold. The choice of threshold and universe can
 substantially affect results, which is a known limitation of the
 approach.
@@ -58,7 +58,7 @@ which collapses redundant terms after running a standard enrichment.
 
 All methods are implemented in Rust and exposed via `extendr`. The
 performance gains relative to existing R implementations range from
-modest (~20% faster for GSEA relative to `fgsea`’s Rcpp implementation)
+modest (around 1.6x for GSEA relative to `fgsea`’s Rcpp implementation)
 to substantial: the parallelised hypergeometric test over large gene set
 libraries can be orders of magnitude faster than a naive R loop.
 
@@ -157,8 +157,8 @@ head(results_multiple)
 
 To give a sense of the scale this handles comfortably, the following
 runs 250 target gene sets against 5,000 gene sets drawn from a universe
-of 20,000 genes — 1.25 million hypergeometric tests in total. On most
-systems this completes in a few seconds.
+of 20,000 genes. That is 1.25 million hypergeometric tests in total. On
+most systems this completes in a few seconds.
 
 ``` r
 
@@ -210,7 +210,7 @@ rs_results_example <- gse_hypergeometric_list(
   gene_set_list = gene_sets
 )
 tictoc::toc()
-#> 1.523 sec elapsed
+#> 0.379 sec elapsed
 ```
 
 ## Gene Ontology-aware enrichment: the elimination method
@@ -335,20 +335,20 @@ rs_results_example <- gse_go_elim_method_list(
   target_gene_list = go_target_gene_sets
 )
 tictoc::toc()
-#> 1.688 sec elapsed
+#> 0.454 sec elapsed
 ```
 
 ## Alternative: post-hoc simplification of GO results
 
 An alternative strategy is to run an unconstrained hypergeometric test
 over all GO terms and then collapse redundant results afterwards using
-semantic similarity. This approach is more flexible — you can apply it
-to any enrichment results, not just those produced by `bixverse` — but
-it does not adjust the test statistics themselves the way the
-elimination method does. Whether you prefer pre-hoc elimination or
-post-hoc simplification depends on your use case; for exploratory
-analyses the simplification approach can be more convenient, while for
-rigorous GO reporting the elimination method is generally preferable.
+semantic similarity. This approach is more flexible (you can apply it to
+any enrichment results, not just those produced by `bixverse`), but it
+does not adjust the test statistics themselves the way the elimination
+method does. Whether you prefer pre-hoc elimination or post-hoc
+simplification depends on your use case; for exploratory analyses the
+simplification approach can be more convenient, while for rigorous GO
+reporting the elimination method is generally preferable.
 
 ``` r
 
@@ -533,9 +533,8 @@ plot(
 ![](gse_methods_files/figure-html/p-value%20comparison%20between%20fgsea%20and%20bixverse%20fgsea-1.png)
 
 The Rust implementation is consistently faster than `fgsea`’s Rcpp
-backend — not by an enormous margin on small data (roughly 20% in
-typical benchmarks), but the gap widens with the number of pathways and
-permutations:
+backend. Not by an enormous margin on small data (around 1.6x in the run
+below), but the gap widens with the number of pathways and permutations:
 
 ``` r
 
@@ -553,10 +552,13 @@ microbenchmark::microbenchmark(
   ),
   times = 5L
 )
-#> Unit: seconds
-#>   expr      min       lq     mean   median       uq      max neval
-#>  fgsea 2.490133 2.653432 2.815965 2.878698 2.926909 3.130652     5
-#>   rust 1.821714 1.831998 1.840862 1.844087 1.849078 1.857434     5
+#> Warning in microbenchmark::microbenchmark(fgsea = fgsea(pathways =
+#> examplePathways, : less accurate nanosecond times to avoid potential integer
+#> overflows
+#> Unit: milliseconds
+#>   expr       min        lq      mean    median        uq       max neval cld
+#>  fgsea 1124.5125 1215.0838 1390.1566 1342.2547 1451.9273 1817.0047     5  a 
+#>   rust  732.9925  746.8693  806.1791  830.9107  834.2716  885.8514     5   b
 ```
 
 ## blitzGSEA
@@ -635,7 +637,7 @@ one are likely to be called significant in the other.
 Nothing about a gene set library enters the calibration. It depends only
 on the signature, so one calibration serves every library you score
 against that ranking.
-[`blitzgsea_calibrate()`](https://gregorlueg.github.io/bixverse/reference/blitzgsea_calibrate.md)
+[`blitzgsea_calibrate()`](https://bixverse.github.io/bixverse/reference/blitzgsea_calibrate.md)
 hands it back as a plain list you can hold onto or
 [`saveRDS()`](https://rdrr.io/r/base/readRDS.html):
 
@@ -656,7 +658,7 @@ null_model
 
 The KS p-values are a goodness-of-fit diagnostic on the gamma tails. Low
 values mean the fit is poor and the p-values are optimistic;
-[`calc_blitzgsea()`](https://gregorlueg.github.io/bixverse/reference/calc_blitzgsea.md)
+[`calc_blitzgsea()`](https://bixverse.github.io/bixverse/reference/calc_blitzgsea.md)
 warns when that happens. More permutations is the usual fix.
 
 Hand the null back and the scoring is all that is left:
@@ -684,23 +686,23 @@ microbenchmark::microbenchmark(
 )
 #> Unit: milliseconds
 #>        expr        min         lq       mean     median         uq        max
-#>       fgsea 1795.08848 1830.30767 1835.01291 1833.35558 1844.28346 1872.02937
-#>  blitz_cold  427.68040  431.69131  436.01024  433.71114  440.54731  446.42102
-#>  blitz_warm   10.81687   11.04139   11.97667   11.15174   13.18605   13.68731
-#>  neval
-#>      5
-#>      5
-#>      5
+#>       fgsea 728.998573 734.978792 772.634881 735.352179 780.402569 883.442293
+#>  blitz_cold 141.010029 141.862665 145.567384 146.978850 148.366577 149.618799
+#>  blitz_warm   7.682539   7.693896   7.771443   7.733789   7.785982   7.961011
+#>  neval cld
+#>      5 a  
+#>      5  b 
+#>      5   c
 ```
 
-On this data (586 pathways, ~12k genes) the cold run lands around 3x
+On this data (586 pathways, ~12k genes) the cold run lands around 5x
 faster than the fgsea multilevel method and the warm one around 90x.
 Score five libraries against one ranking and you pay the calibration
 once.
 
 The catch: the null is specific to the signature it was drawn from, both
 its length and its values.
-[`calc_blitzgsea()`](https://gregorlueg.github.io/bixverse/reference/calc_blitzgsea.md)
+[`calc_blitzgsea()`](https://bixverse.github.io/bixverse/reference/calc_blitzgsea.md)
 refuses a null whose gene count does not match rather than returning
 plausible-looking rubbish, but it cannot catch two different signatures
 of the same length. Recalibrate when the ranking changes.

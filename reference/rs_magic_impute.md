@@ -54,7 +54,7 @@ rs_magic_impute(
 - magic_params:
 
   List. Parameter list, see
-  [`params_sc_magic()`](https://gregorlueg.github.io/bixverse/reference/params_sc_magic.md).
+  [`params_sc_magic()`](https://bixverse.github.io/bixverse/reference/params_sc_magic.md).
 
 - verbose:
 

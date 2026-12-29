@@ -16,14 +16,14 @@ et al., Nat. Biotechnol.,
 2021)](https://www.nature.com/articles/s41587-021-00875-x), which turns
 raw UMI counts into posterior log fold changes with error bars, gene by
 gene.
-[`bonsai_sc()`](https://gregorlueg.github.io/bixverse/reference/bonsai_sc.md)
+[`bonsai_sc()`](https://bixverse.github.io/bixverse/reference/bonsai_sc.md)
 runs both: counts from disk, Sanity, Bonsai, layout. Both are Rust ports
 under the hood,
-[`sanity-sc-rs`](https://github.com/GregorLueg/sanity-sc-rs) and
-[`bonsai-rs`](https://github.com/GregorLueg/bonsai-rs).
+[`sanity-sc-rs`](https://github.com/bixverse/sanity-sc-rs) and
+[`bonsai-rs`](https://github.com/bixverse/bonsai-rs).
 
 We use the PBMC3k data here. If you have not worked through the [PBMC
-vignette](https://gregorlueg.github.io/bixverse/articles/pbmc_single_cell.html),
+vignette](https://bixverse.github.io/bixverse/articles/pbmc_single_cell.html),
 do that first; the preprocessing below is the same, just condensed.
 
 ``` r
@@ -194,11 +194,11 @@ tree <- bonsai_sc(sc_object, .verbose = TRUE)
 #> Running Sanity and Bonsai over 2_399 cells and 11_139 candidate genes.
 
 tree
-#> BonsaiTree: 2399 leaves, 2259 inferred ancestors
+#> BonsaiTree: 2399 leaves, 2258 inferred ancestors
 #>   Genes: 348 used, 10791 dropped
-#>   Loglikelihood: -504754.9
+#>   Loglikelihood: -504689.8
 #>   Layout: equal_angle
-#>   Seconds: sanity 39.7 | ingest 0.0 | bonsai 43.3 | layout 0.0 | total 83.1
+#>   Seconds: sanity 9.7 | ingest 0.0 | bonsai 14.5 | layout 0.0 | total 24.2
 ```
 
 Where did the time go? Every stage is timed, and `total` is the whole
@@ -212,11 +212,11 @@ few hundred that survive.
 tree$timings
 #>     stage      seconds
 #>    <char>        <num>
-#> 1: sanity 39.738742461
-#> 2: ingest  0.010793886
-#> 3: bonsai 43.327241220
-#> 4: layout  0.000133187
-#> 5:  total 83.091164112
+#> 1: sanity  9.657724083
+#> 2: ingest  0.008891459
+#> 3: bonsai 14.519951083
+#> 4: layout  0.000071208
+#> 5:  total 24.191911936
 ```
 
 The search reports its steps too: the loglikelihood after each and what
@@ -228,15 +228,15 @@ behind.
 ``` r
 
 tree$steps
-#>           step    loglik     seconds
-#>         <char>     <num>       <num>
-#> 1: 1-2 linkage -760924.3  0.17285811
-#> 2:  3 polytomy -760924.3  0.01110815
-#> 3:    4 branch -518298.5  0.85467069
-#> 4:       5 spr -505044.2 38.68126091
-#> 5:       6 nni -505041.8  1.41919093
-#> 6:    7 branch -504756.6  1.01738605
-#> 7:  8 collapse -504754.9  1.16352037
+#>           step    loglik      seconds
+#>         <char>     <num>        <num>
+#> 1: 1-2 linkage -760924.3  0.079817375
+#> 2:  3 polytomy -760924.3  0.004560584
+#> 3:    4 branch -518298.5  0.428428292
+#> 4:       5 spr -504969.3 12.932761583
+#> 5:       6 nni -504964.3  0.187551583
+#> 6:    7 branch -504690.6  0.524936667
+#> 7:  8 collapse -504689.8  0.355947416
 ```
 
 ### Which genes made it?
@@ -309,7 +309,7 @@ plot(tree, colour_by = cell_type, hyperbolic = TRUE, point_size = 0.8)
 
 ![](bonsai_files/figure-html/plot%20hyperbolic-1.png)
 
-[`relayout_bonsai()`](https://gregorlueg.github.io/bixverse/reference/relayout_bonsai.md)
+[`relayout_bonsai()`](https://bixverse.github.io/bixverse/reference/relayout_bonsai.md)
 does the same but keeps the result, which matters for the next step.
 
 ## Bonsai next to UMAP
@@ -349,7 +349,7 @@ and a sum of Poisson counts is Poisson, so Sanity treats a metacell
 exactly as it treats a cell, with its total counts as the library size.
 A metacell of 20 cells has about 20 times the counts, so its error bars
 are much tighter, and Bonsai weights by them. The same
-[`bonsai_sc()`](https://gregorlueg.github.io/bixverse/reference/bonsai_sc.md)
+[`bonsai_sc()`](https://bixverse.github.io/bixverse/reference/bonsai_sc.md)
 call works on `MetaCells`; every metacell becomes a leaf.
 
 Here SuperCells compresses the PBMCs to metacells, and each metacell
@@ -373,17 +373,17 @@ tree_mc <- bonsai_sc(supercells, .verbose = TRUE)
 #> Running Sanity and Bonsai over 120 metacells and 11139 candidate genes.
 
 tree_mc
-#> BonsaiTree: 120 leaves (2399 cells), 102 inferred ancestors
+#> BonsaiTree: 120 leaves (2399 cells), 101 inferred ancestors
 #>   Genes: 2223 used, 8916 dropped
-#>   Loglikelihood: -146741.1
+#>   Loglikelihood: -146747.3
 #>   Layout: equal_angle
-#>   Seconds: sanity 12.1 | ingest 0.0 | bonsai 4.0 | layout 0.0 | total 16.1
+#>   Seconds: sanity 3.1 | ingest 0.0 | bonsai 1.7 | layout 0.0 | total 4.7
 ```
 
-The same PBMCs as 100 metacells: a few seconds instead of the minutes
-the cell-level tree took, most of it Sanity. And the summed counts are
-deep enough that thousands of genes clear the signal-to-noise bar,
-against a few hundred for single cells, so the tree sees far more of the
+The same PBMCs as 120 metacells: about 5 seconds instead of the 24 the
+cell-level tree took, most of it Sanity. And the summed counts are deep
+enough that thousands of genes clear the signal-to-noise bar, against a
+few hundred for single cells, so the tree sees far more of the
 transcriptome.
 
 `size_by_cells = TRUE` scales every leaf by the cells behind it.
@@ -423,7 +423,7 @@ ten cores):
 
 |  | Sanity | Bonsai search | total |
 |----|----|----|----|
-| [`bonsai_sc()`](https://gregorlueg.github.io/bixverse/reference/bonsai_sc.md) | 60 s | 80 s | 140 s |
+| [`bonsai_sc()`](https://bixverse.github.io/bixverse/reference/bonsai_sc.md) | 60 s | 80 s | 140 s |
 | `bonsai_gpu_sc()` | 5 s | 80 s | 85 s |
 
 Both kept the same 2,751 genes. With Sanity on the GPU the tree search

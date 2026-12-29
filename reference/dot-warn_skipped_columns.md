@@ -13,7 +13,7 @@ Warn about the metadata columns the Parquet writer skipped
 - info:
 
   List. Output of
-  [`rs_h5ad_frame_to_parquet()`](https://gregorlueg.github.io/bixverse/reference/rs_h5ad_frame_to_parquet.md).
+  [`rs_h5ad_frame_to_parquet()`](https://bixverse.github.io/bixverse/reference/rs_h5ad_frame_to_parquet.md).
 
 - group:
 

@@ -25,7 +25,7 @@ rs_lda(sparse_data, k, lda_params, seed, verbose)
 - lda_params:
 
   List. The LDA parameters, see
-  [`params_lda()`](https://gregorlueg.github.io/bixverse/reference/params_lda.md).
+  [`params_lda()`](https://bixverse.github.io/bixverse/reference/params_lda.md).
 
 - seed:
 

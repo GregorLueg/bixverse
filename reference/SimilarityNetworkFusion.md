@@ -34,7 +34,7 @@ SimilarityNetworkFusion(
 - snf_params:
 
   List. The SNF parameters, see
-  [`params_snf()`](https://gregorlueg.github.io/bixverse/reference/params_snf.md).
+  [`params_snf()`](https://bixverse.github.io/bixverse/reference/params_snf.md).
   The list contains the following elements:
 
   - k - Integer. Number of neighbours to consider.

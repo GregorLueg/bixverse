@@ -1,7 +1,7 @@
 # Check SuperCell params
 
 Checkmate extension for the output of
-[`params_sc_supercell()`](https://gregorlueg.github.io/bixverse/reference/params_sc_supercell.md).
+[`params_sc_supercell()`](https://bixverse.github.io/bixverse/reference/params_sc_supercell.md).
 
 ## Usage
 

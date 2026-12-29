@@ -49,9 +49,9 @@ clusters <- fast_cluster_sc(
 head(score_clusters(scores, cluster_labels = get_data(clusters)$res_1))
 #>    cluster_id   cell_type   scores n_cells
 #>         <int>      <char>    <num>   <int>
-#> 1:          0 cell_type_1 454.1026     162
-#> 2:          1 cell_type_2 458.5585     170
-#> 3:          2 cell_type_3 466.1836     168
+#> 1:          0 cell_type_2 455.8958     168
+#> 2:          1 cell_type_1 458.5989     167
+#> 3:          2 cell_type_3 464.7963     165
 
 unlink(sc@dir_data, recursive = TRUE, force = TRUE)
 ```

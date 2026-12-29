@@ -50,19 +50,19 @@ cellsweep_sc(
 - empty_params:
 
   List. See
-  [`params_sc_empty_droplets()`](https://gregorlueg.github.io/bixverse/reference/params_sc_empty_droplets.md).
+  [`params_sc_empty_droplets()`](https://bixverse.github.io/bixverse/reference/params_sc_empty_droplets.md).
   The default `method = "supplied"` reads the logical obs column
   `is_empty`.
 
 - cellsweep_params:
 
   List. See
-  [`params_sc_cellsweep()`](https://gregorlueg.github.io/bixverse/reference/params_sc_cellsweep.md).
+  [`params_sc_cellsweep()`](https://bixverse.github.io/bixverse/reference/params_sc_cellsweep.md).
 
 - sc_qc_param:
 
   List. See
-  [`params_sc_min_quality()`](https://gregorlueg.github.io/bixverse/reference/params_sc_min_quality.md).
+  [`params_sc_min_quality()`](https://bixverse.github.io/bixverse/reference/params_sc_min_quality.md).
   Only `target_size` is used, to scale the new normalised layer.
 
 - csc_mem_gb:
