@@ -66,6 +66,21 @@ add_coercion <- function(spec) {
   spec
 }
 
+# unknown names ----------------------------------------------------------------
+
+# A typo or a renamed element in a nested list would otherwise ride along and
+# never reach Rust.
+make_merges_strict <- function(spec) {
+  spec$fields <- lapply(spec$fields, \(f) {
+    if (f$type == "merge") {
+      f$strict <- TRUE
+    }
+    f
+  })
+
+  spec
+}
+
 for (nm in spec_names) {
-  assign(nm, add_coercion(get(nm)))
+  assign(nm, make_merges_strict(add_coercion(get(nm))))
 }

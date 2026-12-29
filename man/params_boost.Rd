@@ -47,18 +47,19 @@ proximity. Defaults to \code{FALSE}.}
 \item{normalisation}{List. Optional overrides for normalisation parameters.
 See \code{\link[=params_norm_doublets_defaults]{params_norm_doublets_defaults()}} for available parameters:
 \code{log_transform}, \code{mean_center}, \code{normalise_variance}, \code{target_size}. See
-\code{\link[=params_norm_doublets_defaults]{params_norm_doublets_defaults()}} for the available elements. Defaults to
-\code{list()}.}
+\code{\link[=params_norm_doublets_defaults]{params_norm_doublets_defaults()}} for the available elements. Unknown
+elements are an error. Defaults to \code{list()}.}
 
 \item{hvg}{List. Optional overrides for highly variable gene selection
 parameters. See \code{\link[=params_hvg_defaults]{params_hvg_defaults()}} for available parameters:
 \code{min_gene_var_pctl}, \code{hvg_method}, \code{loess_span}, \code{clip_max}. See
-\code{\link[=params_hvg_defaults]{params_hvg_defaults()}} for the available elements. Defaults to \code{list()}.}
+\code{\link[=params_hvg_defaults]{params_hvg_defaults()}} for the available elements. Unknown elements are an
+error. Defaults to \code{list()}.}
 
 \item{pca}{List. Optional overrides for PCA parameters. See
 \code{\link[=params_pca_defaults]{params_pca_defaults()}} for available parameters: \code{no_pcs} and
-\code{svd_solver}. See \code{\link[=params_pca_defaults]{params_pca_defaults()}} for the available elements.
-Defaults to \code{list()}.}
+\code{svd_solver}. See \code{\link[=params_pca_defaults]{params_pca_defaults()}} for the available elements. Unknown
+elements are an error. Defaults to \code{list()}.}
 
 \item{knn}{List. Optional overrides for kNN parameters. See
 \code{\link[=params_knn_defaults]{params_knn_defaults()}} for available parameters: \code{k},
@@ -66,14 +67,14 @@ Defaults to \code{list()}.}
 \code{diversify_prob}, \code{epsilon}, \code{m}, \code{ef_construction}, \code{ef_search}, \code{n_list},
 \code{n_probe}, \code{pipnn_r} and \code{pipnn_ef_search}. Note: this function defaults to
 \code{k = 0L} (automatic neighbour detection). See \code{\link[=params_knn_defaults]{params_knn_defaults()}} for the
-available elements. Defaults to \code{list(k = 0L)}.}
+available elements. Unknown elements are an error. Defaults to \code{list(k = 0L)}.}
 
 \item{fast_cluster_params}{List. Optional overrides for the fast clustering
 parameters. Only relevant if \code{fast_cluster = TRUE}. See
 \code{\link[=params_fast_cluster_default]{params_fast_cluster_default()}} for available parameters: \code{km_type},
 \code{e_means_epochs}, \code{n_centroids}, \code{k_means_iter} and \code{batch_size}. See
-\code{\link[=params_fast_cluster_default]{params_fast_cluster_default()}} for the available elements. Defaults to
-\code{list()}.}
+\code{\link[=params_fast_cluster_default]{params_fast_cluster_default()}} for the available elements. Unknown elements
+are an error. Defaults to \code{list()}.}
 }
 \value{
 A named list with the following elements:

@@ -196,3 +196,23 @@ expect_true(
 )
 
 unlink(dir_data, recursive = TRUE, force = TRUE)
+
+# unknown names in nested params lists -----------------------------------------
+
+for (fun in c(
+  "params_sc_neighbours",
+  "params_scrublet",
+  "params_scdblfinder"
+)) {
+  expect_error(
+    current = do.call(fun, list(knn = list(ef_budget = 50L))),
+    pattern = "ef_budget",
+    info = sprintf("%s - unknown names in `knn` error", fun)
+  )
+}
+
+expect_equal(
+  current = params_scrublet(knn = list(knn_method = "pipnn"))$knn_method,
+  target = "pipnn",
+  info = "params_scrublet - known names in `knn` still pass"
+)

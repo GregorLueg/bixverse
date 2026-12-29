@@ -54,7 +54,8 @@ templates `src/Makevars.win` from `src/Makevars.win.in` at configure time:
   `-pc-windows-gnu` target and `hdf5-metno-src` names its output the msvc way
 
 You need Rtools with a working toolchain and a Rust install whose host triple
-matches. Nothing else is special.
+matches. With Rust 1.101 and Rtools45, use the default `-pc-windows-msvc`
+toolchain: a `-pc-windows-gnu` host needs Rust 1.100 or a newer Rtools.
 
 ## Optional dependencies
 

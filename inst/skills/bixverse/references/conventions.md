@@ -19,9 +19,8 @@ Naming:
 
 Each returns a plain named list and gets checked by a matching `assert*()` from
 the checkmate extensions, so a malformed bundle errors at the call site with a
-message naming the offending element. Guess a top-level argument name wrong and
-it errors too. Inside a nested list (`knn = list(...)`, see below) it doesn't:
-unknown names are carried along and ignored.
+message naming the offending element. Guess an argument name wrong, or a name inside a
+nested list (`knn = list(...)`, see below), and it errors too.
 
 ### The nesting quirk
 
@@ -40,9 +39,9 @@ So you pass `knn = list(...)` but read `p$k`. Same pattern in
 
 `knn_method = "nndescent"` is graph-only: it hands back the graph the descent
 built, with no index and no query pass. `extract_knn` is gone from every kNN
-block and does nothing if you still pass it. Neither does `ef_budget`, which is
-now `epsilon` with a different meaning: the relative slack of the search when
-new points query an NN-Descent index.
+block and errors if you still pass it. So does `ef_budget`, which is now
+`epsilon` with a different meaning: the relative slack of the search when new
+points query an NN-Descent index.
 
 `knn_method = "pipnn"` is the low-memory option among the graph-based indices.
 `pipnn_ef_search` (beam width) is the recall knob, raise it with `k`.

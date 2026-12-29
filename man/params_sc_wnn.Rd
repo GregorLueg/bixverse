@@ -48,7 +48,7 @@ Defaults to \code{1e-08}.}
 \code{diversify_prob}, \code{epsilon}, \code{m}, \code{ef_construction}, \code{ef_search}, \code{n_list},
 \code{n_probe}, \code{pipnn_r} and \code{pipnn_ef_search}. Note that \code{k} is unused here,
 \code{knn_range} sets the neighbour pool. See \code{\link[=params_knn_defaults]{params_knn_defaults()}} for the
-available elements. Defaults to \code{list()}.}
+available elements. Unknown elements are an error. Defaults to \code{list()}.}
 }
 \value{
 A named list with the following elements:

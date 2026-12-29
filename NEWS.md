@@ -37,6 +37,8 @@
 * `mc_counts_to_list()` loses `assay`.
 * `miloR` objects from earlier versions need rebuilding for the new functions.
 * Several `rs_*` functions change their signature.
+* Unknown names in the nested lists of the `params_*()` functions error, e.g.
+  `knn = list(ef_budget = 50L)`. They were ignored before.
 * `include_pcs` in `params_scdblfinder()` must be an integer. A double was
   ignored before.
 * Results that move at the same seed:
@@ -70,6 +72,8 @@
 * `get_data()` with `columns` on a score matrix returns the cell index, it was
   `NA` before.
 * `no_embd_to_use = 1L` works.
+* Windows builds with Rust 1.101 and Rtools45 link with Rust's own LLD. The
+  package crashed R otherwise. A `-pc-windows-gnu` Rust host needs 1.100.
 * `load_h5ad()` says so when a file has no raw counts.
 * `load_h5ad()` and `prescan_h5ad_files()` read `raw.X` and the counts layer
   with the slot's own genes and layout. `get_h5ad_dimensions()` takes `slot`.

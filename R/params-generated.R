@@ -295,7 +295,8 @@ params_atac_lsi <- function(
 #' @param knn List. Optional overrides for kNN parameters. See
 #' [bixverse::params_knn_defaults()] for available parameters. Only the backend
 #' is used; the neighbour counts are `k_anchor`, `k_score` and `k_weight`. See
-#' [params_knn_defaults()] for the available elements. Defaults to `list()`.
+#' [params_knn_defaults()] for the available elements. Unknown elements are an
+#' error. Defaults to `list()`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -347,7 +348,9 @@ params_atac_rlsi <- function(
   )
 
   # Merge
-  knn <- utils::modifyList(params_knn_defaults(), knn, keep.null = TRUE)
+  knn_base <- params_knn_defaults()
+  checkmate::assertSubset(names(knn), names(knn_base))
+  knn <- utils::modifyList(knn_base, knn, keep.null = TRUE)
 
   sd <- .ints_to_dbl(sd)
   knn <- .list_ints_to_dbl(knn, c("delta", "diversify_prob", "epsilon"))
@@ -552,29 +555,31 @@ params_blitzgsea <- function(
 #' @param normalisation List. Optional overrides for normalisation parameters.
 #' See [bixverse::params_norm_doublets_defaults()] for available parameters:
 #' `log_transform`, `mean_center`, `normalise_variance`, `target_size`. See
-#' [params_norm_doublets_defaults()] for the available elements. Defaults to
-#' `list()`.
+#' [params_norm_doublets_defaults()] for the available elements. Unknown
+#' elements are an error. Defaults to `list()`.
 #' @param hvg List. Optional overrides for highly variable gene selection
 #' parameters. See [bixverse::params_hvg_defaults()] for available parameters:
 #' `min_gene_var_pctl`, `hvg_method`, `loess_span`, `clip_max`. See
-#' [params_hvg_defaults()] for the available elements. Defaults to `list()`.
+#' [params_hvg_defaults()] for the available elements. Unknown elements are an
+#' error. Defaults to `list()`.
 #' @param pca List. Optional overrides for PCA parameters. See
 #' [bixverse::params_pca_defaults()] for available parameters: `no_pcs` and
-#' `svd_solver`. See [params_pca_defaults()] for the available elements.
-#' Defaults to `list()`.
+#' `svd_solver`. See [params_pca_defaults()] for the available elements. Unknown
+#' elements are an error. Defaults to `list()`.
 #' @param knn List. Optional overrides for kNN parameters. See
 #' [bixverse::params_knn_defaults()] for available parameters: `k`,
 #' `knn_method`, `ann_dist`, `search_budget`, `n_trees`, `delta`,
 #' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,
 #' `n_probe`, `pipnn_r` and `pipnn_ef_search`. Note: this function defaults to
 #' `k = 0L` (automatic neighbour detection). See [params_knn_defaults()] for the
-#' available elements. Defaults to `list(k = 0L)`.
+#' available elements. Unknown elements are an error. Defaults to `list(k =
+#' 0L)`.
 #' @param fast_cluster_params List. Optional overrides for the fast clustering
 #' parameters. Only relevant if `fast_cluster = TRUE`. See
 #' [params_fast_cluster_default()] for available parameters: `km_type`,
 #' `e_means_epochs`, `n_centroids`, `k_means_iter` and `batch_size`. See
-#' [params_fast_cluster_default()] for the available elements. Defaults to
-#' `list()`.
+#' [params_fast_cluster_default()] for the available elements. Unknown elements
+#' are an error. Defaults to `list()`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -632,16 +637,29 @@ params_boost <- function(
   checkmate::qassert(fast_cluster, "B1")
 
   # Merge
+  normalisation_base <- params_norm_doublets_defaults()
+  checkmate::assertSubset(names(normalisation), names(normalisation_base))
   normalisation <- utils::modifyList(
-    params_norm_doublets_defaults(),
+    normalisation_base,
     normalisation,
     keep.null = TRUE
   )
-  hvg <- utils::modifyList(params_hvg_defaults(), hvg, keep.null = TRUE)
-  pca <- utils::modifyList(params_pca_defaults(), pca, keep.null = TRUE)
-  knn <- utils::modifyList(params_knn_defaults(), knn, keep.null = TRUE)
+  hvg_base <- params_hvg_defaults()
+  checkmate::assertSubset(names(hvg), names(hvg_base))
+  hvg <- utils::modifyList(hvg_base, hvg, keep.null = TRUE)
+  pca_base <- params_pca_defaults()
+  checkmate::assertSubset(names(pca), names(pca_base))
+  pca <- utils::modifyList(pca_base, pca, keep.null = TRUE)
+  knn_base <- params_knn_defaults()
+  checkmate::assertSubset(names(knn), names(knn_base))
+  knn <- utils::modifyList(knn_base, knn, keep.null = TRUE)
+  fast_cluster_params_base <- params_fast_cluster_default()
+  checkmate::assertSubset(
+    names(fast_cluster_params),
+    names(fast_cluster_params_base)
+  )
   fast_cluster_params <- utils::modifyList(
-    params_fast_cluster_default(),
+    fast_cluster_params_base,
     fast_cluster_params,
     keep.null = TRUE
   )
@@ -2599,7 +2617,7 @@ params_lm_activity <- function(
 #' `knn_method`, `ann_dist`, `search_budget`, `n_trees`, `delta`,
 #' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,
 #' `n_probe`, `pipnn_r` and `pipnn_ef_search`. See [params_knn_defaults()] for
-#' the available elements. Defaults to `list()`.
+#' the available elements. Unknown elements are an error. Defaults to `list()`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -2647,7 +2665,9 @@ params_meld <- function(
   checkmate::qassert(normalise_indicators, "B1")
 
   # Merge
-  knn <- utils::modifyList(params_knn_defaults(), knn, keep.null = TRUE)
+  knn_base <- params_knn_defaults()
+  checkmate::assertSubset(names(knn), names(knn_base))
+  knn <- utils::modifyList(knn_base, knn, keep.null = TRUE)
 
   beta <- .ints_to_dbl(beta)
   offset <- .ints_to_dbl(offset)
@@ -3372,7 +3392,7 @@ params_sc_aucell <- function(
 #' `knn_method`, `ann_dist`, `search_budget`, `n_trees`, `delta`,
 #' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,
 #' `n_probe`, `pipnn_r` and `pipnn_ef_search`. See [params_knn_defaults()] for
-#' the available elements. Defaults to `list()`.
+#' the available elements. Unknown elements are an error. Defaults to `list()`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -3407,8 +3427,10 @@ params_sc_bbknn <- function(
   checkmate::qassert(trim, c("I1[1,)", "0"))
 
   # Merge
+  knn_base <- params_knn_defaults()
+  checkmate::assertSubset(names(knn), names(knn_base))
   knn <- utils::modifyList(
-    params_knn_defaults(),
+    knn_base,
     utils::modifyList(
       list(
         k = neighbours_within_batch *
@@ -3657,7 +3679,7 @@ params_sc_branch_selection <- function(
 #' `knn_method`, `ann_dist`, `search_budget`, `n_trees`, `delta`,
 #' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,
 #' `n_probe`, `pipnn_r` and `pipnn_ef_search`. See [params_knn_defaults()] for
-#' the available elements. Defaults to `list()`.
+#' the available elements. Unknown elements are an error. Defaults to `list()`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -3684,8 +3706,10 @@ params_sc_bt_metacells <- function(
   checkmate::qassert(max_iter, "I1[1,)")
 
   # Merge
+  knn_base <- params_knn_defaults()
+  checkmate::assertSubset(names(knn), names(knn_base))
   knn <- utils::modifyList(
-    params_knn_defaults(),
+    knn_base,
     utils::modifyList(
       list(k = 25L, ann_dist = "cosine"),
       knn,
@@ -4283,7 +4307,7 @@ params_sc_empty_droplets <- function(
 #' @param centroid_graph List. Optional overrides for how the centroid kNN is
 #' turned into a graph. See [bixverse::params_knn_graph_defaults()]. Only used
 #' if `cell_mediated = FALSE`. See [params_knn_graph_defaults()] for the
-#' available elements. Defaults to `list()`.
+#' available elements. Unknown elements are an error. Defaults to `list()`.
 #' @param algorithm String. Community detection on the centroid graph. One of
 #' `c("louvain", "leiden")`. Defaults to `"louvain"`.
 #' @param n_iterations Integer or `NULL`. Number of iterations of the community
@@ -4410,8 +4434,10 @@ params_sc_fast_cluster <- function(
   checkmate::qassert(max_evals, "I1[1,)")
 
   # Merge
+  centroid_graph_base <- params_knn_graph_defaults()
+  checkmate::assertSubset(names(centroid_graph), names(centroid_graph_base))
   centroid_graph <- utils::modifyList(
-    params_knn_graph_defaults(),
+    centroid_graph_base,
     centroid_graph,
     keep.null = TRUE
   )
@@ -4469,10 +4495,11 @@ params_sc_fast_cluster <- function(
 #' `knn_method`, `ann_dist`, `search_budget`, `n_trees`, `delta`,
 #' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,
 #' `n_probe`, `pipnn_r` and `pipnn_ef_search`. See [params_knn_defaults()] for
-#' the available elements. Defaults to `list(k = 20L)`.
+#' the available elements. Unknown elements are an error. Defaults to `list(k =
+#' 20L)`.
 #' @param pca List. Parameters to feed through to the optional recalculation of
 #' the PCA, see [params_sc_pca()]. See [params_sc_pca()] for the available
-#' elements. Defaults to `params_sc_pca()`.
+#' elements. Unknown elements are an error. Defaults to `params_sc_pca()`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -4506,8 +4533,10 @@ params_sc_fastmnn <- function(
   checkmate::qassert(sparse_svd, "B1")
 
   # Merge
+  knn_base <- params_knn_defaults()
+  checkmate::assertSubset(names(knn), names(knn_base))
   knn <- utils::modifyList(
-    params_knn_defaults(),
+    knn_base,
     utils::modifyList(
       list(k = 20L, ann_dist = "cosine"),
       knn,
@@ -4515,7 +4544,9 @@ params_sc_fastmnn <- function(
     ),
     keep.null = TRUE
   )
-  pca <- utils::modifyList(params_sc_pca(), pca, keep.null = TRUE)
+  pca_base <- params_sc_pca()
+  checkmate::assertSubset(names(pca), names(pca_base))
+  pca <- utils::modifyList(pca_base, pca, keep.null = TRUE)
 
   ndist <- .ints_to_dbl(ndist)
   knn <- .list_ints_to_dbl(knn, c("delta", "diversify_prob", "epsilon"))
@@ -4653,7 +4684,8 @@ params_sc_gene_trends <- function(
 #' Possible parameters are `"k_means_algorithm"`, `"e_means_epochs"`,
 #' `"k_means_iter"` (10 here, as in R harmony), `"k_means_init"`, `"gemm"` and
 #' `"hamerly"`, see [params_kmeans_defaults()]. See [params_kmeans_defaults()]
-#' for the available elements. Defaults to `list()`.
+#' for the available elements. Unknown elements are an error. Defaults to
+#' `list()`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -4715,8 +4747,10 @@ params_sc_harmony <- function(
   checkmate::qassert(window_size, "I1[1,)")
 
   # Merge
+  kmeans_base <- params_kmeans_defaults()
+  checkmate::assertSubset(names(kmeans), names(kmeans_base))
   kmeans <- utils::modifyList(
-    params_kmeans_defaults(),
+    kmeans_base,
     utils::modifyList(list(k_means_iter = 10L), kmeans, keep.null = TRUE),
     keep.null = TRUE
   )
@@ -4791,7 +4825,8 @@ params_sc_harmony <- function(
 #' Possible parameters are `"k_means_algorithm"`, `"e_means_epochs"`,
 #' `"k_means_iter"` (10 here, as in R harmony), `"k_means_init"`, `"gemm"` and
 #' `"hamerly"`, see [params_kmeans_defaults()]. See [params_kmeans_defaults()]
-#' for the available elements. Defaults to `list()`.
+#' for the available elements. Unknown elements are an error. Defaults to
+#' `list()`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -4872,8 +4907,10 @@ params_sc_harmony_v2 <- function(
   checkmate::qassert(use_dynamic_lambda, "B1")
 
   # Merge
+  kmeans_base <- params_kmeans_defaults()
+  checkmate::assertSubset(names(kmeans), names(kmeans_base))
   kmeans <- utils::modifyList(
-    params_kmeans_defaults(),
+    kmeans_base,
     utils::modifyList(list(k_means_iter = 10L), kmeans, keep.null = TRUE),
     keep.null = TRUE
   )
@@ -4934,7 +4971,7 @@ params_sc_harmony_v2 <- function(
 #' `knn_method`, `ann_dist`, `search_budget`, `n_trees`, `delta`,
 #' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,
 #' `n_probe`, `pipnn_r` and `pipnn_ef_search`. See [params_knn_defaults()] for
-#' the available elements. Defaults to `list()`.
+#' the available elements. Unknown elements are an error. Defaults to `list()`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -4969,7 +5006,9 @@ params_sc_hotspot <- function(
   checkmate::qassert(neighborhood_factor, "R1(0,)")
 
   # Merge
-  knn <- utils::modifyList(params_knn_defaults(), knn, keep.null = TRUE)
+  knn_base <- params_knn_defaults()
+  checkmate::assertSubset(names(knn), names(knn_base))
+  knn <- utils::modifyList(knn_base, knn, keep.null = TRUE)
 
   neighborhood_factor <- .ints_to_dbl(neighborhood_factor)
   knn <- .list_ints_to_dbl(knn, c("delta", "diversify_prob", "epsilon"))
@@ -5007,7 +5046,7 @@ params_sc_hotspot <- function(
 #' [bixverse::params_hvg_scran_defaults()] for available parameters:
 #' `mean_filter`, `min_mean`, `transform`, `use_min_width`, `min_width` and
 #' `min_window_count`. See [params_hvg_scran_defaults()] for the available
-#' elements. Defaults to `list()`.
+#' elements. Unknown elements are an error. Defaults to `list()`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -5051,11 +5090,9 @@ params_sc_hvg <- function(
   checkmate::assertChoice(bin_method, c("equal_width", "equal_freq"))
 
   # Merge
-  scran <- utils::modifyList(
-    params_hvg_scran_defaults(),
-    scran,
-    keep.null = TRUE
-  )
+  scran_base <- params_hvg_scran_defaults()
+  checkmate::assertSubset(names(scran), names(scran_base))
+  scran <- utils::modifyList(scran_base, scran, keep.null = TRUE)
 
   loess_span <- .ints_to_dbl(loess_span)
   scran <- .list_ints_to_dbl(scran, c("min_mean", "min_width"))
@@ -5705,13 +5742,13 @@ params_sc_mtx_io <- function(
 #' graph. See [bixverse::params_knn_graph_defaults()] for available parameters:
 #' `knn_sym`, `snn_similarity`, `pruning`, `rescue`, `local_connectivity`,
 #' `mix_ratio` and `binary`. See [params_knn_graph_defaults()] for the available
-#' elements. Defaults to `list()`.
+#' elements. Unknown elements are an error. Defaults to `list()`.
 #' @param knn List. Optional overrides for kNN parameters. See
 #' [bixverse::params_knn_defaults()] for available parameters: `k`,
 #' `knn_method`, `ann_dist`, `search_budget`, `n_trees`, `delta`,
 #' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,
 #' `n_probe`, `pipnn_r` and `pipnn_ef_search`. See [params_knn_defaults()] for
-#' the available elements. Defaults to `list()`.
+#' the available elements. Unknown elements are an error. Defaults to `list()`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -5729,12 +5766,12 @@ params_sc_neighbours <- function(
   # Checks
 
   # Merge
-  graph <- utils::modifyList(
-    params_knn_graph_defaults(),
-    graph,
-    keep.null = TRUE
-  )
-  knn <- utils::modifyList(params_knn_defaults(), knn, keep.null = TRUE)
+  graph_base <- params_knn_graph_defaults()
+  checkmate::assertSubset(names(graph), names(graph_base))
+  graph <- utils::modifyList(graph_base, graph, keep.null = TRUE)
+  knn_base <- params_knn_defaults()
+  checkmate::assertSubset(names(knn), names(knn_base))
+  knn <- utils::modifyList(knn_base, knn, keep.null = TRUE)
 
   graph <- .list_ints_to_dbl(
     graph,
@@ -5791,7 +5828,8 @@ params_sc_neighbours <- function(
 #' available parameters: `k`, `knn_method`, `ann_dist`, `search_budget`,
 #' `n_trees`, `delta`, `diversify_prob`, `epsilon`, `m`, `ef_construction`,
 #' `ef_search`, `n_list`, `n_probe`, `pipnn_r` and `pipnn_ef_search`. See
-#' [params_knn_defaults()] for the available elements. Defaults to `list()`.
+#' [params_knn_defaults()] for the available elements. Unknown elements are an
+#' error. Defaults to `list()`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -5856,11 +5894,9 @@ params_sc_palantir <- function(
   checkmate::qassert(lanczos_tol, "N1(0,)")
 
   # Merge
-  knn_params <- utils::modifyList(
-    params_knn_defaults(),
-    knn_params,
-    keep.null = TRUE
-  )
+  knn_params_base <- params_knn_defaults()
+  checkmate::assertSubset(names(knn_params), names(knn_params_base))
+  knn_params <- utils::modifyList(knn_params_base, knn_params, keep.null = TRUE)
 
   branch_prob_threshold <- .ints_to_dbl(branch_prob_threshold)
   lanczos_tol <- .ints_to_dbl(lanczos_tol)
@@ -6078,7 +6114,7 @@ params_sc_sctransform <- function(
 #' `knn_method`, `ann_dist`, `search_budget`, `n_trees`, `delta`,
 #' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,
 #' `n_probe`, `pipnn_r` and `pipnn_ef_search`. See [params_knn_defaults()] for
-#' the available elements. Defaults to `list()`.
+#' the available elements. Unknown elements are an error. Defaults to `list()`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -6132,8 +6168,10 @@ params_sc_seacells <- function(
   checkmate::qassert(n_landmarks, c("I1", "0"))
 
   # Merge
+  knn_base <- params_knn_defaults()
+  checkmate::assertSubset(names(knn), names(knn_base))
   knn <- utils::modifyList(
-    params_knn_defaults(),
+    knn_base,
     utils::modifyList(list(k = 25L), knn, keep.null = TRUE),
     keep.null = TRUE
   )
@@ -6187,11 +6225,11 @@ params_sc_seacells <- function(
 #' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,
 #' `n_probe`, `pipnn_r` and `pipnn_ef_search`. Note that `k` is unused here, the
 #' neighbourhood sizes come from `k_anchor`, `k_filter`, `k_score` and
-#' `k_weight`. See [params_knn_defaults()] for the available elements. Defaults
-#' to `list()`.
+#' `k_weight`. See [params_knn_defaults()] for the available elements. Unknown
+#' elements are an error. Defaults to `list()`.
 #' @param pca List. Parameters to feed through to the optional recalculation of
 #' the PCA, see [params_sc_pca()]. See [params_sc_pca()] for the available
-#' elements. Defaults to `params_sc_pca()`.
+#' elements. Unknown elements are an error. Defaults to `params_sc_pca()`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -6248,12 +6286,16 @@ params_sc_seurat_cca <- function(
   checkmate::qassert(sd, "N1(0,)")
 
   # Merge
+  knn_base <- params_knn_defaults()
+  checkmate::assertSubset(names(knn), names(knn_base))
   knn <- utils::modifyList(
-    params_knn_defaults(),
+    knn_base,
     utils::modifyList(list(ann_dist = "cosine"), knn, keep.null = TRUE),
     keep.null = TRUE
   )
-  pca <- utils::modifyList(params_sc_pca(), pca, keep.null = TRUE)
+  pca_base <- params_sc_pca()
+  checkmate::assertSubset(names(pca), names(pca_base))
+  pca <- utils::modifyList(pca_base, pca, keep.null = TRUE)
 
   sd <- .ints_to_dbl(sd)
   knn <- .list_ints_to_dbl(knn, c("delta", "diversify_prob", "epsilon"))
@@ -6298,10 +6340,11 @@ params_sc_seurat_cca <- function(
 #' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,
 #' `n_probe`, `pipnn_r` and `pipnn_ef_search`. Note that `k` is unused here, the
 #' neighbourhood sizes come from `k_anchor`, `k_score` and `k_weight`. See
-#' [params_knn_defaults()] for the available elements. Defaults to `list()`.
+#' [params_knn_defaults()] for the available elements. Unknown elements are an
+#' error. Defaults to `list()`.
 #' @param pca List. Parameters to feed through to the optional recalculation of
 #' the PCA, see [params_sc_pca()]. See [params_sc_pca()] for the available
-#' elements. Defaults to `params_sc_pca()`.
+#' elements. Unknown elements are an error. Defaults to `params_sc_pca()`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -6346,12 +6389,16 @@ params_sc_seurat_rpca <- function(
   checkmate::qassert(sd, "N1(0,)")
 
   # Merge
+  knn_base <- params_knn_defaults()
+  checkmate::assertSubset(names(knn), names(knn_base))
   knn <- utils::modifyList(
-    params_knn_defaults(),
+    knn_base,
     utils::modifyList(list(ann_dist = "cosine"), knn, keep.null = TRUE),
     keep.null = TRUE
   )
-  pca <- utils::modifyList(params_sc_pca(), pca, keep.null = TRUE)
+  pca_base <- params_sc_pca()
+  checkmate::assertSubset(names(pca), names(pca_base))
+  pca <- utils::modifyList(pca_base, pca, keep.null = TRUE)
 
   sd <- .ints_to_dbl(sd)
   knn <- .list_ints_to_dbl(knn, c("delta", "diversify_prob", "epsilon"))
@@ -6388,7 +6435,8 @@ params_sc_seurat_rpca <- function(
 #' @param knn List. Optional overrides for kNN parameters. See
 #' [bixverse::params_knn_defaults()] for available parameters. Only the backend
 #' is used; the neighbour counts are `k_anchor`, `k_score` and `k_weight`. See
-#' [params_knn_defaults()] for the available elements. Defaults to `list()`.
+#' [params_knn_defaults()] for the available elements. Unknown elements are an
+#' error. Defaults to `list()`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -6428,7 +6476,9 @@ params_sc_seurat_transfer <- function(
   checkmate::qassert(sd, "N1(0,)")
 
   # Merge
-  knn <- utils::modifyList(params_knn_defaults(), knn, keep.null = TRUE)
+  knn_base <- params_knn_defaults()
+  checkmate::assertSubset(names(knn), names(knn_base))
+  knn <- utils::modifyList(knn_base, knn, keep.null = TRUE)
 
   scale_max <- .ints_to_dbl(scale_max)
   sd <- .ints_to_dbl(sd)
@@ -6470,7 +6520,7 @@ params_sc_seurat_transfer <- function(
 #' `knn_method`, `ann_dist`, `search_budget`, `n_trees`, `delta`,
 #' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,
 #' `n_probe`, `pipnn_r` and `pipnn_ef_search`. See [params_knn_defaults()] for
-#' the available elements. Defaults to `list()`.
+#' the available elements. Unknown elements are an error. Defaults to `list()`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -6509,8 +6559,10 @@ params_sc_supercell <- function(
   checkmate::qassert(max_support, c("I1[1,)", "0"))
 
   # Merge
+  knn_base <- params_knn_defaults()
+  checkmate::assertSubset(names(knn), names(knn_base))
   knn <- utils::modifyList(
-    params_knn_defaults(),
+    knn_base,
     utils::modifyList(list(k = 5L, ann_dist = "cosine"), knn, keep.null = TRUE),
     keep.null = TRUE
   )
@@ -6958,7 +7010,7 @@ params_sc_ucell <- function(
 #' `knn_method`, `ann_dist`, `search_budget`, `n_trees`, `delta`,
 #' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,
 #' `n_probe`, `pipnn_r` and `pipnn_ef_search`. See [params_knn_defaults()] for
-#' the available elements. Defaults to `list()`.
+#' the available elements. Unknown elements are an error. Defaults to `list()`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -6981,8 +7033,10 @@ params_sc_vision <- function(
   checkmate::qassert(n_cluster, "I1[1,)")
 
   # Merge
+  knn_base <- params_knn_defaults()
+  checkmate::assertSubset(names(knn), names(knn_base))
   knn <- utils::modifyList(
-    params_knn_defaults(),
+    knn_base,
     utils::modifyList(list(k = 15L), knn, keep.null = TRUE),
     keep.null = TRUE
   )
@@ -7023,7 +7077,7 @@ params_sc_vision <- function(
 #' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,
 #' `n_probe`, `pipnn_r` and `pipnn_ef_search`. Note that `k` is unused here,
 #' `knn_range` sets the neighbour pool. See [params_knn_defaults()] for the
-#' available elements. Defaults to `list()`.
+#' available elements. Unknown elements are an error. Defaults to `list()`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -7074,7 +7128,9 @@ params_sc_wnn <- function(
   checkmate::qassert(sigma_floor, "N1(0,)")
 
   # Merge
-  knn <- utils::modifyList(params_knn_defaults(), knn, keep.null = TRUE)
+  knn_base <- params_knn_defaults()
+  checkmate::assertSubset(names(knn), names(knn_base))
+  knn <- utils::modifyList(knn_base, knn, keep.null = TRUE)
 
   sd_scale <- .ints_to_dbl(sd_scale)
   kernel_power <- .ints_to_dbl(kernel_power)
@@ -7148,21 +7204,21 @@ params_sc_wnn <- function(
 #' (default), expected-rate thresholding is used. Defaults to `NULL`.
 #' @param normalisation List. Optional overrides for normalisation parameters.
 #' See [bixverse::params_norm_doublets_defaults()]. See
-#' [params_norm_doublets_defaults()] for the available elements. Defaults to
-#' `list(mean_center = TRUE)`.
+#' [params_norm_doublets_defaults()] for the available elements. Unknown
+#' elements are an error. Defaults to `list(mean_center = TRUE)`.
 #' @param pca List. Optional overrides for PCA parameters. See
 #' [bixverse::params_pca_defaults()]. See [params_pca_defaults()] for the
-#' available elements. Defaults to `list()`.
+#' available elements. Unknown elements are an error. Defaults to `list()`.
 #' @param knn List. Optional overrides for kNN parameters. See
 #' [bixverse::params_knn_defaults()]. NNDescent works better for the larger
 #' k-values often used here. See [params_knn_defaults()] for the available
-#' elements. Defaults to `list(k = 0L)`.
+#' elements. Unknown elements are an error. Defaults to `list(k = 0L)`.
 #' @param fast_cluster_params List. Optional overrides for the fast clustering
 #' parameters. Only relevant if `fast_cluster = TRUE`. See
 #' [params_fast_cluster_default()] for available parameters: `km_type`,
 #' `e_means_epochs`, `n_centroids`, `k_means_iter` and `batch_size`. See
-#' [params_fast_cluster_default()] for the available elements. Defaults to
-#' `list()`.
+#' [params_fast_cluster_default()] for the available elements. Unknown elements
+#' are an error. Defaults to `list()`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -7265,15 +7321,26 @@ params_scdblfinder <- function(
   checkmate::qassert(manual_threshold, c("N1[0,)", "0"))
 
   # Merge
+  normalisation_base <- params_norm_doublets_defaults()
+  checkmate::assertSubset(names(normalisation), names(normalisation_base))
   normalisation <- utils::modifyList(
-    params_norm_doublets_defaults(),
+    normalisation_base,
     normalisation,
     keep.null = TRUE
   )
-  pca <- utils::modifyList(params_pca_defaults(), pca, keep.null = TRUE)
-  knn <- utils::modifyList(params_knn_defaults(), knn, keep.null = TRUE)
+  pca_base <- params_pca_defaults()
+  checkmate::assertSubset(names(pca), names(pca_base))
+  pca <- utils::modifyList(pca_base, pca, keep.null = TRUE)
+  knn_base <- params_knn_defaults()
+  checkmate::assertSubset(names(knn), names(knn_base))
+  knn <- utils::modifyList(knn_base, knn, keep.null = TRUE)
+  fast_cluster_params_base <- params_fast_cluster_default()
+  checkmate::assertSubset(
+    names(fast_cluster_params),
+    names(fast_cluster_params_base)
+  )
   fast_cluster_params <- utils::modifyList(
-    params_fast_cluster_default(),
+    fast_cluster_params_base,
     fast_cluster_params,
     keep.null = TRUE
   )
@@ -7348,7 +7415,8 @@ params_scdblfinder <- function(
 #' parameters. For `"randomforest"`, see
 #' [bixverse::params_scenic_random_forest_defaults()]. For `"extratrees"`, see
 #' [bixverse::params_scenic_extra_trees_defaults()]. For `"grnboost2"`, see
-#' [bixverse::params_scenic_gradient_boosting_defaults()]. Defaults to `list()`.
+#' [bixverse::params_scenic_gradient_boosting_defaults()]. Unknown elements are
+#' an error. Defaults to `list()`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -7403,13 +7471,15 @@ params_scenic <- function(
   checkmate::qassert(n_subsample, "I1[1,)")
 
   # Merge
+  learner_params_base <- switch(
+    learner_type,
+    extratrees = params_scenic_extra_trees_defaults(),
+    grnboost2 = params_scenic_gradient_boosting_defaults(),
+    params_scenic_random_forest_defaults()
+  )
+  checkmate::assertSubset(names(learner_params), names(learner_params_base))
   learner_params <- utils::modifyList(
-    switch(
-      learner_type,
-      extratrees = params_scenic_extra_trees_defaults(),
-      grnboost2 = params_scenic_gradient_boosting_defaults(),
-      params_scenic_random_forest_defaults()
-    ),
+    learner_params_base,
     learner_params,
     keep.null = TRUE
   )
@@ -7605,23 +7675,25 @@ params_scenic_random_forest_defaults <- function() {
 #' @param normalisation List. Optional overrides for normalisation parameters.
 #' See [bixverse::params_norm_doublets_defaults()] for available parameters:
 #' `log_transform`, `mean_center`, `normalise_variance`, `target_size`. See
-#' [params_norm_doublets_defaults()] for the available elements. Defaults to
-#' `list()`.
+#' [params_norm_doublets_defaults()] for the available elements. Unknown
+#' elements are an error. Defaults to `list()`.
 #' @param hvg List. Optional overrides for highly variable gene selection
 #' parameters. See [bixverse::params_hvg_defaults()] for available parameters:
 #' `min_gene_var_pctl`, `hvg_method`, `loess_span`, `clip_max`. See
-#' [params_hvg_defaults()] for the available elements. Defaults to `list()`.
+#' [params_hvg_defaults()] for the available elements. Unknown elements are an
+#' error. Defaults to `list()`.
 #' @param pca List. Optional overrides for PCA parameters. See
 #' [bixverse::params_pca_defaults()] for available parameters: `no_pcs` and
-#' `svd_solver`. See [params_pca_defaults()] for the available elements.
-#' Defaults to `list()`.
+#' `svd_solver`. See [params_pca_defaults()] for the available elements. Unknown
+#' elements are an error. Defaults to `list()`.
 #' @param knn List. Optional overrides for kNN parameters. See
 #' [bixverse::params_knn_defaults()] for available parameters: `k`,
 #' `knn_method`, `ann_dist`, `search_budget`, `n_trees`, `delta`,
 #' `diversify_prob`, `epsilon`, `m`, `ef_construction`, `ef_search`, `n_list`,
 #' `n_probe`, `pipnn_r` and `pipnn_ef_search`. Note: this function defaults to
 #' `k = 0L` (automatic neighbour detection). See [params_knn_defaults()] for the
-#' available elements. Defaults to `list(k = 0L)`.
+#' available elements. Unknown elements are an error. Defaults to `list(k =
+#' 0L)`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -7668,14 +7740,22 @@ params_scrublet <- function(
   checkmate::qassert(manual_threshold, c("N1[0,)", "0"))
 
   # Merge
+  normalisation_base <- params_norm_doublets_defaults()
+  checkmate::assertSubset(names(normalisation), names(normalisation_base))
   normalisation <- utils::modifyList(
-    params_norm_doublets_defaults(),
+    normalisation_base,
     normalisation,
     keep.null = TRUE
   )
-  hvg <- utils::modifyList(params_hvg_defaults(), hvg, keep.null = TRUE)
-  pca <- utils::modifyList(params_pca_defaults(), pca, keep.null = TRUE)
-  knn <- utils::modifyList(params_knn_defaults(), knn, keep.null = TRUE)
+  hvg_base <- params_hvg_defaults()
+  checkmate::assertSubset(names(hvg), names(hvg_base))
+  hvg <- utils::modifyList(hvg_base, hvg, keep.null = TRUE)
+  pca_base <- params_pca_defaults()
+  checkmate::assertSubset(names(pca), names(pca_base))
+  pca <- utils::modifyList(pca_base, pca, keep.null = TRUE)
+  knn_base <- params_knn_defaults()
+  checkmate::assertSubset(names(knn), names(knn_base))
+  knn <- utils::modifyList(knn_base, knn, keep.null = TRUE)
 
   sim_doublet_ratio <- .ints_to_dbl(sim_doublet_ratio)
   expected_doublet_rate <- .ints_to_dbl(expected_doublet_rate)
@@ -7747,7 +7827,7 @@ params_scrublet <- function(
 #' [bixverse::params_knn_defaults()] for available parameters. `k` and
 #' `ann_dist` are ignored: `sigma_k` sets the former and the distance is
 #' Euclidean on the L2-normalised embeddings. See [params_knn_defaults()] for
-#' the available elements. Defaults to `list()`.
+#' the available elements. Unknown elements are an error. Defaults to `list()`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -7829,7 +7909,9 @@ params_scslide <- function(
   checkmate::qassert(leverage_eps, "N1(0,1)")
 
   # Merge
-  knn <- utils::modifyList(params_knn_defaults(), knn, keep.null = TRUE)
+  knn_base <- params_knn_defaults()
+  checkmate::assertSubset(names(knn), names(knn_base))
+  knn <- utils::modifyList(knn_base, knn, keep.null = TRUE)
 
   cor_top_prop <- .ints_to_dbl(cor_top_prop)
   cor_min_pct <- .ints_to_dbl(cor_min_pct)

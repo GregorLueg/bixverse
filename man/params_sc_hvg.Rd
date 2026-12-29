@@ -35,7 +35,7 @@ methods. Defaults to \code{20L}.}
 \code{\link[=params_hvg_scran_defaults]{params_hvg_scran_defaults()}} for available parameters:
 \code{mean_filter}, \code{min_mean}, \code{transform}, \code{use_min_width}, \code{min_width} and
 \code{min_window_count}. See \code{\link[=params_hvg_scran_defaults]{params_hvg_scran_defaults()}} for the available
-elements. Defaults to \code{list()}.}
+elements. Unknown elements are an error. Defaults to \code{list()}.}
 }
 \value{
 A named list with the following elements:

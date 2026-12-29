@@ -53,12 +53,12 @@ anchor weights. Defaults to \code{1.0}.}
 \code{diversify_prob}, \code{epsilon}, \code{m}, \code{ef_construction}, \code{ef_search}, \code{n_list},
 \code{n_probe}, \code{pipnn_r} and \code{pipnn_ef_search}. Note that \code{k} is unused here, the
 neighbourhood sizes come from \code{k_anchor}, \code{k_filter}, \code{k_score} and
-\code{k_weight}. See \code{\link[=params_knn_defaults]{params_knn_defaults()}} for the available elements. Defaults
-to \code{list()}.}
+\code{k_weight}. See \code{\link[=params_knn_defaults]{params_knn_defaults()}} for the available elements. Unknown
+elements are an error. Defaults to \code{list()}.}
 
 \item{pca}{List. Parameters to feed through to the optional recalculation of
 the PCA, see \code{\link[=params_sc_pca]{params_sc_pca()}}. See \code{\link[=params_sc_pca]{params_sc_pca()}} for the available
-elements. Defaults to \code{params_sc_pca()}.}
+elements. Unknown elements are an error. Defaults to \code{params_sc_pca()}.}
 }
 \value{
 A named list with the following elements:

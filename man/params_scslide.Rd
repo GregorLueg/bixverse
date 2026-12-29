@@ -78,7 +78,7 @@ scores. Defaults to \code{0.5}.}
 \code{\link[=params_knn_defaults]{params_knn_defaults()}} for available parameters. \code{k} and
 \code{ann_dist} are ignored: \code{sigma_k} sets the former and the distance is
 Euclidean on the L2-normalised embeddings. See \code{\link[=params_knn_defaults]{params_knn_defaults()}} for
-the available elements. Defaults to \code{list()}.}
+the available elements. Unknown elements are an error. Defaults to \code{list()}.}
 }
 \value{
 A named list with the following elements:

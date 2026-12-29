@@ -77,7 +77,8 @@ the fixed \code{lambda} value. Defaults to \code{TRUE}.}
 Possible parameters are \code{"k_means_algorithm"}, \code{"e_means_epochs"},
 \code{"k_means_iter"} (10 here, as in R harmony), \code{"k_means_init"}, \code{"gemm"} and
 \code{"hamerly"}, see \code{\link[=params_kmeans_defaults]{params_kmeans_defaults()}}. See \code{\link[=params_kmeans_defaults]{params_kmeans_defaults()}}
-for the available elements. Defaults to \code{list()}.}
+for the available elements. Unknown elements are an error. Defaults to
+\code{list()}.}
 }
 \value{
 A named list with the following elements:
