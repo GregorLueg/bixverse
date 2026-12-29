@@ -18,5 +18,7 @@ jobs:
     with:
       rust: true
       gpu: false
-      extra-repositories: 'https://gregorlueg.r-universe.dev'
+      # pak still resolves R 4.6 to Bioconductor 3.23, whose BiocParallel does
+      # not compile against BH 1.93.
+      extra-repositories: 'https://gregorlueg.r-universe.dev https://bioconductor.org/packages/3.24/bioc'
     secrets: inherit

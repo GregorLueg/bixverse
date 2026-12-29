@@ -308,6 +308,27 @@ if (is_windows && is_cross_abi) {
 .linker_rustflags <- ""
 .linker_exports <- ""
 
+# used to replace @LLD_FLAGS@. Rust 1.101 moved the `-pc-windows-gnu` targets to
+# native thread-local storage, which GNU ld before 2.44 links into binaries that
+# crash on first use. Rtools45 ships 2.43.1, so both the DLL and the `document`
+# binary go through the LLD that comes with Rust there. It switches itself off
+# once Rtools has a newer ld.
+.lld_flags <- ""
+
+# RUSTFLAGS is split on whitespace, so a path with a space in it has to go in as
+# the 8.3 short name.
+flag_path <- function(path) {
+  path <- normalizePath(path, winslash = "/", mustWork = FALSE)
+  if (grepl(" ", path, fixed = TRUE)) {
+    path <- normalizePath(
+      utils::shortPathName(path),
+      winslash = "/",
+      mustWork = FALSE
+    )
+  }
+  path
+}
+
 is_gnu_host <- grepl("-pc-windows-gnu$", rustc_host)
 
 if (
@@ -329,16 +350,7 @@ if (
     }
   }
   if (nzchar(gcc)) {
-    gcc <- normalizePath(gcc, winslash = "/", mustWork = FALSE)
-    # RUSTFLAGS is split on whitespace, so a path with a space in it has to go
-    # in as the 8.3 short name.
-    if (grepl(" ", gcc, fixed = TRUE)) {
-      gcc <- normalizePath(
-        utils::shortPathName(gcc),
-        winslash = "/",
-        mustWork = FALSE
-      )
-    }
+    gcc <- flag_path(gcc)
     if (is_cross_abi) {
       .linker_rustflags <- paste0(" -Clinker=", gcc)
     } else {
@@ -351,6 +363,42 @@ if (
       )
     }
     message("Pinning the Rust linker to `", gcc, "`.")
+
+    ld <- system2(gcc, "-Wl,--version", stdout = TRUE, stderr = FALSE)[1]
+    needs_lld <- grepl("^GNU ld", ld) &&
+      utils::compareVersion(extract_semver(ld), "2.44") < 0 &&
+      utils::compareVersion(current_rust_version, "1.101") >= 0
+
+    if (needs_lld && is_gnu_host) {
+      # build scripts are linked by the same ld and RUSTFLAGS never reaches them
+      stop(
+        "Rust ",
+        current_rust_version,
+        " with a `-pc-windows-gnu` host needs GNU ld >= 2.44, Rtools has ",
+        extract_semver(ld),
+        ". Use the default `-pc-windows-msvc` toolchain or Rust 1.100.1."
+      )
+    }
+    if (needs_lld) {
+      sysroot <- system2("rustc", "--print sysroot", stdout = TRUE)[1]
+      lld_dir <- file.path(sysroot, "lib/rustlib", rustc_host, "bin/gcc-ld")
+      if (!file.exists(file.path(lld_dir, "ld.lld.exe"))) {
+        stop(
+          "Rust ",
+          current_rust_version,
+          " needs GNU ld >= 2.44, Rtools has ",
+          extract_semver(ld),
+          ", and Rust's own LLD was not found. Install Rust with rustup."
+        )
+      }
+      lld_args <- c("-fuse-ld=lld", paste0("-B", flag_path(lld_dir)))
+      .lld_flags <- paste0(paste(lld_args, collapse = " "), " ")
+      .linker_rustflags <- paste0(
+        .linker_rustflags,
+        paste0(" -Clink-arg=", lld_args, collapse = "")
+      )
+      message("GNU ld is older than 2.44. Linking with Rust's LLD.")
+    }
   } else {
     message("No Rtools `gcc` found. Leaving the Rust linker to rustc.")
   }
@@ -416,6 +464,7 @@ new_txt <- gsub("@CRAN_FLAGS@", .cran_flags, mv_txt) |>
   gsub("@MACOS_LIBS@", .macos_libs, x = _, fixed = TRUE) |>
   gsub("@HDF5_RUSTFLAGS@", .hdf5_rustflags, x = _, fixed = TRUE) |>
   gsub("@LINKER_RUSTFLAGS@", .linker_rustflags, x = _, fixed = TRUE) |>
+  gsub("@LLD_FLAGS@", .lld_flags, x = _, fixed = TRUE) |>
   gsub("@LINKER_EXPORTS@", .linker_exports, x = _, fixed = TRUE)
 
 message("Writing `", mv_ofp, "`.")
