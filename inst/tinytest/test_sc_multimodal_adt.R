@@ -1,5 +1,7 @@
 # sc multi-modal (adt) ----------------------------------------------------------
 
+library(magrittr)
+
 source("helper_sc.R", local = TRUE)
 
 set.seed(123L)

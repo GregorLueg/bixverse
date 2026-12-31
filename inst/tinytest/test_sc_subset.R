@@ -1,5 +1,7 @@
 # sc subset processing ---------------------------------------------------------
 
+library(zeallot)
+
 source("helper_sc.R", local = TRUE)
 
 set.seed(123L)

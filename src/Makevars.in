@@ -13,8 +13,7 @@ CARGOTMP = $(CURDIR)/.cargo
 VENDOR_DIR = $(CURDIR)/vendor
 
 
-# RUSTFLAGS appends to ensure that
-# the correct linkers are used. Use this for debugging if need.
+# No --print in RUSTFLAGS: sccache does not cache rustc calls that have one.
 #
 # CRAN note: Cargo and Rustc versions are reported during
 # configure via tools/msrv.R.

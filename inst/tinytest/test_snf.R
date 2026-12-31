@@ -28,7 +28,7 @@ continuous_data[, 7:8] <- abs(continuous_data[, 7:8]) * 100 # Count-like
 rownames(continuous_data) <- sprintf("sample_%02i", 1:12)
 colnames(continuous_data) <- sprintf("cont_feat_%i", 1:8)
 
-continuous_df <- as.data.table(continuous_data, keep.rownames = "sample_id")
+continuous_df <- data.table::as.data.table(continuous_data, keep.rownames = "sample_id")
 
 # Dataset 2: Mixed categorical and continuous
 mixed_data <- continuous_df[, 1:4] # Keep first 4 as continuous
@@ -52,7 +52,7 @@ mixed_data$status <- factor(sample(
 ))
 
 # Dataset 3: Categorical only
-categorical_df <- data.table(
+categorical_df <- data.table::data.table(
   sample_ids = mixed_data$sample_id,
   sex = factor(sample(c("M", "F"), n_samples, replace = TRUE)),
   ethnicity = factor(sample(c("A", "B", "C"), n_samples, replace = TRUE)),

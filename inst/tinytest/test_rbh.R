@@ -1,5 +1,7 @@
 # rbh test ---------------------------------------------------------------------
 
+library(magrittr)
+
 ## set similiarity -------------------------------------------------------------
 
 ### generate data --------------------------------------------------------------
@@ -121,7 +123,7 @@ matrix_c <- matrix(data = rnorm(20), nrow = 4, ncol = 5)
 rownames(matrix_c) <- sprintf("gene_%i", 10:13)
 colnames(matrix_c) <- sprintf("ic_%i", 1:5)
 
-expected_cor_sim <- data.table(
+expected_cor_sim <- data.table::data.table(
   origin = "origin_1",
   target = "origin_2",
   origin_modules = c("ic_2", "ic_3", "ic_4"),
@@ -132,7 +134,7 @@ expected_cor_sim <- data.table(
     combined_origin = paste(origin, origin_modules, sep = "_"),
     combined_target = paste(target, target_modules, sep = "_")
   )]
-expected_cor_sim_spearman <- data.table(
+expected_cor_sim_spearman <- data.table::data.table(
   origin = "origin_1",
   target = "origin_2",
   origin_modules = c("ic_2", "ic_3", "ic_4"),
