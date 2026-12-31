@@ -1,0 +1,29 @@
+# Throwaway: the same commit through rcmdcheck and devforge::fast_check()
+name: trial-fast-check
+
+on:
+  push:
+    branches: [ trial-fast-check ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: ${{ matrix.fast && 'fast_check' || 'rcmdcheck' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        fast: [ true, false ]
+    uses: bixverse/actions/.github/workflows/r-cmd-check.yml@trial-fast-check
+    with:
+      rust: true
+      rust-toolchain: '1.100.1'
+      windows: true
+      extra-repositories: 'https://gregorlueg.r-universe.dev'
+      bioc-version: '3.24'
+      rebuild-from-source: 'stringfish qs2'
+      fast: ${{ matrix.fast }}
+      devforge: github::bixverse/devforge@trial-fast-check
+    secrets: inherit
